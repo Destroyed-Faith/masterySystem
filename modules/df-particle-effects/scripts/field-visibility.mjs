@@ -7,6 +7,7 @@ import {
   FIRE_STYLE_BALL,
   FREEZE_INSTANT,
   FREEZE_LOOP,
+  EFFECT_RAIN,
   EFFECT_RESTRAINT,
   RESTRAINT_CHAINS,
   RESTRAINT_ROPE,
@@ -64,6 +65,15 @@ const RESTRAINT_FIELDS = [
   "serpentMotion",
   "serpentScales",
 ];
+const RAIN_FIELDS = [
+  "rainStyle",
+  "rainDensity",
+  "rainSpeed",
+  "rainWind",
+  "rainWindStrength",
+  "rainCustomColor",
+  "rainColor",
+];
 /** Restraint fields each style uses, besides style, color and thickness. */
 const RESTRAINT_STYLE_FIELDS = {
   [RESTRAINT_WEB]: ["webRadials", "webRings", "restraintDensity", "restraintAnimation"],
@@ -109,6 +119,10 @@ export function visibleFields(values) {
     if (strands && values.strandMotion === STRAND_MOTION_STATIC) used.delete("restraintAnimation");
     return [...RESTRAINT_FIELDS.filter((name) => used.has(name)), ...SHARED_FIELDS];
   }
+  if (effectType === EFFECT_RAIN) {
+    const unused = values.rainCustomColor ? [] : ["rainColor"];
+    return [...RAIN_FIELDS.filter((name) => !unused.includes(name)), ...SHARED_FIELDS];
+  }
   return [];
 }
 
@@ -124,8 +138,9 @@ export function applyFieldVisibility(form) {
     restraintStyle: value("restraintStyle"),
     restraintCustomColor: form.querySelector('[name="system.restraintCustomColor"]')?.checked === true,
     strandMotion: value("strandMotion"),
+    rainCustomColor: form.querySelector('[name="system.rainCustomColor"]')?.checked === true,
   }));
-  const all = [...FIRE_FIELDS, ...ICE_FIELDS, ...SMOKE_FIELDS, ...CRACK_FIELDS, ...LIQUID_FIELDS, ...RESTRAINT_FIELDS, ...SHARED_FIELDS];
+  const all = [...FIRE_FIELDS, ...ICE_FIELDS, ...SMOKE_FIELDS, ...CRACK_FIELDS, ...LIQUID_FIELDS, ...RESTRAINT_FIELDS, ...RAIN_FIELDS, ...SHARED_FIELDS];
   for (const name of all) {
     const input = form.querySelector(`[name="system.${name}"]`);
     const row = input?.closest(".form-group");

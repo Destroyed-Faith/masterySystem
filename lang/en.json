@@ -750,7 +750,7 @@
     }
   },
   "DF_PARTICLE_EFFECTS": {
-    "TypeHint": "Visual fire, ice, smoke, ground cracks, viscous liquid or restraints (web, vines, rope, chains, serpent) clipped to this region. It does not deal damage or change tokens.",
+    "TypeHint": "Visual fire, ice, smoke, ground cracks, viscous liquid, restraints (web, vines, rope, chains, serpent) or rain / precipitation clipped to this region. It does not deal damage or change tokens.",
     "EFFECTS": {
       "none": "None",
       "naturalFire": "Fire",
@@ -758,7 +758,8 @@
       "smoke": "Smoke / Fog",
       "groundCracks": "Ground Cracks",
       "viscous": "Viscous Surface",
-      "restraint": "Restraint / Binding"
+      "restraint": "Restraint / Binding",
+      "rain": "Rain / Precipitation"
     },
     "FIRE_STYLE": {
       "areaFire": {
@@ -832,7 +833,7 @@
       },
       "effectType": {
         "label": "Effect Type",
-        "hint": "None keeps the settings but draws nothing. Fire, Ice, Smoke / Fog, Ground Cracks, Viscous Surface and Restraint / Binding show only the fields they use."
+        "hint": "None keeps the settings but draws nothing. Fire, Ice, Smoke / Fog, Ground Cracks, Viscous Surface, Restraint / Binding and Rain / Precipitation show only the fields they use."
       },
       "fireStyle": {
         "label": "Fire Style",
@@ -1073,6 +1074,34 @@
       "randomSeed": {
         "label": "Random Seed",
         "hint": "Leave empty or 0 to keep a stable layout derived from this scene, region, and behavior. Any other number reshuffles only this fire."
+      },
+      "rainStyle": {
+        "label": "Style",
+        "hint": "Drizzle is a light sprinkle. Rain is normal falling streaks. Downpour is heavy sheets of rain. Hail is opaque grains with short impact flashes. Snow is soft drifting flakes."
+      },
+      "rainDensity": {
+        "label": "Density",
+        "hint": "How many drops, grains or flakes fall. 0 clears the air."
+      },
+      "rainSpeed": {
+        "label": "Fall Speed",
+        "hint": "How fast precipitation falls. Style presets still set the feel: snow stays slower than hail even at the same slider."
+      },
+      "rainWind": {
+        "label": "Wind Angle",
+        "hint": "Lean of the fall. 0 is straight down. Negative leans left, positive leans right (−90° to 90°)."
+      },
+      "rainWindStrength": {
+        "label": "Wind Strength",
+        "hint": "How strongly the wind angle pulls the fall sideways. 0 keeps it nearly vertical."
+      },
+      "rainCustomColor": {
+        "label": "Custom Color",
+        "hint": "Off uses the style color (cool grey-blue rain, pale hail, white snow). On uses the color below."
+      },
+      "rainColor": {
+        "label": "Color",
+        "hint": "Tint of the precipitation when Custom Color is on."
       }
     },
     "SETTINGS": {
@@ -1089,6 +1118,13 @@
         "shader": "Shader surface",
         "legacy": "Legacy sprites"
       }
+    },
+    "RAIN_STYLE": {
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "downpour": "Downpour",
+      "hail": "Hail",
+      "snow": "Snow"
     }
   }
 }

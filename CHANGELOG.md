@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.881] - 2026-11-30
+
+### Added
+
+- **DF Particle Effects 1.1.13:** new effect type **Rain / Precipitation** with styles Drizzle, Rain, Downpour, Hail and Snow. Region-masked shader with density, fall speed, wind angle/strength and optional custom color. Visual only; no sound or lighting.
+
 ## [0.9.880] - 2026-11-24
 
 Rules sync delta from Destroyed Faith v0.9.9.6 ZIP (3).

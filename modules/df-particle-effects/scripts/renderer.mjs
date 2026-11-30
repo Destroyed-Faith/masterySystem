@@ -12,6 +12,7 @@ import {
   EFFECT_LIQUID,
   EFFECT_NATURAL_FIRE,
   EFFECT_NONE,
+  EFFECT_RAIN,
   EFFECT_RESTRAINT,
   EFFECT_SMOKE,
   FIELD_RENDER_LEGACY,
@@ -28,6 +29,8 @@ import {
   PRIMARY_TILE_SORT,
   QUALITY_LIMITS,
   qualitySettingKey,
+  RAIN_DEFAULT_COLOR,
+  RAIN_RAIN,
   RESTRAINT_DEFAULT_COLOR,
   RESTRAINT_WEB,
   SERPENT_MOTION_COIL,
@@ -51,6 +54,8 @@ import { computeEdgeDepth } from "./ice-depth.mjs";
 import { IceEffect, wallSeconds } from "./ice-effect.mjs";
 import { LiquidEffect } from "./liquid-effect.mjs";
 import { LIQUID_STYLES } from "./liquid-presets.mjs";
+import { RainEffect } from "./rain-effect.mjs";
+import { RAIN_STYLES, rainLayoutSignature } from "./rain-presets.mjs";
 import { RestraintEffect } from "./restraint-effect.mjs";
 import { RESTRAINT_STYLES, restraintLayoutSignature, restraintTimingSignature } from "./restraint-presets.mjs";
 import { crackTimingSignature, freezeTimingSignature } from "./timeline.mjs";
@@ -326,7 +331,7 @@ function describeBehavior(scene, region, behavior, configOverride) {
   try {
     const config = configOverride ?? readConfig(behavior);
     if (!config.enabled || config.effectType === EFFECT_NONE) return null;
-    if (![EFFECT_NATURAL_FIRE, EFFECT_ICE, EFFECT_SMOKE, EFFECT_CRACKS, EFFECT_LIQUID, EFFECT_RESTRAINT].includes(config.effectType)) {
+    if (![EFFECT_NATURAL_FIRE, EFFECT_ICE, EFFECT_SMOKE, EFFECT_CRACKS, EFFECT_LIQUID, EFFECT_RESTRAINT, EFFECT_RAIN].includes(config.effectType)) {
       if (!configOverride) {
         console.warn(
           `${LOG_PREFIX} effect type "${config.effectType}" is not implemented. That behavior was skipped.`,
@@ -374,6 +379,7 @@ export function fireLayoutSignature(config) {
     config.edgeFade,
     config.randomSeed ?? "",
     restraintLayoutSignature(config),
+    rainLayoutSignature(config),
   ].join("|");
 }
 
@@ -387,6 +393,7 @@ function createEffect(entry, assets, grid, maxFlames, maxEmbers, limits) {
   if (entry.config.effectType === EFFECT_CRACKS) return createCracks(entry, grid);
   if (entry.config.effectType === EFFECT_LIQUID) return createLiquid(entry, grid);
   if (entry.config.effectType === EFFECT_RESTRAINT) return createRestraint(entry, grid);
+  if (entry.config.effectType === EFFECT_RAIN) return createRain(entry, grid);
   if (usesBallOfFire(entry.config)) return createBallOfFire(entry, assets, grid);
 
   const fadeRadius = (clampNumber(entry.config.edgeFade, 0, 100) / 100) * grid.size * entry.config.flameScale;
@@ -623,6 +630,28 @@ function createRestraint(entry, grid) {
   }
 }
 
+/** Falling precipitation (drizzle, rain, downpour, hail, snow). Draws no light. */
+function createRain(entry, grid) {
+  const mask = buildRegionMask(entry.tree);
+  if (!mask) {
+    console.warn(`${LOG_PREFIX} region mask could not be built. The rain was skipped so it cannot spill outside.`);
+    return null;
+  }
+  try {
+    return new RainEffect({
+      config: entry.config,
+      bounds: entry.bounds,
+      mask,
+      gridSize: grid.size,
+      seed: entry.seed,
+      depth: computeEdgeDepth(entry.bounds, (x, y) => entry.tree.testPoint({ x, y })),
+    });
+  } catch (error) {
+    if (!mask.destroyed) mask.destroy?.();
+    throw error;
+  }
+}
+
 /**
  * Opaque mask from the region polygon tree.
  * Foundry 14 replaces PIXI.Graphics with SmoothGraphics, which does not expose poly/cut.
@@ -841,6 +870,13 @@ export function readConfig(behavior) {
     serpentCount: Math.round(clampNumber(system.serpentCount ?? 1, 1, 5)),
     serpentMotion: oneOf(system.serpentMotion, [SERPENT_MOTION_SLITHER, SERPENT_MOTION_COIL]),
     serpentScales: clampNumber(system.serpentScales ?? 60, 0, 100),
+    rainStyle: RAIN_STYLES.includes(system.rainStyle) ? system.rainStyle : RAIN_RAIN,
+    rainDensity: clampNumber(system.rainDensity ?? 70, 0, 100),
+    rainSpeed: clampNumber(system.rainSpeed ?? 55, 0, 100),
+    rainWind: clampNumber(system.rainWind ?? 12, -90, 90),
+    rainWindStrength: clampNumber(system.rainWindStrength ?? 35, 0, 100),
+    rainCustomColor: system.rainCustomColor === true,
+    rainColor: readColor(system.rainColor, RAIN_DEFAULT_COLOR),
     randomSeed,
   };
 }

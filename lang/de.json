@@ -750,7 +750,7 @@
     }
   },
   "DF_PARTICLE_EFFECTS": {
-    "TypeHint": "Visuelles Feuer, Eis, Rauch, Bodenrisse, zähe Flüssigkeit oder Fesseln (Spinnennetz, Ranken, Seil, Ketten, Schlange), auf diese Region begrenzt. Es macht keinen Schaden und verändert keine Token.",
+    "TypeHint": "Visuelles Feuer, Eis, Rauch, Bodenrisse, zähe Flüssigkeit, Fesseln (Spinnennetz, Ranken, Seil, Ketten, Schlange) oder Regen / Niederschlag, auf diese Region begrenzt. Es macht keinen Schaden und verändert keine Token.",
     "EFFECTS": {
       "none": "Keiner",
       "naturalFire": "Feuer",
@@ -758,7 +758,8 @@
       "smoke": "Rauch / Nebel",
       "groundCracks": "Bodenrisse",
       "viscous": "Zähe Flüssigkeit",
-      "restraint": "Fesselung / Bindung"
+      "restraint": "Fesselung / Bindung",
+      "rain": "Regen / Niederschlag"
     },
     "FIRE_STYLE": {
       "areaFire": {
@@ -832,7 +833,7 @@
       },
       "effectType": {
         "label": "Effekttyp",
-        "hint": "Keiner behält die Einstellungen, zeichnet aber nichts. Feuer, Eis, Rauch / Nebel, Bodenrisse, Zähe Flüssigkeit und Fesselung / Bindung zeigen nur die Felder, die sie nutzen."
+        "hint": "Keiner behält die Einstellungen, zeichnet aber nichts. Feuer, Eis, Rauch / Nebel, Bodenrisse, Zähe Flüssigkeit, Fesselung / Bindung und Regen / Niederschlag zeigen nur die Felder, die sie nutzen."
       },
       "fireStyle": {
         "label": "Feuerstil",
@@ -1073,6 +1074,34 @@
       "randomSeed": {
         "label": "Zufallsseed",
         "hint": "Leer oder 0 behält eine stabile Verteilung aus Szene, Region und Behavior. Jede andere Zahl mischt nur dieses Feuer neu."
+      },
+      "rainStyle": {
+        "label": "Stil",
+        "hint": "Tröpfeln ist leichter Nieselregen. Regen sind normale fallende Striche. Bindfäden sind dichter, langer Starkregen. Hagel sind undurchsichtige Körner mit kurzen Aufprallblitzen. Schnee sind weiche, treibende Flocken."
+      },
+      "rainDensity": {
+        "label": "Dichte",
+        "hint": "Wie viele Tropfen, Körner oder Flocken fallen. 0 lässt den Himmel leer."
+      },
+      "rainSpeed": {
+        "label": "Falltempo",
+        "hint": "Wie schnell der Niederschlag fällt. Die Stil-Voreinstellung bleibt spürbar: Schnee bleibt auch bei gleichem Regler langsamer als Hagel."
+      },
+      "rainWind": {
+        "label": "Windwinkel",
+        "hint": "Schräge des Falls. 0 fällt senkrecht. Negativ nach links, positiv nach rechts (−90° bis 90°)."
+      },
+      "rainWindStrength": {
+        "label": "Windstärke",
+        "hint": "Wie stark der Windwinkel den Fall seitlich zieht. 0 lässt ihn fast senkrecht."
+      },
+      "rainCustomColor": {
+        "label": "Eigene Farbe",
+        "hint": "Aus nutzt die Stilfarbe (kühl grau-blauer Regen, blasser Hagel, weißer Schnee). An nutzt die Farbe darunter."
+      },
+      "rainColor": {
+        "label": "Farbe",
+        "hint": "Farbe des Niederschlags, wenn Eigene Farbe an ist."
       }
     },
     "SETTINGS": {
@@ -1089,6 +1118,13 @@
         "shader": "Shader-Fläche",
         "legacy": "Legacy-Sprites"
       }
+    },
+    "RAIN_STYLE": {
+      "drizzle": "Tröpfeln",
+      "rain": "Regen",
+      "downpour": "Bindfäden",
+      "hail": "Hagel",
+      "snow": "Schnee"
     }
   }
 }

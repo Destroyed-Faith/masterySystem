@@ -32,6 +32,15 @@ export const RESTRAINT_CHAINS = "chains";
 export const RESTRAINT_SERPENT = "serpent";
 export const RESTRAINT_DEFAULT_COLOR = "#c9b48a";
 
+/** Rain / Precipitation: one effect type, five styles (rain-presets.mjs). */
+export const EFFECT_RAIN = "rain";
+export const RAIN_DRIZZLE = "drizzle";
+export const RAIN_RAIN = "rain";
+export const RAIN_DOWNPOUR = "downpour";
+export const RAIN_HAIL = "hail";
+export const RAIN_SNOW = "snow";
+export const RAIN_DEFAULT_COLOR = "#a8c4d8";
+
 /** How ropes and chains lie in the region. */
 export const STRAND_LAYOUT_STRAIGHT = "straight";
 export const STRAND_LAYOUT_CURVED = "curved";

@@ -20,7 +20,10 @@ import {
   LIQUID_DEFAULT_COLOR,
   LIQUID_LAVA,
   LOOP_RESET_THAW,
+  EFFECT_RAIN,
   EFFECT_RESTRAINT,
+  RAIN_DEFAULT_COLOR,
+  RAIN_RAIN,
   RESTRAINT_DEFAULT_COLOR,
   SERPENT_MOTION_COIL,
   SERPENT_MOTION_SLITHER,
@@ -37,6 +40,7 @@ import {
   typeLabelKey,
 } from "./constants.mjs";
 import { LIQUID_STYLES } from "./liquid-presets.mjs";
+import { RAIN_STYLES } from "./rain-presets.mjs";
 import { RESTRAINT_STYLES } from "./restraint-presets.mjs";
 import { fireStyleChoices } from "./styles.mjs";
 
@@ -69,6 +73,7 @@ export class ParticleEffectsBehavior extends foundry.data.regionBehaviors.Region
           [EFFECT_CRACKS]: "DF_PARTICLE_EFFECTS.EFFECTS.groundCracks",
           [EFFECT_LIQUID]: "DF_PARTICLE_EFFECTS.EFFECTS.viscous",
           [EFFECT_RESTRAINT]: "DF_PARTICLE_EFFECTS.EFFECTS.restraint",
+          [EFFECT_RAIN]: "DF_PARTICLE_EFFECTS.EFFECTS.rain",
         },
         label: "DF_PARTICLE_EFFECTS.FIELDS.effectType.label",
         hint: "DF_PARTICLE_EFFECTS.FIELDS.effectType.hint",
@@ -436,6 +441,31 @@ export class ParticleEffectsBehavior extends foundry.data.regionBehaviors.Region
       serpentCount: rangeField(fields, "serpentCount", { initial: 1, min: 1, max: 5, step: 1 }),
       serpentMotion: choiceField(fields, "serpentMotion", [SERPENT_MOTION_SLITHER, SERPENT_MOTION_COIL], "SERPENT_MOTION"),
       serpentScales: rangeField(fields, "serpentScales", { initial: 60, min: 0, max: 100, step: 1 }),
+      rainStyle: new fields.StringField({
+        required: true,
+        blank: false,
+        initial: RAIN_RAIN,
+        choices: Object.fromEntries(RAIN_STYLES.map((style) => [style, `DF_PARTICLE_EFFECTS.RAIN_STYLE.${style}`])),
+        label: "DF_PARTICLE_EFFECTS.FIELDS.rainStyle.label",
+        hint: "DF_PARTICLE_EFFECTS.FIELDS.rainStyle.hint",
+      }),
+      rainDensity: rangeField(fields, "rainDensity", { initial: 70, min: 0, max: 100, step: 1 }),
+      rainSpeed: rangeField(fields, "rainSpeed", { initial: 55, min: 0, max: 100, step: 1 }),
+      rainWind: rangeField(fields, "rainWind", { initial: 12, min: -90, max: 90, step: 1 }),
+      rainWindStrength: rangeField(fields, "rainWindStrength", { initial: 35, min: 0, max: 100, step: 1 }),
+      rainCustomColor: new fields.BooleanField({
+        required: true,
+        initial: false,
+        label: "DF_PARTICLE_EFFECTS.FIELDS.rainCustomColor.label",
+        hint: "DF_PARTICLE_EFFECTS.FIELDS.rainCustomColor.hint",
+      }),
+      rainColor: new fields.ColorField({
+        required: true,
+        nullable: false,
+        initial: RAIN_DEFAULT_COLOR,
+        label: "DF_PARTICLE_EFFECTS.FIELDS.rainColor.label",
+        hint: "DF_PARTICLE_EFFECTS.FIELDS.rainColor.hint",
+      }),
       randomSeed: new fields.StringField({
         required: false,
         nullable: true,

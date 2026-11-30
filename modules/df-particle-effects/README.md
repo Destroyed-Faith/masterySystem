@@ -1,12 +1,12 @@
 # Destroyed Faith – Particle Effects
 
-Eigenständiges Foundry-VTT-Modul für **visuelles Feuer, Eis, Rauch, Bodenrisse, zähe Flüssigkeiten und Fesseln innerhalb von Szenenregionen**. Es gehört zum Destroyed-Faith-Projekt, greift aber nicht in die Regeln des Mastery-Systems ein und kann allein installiert werden.
+Eigenständiges Foundry-VTT-Modul für **visuelles Feuer, Eis, Rauch, Bodenrisse, zähe Flüssigkeiten, Fesseln und Niederschlag innerhalb von Szenenregionen**. Es gehört zum Destroyed-Faith-Projekt, greift aber nicht in die Regeln des Mastery-Systems ein und kann allein installiert werden.
 
 - Modul-ID: `df-particle-effects`
 - Anzeigename: **Destroyed Faith – Particle Effects**
 - Behavior in der Regionenliste: **DF: Particle Effects**
 - Zielversion: **Foundry VTT 14** (`compatibility.minimum` und `verified` sind 14). V13 wurde nicht geprüft und wird nicht behauptet.
-- Effekte: **Fire** / Feuer (Stile **Area Fire** und **Ball Of Fire**), **Ice** / Eis, **Smoke / Fog** / Rauch / Nebel, **Ground Cracks** / Bodenrisse, **Viscous Surface** / Zähe Flüssigkeit (Teer, Lava, Säure, Schleim, Arkaner Glibber) und **Restraint / Binding** / Fesselung (Spinnennetz, Ranken, Seil, Ketten, Schlange)
+- Effekte: **Fire** / Feuer (Stile **Area Fire** und **Ball Of Fire**), **Ice** / Eis, **Smoke / Fog** / Rauch / Nebel, **Ground Cracks** / Bodenrisse, **Viscous Surface** / Zähe Flüssigkeit (Teer, Lava, Säure, Schleim, Arkaner Glibber), **Restraint / Binding** / Fesselung (Spinnennetz, Ranken, Seil, Ketten, Schlange) und **Rain / Precipitation** / Regen (Tröpfeln, Regen, Bindfäden, Hagel, Schnee)
 
 Die Lizenz ist die Destroyed-Faith-Lizenz aus dem Repository (`LICENSE.md` im Projektroot). Die Flammenbilder sind projekteigene Standbilder, keine FXMaster+-Assets.
 
@@ -19,7 +19,7 @@ Es gibt **kein Symbol in der linken Toolbar**. Der Effekt hängt an der normalen
 3. Die Region doppelklicken.
 4. Reiter **Behaviors** öffnen und **Create / Add Behavior** wählen.
 5. In der Liste **DF: Particle Effects** wählen (Feuer-Icon).
-6. **Effect Type** wählen (**Fire**, **Ice**, **Smoke / Fog**, **Ground Cracks**, **Viscous Surface** oder **Restraint / Binding**), die passenden Felder einstellen, dann speichern. Der Dialog zeigt nur die Felder, die der gewählte Effekt nutzt.
+6. **Effect Type** wählen (**Fire**, **Ice**, **Smoke / Fog**, **Ground Cracks**, **Viscous Surface**, **Restraint / Binding** oder **Rain / Precipitation**), die passenden Felder einstellen, dann speichern. Der Dialog zeigt nur die Felder, die der gewählte Effekt nutzt.
 
 Das Feuer erscheint nur in dieser Region, auf der Karte und unter Token. Die Hintergrundkarte wird nicht abgedunkelt. Klicks auf Token und Regionen gehen durch den Effekt hindurch.
 
@@ -32,7 +32,7 @@ GM und Spieler sehen dieselben Flächen, weil Foundry die Behavior-Daten synchro
 | Feld | Standard | Bedeutung |
 | --- | --- | --- |
 | Enabled | an | Schaltet nur diesen Effekt aus. |
-| Effect Type | Fire | None, Fire, Ice, Smoke / Fog, Ground Cracks, Viscous Surface oder Restraint / Binding. Weitere Typen erscheinen erst, wenn sie umgesetzt sind. |
+| Effect Type | Fire | None, Fire, Ice, Smoke / Fog, Ground Cracks, Viscous Surface, Restraint / Binding oder Rain / Precipitation. Weitere Typen erscheinen erst, wenn sie umgesetzt sind. |
 | Fire Style | Area Fire | Area Fire füllt die Region mit Bodenfeuer. Ball Of Fire zeigt einen runden Feuerball in der Mitte der Region; Density und Ember Amount wirken dort nicht. |
 | Density | 40 | Feuerstellen relativ zur Regionsfläche in Rasterzellen, nicht zur Fenstergröße. 0 blendet Flammen aus. |
 | Flame Scale | 1 | Größe relativ zum Szenenraster. Die Basis bleibt am Boden. Bereich 0,25–2. |
@@ -160,6 +160,31 @@ Eine Effektfamilie für fesselnde, umschlingende oder behindernde Flächen. Nach
 | Opacity | 0,9 | alle | Deckkraft. |
 
 Technik: Web ist ein Fragment-Shader auf einem Mesh über der Region. Ranken, Seile, Ketten und Schlangen sind Dreiecksstreifen, deren Form sich bewegt: alle Stränge einer Region liegen in einem Mesh plus einer versetzten dunklen Kopie als Schatten; Litzen, Kettenglieder, Schuppen, Rinde und Dornen zeichnet ein eigener Shader. Es entstehen keine Lichtquellen. Die Seil- und Kettensimulation läuft auf jedem Client lokal, daher sind die Bewegungen nicht bildgenau gleich; Lage und Form kommen aus dem Seed und sind überall gleich. Die Schlange hängt nur an der Zeit und springt nach einem Neuaufbau nicht.
+
+### Regen / Niederschlag (Rain / Precipitation)
+
+Fallender Niederschlag über der Region. Nach **Effect Type: Rain / Precipitation** wählt **Style** einen der fünf Stile; Dichte, Tempo und Wind gelten für alle.
+
+| Stil | Darstellung |
+| --- | --- |
+| Drizzle / Tröpfeln | Feine, langsame Tropfen, geringe Dichte. |
+| Rain / Regen | Normale Schrägstriche mit leichtem Bodenspritzer. |
+| Downpour / Bindfäden | Dichter, langer, schneller Starkregen. |
+| Hail / Hagel | Größere undurchsichtige Körner mit kurzen Aufprallblitzen. |
+| Snow / Schnee | Weiche Flocken, langsam, stärkerer Drift und Wind. |
+
+| Feld | Standard | Bedeutung |
+| --- | --- | --- |
+| Style | Rain | Einer der fünf Stile oben. |
+| Density | 70 | Wie viele Tropfen, Körner oder Flocken fallen. 0 lässt den Himmel leer. |
+| Fall Speed | 55 | Falltempo. Die Stil-Voreinstellung bleibt spürbar (Schnee bleibt langsamer als Hagel). |
+| Wind Angle | 12 | Schräge des Falls. 0 senkrecht, negativ nach links, positiv nach rechts (−90° bis 90°). |
+| Wind Strength | 35 | Wie stark der Windwinkel seitlich zieht. 0 hält den Fall fast senkrecht. |
+| Custom Color | aus | Aus: Stilfarbe. An: Farbe darunter. |
+| Color | #a8c4d8 | Nur mit Custom Color. |
+| Opacity | 0,9 | Deckkraft. |
+
+Technik: Ein Fragment-Shader auf einem Mesh über der Region mit drei Tiefenschichten, Hash-Partikeln und der Regions-Tiefenkarte am Rand. Es entstehen keine Lichtquellen und keine Sounds.
 
 ### Shader-Stile
 
