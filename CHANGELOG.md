@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.882] - 2026-11-30
+
+### Fixed
+
+- **DF Particle Effects 1.1.14:** Create Region Behavior dropdown shows **Destroyed Faith: Particle Effects** again instead of the raw type id `particleEffects` (typeLabels stay as i18n keys, same pattern as Apply Specials).
+
 ## [0.9.881] - 2026-11-30
 
 ### Added

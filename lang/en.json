@@ -746,7 +746,10 @@
     },
     "RegionBehavior": {
       "particleEffects": "Destroyed Faith: Particle Effects",
-      "applySpecial": "Destroyed Faith: Apply Specials"
+      "applySpecial": "Destroyed Faith: Apply Specials",
+      "df-particle-effects": {
+        "particleEffects": "Destroyed Faith: Particle Effects"
+      }
     }
   },
   "DF_PARTICLE_EFFECTS": {

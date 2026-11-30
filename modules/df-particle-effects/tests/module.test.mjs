@@ -145,7 +145,21 @@ test("both languages show the behavior as Destroyed Faith: Particle Effects", ()
       document.TYPES.RegionBehavior["df-particle-effects"].particleEffects,
       "Destroyed Faith: Particle Effects",
     );
+    assert.equal(document.TYPES.RegionBehavior.particleEffects, "Destroyed Faith: Particle Effects");
   }
+});
+
+test("typeLabels stay as i18n keys so Foundry can localize the create dialog", async () => {
+  globalThis.foundry = { data: { regionBehaviors: { RegionBehaviorType: class {} }, fields: {} } };
+  globalThis.CONFIG = { RegionBehavior: { dataModels: {}, typeIcons: {}, typeLabels: {}, typeHints: {} } };
+  const { registerBehaviorType, applyBehaviorLabels } = await import("../scripts/region-behavior.mjs");
+  const { behaviorTypeId, typeLabelKey } = await import("../scripts/constants.mjs");
+  assert.equal(registerBehaviorType(), true);
+  assert.equal(CONFIG.RegionBehavior.typeLabels[behaviorTypeId()], typeLabelKey());
+  applyBehaviorLabels();
+  assert.equal(CONFIG.RegionBehavior.typeLabels[behaviorTypeId()], typeLabelKey());
+  delete globalThis.CONFIG;
+  delete globalThis.foundry;
 });
 
 test("sprite manifest files exist and match the declared pixel sizes", () => {

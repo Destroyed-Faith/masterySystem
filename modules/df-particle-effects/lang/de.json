@@ -3,7 +3,8 @@
     "RegionBehavior": {
       "df-particle-effects": {
         "particleEffects": "Destroyed Faith: Particle Effects"
-      }
+      },
+      "particleEffects": "Destroyed Faith: Particle Effects"
     }
   },
   "DF_PARTICLE_EFFECTS": {
