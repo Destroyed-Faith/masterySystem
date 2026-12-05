@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.883] - 2026-12-05
+
+### Fixed
+
+- **Profession Check:** updating the chat card (Participate, approve, roll) keeps it at the bottom of the log for the GM and the players, and each viewer sees only their own controls.
+
+### Changed
+
+- The Rolls overview and the published chat card say **Profession Check** instead of Skill Roll or Skill Check.
+
 ## [0.9.882] - 2026-11-30
 
 ### Fixed

@@ -46,7 +46,7 @@
       <div class="emr-field">
         <label class="emr-label">Type</label>
         <select name="emr-roll-kind" class="emr-select">
-          <option value="skill" {{#if (eq rollKind "skill")}}selected{{/if}}>Skill Roll</option>
+          <option value="skill" {{#if (eq rollKind "skill")}}selected{{/if}}>Profession Check</option>
           <option value="attribute" {{#if (eq rollKind "attribute")}}selected{{/if}}>Attribute Roll</option>
           <option value="fear" {{#if (eq rollKind "fear")}}selected{{/if}}>Fear Check</option>
         </select>
@@ -239,7 +239,7 @@
 
   <footer class="emr-config-footer">
     <button type="button" class="emr-btn emr-btn-primary" data-action="emr-start">
-      <i class="fas fa-dice-d20"></i> {{#if (eq rollKind "skill")}}Publish Skill Check{{else}}Start Rolls{{/if}}
+      <i class="fas fa-dice-d20"></i> {{#if (eq rollKind "skill")}}Publish Profession Check{{else}}Start Rolls{{/if}}
     </button>
   </footer>
 </div>

@@ -78,7 +78,7 @@ export function defaultRollTitleForKind(kind) {
         return 'Fear Check';
     if (kind === 'attribute')
         return 'Attribute Roll';
-    return 'Skill Roll';
+    return 'Profession Check';
 }
 export function rollLabelForConfig(roll) {
     switch (roll.kind) {

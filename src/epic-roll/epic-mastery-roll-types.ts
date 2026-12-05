@@ -197,7 +197,7 @@ export function skipParticipantInSession(
 export function defaultRollTitleForKind(kind: EpicRollKind): string {
   if (kind === 'fear') return 'Fear Check';
   if (kind === 'attribute') return 'Attribute Roll';
-  return 'Skill Roll';
+  return 'Profession Check';
 }
 
 export function rollLabelForConfig(roll: EpicRollConfig): string {

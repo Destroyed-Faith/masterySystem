@@ -19,6 +19,7 @@ import {
   type SkillCheckSkillRef,
 } from '../rules/index.js';
 import { executeSkillCheck } from '../sheets/skill-check-execute.js';
+import { placeChatMessageAtNewestEnd } from './show-message-last.js';
 import { canonicalChatControls, syncChatRollChrome } from '../ui/quick-d8-bar.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
 import {
@@ -164,8 +165,8 @@ export async function createSkillCheckRequest(input: {
     schema: SKILL_CHECK_REQUEST_SCHEMA,
     requestId,
     lifecycle: 'open',
-    title: (input.title || '').trim() || 'Skill Check',
-    taskDescription: input.taskDescription.trim() || 'Skill Check',
+    title: (input.title || '').trim() || 'Profession Check',
+    taskDescription: input.taskDescription.trim() || 'Profession Check',
     note: (input.note || '').trim(),
     mode,
     baseTn: Math.max(0, Math.floor(Number(input.baseTn) || 0)),
@@ -179,7 +180,7 @@ export async function createSkillCheckRequest(input: {
   const content = renderRequestCardHtml(payload);
   const msg = await ChatMessage.create({
     user: (globalThis as any).game?.user?.id,
-    speaker: ChatMessage.getSpeaker({ alias: 'Skill Check' }),
+    speaker: ChatMessage.getSpeaker({ alias: 'Profession Check' }),
     content,
     flags: {
       [FLAG_SCOPE]: {
@@ -453,9 +454,13 @@ async function persistPayload(messageId: string, payload: SkillCheckRequestPaylo
     return;
   }
   const content = renderRequestCardHtml(payload);
+  // Foundry reinserts an updated message at the oldest end of the log; a fresh
+  // timestamp makes the card the newest message so every client keeps it in view.
+  const timestamp = Date.now();
   try {
     await msg.update({
       content,
+      timestamp,
       [`flags.${FLAG_SCOPE}.skillCheckRequest`]: payload,
     });
   } catch (err) {
@@ -464,12 +469,29 @@ async function persistPayload(messageId: string, payload: SkillCheckRequestPaylo
     try {
       await msg.update({
         content,
+        timestamp,
         flags: { [FLAG_SCOPE]: { skillCheckRequest: payload } },
       });
     } catch (err2) {
       console.error('[mastery-system] skill-check persist fallback failed', err2);
-      (globalThis as any).ui?.notifications?.error?.('Failed to update Skill Check card.');
+      (globalThis as any).ui?.notifications?.error?.('Failed to update Profession Check card.');
     }
+  }
+  placeChatMessageAtNewestEnd(messageId);
+}
+
+/** Stored card HTML is rendered from the GM's view; rebuild it for the viewing user. */
+function renderCardForViewer(message: any, html: unknown): void {
+  const payload = readSkillCheckRequest(message);
+  if (!payload) return;
+  const node =
+    html instanceof HTMLElement ? html : ((html as any)?.[0] as HTMLElement | undefined);
+  const card = node?.querySelector?.('.ms-skill-check-request');
+  if (!card) return;
+  try {
+    card.outerHTML = renderRequestCardHtml(payload);
+  } catch (err) {
+    console.warn('[mastery-system] skill-check viewer render failed', err);
   }
 }
 
@@ -550,11 +572,11 @@ async function applyPlayerActionAsGm(data: any): Promise<void> {
   const msg = findMessageByIdOrRequestId(messageId, requestId);
   const payload = msg ? readSkillCheckRequest(msg) : null;
   if (!payload || !msg) {
-    emitAckToUser(requesterUserId, { ok: false, error: 'Skill Check request not found.' });
+    emitAckToUser(requesterUserId, { ok: false, error: 'Profession Check request not found.' });
     return;
   }
   if (payload.lifecycle === 'completed' || payload.lifecycle === 'cancelled') {
-    emitAckToUser(requesterUserId, { ok: false, error: 'This Skill Check is closed.' });
+    emitAckToUser(requesterUserId, { ok: false, error: 'This Profession Check is closed.' });
     return;
   }
 
@@ -1077,7 +1099,7 @@ export async function openSkillCheckForRequest(
       };
       new DialogCls(
         {
-          title: 'Roll Skill Check',
+          title: 'Roll Profession Check',
           content: `<form class="mastery-dialog-form ms-scr-propose-form">
             <p class="md-sublabel">${escapeHtml(payload.taskDescription)}</p>
             <p><strong>${escapeHtml(actor.name)}</strong> · ${escapeHtml(preview.skillLabel)} ${preview.rank}
@@ -1421,7 +1443,7 @@ async function handleChatAction(btn: HTMLElement, messageEl: HTMLElement): Promi
   const msg = findMessageForRequest(requestId, messageId);
   const payload = msg ? readSkillCheckRequest(msg) : null;
   if (!payload || !msg) {
-    (globalThis as any).ui?.notifications?.warn?.('Skill Check request not found.');
+    (globalThis as any).ui?.notifications?.warn?.('Profession Check request not found.');
     return;
   }
   const mid = String(msg.id);
@@ -1684,6 +1706,8 @@ export function registerSkillCheckRequestHandlers(): void {
   document.addEventListener('click', onChatClick);
   document.addEventListener('change', onChatChange);
 
+  Hooks.on('renderChatMessageHTML', renderCardForViewer);
+
   Hooks.on('renderChatInput', (_app: unknown, elements: Record<string, HTMLElement>) => {
     injectSkillCheckButton(
       canonicalChatControls() ?? elements?.['#chat-controls'] ?? elements?.['chat-controls'],
@@ -1720,7 +1744,7 @@ export function registerSkillCheckRequestHandlers(): void {
             const kind = String(data.action || '');
             const msg =
               kind === 'rolled'
-                ? 'Roll recorded on the Skill Check card.'
+                ? 'Roll recorded on the Profession Check card.'
                 : kind === 'decline'
                   ? 'Marked as not participating.'
                   : 'Proposal received — awaiting GM approval.';

@@ -386,7 +386,7 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
         return;
       }
       const result = await startSkillWorkflowFromRolls({
-        title: this.sceneTitle.trim() || 'Skill Check',
+        title: this.sceneTitle.trim() || 'Profession Check',
         taskDescription: task,
         note: this.flavor.trim(),
         showTn: this.showTn,
@@ -396,10 +396,10 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
         comparative: this.comparative,
       });
       if (!result.ok) {
-        ui.notifications?.warn(result.error || 'Failed to publish Skill Check.');
+        ui.notifications?.warn(result.error || 'Failed to publish Profession Check.');
         return;
       }
-      ui.notifications?.info('Skill Check published to chat.');
+      ui.notifications?.info('Profession Check published to chat.');
       this.close();
       return;
     }
