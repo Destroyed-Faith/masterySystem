@@ -622,7 +622,9 @@ async function sendPlayerAction(data: Record<string, unknown>): Promise<void> {
     requesterUserId: String(g.game?.user?.id || ''),
     ...data,
   };
-  const gm = g.game?.users?.activeGM;
+  const users: any[] = Array.from(g.game?.users ?? []);
+  const gm =
+    g.game?.users?.activeGM ?? users.find((u: any) => u?.isGM && u?.active) ?? null;
   scrDebug('player: sending action', {
     action: data.action,
     actorId: data.actorId,
@@ -630,10 +632,15 @@ async function sendPlayerAction(data: Record<string, unknown>): Promise<void> {
     activeGm: gm?.name ?? null,
     activeGmId: gm?.id ?? null,
     hasQuery: typeof gm?.query === 'function',
+    connectedUsers: users
+      .filter((u: any) => u?.active)
+      .map((u: any) => `${u.name}${u.isGM ? ' (GM)' : ''}`),
   });
   if (!gm) {
     scrDebug('player: no active GM connected');
-    g.ui?.notifications?.warn?.('No GM connected — the Profession Check card cannot be updated.');
+    g.ui?.notifications?.warn?.(
+      'No GM is logged in — only a connected GM can add you to the Profession Check card.',
+    );
     return;
   }
   if (typeof gm.query === 'function') {

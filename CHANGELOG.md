@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.885] - 2026-12-05
+
+### Added
+
+- **Character print:** blank fillable sheet (white) from the sheet menu; five Health Bars (Incapacitated is a status, not a bar); battle page lists Dive for Cover as the only Basic Reaction; Premium Stone Powers print T4; equipment page shows the load zone and Movement penalty; languages and Schticks print.
+
+### Changed
+
+- **Disadvantages (PH v0.9.9.6):** Addiction control checks use TN 8 ordinary / TN 16 acute; Berserker's Curse and Primal Rage trigger from the second Scarred Health Bar (Resolve k1 TN 6; Berserk +1d8 damage per MR).
+- **Profession Check:** a player action also finds a logged-in GM when Foundry reports no active GM, and the debug trace lists connected users.
+
 ## [0.9.884] - 2026-12-05
 
 ### Fixed
