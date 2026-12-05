@@ -261,7 +261,7 @@ describe('Rolling gates and results', () => {
     expect(file).toMatch(/ms-scr-close/);
     expect(file).toMatch(/Close Check/);
     expect(file).not.toMatch(/Publish results/);
-    expect(file).toMatch(/skillCheckRequestAck/);
+    expect(file).toMatch(/professionCheckResponses/);
     expect(file).toMatch(/executeApprovedSkillRoll/);
     expect(file).toMatch(/listActorSpecializationOptions/);
   });

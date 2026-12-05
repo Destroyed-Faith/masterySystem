@@ -43,6 +43,28 @@ export interface SkillCheckParticipant {
     rollTotal?: number;
     success?: boolean;
     comparativeOutcome?: 'wins' | 'loses' | 'tie-defender';
+    /** `at` of the last player response folded into this entry; older responses are ignored. */
+    responseAt?: number;
+}
+/**
+ * A player's answer to a Profession Check, stored on their own actor
+ * (`flags.mastery-system.professionCheckResponses[requestId]`). Players cannot
+ * update the GM's chat message; every client merges these into the card view and
+ * the GM client folds them into the card when it is connected.
+ */
+export interface ProfessionCheckResponse {
+    requestId: string;
+    messageId: string;
+    action: 'propose' | 'decline' | 'rolled';
+    skill?: SkillCheckSkillRef;
+    attributeKey?: string;
+    patch?: {
+        paidRaises?: number;
+        finalTn?: number;
+        rollTotal?: number;
+        success?: boolean;
+    };
+    at: number;
 }
 export interface SkillCheckRequestPayload {
     schema: typeof SKILL_CHECK_REQUEST_SCHEMA;
@@ -97,6 +119,19 @@ export declare function approvedAssignment(payload: SkillCheckRequestPayload, ac
     taskDescription: string;
     mode: SkillCheckRequestMode;
 } | null;
+/** Response the card has not folded in yet. */
+export declare function isResponsePending(payload: SkillCheckRequestPayload, actorId: string, response: ProfessionCheckResponse | null | undefined): boolean;
+/** Apply one player response with the same rules the GM uses. Returns null when it does not apply. */
+export declare function applyResponse(payload: SkillCheckRequestPayload, actorId: string, response: ProfessionCheckResponse): SkillCheckRequestPayload | null;
+/**
+ * Card with every pending player response folded in (the GM's stored payload
+ * plus answers players wrote to their own actors). Each consumed response marks
+ * its entry with `responseAt`, so persisting the result never re-applies it.
+ */
+export declare function mergePendingResponses(payload: SkillCheckRequestPayload, responses: Array<{
+    actorId: string;
+    response: ProfessionCheckResponse | null | undefined;
+}>): SkillCheckRequestPayload;
 /** True when every active (non-declined) participant has finished or none remain. */
 export declare function readyToFinalize(payload: SkillCheckRequestPayload): boolean;
 export declare function listJoinableActorIds(payload: SkillCheckRequestPayload, allPcIds: string[]): string[];

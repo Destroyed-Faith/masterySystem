@@ -1,103 +1,163 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
-import { SKILL_CHECK_REQUEST_SCHEMA } from '../src/chat/skill-check-request-state.js';
+import {
+  SKILL_CHECK_REQUEST_SCHEMA,
+  applyApprove,
+  applyReject,
+  isResponsePending,
+  mergePendingResponses,
+  type ProfessionCheckResponse,
+  type SkillCheckRequestPayload,
+} from '../src/chat/skill-check-request-state.js';
 
 const FLAG = 'mastery-system';
-const QUERY = 'mastery-system.skillCheckAction';
 
-function makeMessage(payload: any) {
-  const msg: any = {
-    id: 'msg1',
-    content: '',
-    timestamp: 1,
-    flags: { [FLAG]: { skillCheckRequest: payload } },
-    update: vi.fn(async (data: any) => {
-      if (data.content !== undefined) msg.content = data.content;
-      if (data.timestamp !== undefined) msg.timestamp = data.timestamp;
-      const next = data[`flags.${FLAG}.skillCheckRequest`] ?? data.flags?.[FLAG]?.skillCheckRequest;
-      if (next) msg.flags[FLAG].skillCheckRequest = next;
-      return msg;
-    }),
+function basePayload(): SkillCheckRequestPayload {
+  return {
+    schema: SKILL_CHECK_REQUEST_SCHEMA,
+    requestId: 'req1',
+    lifecycle: 'open',
+    title: 'Profession Check',
+    taskDescription: 'Follow the tracks',
+    note: '',
+    mode: 'standard',
+    baseTn: 12,
+    showTn: true,
+    invitedActorIds: ['a1'],
+    participants: {},
+    createdBy: 'gm',
   };
-  return msg;
 }
 
-describe('Profession Check player relay (GM side)', () => {
+const propose = (at: number): ProfessionCheckResponse => ({
+  requestId: 'req1',
+  messageId: 'msg1',
+  action: 'propose',
+  skill: { kind: 'specialization', id: 'spec-tracking' },
+  attributeKey: 'wits',
+  at,
+});
+
+describe('Profession Check player responses (merge rules)', () => {
+  it('shows a pending proposal without any card write', () => {
+    const merged = mergePendingResponses(basePayload(), [{ actorId: 'a1', response: propose(100) }]);
+    expect(merged.participants.a1.status).toBe('proposed');
+    expect(merged.participants.a1.responseAt).toBe(100);
+  });
+
+  it('a GM decision on a folded response is not undone by the same response', () => {
+    const folded = mergePendingResponses(basePayload(), [{ actorId: 'a1', response: propose(100) }]);
+    const rejected = applyReject(folded, 'a1');
+    expect(isResponsePending(rejected, 'a1', propose(100))).toBe(false);
+    const view = mergePendingResponses(rejected, [{ actorId: 'a1', response: propose(100) }]);
+    expect(view.participants.a1.status).toBe('rejected');
+  });
+
+  it('a revised proposal after a rejection shows again', () => {
+    const folded = mergePendingResponses(basePayload(), [{ actorId: 'a1', response: propose(100) }]);
+    const rejected = applyReject(folded, 'a1');
+    const view = mergePendingResponses(rejected, [{ actorId: 'a1', response: propose(200) }]);
+    expect(view.participants.a1.status).toBe('proposed');
+  });
+
+  it('a roll response applies only after approval', () => {
+    const roll: ProfessionCheckResponse = {
+      requestId: 'req1',
+      messageId: 'msg1',
+      action: 'rolled',
+      patch: { rollTotal: 17, finalTn: 12, success: true },
+      at: 300,
+    };
+    const proposed = mergePendingResponses(basePayload(), [{ actorId: 'a1', response: propose(100) }]);
+    expect(mergePendingResponses(proposed, [{ actorId: 'a1', response: roll }]).participants.a1.status).toBe(
+      'proposed',
+    );
+    const approved = applyApprove(proposed, 'a1');
+    const rolled = mergePendingResponses(approved, [{ actorId: 'a1', response: roll }]);
+    expect(rolled.participants.a1).toMatchObject({ status: 'rolled', rollTotal: 17, success: true });
+  });
+
+  it('ignores responses for other requests and uninvited actors', () => {
+    const other = { ...propose(100), requestId: 'other' };
+    expect(mergePendingResponses(basePayload(), [{ actorId: 'a1', response: other }]).participants).toEqual({});
+    expect(mergePendingResponses(basePayload(), [{ actorId: 'a2', response: propose(100) }]).participants).toEqual({});
+  });
+});
+
+describe('Profession Check player responses (Foundry wiring)', () => {
   let message: any;
-  const gmUser = { id: 'gm', name: 'GM', isGM: true };
-  const player = { id: 'p1', name: 'Player', isGM: false };
-  const actor = {
-    id: 'a1',
-    name: 'Hero',
-    type: 'character',
-    system: { specializations: [{ id: 'spec-tracking', name: 'Tracking', rank: 2 }] },
-    testUserPermission: (u: any) => u.id === 'p1' || u.isGM,
-  };
+  let actor: any;
+  let hooks: Record<string, Function[]>;
 
   beforeAll(async () => {
-    message = makeMessage({
-      schema: SKILL_CHECK_REQUEST_SCHEMA,
-      requestId: 'req1',
-      lifecycle: 'open',
-      title: 'Profession Check',
-      taskDescription: 'Follow the tracks',
-      note: '',
-      mode: 'standard',
-      baseTn: 12,
-      showTn: true,
-      invitedActorIds: ['a1'],
-      participants: {},
-      createdBy: 'gm',
-    });
+    message = {
+      id: 'msg1',
+      content: '',
+      timestamp: 1,
+      flags: { [FLAG]: { skillCheckRequest: basePayload() } },
+      update: vi.fn(async (data: any) => {
+        if (data.content !== undefined) message.content = data.content;
+        const next = data[`flags.${FLAG}.skillCheckRequest`];
+        if (next) message.flags[FLAG].skillCheckRequest = next;
+        return message;
+      }),
+    };
+    actor = {
+      id: 'a1',
+      name: 'Hero',
+      type: 'character',
+      flags: {},
+      system: { specializations: [{ id: 'spec-tracking', name: 'Tracking', rank: 2 }] },
+      testUserPermission: (u: any) => u.id === 'p1' || u.isGM,
+      update: vi.fn(async (data: any) => {
+        const changed: any = {};
+        for (const [path, value] of Object.entries(data)) {
+          const parts = path.split('.');
+          let target = actor as any;
+          let diff = changed;
+          parts.forEach((k, i) => {
+            if (i === parts.length - 1) {
+              target[k] = value;
+              diff[k] = value;
+            } else {
+              target = target[k] ??= {};
+              diff = diff[k] ??= {};
+            }
+          });
+        }
+        for (const fn of hooks.updateActor ?? []) fn(actor, changed, {}, 'p1');
+        return actor;
+      }),
+    };
+    hooks = {};
+    const gmUser = { id: 'gm', name: 'GM', isGM: true, active: true };
     const g: any = globalThis as any;
-    g.CONFIG = {};
-    g.Hooks = { on: vi.fn(), once: vi.fn() };
-    g.document = g.document ?? { addEventListener: vi.fn(), querySelectorAll: () => [] };
+    g.Hooks = {
+      on: (name: string, fn: Function) => (hooks[name] ??= []).push(fn),
+      once: vi.fn(),
+    };
+    g.document = { addEventListener: vi.fn(), querySelectorAll: () => [] };
     g.ui = { notifications: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } };
     g.game = {
       ready: true,
       user: gmUser,
-      users: { get: (id: string) => (id === 'p1' ? player : gmUser), activeGM: gmUser },
+      users: { get: () => gmUser, activeGM: gmUser, [Symbol.iterator]: function* () { yield gmUser; } },
       actors: { get: (id: string) => (id === 'a1' ? actor : undefined), [Symbol.iterator]: function* () { yield actor; } },
       messages: { get: (id: string) => (id === 'msg1' ? message : undefined), [Symbol.iterator]: function* () { yield message; } },
-      socket: { on: vi.fn(), emit: vi.fn() },
     };
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const mod = await import('../src/chat/skill-check-request.js');
     mod.registerSkillCheckRequestHandlers();
   });
 
-  it('registers the GM query handler', () => {
-    expect(typeof (globalThis as any).CONFIG.queries[QUERY]).toBe('function');
-  });
-
-  it('a player proposal writes the participant into the same card', async () => {
-    const result = await (globalThis as any).CONFIG.queries[QUERY]({
-      type: 'skillCheckRequestAction',
-      requesterUserId: 'p1',
-      messageId: 'msg1',
-      requestId: 'req1',
-      actorId: 'a1',
-      action: 'propose',
-      skill: { kind: 'specialization', id: 'spec-tracking' },
-      attributeKey: 'wits',
+  it('a response on the player actor shows on the card and the GM folds it in', async () => {
+    await actor.update({
+      [`flags.${FLAG}.professionCheckResponses.req1`]: propose(Date.now()),
     });
-    expect(result).toMatchObject({ ok: true, action: 'propose' });
-    expect(message.update).toHaveBeenCalledTimes(1);
-    expect(message.flags[FLAG].skillCheckRequest.participants.a1.status).toBe('proposed');
-    expect(message.content).toContain('Hero');
+    const mod = await import('../src/chat/skill-check-request.js');
+    expect(mod.effectiveSkillCheckRequest(message)?.participants.a1?.status).toBe('proposed');
+    await vi.waitFor(() => expect(message.update).toHaveBeenCalled());
+    const stored = message.flags[FLAG].skillCheckRequest;
+    expect(stored.participants.a1.status).toBe('proposed');
     expect(message.content).toContain('Pending approval');
-  });
-
-  it('rejects a proposal for a character the requester does not own', async () => {
-    const result = await (globalThis as any).CONFIG.queries[QUERY]({
-      requesterUserId: 'p2',
-      messageId: 'msg1',
-      requestId: 'req1',
-      actorId: 'missing',
-      action: 'propose',
-      skill: { kind: 'specialization', id: 'spec-tracking' },
-      attributeKey: 'wits',
-    });
-    expect(result.ok).toBe(false);
   });
 });

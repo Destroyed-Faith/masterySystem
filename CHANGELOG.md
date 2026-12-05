@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.886] - 2026-12-05
+
+### Fixed
+
+- **Profession Check:** players can propose an approach, decline and roll without a GM online. The answer is stored on the player's own character, and every client shows it on the existing card at once. The GM client writes the answers into the card when the GM is connected. Approving or rejecting still needs the GM.
+
 ## [0.9.885] - 2026-12-05
 
 ### Added

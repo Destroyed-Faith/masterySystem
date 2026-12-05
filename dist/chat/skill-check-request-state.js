@@ -125,6 +125,59 @@ export function approvedAssignment(payload, actorId) {
         mode: payload.mode,
     };
 }
+/** Response the card has not folded in yet. */
+export function isResponsePending(payload, actorId, response) {
+    if (!response || response.requestId !== payload.requestId)
+        return false;
+    return (Number(response.at) || 0) > (Number(payload.participants[actorId]?.responseAt) || 0);
+}
+/** Apply one player response with the same rules the GM uses. Returns null when it does not apply. */
+export function applyResponse(payload, actorId, response) {
+    if (payload.lifecycle === 'completed' || payload.lifecycle === 'cancelled')
+        return null;
+    const current = payload.participants[actorId];
+    if (response.action === 'decline')
+        return applyDecline(payload, actorId);
+    if (response.action === 'propose') {
+        if (!response.skill || !response.attributeKey)
+            return null;
+        if (!canActorJoinRequest(payload, actorId) && current?.status !== 'rejected')
+            return null;
+        return applyProposal(payload, actorId, {
+            skill: response.skill,
+            attributeKey: response.attributeKey,
+        });
+    }
+    if (response.action === 'rolled') {
+        if (current?.status !== 'approved')
+            return null;
+        return applyRollResult(payload, actorId, response.patch || {});
+    }
+    return null;
+}
+/**
+ * Card with every pending player response folded in (the GM's stored payload
+ * plus answers players wrote to their own actors). Each consumed response marks
+ * its entry with `responseAt`, so persisting the result never re-applies it.
+ */
+export function mergePendingResponses(payload, responses) {
+    let out = payload;
+    for (const { actorId, response } of responses) {
+        if (!response || !isResponsePending(out, actorId, response))
+            continue;
+        const applied = applyResponse(out, actorId, response);
+        if (!applied?.participants[actorId])
+            continue;
+        out = {
+            ...applied,
+            participants: {
+                ...applied.participants,
+                [actorId]: { ...applied.participants[actorId], responseAt: Number(response.at) || 0 },
+            },
+        };
+    }
+    return out;
+}
 /** True when every active (non-declined) participant has finished or none remain. */
 export function readyToFinalize(payload) {
     const entries = Object.values(payload.participants);

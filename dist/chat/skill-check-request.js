@@ -2,7 +2,9 @@
  * Chat-driven Skill Check requests (Destroyed Faith).
  *
  * GM publishes one interactive ChatMessage from Rolls.
- * Players join / propose via socket → GM applies ChatMessage updates.
+ * Players store join / propose / roll answers on their own actor (they cannot
+ * update the GM's message); every client shows the merged card and the GM client
+ * folds the answers into the ChatMessage when connected.
  * Approved players roll with compact controls (no second full Skill dialog).
  * Results update the same card automatically; GM may Close Check.
  */
@@ -12,10 +14,9 @@ import { placeChatMessageAtNewestEnd } from './show-message-last.js';
 import { canonicalChatControls, syncChatRollChrome } from '../ui/quick-d8-bar.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
 import { listActorSpecializationOptions, listActorSkillOptions, participantSkillPreview, skillKeyFromRef, skillRefFromKey, } from '../epic-roll/rolls-skill-panel.js';
-import { SKILL_CHECK_REQUEST_SCHEMA, applyApprove, applyDecline, applyProposal, applyReject, applyRollResult, approvedAssignment, canActorJoinRequest, } from './skill-check-request-state.js';
+import { SKILL_CHECK_REQUEST_SCHEMA, applyApprove, applyDecline, applyProposal, applyReject, applyRollResult, approvedAssignment, canActorJoinRequest, isResponsePending, mergePendingResponses, } from './skill-check-request-state.js';
 export { SKILL_CHECK_REQUEST_SCHEMA, approvedAssignment, canActorJoinRequest, readyToFinalize, } from './skill-check-request-state.js';
 const FLAG_SCOPE = 'mastery-system';
-const SOCKET_NAME = 'system.mastery-system';
 /** Dedupe rapid double-clicks (propose / roll). */
 const recentActionKeys = new Map();
 function escapeHtml(value) {
@@ -408,9 +409,12 @@ async function persistPayload(messageId, payload) {
     placeChatMessageAtNewestEnd(messageId);
     return written;
 }
-/** Stored card HTML is rendered from the GM's view; rebuild it for the viewing user. */
+/**
+ * Stored card HTML is rendered from the GM's view without pending player
+ * responses; rebuild it for the viewing user from the merged payload.
+ */
 function renderCardForViewer(message, html) {
-    const payload = readSkillCheckRequest(message);
+    const payload = effectiveSkillCheckRequest(message);
     if (!payload)
         return;
     const node = html instanceof HTMLElement ? html : html?.[0];
@@ -440,7 +444,8 @@ async function updatePayloadOnGm(messageId, mutator) {
         scrDebug('gm update: no permission to update card', { messageId });
         return null;
     }
-    const payload = readSkillCheckRequest(msg);
+    // Merged view, so GM actions also fold in player responses not yet stored on the card.
+    const payload = effectiveSkillCheckRequest(msg);
     if (!payload)
         return null;
     const next = mutator(payload);
@@ -464,99 +469,14 @@ function findMessageByIdOrRequestId(messageId, requestId) {
         return r?.requestId === requestId;
     });
 }
-const PLAYER_ACTION_QUERY = 'mastery-system.skillCheckAction';
-const PLAYER_ACTION_TIMEOUT_MS = 10_000;
-const pendingAcks = new Map();
-/** With several GMs connected only Foundry's active GM applies a player action. */
+const RESPONSES_FLAG = 'professionCheckResponses';
+/** With several GMs connected only Foundry's active GM folds player responses into the card. */
 function isResponsibleGm() {
     const g = globalThis;
     if (!g.game?.user?.isGM)
         return false;
     const active = g.game?.users?.activeGM;
     return active?.id ? String(active.id) === String(g.game.user.id) : true;
-}
-function showPlayerActionResult(result) {
-    const notify = globalThis.ui?.notifications;
-    if (!result) {
-        notify?.warn?.('The GM did not answer — the Profession Check card was not updated.');
-        return;
-    }
-    if (!result.ok) {
-        notify?.warn?.(String(result.error || 'The GM rejected the update.'));
-        return;
-    }
-    const kind = String(result.action || '');
-    notify?.info?.(kind === 'rolled'
-        ? 'Roll recorded on the Profession Check card.'
-        : kind === 'decline'
-            ? 'Marked as not participating.'
-            : 'Proposal received — awaiting GM approval.');
-}
-/** Player → GM: Foundry's GM query first, the system socket as fallback. */
-async function sendPlayerAction(data) {
-    const g = globalThis;
-    const payload = {
-        type: 'skillCheckRequestAction',
-        requesterUserId: String(g.game?.user?.id || ''),
-        ...data,
-    };
-    const users = Array.from(g.game?.users ?? []);
-    const gm = g.game?.users?.activeGM ?? users.find((u) => u?.isGM && u?.active) ?? null;
-    scrDebug('player: sending action', {
-        action: data.action,
-        actorId: data.actorId,
-        messageId: data.messageId,
-        activeGm: gm?.name ?? null,
-        activeGmId: gm?.id ?? null,
-        hasQuery: typeof gm?.query === 'function',
-        connectedUsers: users
-            .filter((u) => u?.active)
-            .map((u) => `${u.name}${u.isGM ? ' (GM)' : ''}`),
-    });
-    if (!gm) {
-        scrDebug('player: no active GM connected');
-        g.ui?.notifications?.warn?.('No GM is logged in — only a connected GM can add you to the Profession Check card.');
-        return;
-    }
-    if (typeof gm.query === 'function') {
-        try {
-            const result = await gm.query(PLAYER_ACTION_QUERY, payload, {
-                timeout: PLAYER_ACTION_TIMEOUT_MS,
-            });
-            scrDebug('player: GM query answered', { result });
-            showPlayerActionResult(result);
-            return;
-        }
-        catch (err) {
-            scrDebug('player: GM query failed, using socket', {
-                error: String(err?.message ?? err),
-            });
-        }
-    }
-    const socket = g.game?.socket;
-    if (!socket) {
-        scrDebug('player: no game socket');
-        g.ui?.notifications?.error?.('No game socket — cannot reach the GM.');
-        return;
-    }
-    const ackId = newRequestId();
-    pendingAcks.set(ackId, setTimeout(() => {
-        pendingAcks.delete(ackId);
-        scrDebug('player: no socket ack from GM', { ackId, timeoutMs: PLAYER_ACTION_TIMEOUT_MS });
-        showPlayerActionResult(null);
-    }, PLAYER_ACTION_TIMEOUT_MS));
-    socket.emit(SOCKET_NAME, { ...payload, ackId });
-    scrDebug('player: socket action emitted', { ackId });
-}
-function emitAckToUser(userId, ackId, ack) {
-    if (!userId)
-        return;
-    globalThis.game?.socket?.emit?.(SOCKET_NAME, {
-        type: 'skillCheckRequestAck',
-        targetUserId: userId,
-        ackId,
-        ...ack,
-    });
 }
 function skillOwnedByActor(actor, skill) {
     if (!skill)
@@ -567,68 +487,128 @@ function skillOwnedByActor(actor, skill) {
     // Player proposals must be real Specs only
     return false;
 }
-async function resolvePlayerActionAsGm(data) {
-    const messageId = String(data?.messageId || '');
-    const requestId = String(data?.requestId || '');
-    const actorId = String(data?.actorId || '');
-    const action = String(data?.action || '');
-    const requesterUserId = String(data?.requesterUserId || '');
-    const reject = (error) => {
-        scrDebug('gm: action rejected', { action, actorId, messageId, error });
-        return { ok: false, error, action };
-    };
-    scrDebug('gm: action received', { action, actorId, messageId, requestId, requesterUserId });
-    const msg = findMessageByIdOrRequestId(messageId, requestId);
-    const payload = msg ? readSkillCheckRequest(msg) : null;
-    if (!payload || !msg)
-        return reject('Profession Check request not found.');
-    if (payload.lifecycle === 'completed' || payload.lifecycle === 'cancelled') {
-        return reject('This Profession Check is closed.');
-    }
-    const actor = globalThis.game?.actors?.get?.(actorId);
-    if (!actor)
-        return reject('Character not found.');
-    const requester = globalThis.game?.users?.get?.(requesterUserId);
-    if (requesterUserId && requester && !userOwnsActor(requester, actor) && !requester.isGM) {
-        return reject('You do not own that character.');
-    }
-    const mid = String(msg.id);
-    let next = null;
-    if (action === 'decline') {
-        next = applyDecline(payload, actorId);
-    }
-    else if (action === 'propose') {
-        if (!canActorJoinRequest(payload, actorId) && payload.participants[actorId]?.status !== 'rejected') {
-            return reject('Cannot propose for this character right now.');
+function readActorResponse(actor, requestId) {
+    const raw = actor?.flags?.[FLAG_SCOPE]?.[RESPONSES_FLAG]?.[requestId];
+    if (!raw || typeof raw !== 'object' || raw.requestId !== requestId)
+        return null;
+    return raw;
+}
+/** Valid responses players stored on their own characters for this request. */
+function collectResponses(payload) {
+    const out = [];
+    for (const actor of globalThis.game?.actors ?? []) {
+        if (actor?.type !== 'character')
+            continue;
+        const response = readActorResponse(actor, payload.requestId);
+        if (!response)
+            continue;
+        if (response.action === 'propose' &&
+            (!response.skill ||
+                !isSpecAttributeKey(String(response.attributeKey || '')) ||
+                !skillOwnedByActor(actor, response.skill))) {
+            continue;
         }
-        const skill = data.skill;
-        const attributeKey = String(data.attributeKey || '');
-        if (!skill || !isSpecAttributeKey(attributeKey))
-            return reject('Invalid Skill or Attribute.');
-        if (!skillOwnedByActor(actor, skill)) {
-            return reject('Skill must be an existing Specialization on this character.');
-        }
-        next = applyProposal(payload, actorId, { skill, attributeKey });
+        out.push({ actorId: String(actor.id), response });
     }
-    else if (action === 'rolled') {
-        if (payload.participants[actorId]?.status === 'rolled') {
-            return { ok: true, requestId: payload.requestId, action: 'rolled' };
-        }
-        if (payload.participants[actorId]?.status !== 'approved') {
-            return reject('Approach is not approved for rolling.');
-        }
-        next = applyRollResult(payload, actorId, data.patch || {});
-        if (next && next.mode === 'comparative' && next.opposition?.rolled) {
-            next = annotateComparativeOutcomes(next);
+    return out.sort((a, b) => a.response.at - b.response.at);
+}
+/** The card as everyone should see it: stored GM payload plus pending player responses. */
+export function effectiveSkillCheckRequest(message) {
+    const payload = readSkillCheckRequest(message);
+    if (!payload)
+        return null;
+    return mergePendingResponses(payload, collectResponses(payload));
+}
+function hasPendingResponses(payload) {
+    return collectResponses(payload).some(({ actorId, response }) => isResponsePending(payload, actorId, response));
+}
+/** Player side: store the answer on the player's own character (players cannot update the GM's card). */
+async function writePlayerResponse(actor, response) {
+    const full = { ...response, at: Date.now() };
+    scrDebug('player: writing response to own actor', {
+        actorId: actor?.id,
+        action: full.action,
+        requestId: full.requestId,
+    });
+    try {
+        await actor.update({ [`flags.${FLAG_SCOPE}.${RESPONSES_FLAG}.${full.requestId}`]: full });
+        scrDebug('player: response saved', { actorId: actor?.id, at: full.at });
+        return true;
+    }
+    catch (err) {
+        scrDebug('player: response write failed', { error: String(err?.stack ?? err) });
+        globalThis.ui?.notifications?.error?.('Could not save your Profession Check answer.');
+        return false;
+    }
+}
+/** GM side: fold pending player responses into the stored card. */
+async function absorbResponsesOnGm(messageId) {
+    if (!isResponsibleGm())
+        return;
+    const msg = globalThis.game?.messages?.get?.(messageId);
+    const stored = readSkillCheckRequest(msg);
+    if (!stored || stored.lifecycle === 'completed' || stored.lifecycle === 'cancelled')
+        return;
+    if (!hasPendingResponses(stored))
+        return;
+    scrDebug('gm: absorbing player responses', { messageId });
+    let next = await updatePayloadOnGm(messageId, (p) => p);
+    if (next?.mode === 'comparative' && !next.comparative?.groupAmbush) {
+        const hasRoll = Object.values(next.participants).some((p) => p.status === 'rolled');
+        if (hasRoll) {
+            next = annotateComparativeOutcomes(await ensureOppositionRolled(next));
+            await persistPayload(messageId, next);
         }
     }
-    if (!next)
-        return reject('Update rejected.');
-    const written = await persistPayload(mid, next);
-    if (!written)
-        return reject('The GM could not update the Profession Check card.');
-    scrDebug('gm: action applied', { action, actorId, messageId: mid });
-    return { ok: true, requestId: payload.requestId, action };
+}
+/** Redraw this client's copy of the card from the merged view. */
+function refreshCardDom(message) {
+    const id = String(message?.id || '');
+    if (!id || typeof document === 'undefined')
+        return;
+    const payload = effectiveSkillCheckRequest(message);
+    if (!payload)
+        return;
+    const selector = `[data-message-id="${id.replace(/"/g, '\\"')}"] .ms-skill-check-request`;
+    const nodes = document.querySelectorAll(selector);
+    scrDebug('render: refresh from player response', {
+        messageId: id,
+        nodes: nodes.length,
+        participants: participantSummary(payload),
+    });
+    nodes.forEach((node) => {
+        try {
+            node.outerHTML = renderRequestCardHtml(payload);
+        }
+        catch (err) {
+            scrDebug('render: refresh threw', { error: String(err?.stack ?? err) });
+        }
+    });
+}
+function onActorResponsesChanged(actor, changed) {
+    const changedResponses = changed?.flags?.[FLAG_SCOPE]?.[RESPONSES_FLAG];
+    if (!changedResponses || typeof changedResponses !== 'object')
+        return;
+    for (const requestId of Object.keys(changedResponses)) {
+        const msg = findMessageByIdOrRequestId('', requestId);
+        scrDebug('actor response changed', {
+            actorId: actor?.id,
+            requestId,
+            foundMessage: !!msg,
+        });
+        if (!msg)
+            continue;
+        refreshCardDom(msg);
+        void absorbResponsesOnGm(String(msg.id));
+    }
+}
+function absorbAllOpenRequestsOnGm() {
+    if (!isResponsibleGm())
+        return;
+    for (const msg of globalThis.game?.messages ?? []) {
+        if (readSkillCheckRequest(msg))
+            void absorbResponsesOnGm(String(msg.id));
+    }
 }
 function eligibleOwnedActors(payload) {
     const user = globalThis.game?.user;
@@ -944,10 +924,9 @@ export async function executeApprovedSkillRoll(opts) {
         }
     }
     else {
-        void sendPlayerAction({
-            messageId: opts.messageId,
+        await writePlayerResponse(actor, {
             requestId: opts.payload.requestId,
-            actorId,
+            messageId: opts.messageId,
             action: 'rolled',
             patch,
         });
@@ -1319,7 +1298,7 @@ async function handleChatAction(btn, messageEl) {
     const requestId = String(requestRoot?.getAttribute('data-request-id') || '');
     const messageId = String(messageEl.dataset?.messageId || messageEl.getAttribute?.('data-message-id') || '');
     const msg = findMessageForRequest(requestId, messageId);
-    const payload = msg ? readSkillCheckRequest(msg) : null;
+    const payload = msg ? effectiveSkillCheckRequest(msg) : null;
     scrDebug('click', {
         button: btn.className,
         messageId,
@@ -1386,14 +1365,22 @@ async function handleChatAction(btn, messageEl) {
             await updatePayloadOnGm(mid, (p) => applyProposal(p, proposal.actorId, proposal));
         }
         else {
-            void sendPlayerAction({
-                messageId: mid,
+            const current = payload.participants[proposal.actorId]?.status;
+            if (!canActorJoinRequest(payload, proposal.actorId) && current !== 'rejected') {
+                scrDebug('join: actor cannot propose now', { actorId: proposal.actorId, current });
+                globalThis.ui?.notifications?.warn?.('This character cannot propose for this Profession Check right now.');
+                return;
+            }
+            const saved = await writePlayerResponse(actor, {
                 requestId: payload.requestId,
-                actorId: proposal.actorId,
+                messageId: mid,
                 action: 'propose',
                 skill: proposal.skill,
                 attributeKey: proposal.attributeKey,
             });
+            if (saved) {
+                globalThis.ui?.notifications?.info?.('Proposal saved — awaiting GM approval.');
+            }
         }
         return;
     }
@@ -1408,12 +1395,13 @@ async function handleChatAction(btn, messageEl) {
             await updatePayloadOnGm(mid, (p) => applyDecline(p, actor.id));
         }
         else {
-            void sendPlayerAction({
-                messageId: mid,
+            const saved = await writePlayerResponse(actor, {
                 requestId: payload.requestId,
-                actorId: actor.id,
+                messageId: mid,
                 action: 'decline',
             });
+            if (saved)
+                globalThis.ui?.notifications?.info?.('Marked as not participating.');
         }
         return;
     }
@@ -1449,7 +1437,7 @@ async function handleChatAction(btn, messageEl) {
             globalThis.ui?.notifications?.warn?.('You cannot roll for this character.');
             return;
         }
-        const fresh = readSkillCheckRequest(msg) || payload;
+        const fresh = effectiveSkillCheckRequest(msg) || payload;
         const paidRaises = readPaidRaisesFromCard(cardRoot, actorId);
         const declareSkillCrit = readCritFromCard(cardRoot, actorId);
         await executeApprovedSkillRoll({
@@ -1497,7 +1485,7 @@ async function handleChatAction(btn, messageEl) {
     if (btn.classList.contains('ms-scr-ambush-roll')) {
         if (!isGm())
             return;
-        const fresh = readSkillCheckRequest(msg) || payload;
+        const fresh = effectiveSkillCheckRequest(msg) || payload;
         await resolveGroupAmbushFromChat(mid, fresh);
         return;
     }
@@ -1554,7 +1542,7 @@ export function findOpenSkillCheckRequestForActor(actorId, preferredSkillId) {
     const messages = Array.from(globalThis.game?.messages ?? []);
     for (let i = messages.length - 1; i >= 0; i--) {
         const m = messages[i];
-        const payload = readSkillCheckRequest(m);
+        const payload = effectiveSkillCheckRequest(m);
         if (!payload)
             continue;
         if (payload.lifecycle === 'completed' || payload.lifecycle === 'cancelled')
@@ -1569,7 +1557,7 @@ export function findOpenSkillCheckRequestForActor(actorId, preferredSkillId) {
     }
     for (let i = messages.length - 1; i >= 0; i--) {
         const m = messages[i];
-        const payload = readSkillCheckRequest(m);
+        const payload = effectiveSkillCheckRequest(m);
         if (!payload)
             continue;
         if (payload.lifecycle === 'completed' || payload.lifecycle === 'cancelled')
@@ -1589,7 +1577,6 @@ function injectSkillCheckButton(controlsEl) {
     parent.querySelectorAll('.ms-skill-check-launch').forEach((el) => el.remove());
     syncChatRollChrome();
 }
-let socketRegistered = false;
 let handlersRegistered = false;
 export function registerSkillCheckRequestHandlers() {
     if (handlersRegistered)
@@ -1610,75 +1597,14 @@ export function registerSkillCheckRequestHandlers() {
     Hooks.once('ready', () => {
         window.setTimeout(() => injectSkillCheckButton(canonicalChatControls()), 300);
     });
-    const CONFIGAny = globalThis.CONFIG;
-    if (CONFIGAny) {
-        CONFIGAny.queries ??= {};
-        CONFIGAny.queries[PLAYER_ACTION_QUERY] = async (data) => {
-            scrDebug('gm: query received', { action: data?.action });
-            if (!isGm())
-                return { ok: false, error: 'Query reached a non-GM client.' };
-            try {
-                return await resolvePlayerActionAsGm(data);
-            }
-            catch (err) {
-                scrDebug('gm: query handler threw', { error: String(err?.stack ?? err) });
-                return { ok: false, error: 'GM failed to apply your action.' };
-            }
-        };
-    }
-    if (!socketRegistered) {
-        socketRegistered = true;
-        const bindSocket = () => {
-            const socket = globalThis.game?.socket;
-            if (!socket) {
-                scrDebug('socket: game.socket missing at bind time');
-                return;
-            }
-            socket.on(SOCKET_NAME, async (data) => {
-                if (!data || typeof data !== 'object')
-                    return;
-                if (data.type === 'skillCheckRequestAck') {
-                    const me = String(globalThis.game?.user?.id || '');
-                    if (data.targetUserId && data.targetUserId !== me)
-                        return;
-                    const ackId = String(data.ackId || '');
-                    const timer = pendingAcks.get(ackId);
-                    scrDebug('player: socket ack received', { ackId, known: !!timer, ok: data.ok, error: data.error });
-                    if (timer) {
-                        clearTimeout(timer);
-                        pendingAcks.delete(ackId);
-                    }
-                    showPlayerActionResult(data);
-                    return;
-                }
-                if (data.type === 'skillCheckRequestAction') {
-                    scrDebug('socket: action seen', {
-                        action: data.action,
-                        responsibleGm: isResponsibleGm(),
-                    });
-                    if (!isResponsibleGm())
-                        return;
-                    const requesterUserId = String(data.requesterUserId || '');
-                    const ackId = String(data.ackId || '');
-                    let result;
-                    try {
-                        result = await resolvePlayerActionAsGm(data);
-                    }
-                    catch (err) {
-                        scrDebug('gm: socket handler threw', { error: String(err?.stack ?? err) });
-                        result = { ok: false, error: 'GM failed to apply your action.' };
-                    }
-                    emitAckToUser(requesterUserId, ackId, result);
-                }
-            });
-            scrDebug('socket: listener registered', {
-                queryRegistered: !!globalThis.CONFIG?.queries?.[PLAYER_ACTION_QUERY],
-            });
-        };
-        if (globalThis.game?.ready)
-            bindSocket();
-        else
-            Hooks.once('ready', bindSocket);
-    }
+    Hooks.on('updateActor', onActorResponsesChanged);
+    const onReady = () => {
+        scrDebug('handlers registered', { responsibleGm: isResponsibleGm() });
+        absorbAllOpenRequestsOnGm();
+    };
+    if (globalThis.game?.ready)
+        onReady();
+    else
+        Hooks.once('ready', onReady);
 }
 //# sourceMappingURL=skill-check-request.js.map

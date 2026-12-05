@@ -55,6 +55,29 @@ export interface SkillCheckParticipant {
   rollTotal?: number;
   success?: boolean;
   comparativeOutcome?: 'wins' | 'loses' | 'tie-defender';
+  /** `at` of the last player response folded into this entry; older responses are ignored. */
+  responseAt?: number;
+}
+
+/**
+ * A player's answer to a Profession Check, stored on their own actor
+ * (`flags.mastery-system.professionCheckResponses[requestId]`). Players cannot
+ * update the GM's chat message; every client merges these into the card view and
+ * the GM client folds them into the card when it is connected.
+ */
+export interface ProfessionCheckResponse {
+  requestId: string;
+  messageId: string;
+  action: 'propose' | 'decline' | 'rolled';
+  skill?: SkillCheckSkillRef;
+  attributeKey?: string;
+  patch?: {
+    paidRaises?: number;
+    finalTn?: number;
+    rollTotal?: number;
+    success?: boolean;
+  };
+  at: number;
 }
 
 export interface SkillCheckRequestPayload {
@@ -245,6 +268,65 @@ export function approvedAssignment(
     taskDescription: payload.taskDescription,
     mode: payload.mode,
   };
+}
+
+/** Response the card has not folded in yet. */
+export function isResponsePending(
+  payload: SkillCheckRequestPayload,
+  actorId: string,
+  response: ProfessionCheckResponse | null | undefined,
+): boolean {
+  if (!response || response.requestId !== payload.requestId) return false;
+  return (Number(response.at) || 0) > (Number(payload.participants[actorId]?.responseAt) || 0);
+}
+
+/** Apply one player response with the same rules the GM uses. Returns null when it does not apply. */
+export function applyResponse(
+  payload: SkillCheckRequestPayload,
+  actorId: string,
+  response: ProfessionCheckResponse,
+): SkillCheckRequestPayload | null {
+  if (payload.lifecycle === 'completed' || payload.lifecycle === 'cancelled') return null;
+  const current = payload.participants[actorId];
+  if (response.action === 'decline') return applyDecline(payload, actorId);
+  if (response.action === 'propose') {
+    if (!response.skill || !response.attributeKey) return null;
+    if (!canActorJoinRequest(payload, actorId) && current?.status !== 'rejected') return null;
+    return applyProposal(payload, actorId, {
+      skill: response.skill,
+      attributeKey: response.attributeKey,
+    });
+  }
+  if (response.action === 'rolled') {
+    if (current?.status !== 'approved') return null;
+    return applyRollResult(payload, actorId, response.patch || {});
+  }
+  return null;
+}
+
+/**
+ * Card with every pending player response folded in (the GM's stored payload
+ * plus answers players wrote to their own actors). Each consumed response marks
+ * its entry with `responseAt`, so persisting the result never re-applies it.
+ */
+export function mergePendingResponses(
+  payload: SkillCheckRequestPayload,
+  responses: Array<{ actorId: string; response: ProfessionCheckResponse | null | undefined }>,
+): SkillCheckRequestPayload {
+  let out = payload;
+  for (const { actorId, response } of responses) {
+    if (!response || !isResponsePending(out, actorId, response)) continue;
+    const applied = applyResponse(out, actorId, response);
+    if (!applied?.participants[actorId]) continue;
+    out = {
+      ...applied,
+      participants: {
+        ...applied.participants,
+        [actorId]: { ...applied.participants[actorId], responseAt: Number(response.at) || 0 },
+      },
+    };
+  }
+  return out;
 }
 
 /** True when every active (non-declined) participant has finished or none remain. */

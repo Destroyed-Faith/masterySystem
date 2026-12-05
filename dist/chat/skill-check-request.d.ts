@@ -2,7 +2,9 @@
  * Chat-driven Skill Check requests (Destroyed Faith).
  *
  * GM publishes one interactive ChatMessage from Rolls.
- * Players join / propose via socket → GM applies ChatMessage updates.
+ * Players store join / propose / roll answers on their own actor (they cannot
+ * update the GM's message); every client shows the merged card and the GM client
+ * folds the answers into the ChatMessage when connected.
  * Approved players roll with compact controls (no second full Skill dialog).
  * Results update the same card automatically; GM may Close Check.
  */
@@ -29,6 +31,8 @@ export declare function createSkillCheckRequest(input: {
     invitedActorIds?: string[];
     comparative?: SkillCheckComparativeMeta;
 }): Promise<ChatMessage | null>;
+/** The card as everyone should see it: stored GM payload plus pending player responses. */
+export declare function effectiveSkillCheckRequest(message: any): SkillCheckRequestPayload | null;
 /**
  * Execute an already-approved Skill Check without the large configuration dialog.
  */
