@@ -15,6 +15,7 @@ import {
 import {
   buildSummonSkillDiceRefundUpdate,
   planSummonSkillDiceRefund,
+  runSummonSkillDiceRefundMigration,
 } from '../src/migrations/summon-skill-dice-refund-migration.js';
 import { applyBondFieldDelta } from '../src/stones/summon-bond-spend.js';
 import { computeSummonBond, emptyBondSpend } from '../src/stones/summon-bond-rules.js';
@@ -280,6 +281,35 @@ describe('K8 Summon natural tasks — owner Profession checks', () => {
     });
     // 8 base Tokens + 2 credit; Scout Owl spends 6 → 4 remaining with credit alone before other spends
     expect(computed.tokensAvailable).toBe(10);
+  });
+
+  it('Skill Dice refund migration does not write actors with nothing to refund or not owned', async () => {
+    const updates: string[] = [];
+    const makeActor = (id: string, isOwner: boolean, purchases: number) => ({
+      id,
+      name: id,
+      type: 'character',
+      isOwner,
+      system: {
+        summonBonds: [{ id: `b-${id}`, name: 'Owl', spend: { ...emptyBondSpend(1), skillDicePurchases: purchases } }],
+      },
+      flags: { 'mastery-system': {} },
+      getFlag() {
+        return undefined;
+      },
+      async update() {
+        if (!isOwner) throw new Error(`lacks permission to update Actor [${id}]`);
+        updates.push(id);
+      },
+    });
+    const result = await runSummonSkillDiceRefundMigration([
+      makeActor('clean-own', true, 0),
+      makeActor('clean-foreign', false, 0),
+      makeActor('legacy-foreign', false, 2),
+      makeActor('legacy-own', true, 2),
+    ]);
+    expect(updates).toEqual(['legacy-own']);
+    expect(result.credited).toBe(2);
   });
 
   it('preserves Scout Owl / Shadow Panther freed Tokens as unspent in the Guide', () => {

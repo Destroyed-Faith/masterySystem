@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.888] - 2026-12-05
+
+### Fixed
+
+- **Summon Skill Dice refund migration:** no longer writes every character on every load. It now updates only characters that still hold old Skill Dice purchases, and only if the current user may edit them. Players no longer get "lacks permission to update Actor" for characters they do not own.
+
 ## [0.9.887] - 2026-12-05
 
 ### Fixed

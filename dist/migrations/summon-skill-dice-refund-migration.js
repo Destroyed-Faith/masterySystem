@@ -104,17 +104,14 @@ export function planSummonSkillDiceRefund(actor) {
         hasLegacyData: hasLegacy,
     };
 }
-/** Build actor update payload. Idempotent — stamped bonds are left alone. */
+/**
+ * Build actor update payload. Idempotent — stamped bonds are left alone, and an
+ * actor with nothing to refund yields an empty update (no write).
+ */
 export function buildSummonSkillDiceRefundUpdate(actor, now = new Date()) {
     const plan = planSummonSkillDiceRefund(actor);
-    if (plan.alreadyFullyRefunded || (!plan.hasLegacyData && plan.bonds.every((b) => b.alreadyRefunded))) {
-        return {
-            ok: true,
-            update: {
-                [`flags.mastery-system.${SUMMON_SKILL_DICE_REFUND_ACTOR_FLAG}`]: true,
-            },
-            plan,
-        };
+    if (plan.alreadyFullyRefunded || plan.bonds.every((b) => b.alreadyRefunded)) {
+        return { ok: true, update: {}, plan };
     }
     const list = bondList(actor).map((bond) => {
         const id = String(bond?.id ?? bond?._id ?? '');
@@ -148,6 +145,12 @@ export function buildSummonSkillDiceRefundUpdate(actor, now = new Date()) {
 }
 export async function applySummonSkillDiceRefund(actor) {
     const { update, plan } = buildSummonSkillDiceRefundUpdate(actor);
+    if (Object.keys(update).length === 0)
+        return plan;
+    // Players load non-owned characters too; the GM or the owner migrates those.
+    if (actor?.isOwner === false) {
+        return { ...plan, totalTokensCredited: 0, review: [] };
+    }
     if (actor?.update)
         await actor.update(update);
     return plan;

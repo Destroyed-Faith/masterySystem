@@ -29,7 +29,10 @@ export interface SummonSkillDiceRefundPlan {
     hasLegacyData: boolean;
 }
 export declare function planSummonSkillDiceRefund(actor: any): SummonSkillDiceRefundPlan;
-/** Build actor update payload. Idempotent — stamped bonds are left alone. */
+/**
+ * Build actor update payload. Idempotent — stamped bonds are left alone, and an
+ * actor with nothing to refund yields an empty update (no write).
+ */
 export declare function buildSummonSkillDiceRefundUpdate(actor: any, now?: Date): {
     ok: boolean;
     update: Record<string, unknown>;
