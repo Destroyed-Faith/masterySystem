@@ -91,7 +91,15 @@ export interface SkillCheckRequestPayload {
     };
     resultsPublished?: boolean;
     createdBy: string;
+    /**
+     * GM-requested Perception Check: every participant rolls Perception with a
+     * Perception Focus Attribute; joining needs no proposal or GM approval.
+     */
+    perceptionCheck?: boolean;
 }
+export declare const PERCEPTION_SKILL_REF: SkillCheckSkillRef;
+/** Join a Perception Check: approved at once with Perception and the chosen Focus Attribute. */
+export declare function applyPerceptionJoin(payload: SkillCheckRequestPayload, actorId: string, attributeKey: string): SkillCheckRequestPayload | null;
 export declare function canActorJoinRequest(payload: SkillCheckRequestPayload, actorId: string): boolean;
 export declare function applyDecline(payload: SkillCheckRequestPayload, actorId: string): SkillCheckRequestPayload;
 export declare function applyProposal(payload: SkillCheckRequestPayload, actorId: string, proposal: {

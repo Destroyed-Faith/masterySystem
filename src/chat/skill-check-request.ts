@@ -10,12 +10,15 @@
  */
 
 import {
+  PERCEPTION_FOCUS_ATTRIBUTES,
   SPEC_ATTRIBUTE_KEYS,
   findSpecializationById,
   isCharacterPerceptionSpec,
+  isPerceptionFocusAttribute,
   isSpecAttributeKey,
   readSpecializations,
   resolveComparativeSkillCheck,
+  resolvePerceptionRank,
   skillAdvantageRerollMax,
   type SkillCheckDraft,
   type SkillCheckSkillRef,
@@ -32,9 +35,11 @@ import {
   skillRefFromKey,
 } from '../epic-roll/rolls-skill-panel.js';
 import {
+  PERCEPTION_SKILL_REF,
   SKILL_CHECK_REQUEST_SCHEMA,
   applyApprove,
   applyDecline,
+  applyPerceptionJoin,
   applyProposal,
   applyReject,
   applyRollResult,
@@ -160,16 +165,19 @@ export async function createSkillCheckRequest(input: {
   showTn?: boolean;
   invitedActorIds?: string[];
   comparative?: SkillCheckComparativeMeta;
+  perceptionCheck?: boolean;
 }): Promise<ChatMessage | null> {
   const mode: SkillCheckRequestMode =
     input.mode === 'comparative' ? 'comparative' : 'standard';
+  const perceptionCheck = !!input.perceptionCheck && !input.comparative?.groupAmbush;
+  const defaultTitle = perceptionCheck ? 'Perception Check' : 'Profession Check';
   const requestId = newRequestId();
   const payload: SkillCheckRequestPayload = {
     schema: SKILL_CHECK_REQUEST_SCHEMA,
     requestId,
     lifecycle: 'open',
-    title: (input.title || '').trim() || 'Profession Check',
-    taskDescription: input.taskDescription.trim() || 'Profession Check',
+    title: (input.title || '').trim() || defaultTitle,
+    taskDescription: input.taskDescription.trim() || defaultTitle,
     note: (input.note || '').trim(),
     mode,
     baseTn: Math.max(0, Math.floor(Number(input.baseTn) || 0)),
@@ -177,13 +185,14 @@ export async function createSkillCheckRequest(input: {
     invitedActorIds: [...(input.invitedActorIds || [])],
     participants: {},
     ...(input.comparative ? { comparative: input.comparative } : {}),
+    ...(perceptionCheck ? { perceptionCheck: true } : {}),
     createdBy: String((globalThis as any).game?.user?.id || ''),
   };
 
   const content = renderRequestCardHtml(payload);
   const msg = await ChatMessage.create({
     user: (globalThis as any).game?.user?.id,
-    speaker: ChatMessage.getSpeaker({ alias: 'Profession Check' }),
+    speaker: ChatMessage.getSpeaker({ alias: defaultTitle }),
     content,
     flags: {
       [FLAG_SCOPE]: {
@@ -426,10 +435,14 @@ function renderRequestCardHtml(payload: SkillCheckRequestPayload): string {
       ? `<div class="ms-scr-note">Opposition (GM): ${escapeHtml(payload.opposition.label)} = ${payload.opposition.total}</div>`
       : '';
 
+  const perceptionHint = payload.perceptionCheck
+    ? `<p class="ms-scr-hint">Perception Check — join with a Perception Focus Attribute and roll from the card; no approval needed.</p>`
+    : '';
   const inviteHint =
-    payload.invitedActorIds.length > 0
+    perceptionHint +
+    (payload.invitedActorIds.length > 0
       ? `<p class="ms-scr-hint">Invitation limited to ${payload.invitedActorIds.length} character(s).</p>`
-      : `<p class="ms-scr-hint">Open invitation — eligible players may join.</p>`;
+      : `<p class="ms-scr-hint">Open invitation — eligible players may join.</p>`);
 
   return `
     <div class="ms-skill-check-request" data-request-id="${escapeHtml(payload.requestId)}" data-mode="${escapeHtml(
@@ -621,13 +634,14 @@ function collectResponses(
     if (actor?.type !== 'character') continue;
     const response = readActorResponse(actor, payload.requestId);
     if (!response) continue;
-    if (
-      response.action === 'propose' &&
-      (!response.skill ||
-        !isSpecAttributeKey(String(response.attributeKey || '')) ||
-        !skillOwnedByActor(actor, response.skill))
-    ) {
-      continue;
+    if (response.action === 'propose') {
+      const valid = payload.perceptionCheck
+        ? response.skill?.kind === 'perception' &&
+          isPerceptionFocusAttribute(String(response.attributeKey || ''))
+        : !!response.skill &&
+          isSpecAttributeKey(String(response.attributeKey || '')) &&
+          skillOwnedByActor(actor, response.skill);
+      if (!valid) continue;
     }
     out.push({ actorId: String(actor.id), response });
   }
@@ -771,7 +785,11 @@ async function promptProposalDialog(
     actors.find((a) => a.id === (globalThis as any).game?.user?.character?.id) ||
     actors[0];
 
+  const perception = !!payload.perceptionCheck;
   const buildSkillOpts = (actor: any) => {
+    if (perception) {
+      return `<option value="perception">Perception · Rank ${resolvePerceptionRank(actor?.system)}</option>`;
+    }
     const opts = listActorSpecializationOptions(actor);
     if (!opts.length) {
       return `<option value="">— no Specializations —</option>`;
@@ -780,7 +798,8 @@ async function promptProposalDialog(
       .map((o) => `<option value="${escapeHtml(o.key)}">${escapeHtml(o.label)}</option>`)
       .join('');
   };
-  const attrOpts = SPEC_ATTRIBUTE_KEYS.map(
+  const attrKeys: readonly string[] = perception ? PERCEPTION_FOCUS_ATTRIBUTES : SPEC_ATTRIBUTE_KEYS;
+  const attrOpts = attrKeys.map(
     (k) => `<option value="${k}" ${k === 'wits' ? 'selected' : ''}>${cap(k)}</option>`,
   ).join('');
 
@@ -803,14 +822,18 @@ async function promptProposalDialog(
       <p class="md-sublabel">${escapeHtml(payload.taskDescription)}</p>
       ${actorBlock}
       <div class="md-group">
-        <label class="md-label">Skill / Specialization</label>
+        <label class="md-label">${perception ? 'Training' : 'Skill / Specialization'}</label>
         <select name="skill" class="md-select ms-scr-propose-skill">${buildSkillOpts(initial)}</select>
       </div>
       <div class="md-group">
         <label class="md-label">Attribute</label>
         <select name="attribute" class="md-select">${attrOpts}</select>
       </div>
-      <p class="md-sublabel">Submitting does not roll. The GM must approve.</p>
+      <p class="md-sublabel">${
+        perception
+          ? 'Wits: movement, sound, hidden presence, ambush cues · Intellect: visible anomalies, spatial and technical clues · Resolve: occult or spiritual pressure (needs a valid active Sense). You roll from the card; no GM approval.'
+          : 'Submitting does not roll. The GM must approve.'
+      }</p>
     </form>`;
 
   return new Promise((resolve) => {
@@ -826,11 +849,11 @@ async function promptProposalDialog(
     };
     new DialogCls(
       {
-        title: 'Propose approach',
+        title: perception ? 'Join Perception Check' : 'Propose approach',
         content,
         buttons: {
           submit: {
-            label: 'Submit Proposal',
+            label: perception ? 'Join' : 'Submit Proposal',
             callback: (html: any) => {
               const root = html?.[0] ?? html;
               const actorId = String(
@@ -843,14 +866,17 @@ async function promptProposalDialog(
               const attributeKey = String(
                 (root.querySelector('[name="attribute"]') as HTMLSelectElement)?.value || '',
               );
-              if (!skillKey || !isSpecAttributeKey(attributeKey)) {
+              const attrOk = perception
+                ? isPerceptionFocusAttribute(attributeKey)
+                : isSpecAttributeKey(attributeKey);
+              if (!skillKey || !attrOk) {
                 (globalThis as any).ui?.notifications?.warn?.('Choose a Skill and Attribute.');
                 done(null);
                 return;
               }
               done({
                 actorId,
-                skill: { kind: 'specialization', id: skillKey },
+                skill: perception ? PERCEPTION_SKILL_REF : { kind: 'specialization', id: skillKey },
                 attributeKey,
               });
             },
@@ -1111,6 +1137,8 @@ export async function executeApprovedSkillRoll(opts: {
       requestId: opts.payload.requestId,
       messageId: opts.messageId,
       action: 'rolled',
+      skill: assigned.skill,
+      attributeKey: assigned.attributeKey,
       patch,
     });
   }
@@ -1574,6 +1602,29 @@ async function handleChatAction(btn: HTMLElement, messageEl: HTMLElement): Promi
     if (!userOwnsActor((globalThis as any).game?.user, actor)) {
       scrDebug('join: user does not own actor', { actorId: proposal.actorId });
       (globalThis as any).ui?.notifications?.warn?.('You cannot propose for this character.');
+      return;
+    }
+    if (payload.perceptionCheck) {
+      if (isGm()) {
+        await updatePayloadOnGm(mid, (p) =>
+          applyPerceptionJoin(p, proposal.actorId, proposal.attributeKey),
+        );
+        return;
+      }
+      if (!applyPerceptionJoin(payload, proposal.actorId, proposal.attributeKey)) {
+        (globalThis as any).ui?.notifications?.warn?.(
+          'This character cannot join this Perception Check right now.',
+        );
+        return;
+      }
+      const saved = await writePlayerResponse(actor, {
+        requestId: payload.requestId,
+        messageId: mid,
+        action: 'propose',
+        skill: PERCEPTION_SKILL_REF,
+        attributeKey: proposal.attributeKey,
+      });
+      if (saved) (globalThis as any).ui?.notifications?.info?.('Joined — roll Perception from the card.');
       return;
     }
     if (!skillOwnedByActor(actor, proposal.skill)) {

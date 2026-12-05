@@ -30,6 +30,7 @@ export declare function createSkillCheckRequest(input: {
     showTn?: boolean;
     invitedActorIds?: string[];
     comparative?: SkillCheckComparativeMeta;
+    perceptionCheck?: boolean;
 }): Promise<ChatMessage | null>;
 /** The card as everyone should see it: stored GM payload plus pending player responses. */
 export declare function effectiveSkillCheckRequest(message: any): SkillCheckRequestPayload | null;

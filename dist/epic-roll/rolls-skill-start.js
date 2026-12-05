@@ -17,12 +17,14 @@ function toComparativeMeta(cfg) {
     };
 }
 export async function startSkillWorkflowFromRolls(input) {
-    const task = input.taskDescription.trim() || input.title?.trim() || 'Profession Check';
+    const label = input.perceptionCheck ? 'Perception Check' : 'Profession Check';
+    const task = input.taskDescription.trim() || input.title?.trim() || label;
     if (!task) {
         return { ok: false, error: 'Describe the Task / Obstacle first.' };
     }
     const msg = await createSkillCheckRequest({
-        title: input.title?.trim() || 'Profession Check',
+        title: input.title?.trim() || label,
+        perceptionCheck: !!input.perceptionCheck,
         taskDescription: task,
         note: input.note.trim(),
         baseTn: Math.max(0, Math.floor(Number(input.baseTn) || 12)),
@@ -34,7 +36,7 @@ export async function startSkillWorkflowFromRolls(input) {
             : {}),
     });
     if (!msg)
-        return { ok: false, error: 'Failed to publish Profession Check request.' };
+        return { ok: false, error: `Failed to publish ${label} request.` };
     return { ok: true, message: msg };
 }
 //# sourceMappingURL=rolls-skill-start.js.map

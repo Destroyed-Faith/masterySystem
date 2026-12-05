@@ -66,6 +66,7 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
   private taskDescription = '';
   private skillMode: RollsSkillMode = 'standard';
   private skillBaseTn = 12;
+  private perceptionCheck = false;
   private comparative: RollsComparativeConfig = defaultComparativeConfig();
 
   static DEFAULT_OPTIONS = {
@@ -174,6 +175,7 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
       taskDescription: this.taskDescription,
       skillMode: this.skillMode,
       skillBaseTn: this.skillBaseTn,
+      perceptionCheck: this.perceptionCheck,
       skillTnCustom: !taskLevelTnValues.includes(this.skillBaseTn),
       comparative: this.comparative,
       npcActors: this.listNpcActors(),
@@ -245,6 +247,12 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
     });
     bindInput('[name="emr-skill-tn-custom"]', (el) => {
       this.skillBaseTn = Math.max(0, parseInt((el as HTMLInputElement).value) || 0);
+    });
+    bindInput('[name="emr-perception-check"]', (el) => {
+      const checked = (el as HTMLInputElement).checked;
+      if (checked === this.perceptionCheck) return;
+      this.perceptionCheck = checked;
+      this.render(false);
     });
     bindInput('[name="emr-roll-kind"]', (el) => {
       this.rollKind = (el as HTMLSelectElement).value as EpicRollKind;
@@ -380,13 +388,16 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
   private async startSession(): Promise<void> {
     if (this.rollKind === 'skill') {
       this.readCustomTnFromDom();
-      const task = this.taskDescription.trim() || this.sceneTitle.trim();
+      const perception = this.perceptionCheck && !this.comparative.groupAmbush;
+      const label = perception ? 'Perception Check' : 'Profession Check';
+      const task =
+        this.taskDescription.trim() || this.sceneTitle.trim() || (perception ? label : '');
       if (!task) {
         ui.notifications?.warn('Describe the Task / Obstacle first.');
         return;
       }
       const result = await startSkillWorkflowFromRolls({
-        title: this.sceneTitle.trim() || 'Profession Check',
+        title: this.sceneTitle.trim() || label,
         taskDescription: task,
         note: this.flavor.trim(),
         showTn: this.showTn,
@@ -394,12 +405,13 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
         baseTn: this.skillBaseTn,
         invitedActorIds: [...this.selectedIds],
         comparative: this.comparative,
+        perceptionCheck: perception,
       });
       if (!result.ok) {
-        ui.notifications?.warn(result.error || 'Failed to publish Profession Check.');
+        ui.notifications?.warn(result.error || `Failed to publish ${label}.`);
         return;
       }
-      ui.notifications?.info('Profession Check published to chat.');
+      ui.notifications?.info(`${label} published to chat.`);
       this.close();
       return;
     }

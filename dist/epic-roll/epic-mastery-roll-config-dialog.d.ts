@@ -19,6 +19,7 @@ export declare class EpicMasteryRollConfigDialog extends BaseDialog {
     private taskDescription;
     private skillMode;
     private skillBaseTn;
+    private perceptionCheck;
     private comparative;
     static DEFAULT_OPTIONS: {
         id: string;

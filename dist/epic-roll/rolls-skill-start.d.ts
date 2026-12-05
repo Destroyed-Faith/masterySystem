@@ -15,6 +15,8 @@ export interface RollsSkillStartInput {
     /** Optional audience restriction; empty = open join. */
     invitedActorIds: string[];
     comparative: RollsComparativeConfig;
+    /** Everyone rolls Perception; no proposal or approval. */
+    perceptionCheck?: boolean;
 }
 export declare function startSkillWorkflowFromRolls(input: RollsSkillStartInput): Promise<{
     ok: boolean;

@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import {
+  PERCEPTION_SKILL_REF,
   SKILL_CHECK_REQUEST_SCHEMA,
   applyApprove,
+  applyPerceptionJoin,
   applyReject,
   isResponsePending,
   mergePendingResponses,
@@ -80,6 +82,60 @@ describe('Profession Check player responses (merge rules)', () => {
     const other = { ...propose(100), requestId: 'other' };
     expect(mergePendingResponses(basePayload(), [{ actorId: 'a1', response: other }]).participants).toEqual({});
     expect(mergePendingResponses(basePayload(), [{ actorId: 'a2', response: propose(100) }]).participants).toEqual({});
+  });
+});
+
+describe('Perception Check (GM-requested, no approval)', () => {
+  const perceptionPayload = (): SkillCheckRequestPayload => ({
+    ...basePayload(),
+    title: 'Perception Check',
+    perceptionCheck: true,
+  });
+  const join = (attributeKey: string, at: number): ProfessionCheckResponse => ({
+    requestId: 'req1',
+    messageId: 'msg1',
+    action: 'propose',
+    skill: PERCEPTION_SKILL_REF,
+    attributeKey,
+    at,
+  });
+
+  it('joining approves Perception with the chosen Focus Attribute at once', () => {
+    const view = mergePendingResponses(perceptionPayload(), [{ actorId: 'a1', response: join('intellect', 100) }]);
+    expect(view.participants.a1).toMatchObject({
+      status: 'approved',
+      skill: { kind: 'perception' },
+      attributeKey: 'intellect',
+      baseTn: 12,
+    });
+  });
+
+  it('rejects Attributes outside the Perception Focus list', () => {
+    expect(applyPerceptionJoin(perceptionPayload(), 'a1', 'might')).toBeNull();
+    const view = mergePendingResponses(perceptionPayload(), [{ actorId: 'a1', response: join('might', 100) }]);
+    expect(view.participants).toEqual({});
+  });
+
+  it('a roll that replaced the unabsorbed join still shows as rolled', () => {
+    const roll: ProfessionCheckResponse = {
+      ...join('wits', 200),
+      action: 'rolled',
+      patch: { rollTotal: 19, finalTn: 12, success: true },
+    };
+    const view = mergePendingResponses(perceptionPayload(), [{ actorId: 'a1', response: roll }]);
+    expect(view.participants.a1).toMatchObject({
+      status: 'rolled',
+      skill: { kind: 'perception' },
+      attributeKey: 'wits',
+      rollTotal: 19,
+      success: true,
+    });
+  });
+
+  it('ordinary Profession Checks still need approval', () => {
+    expect(applyPerceptionJoin(basePayload(), 'a1', 'wits')).toBeNull();
+    const view = mergePendingResponses(basePayload(), [{ actorId: 'a1', response: join('wits', 100) }]);
+    expect(view.participants.a1.status).toBe('proposed');
   });
 });
 

@@ -67,7 +67,18 @@
           </div>
         </div>
 
+        <div class="emr-field emr-checkbox-field">
+          <label>
+            <input type="checkbox" name="emr-perception-check" {{#if perceptionCheck}}checked{{/if}} />
+            Perception Check
+          </label>
+        </div>
+
+        {{#if perceptionCheck}}
+        <p class="emr-hint">Players join with a Perception Focus Attribute (Wits, Intellect or Resolve) and roll Perception right away. No proposal or approval.</p>
+        {{else}}
         <p class="emr-hint">Players propose Skill and Attribute in chat. You approve each approach (and may override TN) before they roll.</p>
+        {{/if}}
       </div>
       {{/if}}
 

@@ -19,6 +19,8 @@ export interface RollsSkillStartInput {
   /** Optional audience restriction; empty = open join. */
   invitedActorIds: string[];
   comparative: RollsComparativeConfig;
+  /** Everyone rolls Perception; no proposal or approval. */
+  perceptionCheck?: boolean;
 }
 
 function toComparativeMeta(cfg: RollsComparativeConfig): SkillCheckComparativeMeta {
@@ -37,13 +39,15 @@ function toComparativeMeta(cfg: RollsComparativeConfig): SkillCheckComparativeMe
 export async function startSkillWorkflowFromRolls(
   input: RollsSkillStartInput,
 ): Promise<{ ok: boolean; error?: string; message?: ChatMessage | null }> {
-  const task = input.taskDescription.trim() || input.title?.trim() || 'Profession Check';
+  const label = input.perceptionCheck ? 'Perception Check' : 'Profession Check';
+  const task = input.taskDescription.trim() || input.title?.trim() || label;
   if (!task) {
     return { ok: false, error: 'Describe the Task / Obstacle first.' };
   }
 
   const msg = await createSkillCheckRequest({
-    title: input.title?.trim() || 'Profession Check',
+    title: input.title?.trim() || label,
+    perceptionCheck: !!input.perceptionCheck,
     taskDescription: task,
     note: input.note.trim(),
     baseTn: Math.max(0, Math.floor(Number(input.baseTn) || 12)),
@@ -55,6 +59,6 @@ export async function startSkillWorkflowFromRolls(
       : {}),
   });
 
-  if (!msg) return { ok: false, error: 'Failed to publish Profession Check request.' };
+  if (!msg) return { ok: false, error: `Failed to publish ${label} request.` };
   return { ok: true, message: msg };
 }

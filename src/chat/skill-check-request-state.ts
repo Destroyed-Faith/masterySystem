@@ -5,6 +5,7 @@
 
 import type { SkillCheckSkillRef } from '../rules/index.js';
 import { skillRefsEqual } from '../rules/index.js';
+import { isPerceptionFocusAttribute } from '../rules/specializations.js';
 
 export const SKILL_CHECK_REQUEST_SCHEMA = 'df-skill-check-request-chat-driven-2026-10-26' as const;
 
@@ -105,6 +106,25 @@ export interface SkillCheckRequestPayload {
   };
   resultsPublished?: boolean;
   createdBy: string;
+  /**
+   * GM-requested Perception Check: every participant rolls Perception with a
+   * Perception Focus Attribute; joining needs no proposal or GM approval.
+   */
+  perceptionCheck?: boolean;
+}
+
+export const PERCEPTION_SKILL_REF: SkillCheckSkillRef = { kind: 'perception' };
+
+/** Join a Perception Check: approved at once with Perception and the chosen Focus Attribute. */
+export function applyPerceptionJoin(
+  payload: SkillCheckRequestPayload,
+  actorId: string,
+  attributeKey: string,
+): SkillCheckRequestPayload | null {
+  if (!payload.perceptionCheck || !isPerceptionFocusAttribute(attributeKey)) return null;
+  if (!canActorJoinRequest(payload, actorId)) return null;
+  const proposed = applyProposal(payload, actorId, { skill: PERCEPTION_SKILL_REF, attributeKey });
+  return applyApprove(proposed, actorId, { skill: PERCEPTION_SKILL_REF, attributeKey });
 }
 
 export function canActorJoinRequest(
@@ -291,6 +311,9 @@ export function applyResponse(
   if (response.action === 'decline') return applyDecline(payload, actorId);
   if (response.action === 'propose') {
     if (!response.skill || !response.attributeKey) return null;
+    if (payload.perceptionCheck) {
+      return applyPerceptionJoin(payload, actorId, response.attributeKey);
+    }
     if (!canActorJoinRequest(payload, actorId) && current?.status !== 'rejected') return null;
     return applyProposal(payload, actorId, {
       skill: response.skill,
@@ -298,8 +321,15 @@ export function applyResponse(
     });
   }
   if (response.action === 'rolled') {
-    if (current?.status !== 'approved') return null;
-    return applyRollResult(payload, actorId, response.patch || {});
+    if (current?.status === 'approved') {
+      return applyRollResult(payload, actorId, response.patch || {});
+    }
+    // The roll replaced the join response on the actor before the GM folded it in.
+    if (payload.perceptionCheck && response.attributeKey) {
+      const joined = applyPerceptionJoin(payload, actorId, response.attributeKey);
+      return joined ? applyRollResult(joined, actorId, response.patch || {}) : null;
+    }
+    return null;
   }
   return null;
 }

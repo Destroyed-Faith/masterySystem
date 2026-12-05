@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.890] - 2026-12-05
+
+### Added
+
+- **Perception Check:** new "Perception Check" checkbox in the Rolls dialog's Profession Check panel. Players join with a Perception Focus Attribute (Wits, Intellect or Resolve) and roll Perception straight from the card, with no proposal or GM approval. Standard (TN, Paid Raises) and Comparative work as before, and it also works while no GM is connected.
+
 ## [0.9.889] - 2026-12-05
 
 ### Fixed
