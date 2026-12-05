@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.889] - 2026-12-05
+
+### Fixed
+
+- **Actives v0.9.9.6 migration:** legacy Damage + Special powers filed under the wrong tier (for example Hex or Corrode on Tier 6) now map to the Single Target Special of the Special's own tier instead of being left as unmappable. Artifact picks use the same rule. After the migration was applied, the GM review reopens when such legacy powers still exist, so they no longer log "Unknown or unranked templateId" on every load.
+
 ## [0.9.888] - 2026-12-05
 
 ### Fixed

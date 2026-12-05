@@ -22,6 +22,7 @@ import { findCatalogEntry } from '../utils/power-catalog.js';
 import { buildPowerItemFromCatalogEntry, defaultPowerItemDisplayName, } from '../utils/power-item-builder.js';
 import { renderAoe, renderRange } from '../utils/power-rendering.js';
 import { isAttackPowerItem } from '../utils/attack-power.js';
+import { tierFromSpecialKey } from '../utils/artifact-power-pick.js';
 import { ACTIVES_V0996_MIGRATION_STATE_KEY, getActivesV0996MigrationState, isActivesV0996HeldTemplate, previewPowerItemResync, resyncPowerItemFromTemplate, runPowerTemplateResyncMigration, } from './power-template-resync-migration.js';
 const FLAG_SCOPE = 'mastery-system';
 export const V0996_MIGRATED_FLAG = 'v0996Migrated';
@@ -72,6 +73,15 @@ function itemSpecial(item) {
 }
 function deliveryOf(templateId) {
     return /ranged/.test(templateId) ? 'ranged' : /melee/.test(templateId) ? 'melee' : '';
+}
+/**
+ * Single Target Special template for a legacy `damage-tN::special` id. The tier
+ * follows the Special's printed Start PP group: older catalogs filed some
+ * Specials (e.g. Corrode, Hex) one tier off, so `N` alone may not exist.
+ */
+function instantSpecialTargetId(delivery, legacyTier, special) {
+    const tier = (special && tierFromSpecialKey(special)) || legacyTier;
+    return `active-${delivery}-instant-special-t${tier}`;
 }
 function actorUuid(actor) {
     return String(actor?.uuid ?? actor?.id ?? '');
@@ -247,7 +257,7 @@ export function planActorV0996(actor) {
                 });
                 continue;
             }
-            const target = `active-${legacy[1]}-instant-special-t${legacy[2]}`;
+            const target = instantSpecialTargetId(legacy[1], legacy[2], special);
             const entry = special ? findCatalogEntry(target, special) : null;
             if (!entry || entry.chosenSpecial?.key !== special) {
                 changes.push({
@@ -340,7 +350,7 @@ export function planArtifactV0996(item, owner) {
         out.push({
             ...base,
             kind: 'remap',
-            toTemplateId: `active-${m[1]}-instant-special-t${m[2]}`,
+            toTemplateId: instantSpecialTargetId(m[1], m[2], special),
             note: 'Artifact pick: Damage + Special → Single Target Special.',
         });
     }
@@ -706,9 +716,20 @@ export async function rollbackActorV0996(actor, options = {}) {
 export async function runActivesV0996DryRunOnReady(g = globalThis.game) {
     if (!g?.user?.isGM)
         return null;
-    if (getActivesV0996MigrationState() === 'applied')
+    const alreadyApplied = getActivesV0996MigrationState() === 'applied';
+    const full = buildActivesV0996Report(g);
+    // After Apply, only legacy remaps left behind (previously unmappable, or
+    // imported later) reopen the review; informational rows do not.
+    const report = alreadyApplied
+        ? {
+            ...full,
+            items: full.items.filter((c) => c.kind === 'remap'),
+            artifactPicks: full.artifactPicks.filter((p) => p.kind === 'remap' && !!p.toTemplateId),
+            zoneRoot: [],
+        }
+        : full;
+    if (alreadyApplied && !reportHasChanges(report))
         return null;
-    const report = buildActivesV0996Report(g);
     if (!reportHasChanges(report)) {
         await g.settings.set(FLAG_SCOPE, ACTIVES_V0996_MIGRATION_STATE_KEY, 'applied');
         return report;

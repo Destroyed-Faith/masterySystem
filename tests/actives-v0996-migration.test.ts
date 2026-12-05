@@ -242,6 +242,30 @@ describe('Actives v0.9.9.6 migration', () => {
         expect(row?.valueChanges[0]).toMatch(/99/);
     });
 
+    it('remaps legacy Tier 6 Hex / Corrode to their Tier 5 Single Target Special, even after Apply', async () => {
+        const hex = powerFromCatalog('active-ranged-instant-special-t5', 'hex', 4, 'x1', 'Ranged Damage — Tier 6 — Hex');
+        hex.system.templateId = 'active-ranged-damage-t6';
+        const corrode = powerFromCatalog('active-melee-instant-special-t5', 'corrode', 3, 'x2', 'Melee Corrode');
+        corrode.system.templateId = 'active-melee-damage-t6';
+        const g = installGame([mockActor('a8', 'Shiz', [hex, corrode])]);
+        settings.set('activesV0996MigrationState', 'applied');
+
+        const report = await runActivesV0996DryRunOnReady(g);
+        expect(report?.items.map((c) => [c.kind, c.toTemplateId])).toEqual([
+            ['remap', 'active-ranged-instant-special-t5'],
+            ['remap', 'active-melee-instant-special-t5'],
+        ]);
+
+        await applyActivesV0996Report(report!, g);
+        expect(hex.system.templateId).toBe('active-ranged-instant-special-t5');
+        expect(hex.system.chosenSpecial.key).toBe('hex');
+        expect(hex.name).toBe(findCatalogEntry('active-ranged-instant-special-t5', 'hex')!.name);
+        expect(corrode.system.templateId).toBe('active-melee-instant-special-t5');
+        expect(corrode.name).toBe(findCatalogEntry('active-melee-instant-special-t5', 'corrode')!.name);
+
+        expect(await runActivesV0996DryRunOnReady(g)).toBeNull();
+    });
+
     it('a clean world is marked applied by the dry-run without writing items', async () => {
         const ok = powerFromCatalog('active-melee-weapon-single', null, 2, 'w1');
         installGame([mockActor('a7', 'Clean', [ok])]);

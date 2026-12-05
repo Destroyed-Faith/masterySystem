@@ -26,6 +26,7 @@ import {
 } from '../utils/power-item-builder.js';
 import { renderAoe, renderRange } from '../utils/power-rendering.js';
 import { isAttackPowerItem } from '../utils/attack-power.js';
+import { tierFromSpecialKey } from '../utils/artifact-power-pick.js';
 import {
     ACTIVES_V0996_MIGRATION_STATE_KEY,
     getActivesV0996MigrationState,
@@ -136,6 +137,16 @@ function itemSpecial(item: any): string | null {
 
 function deliveryOf(templateId: string): string {
     return /ranged/.test(templateId) ? 'ranged' : /melee/.test(templateId) ? 'melee' : '';
+}
+
+/**
+ * Single Target Special template for a legacy `damage-tN::special` id. The tier
+ * follows the Special's printed Start PP group: older catalogs filed some
+ * Specials (e.g. Corrode, Hex) one tier off, so `N` alone may not exist.
+ */
+function instantSpecialTargetId(delivery: string, legacyTier: string, special: string | null): string {
+    const tier = (special && tierFromSpecialKey(special)) || legacyTier;
+    return `active-${delivery}-instant-special-t${tier}`;
 }
 
 function actorUuid(actor: any): string {
@@ -309,7 +320,7 @@ export function planActorV0996(actor: any): V0996ItemChange[] {
                 });
                 continue;
             }
-            const target = `active-${legacy[1]}-instant-special-t${legacy[2]}`;
+            const target = instantSpecialTargetId(legacy[1]!, legacy[2]!, special);
             const entry = special ? findCatalogEntry(target, special) : null;
             if (!entry || entry.chosenSpecial?.key !== special) {
                 changes.push({
@@ -401,7 +412,7 @@ export function planArtifactV0996(item: any, owner: any | null): V0996ArtifactPi
         out.push({
             ...base,
             kind: 'remap',
-            toTemplateId: `active-${m[1]}-instant-special-t${m[2]}`,
+            toTemplateId: instantSpecialTargetId(m[1]!, m[2]!, special),
             note: 'Artifact pick: Damage + Special → Single Target Special.',
         });
     }
@@ -778,8 +789,19 @@ export async function rollbackActorV0996(
  */
 export async function runActivesV0996DryRunOnReady(g: any = (globalThis as any).game): Promise<V0996Report | null> {
     if (!g?.user?.isGM) return null;
-    if (getActivesV0996MigrationState() === 'applied') return null;
-    const report = buildActivesV0996Report(g);
+    const alreadyApplied = getActivesV0996MigrationState() === 'applied';
+    const full = buildActivesV0996Report(g);
+    // After Apply, only legacy remaps left behind (previously unmappable, or
+    // imported later) reopen the review; informational rows do not.
+    const report: V0996Report = alreadyApplied
+        ? {
+            ...full,
+            items: full.items.filter((c) => c.kind === 'remap'),
+            artifactPicks: full.artifactPicks.filter((p) => p.kind === 'remap' && !!p.toTemplateId),
+            zoneRoot: [],
+        }
+        : full;
+    if (alreadyApplied && !reportHasChanges(report)) return null;
     if (!reportHasChanges(report)) {
         await g.settings.set(FLAG_SCOPE, ACTIVES_V0996_MIGRATION_STATE_KEY, 'applied');
         return report;
