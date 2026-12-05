@@ -331,25 +331,57 @@ function renderRequestCardHtml(payload) {
       ${gmFooter}
     </div>`;
 }
+/** Always-on trace of the chat Profession Check flow; filter the console by "profession-check". */
+function scrDebug(step, data = {}) {
+    const user = globalThis.game?.user;
+    console.info(`[mastery-system][profession-check] ${step}`, {
+        user: user?.name,
+        isGM: !!user?.isGM,
+        ...data,
+    });
+}
+function participantSummary(payload) {
+    const out = {};
+    for (const p of Object.values(payload?.participants || {}))
+        out[p.actorId] = p.status;
+    return out;
+}
 async function persistPayload(messageId, payload) {
     const msg = globalThis.game?.messages?.get?.(messageId);
     if (!msg) {
-        console.warn('[mastery-system] skill-check persist: message not found', messageId);
-        return;
+        scrDebug('persist: message not found', { messageId });
+        return false;
     }
-    const content = renderRequestCardHtml(payload);
+    scrDebug('persist: writing card', {
+        messageId,
+        lifecycle: payload.lifecycle,
+        participants: participantSummary(payload),
+    });
+    let content;
+    try {
+        content = renderRequestCardHtml(payload);
+    }
+    catch (err) {
+        scrDebug('persist: card render threw', { messageId, error: String(err?.stack ?? err) });
+        return false;
+    }
     // Foundry reinserts an updated message at the oldest end of the log; a fresh
     // timestamp makes the card the newest message so every client keeps it in view.
     const timestamp = Date.now();
+    let written = false;
     try {
         await msg.update({
             content,
             timestamp,
             [`flags.${FLAG_SCOPE}.skillCheckRequest`]: payload,
         });
+        written = true;
     }
     catch (err) {
-        console.error('[mastery-system] skill-check persist failed', err);
+        scrDebug('persist: update failed, trying fallback', {
+            messageId,
+            error: String(err?.stack ?? err),
+        });
         // Fallback: full flags namespace (may clobber sibling flags on this message)
         try {
             await msg.update({
@@ -357,13 +389,24 @@ async function persistPayload(messageId, payload) {
                 timestamp,
                 flags: { [FLAG_SCOPE]: { skillCheckRequest: payload } },
             });
+            written = true;
         }
         catch (err2) {
-            console.error('[mastery-system] skill-check persist fallback failed', err2);
+            scrDebug('persist: fallback update failed', {
+                messageId,
+                error: String(err2?.stack ?? err2),
+            });
             globalThis.ui?.notifications?.error?.('Failed to update Profession Check card.');
         }
     }
+    const stored = readSkillCheckRequest(globalThis.game?.messages?.get?.(messageId));
+    scrDebug('persist: done', {
+        messageId,
+        written,
+        storedParticipants: participantSummary(stored),
+    });
     placeChatMessageAtNewestEnd(messageId);
+    return written;
 }
 /** Stored card HTML is rendered from the GM's view; rebuild it for the viewing user. */
 function renderCardForViewer(message, html) {
@@ -372,28 +415,39 @@ function renderCardForViewer(message, html) {
         return;
     const node = html instanceof HTMLElement ? html : html?.[0];
     const card = node?.querySelector?.('.ms-skill-check-request');
+    scrDebug('render: card', {
+        messageId: message?.id,
+        foundCardNode: !!card,
+        lifecycle: payload.lifecycle,
+        participants: participantSummary(payload),
+    });
     if (!card)
         return;
     try {
         card.outerHTML = renderRequestCardHtml(payload);
     }
     catch (err) {
-        console.warn('[mastery-system] skill-check viewer render failed', err);
+        scrDebug('render: viewer render threw', { error: String(err?.stack ?? err) });
     }
 }
 async function updatePayloadOnGm(messageId, mutator) {
     const msg = globalThis.game?.messages?.get?.(messageId);
-    if (!msg)
+    if (!msg) {
+        scrDebug('gm update: message not found', { messageId });
         return null;
+    }
     if (!isGm() && !msg.canUserModify?.(globalThis.game.user, 'update')) {
+        scrDebug('gm update: no permission to update card', { messageId });
         return null;
     }
     const payload = readSkillCheckRequest(msg);
     if (!payload)
         return null;
     const next = mutator(payload);
-    if (!next)
+    if (!next) {
+        scrDebug('gm update: mutator returned nothing', { messageId });
         return null;
+    }
     await persistPayload(messageId, next);
     return next;
 }
@@ -410,25 +464,93 @@ function findMessageByIdOrRequestId(messageId, requestId) {
         return r?.requestId === requestId;
     });
 }
-function emitPlayerAction(data) {
-    const socket = globalThis.game?.socket;
-    if (!socket) {
-        globalThis.ui?.notifications?.error?.('No game socket — cannot reach the GM. Is the GM connected?');
+const PLAYER_ACTION_QUERY = 'mastery-system.skillCheckAction';
+const PLAYER_ACTION_TIMEOUT_MS = 10_000;
+const pendingAcks = new Map();
+/** With several GMs connected only Foundry's active GM applies a player action. */
+function isResponsibleGm() {
+    const g = globalThis;
+    if (!g.game?.user?.isGM)
+        return false;
+    const active = g.game?.users?.activeGM;
+    return active?.id ? String(active.id) === String(g.game.user.id) : true;
+}
+function showPlayerActionResult(result) {
+    const notify = globalThis.ui?.notifications;
+    if (!result) {
+        notify?.warn?.('The GM did not answer — the Profession Check card was not updated.');
         return;
     }
+    if (!result.ok) {
+        notify?.warn?.(String(result.error || 'The GM rejected the update.'));
+        return;
+    }
+    const kind = String(result.action || '');
+    notify?.info?.(kind === 'rolled'
+        ? 'Roll recorded on the Profession Check card.'
+        : kind === 'decline'
+            ? 'Marked as not participating.'
+            : 'Proposal received — awaiting GM approval.');
+}
+/** Player → GM: Foundry's GM query first, the system socket as fallback. */
+async function sendPlayerAction(data) {
+    const g = globalThis;
     const payload = {
         type: 'skillCheckRequestAction',
-        requesterUserId: String(globalThis.game?.user?.id || ''),
+        requesterUserId: String(g.game?.user?.id || ''),
         ...data,
     };
-    socket.emit(SOCKET_NAME, payload);
+    const gm = g.game?.users?.activeGM;
+    scrDebug('player: sending action', {
+        action: data.action,
+        actorId: data.actorId,
+        messageId: data.messageId,
+        activeGm: gm?.name ?? null,
+        activeGmId: gm?.id ?? null,
+        hasQuery: typeof gm?.query === 'function',
+    });
+    if (!gm) {
+        scrDebug('player: no active GM connected');
+        g.ui?.notifications?.warn?.('No GM connected — the Profession Check card cannot be updated.');
+        return;
+    }
+    if (typeof gm.query === 'function') {
+        try {
+            const result = await gm.query(PLAYER_ACTION_QUERY, payload, {
+                timeout: PLAYER_ACTION_TIMEOUT_MS,
+            });
+            scrDebug('player: GM query answered', { result });
+            showPlayerActionResult(result);
+            return;
+        }
+        catch (err) {
+            scrDebug('player: GM query failed, using socket', {
+                error: String(err?.message ?? err),
+            });
+        }
+    }
+    const socket = g.game?.socket;
+    if (!socket) {
+        scrDebug('player: no game socket');
+        g.ui?.notifications?.error?.('No game socket — cannot reach the GM.');
+        return;
+    }
+    const ackId = newRequestId();
+    pendingAcks.set(ackId, setTimeout(() => {
+        pendingAcks.delete(ackId);
+        scrDebug('player: no socket ack from GM', { ackId, timeoutMs: PLAYER_ACTION_TIMEOUT_MS });
+        showPlayerActionResult(null);
+    }, PLAYER_ACTION_TIMEOUT_MS));
+    socket.emit(SOCKET_NAME, { ...payload, ackId });
+    scrDebug('player: socket action emitted', { ackId });
 }
-function emitAckToUser(userId, ack) {
+function emitAckToUser(userId, ackId, ack) {
     if (!userId)
         return;
     globalThis.game?.socket?.emit?.(SOCKET_NAME, {
         type: 'skillCheckRequestAck',
         targetUserId: userId,
+        ackId,
         ...ack,
     });
 }
@@ -441,34 +563,30 @@ function skillOwnedByActor(actor, skill) {
     // Player proposals must be real Specs only
     return false;
 }
-async function applyPlayerActionAsGm(data) {
-    if (!isGm())
-        return;
-    const messageId = String(data.messageId || '');
-    const requestId = String(data.requestId || '');
-    const actorId = String(data.actorId || '');
-    const action = String(data.action || '');
-    const requesterUserId = String(data.requesterUserId || '');
+async function resolvePlayerActionAsGm(data) {
+    const messageId = String(data?.messageId || '');
+    const requestId = String(data?.requestId || '');
+    const actorId = String(data?.actorId || '');
+    const action = String(data?.action || '');
+    const requesterUserId = String(data?.requesterUserId || '');
+    const reject = (error) => {
+        scrDebug('gm: action rejected', { action, actorId, messageId, error });
+        return { ok: false, error, action };
+    };
+    scrDebug('gm: action received', { action, actorId, messageId, requestId, requesterUserId });
     const msg = findMessageByIdOrRequestId(messageId, requestId);
     const payload = msg ? readSkillCheckRequest(msg) : null;
-    if (!payload || !msg) {
-        emitAckToUser(requesterUserId, { ok: false, error: 'Profession Check request not found.' });
-        return;
-    }
+    if (!payload || !msg)
+        return reject('Profession Check request not found.');
     if (payload.lifecycle === 'completed' || payload.lifecycle === 'cancelled') {
-        emitAckToUser(requesterUserId, { ok: false, error: 'This Profession Check is closed.' });
-        return;
+        return reject('This Profession Check is closed.');
     }
     const actor = globalThis.game?.actors?.get?.(actorId);
-    if (!actor) {
-        emitAckToUser(requesterUserId, { ok: false, error: 'Character not found.' });
-        return;
-    }
+    if (!actor)
+        return reject('Character not found.');
     const requester = globalThis.game?.users?.get?.(requesterUserId);
     if (requesterUserId && requester && !userOwnsActor(requester, actor) && !requester.isGM) {
-        emitAckToUser(requesterUserId, { ok: false, error: 'You do not own that character.' });
-        console.warn('[mastery-system] skill-check reject: ownership', requesterUserId, actorId);
-        return;
+        return reject('You do not own that character.');
     }
     const mid = String(msg.id);
     let next = null;
@@ -477,58 +595,36 @@ async function applyPlayerActionAsGm(data) {
     }
     else if (action === 'propose') {
         if (!canActorJoinRequest(payload, actorId) && payload.participants[actorId]?.status !== 'rejected') {
-            emitAckToUser(requesterUserId, {
-                ok: false,
-                error: 'Cannot propose for this character right now.',
-            });
-            return;
+            return reject('Cannot propose for this character right now.');
         }
         const skill = data.skill;
         const attributeKey = String(data.attributeKey || '');
-        if (!skill || !isSpecAttributeKey(attributeKey)) {
-            emitAckToUser(requesterUserId, { ok: false, error: 'Invalid Skill or Attribute.' });
-            return;
-        }
+        if (!skill || !isSpecAttributeKey(attributeKey))
+            return reject('Invalid Skill or Attribute.');
         if (!skillOwnedByActor(actor, skill)) {
-            emitAckToUser(requesterUserId, {
-                ok: false,
-                error: 'Skill must be an existing Specialization on this character.',
-            });
-            return;
+            return reject('Skill must be an existing Specialization on this character.');
         }
         next = applyProposal(payload, actorId, { skill, attributeKey });
     }
     else if (action === 'rolled') {
         if (payload.participants[actorId]?.status === 'rolled') {
-            emitAckToUser(requesterUserId, {
-                ok: true,
-                requestId: payload.requestId,
-                action: 'rolled',
-            });
-            return;
+            return { ok: true, requestId: payload.requestId, action: 'rolled' };
         }
         if (payload.participants[actorId]?.status !== 'approved') {
-            emitAckToUser(requesterUserId, {
-                ok: false,
-                error: 'Approach is not approved for rolling.',
-            });
-            return;
+            return reject('Approach is not approved for rolling.');
         }
         next = applyRollResult(payload, actorId, data.patch || {});
         if (next && next.mode === 'comparative' && next.opposition?.rolled) {
             next = annotateComparativeOutcomes(next);
         }
     }
-    if (!next) {
-        emitAckToUser(requesterUserId, { ok: false, error: 'Update rejected.' });
-        return;
-    }
-    await persistPayload(mid, next);
-    emitAckToUser(requesterUserId, {
-        ok: true,
-        requestId: payload.requestId,
-        action,
-    });
+    if (!next)
+        return reject('Update rejected.');
+    const written = await persistPayload(mid, next);
+    if (!written)
+        return reject('The GM could not update the Profession Check card.');
+    scrDebug('gm: action applied', { action, actorId, messageId: mid });
+    return { ok: true, requestId: payload.requestId, action };
 }
 function eligibleOwnedActors(payload) {
     const user = globalThis.game?.user;
@@ -844,7 +940,7 @@ export async function executeApprovedSkillRoll(opts) {
         }
     }
     else {
-        emitPlayerAction({
+        void sendPlayerAction({
             messageId: opts.messageId,
             requestId: opts.payload.requestId,
             actorId,
@@ -1220,6 +1316,13 @@ async function handleChatAction(btn, messageEl) {
     const messageId = String(messageEl.dataset?.messageId || messageEl.getAttribute?.('data-message-id') || '');
     const msg = findMessageForRequest(requestId, messageId);
     const payload = msg ? readSkillCheckRequest(msg) : null;
+    scrDebug('click', {
+        button: btn.className,
+        messageId,
+        requestId,
+        foundMessage: !!msg,
+        foundPayload: !!payload,
+    });
     if (!payload || !msg) {
         globalThis.ui?.notifications?.warn?.('Profession Check request not found.');
         return;
@@ -1250,17 +1353,28 @@ async function handleChatAction(btn, messageEl) {
         return;
     }
     if (btn.classList.contains('ms-scr-join') || btn.classList.contains('ms-scr-revise')) {
-        if (!actionKeyOnce(`join:${requestId}:${globalThis.game?.user?.id}`))
+        if (!actionKeyOnce(`join:${requestId}:${globalThis.game?.user?.id}`)) {
+            scrDebug('join: ignored double click', { messageId: mid });
             return;
+        }
+        scrDebug('join: opening proposal dialog', {
+            messageId: mid,
+            requestId,
+            invited: payload.invitedActorIds,
+            participants: participantSummary(payload),
+        });
         const proposal = await promptProposalDialog(payload, btn.dataset.actorId);
+        scrDebug('join: proposal dialog closed', { proposal });
         if (!proposal)
             return;
         const actor = globalThis.game?.actors?.get?.(proposal.actorId);
         if (!userOwnsActor(globalThis.game?.user, actor)) {
+            scrDebug('join: user does not own actor', { actorId: proposal.actorId });
             globalThis.ui?.notifications?.warn?.('You cannot propose for this character.');
             return;
         }
         if (!skillOwnedByActor(actor, proposal.skill)) {
+            scrDebug('join: skill not on actor', { actorId: proposal.actorId, skill: proposal.skill });
             globalThis.ui?.notifications?.warn?.('Choose one of your Specializations.');
             return;
         }
@@ -1268,7 +1382,7 @@ async function handleChatAction(btn, messageEl) {
             await updatePayloadOnGm(mid, (p) => applyProposal(p, proposal.actorId, proposal));
         }
         else {
-            emitPlayerAction({
+            void sendPlayerAction({
                 messageId: mid,
                 requestId: payload.requestId,
                 actorId: proposal.actorId,
@@ -1290,7 +1404,7 @@ async function handleChatAction(btn, messageEl) {
             await updatePayloadOnGm(mid, (p) => applyDecline(p, actor.id));
         }
         else {
-            emitPlayerAction({
+            void sendPlayerAction({
                 messageId: mid,
                 requestId: payload.requestId,
                 actorId: actor.id,
@@ -1492,50 +1606,70 @@ export function registerSkillCheckRequestHandlers() {
     Hooks.once('ready', () => {
         window.setTimeout(() => injectSkillCheckButton(canonicalChatControls()), 300);
     });
+    const CONFIGAny = globalThis.CONFIG;
+    if (CONFIGAny) {
+        CONFIGAny.queries ??= {};
+        CONFIGAny.queries[PLAYER_ACTION_QUERY] = async (data) => {
+            scrDebug('gm: query received', { action: data?.action });
+            if (!isGm())
+                return { ok: false, error: 'Query reached a non-GM client.' };
+            try {
+                return await resolvePlayerActionAsGm(data);
+            }
+            catch (err) {
+                scrDebug('gm: query handler threw', { error: String(err?.stack ?? err) });
+                return { ok: false, error: 'GM failed to apply your action.' };
+            }
+        };
+    }
     if (!socketRegistered) {
         socketRegistered = true;
         const bindSocket = () => {
             const socket = globalThis.game?.socket;
             if (!socket) {
-                console.warn('[mastery-system] skill-check: game.socket missing at bind time');
+                scrDebug('socket: game.socket missing at bind time');
                 return;
             }
             socket.on(SOCKET_NAME, async (data) => {
                 if (!data || typeof data !== 'object')
                     return;
-                // Player receives ack from GM
                 if (data.type === 'skillCheckRequestAck') {
                     const me = String(globalThis.game?.user?.id || '');
                     if (data.targetUserId && data.targetUserId !== me)
                         return;
-                    if (data.ok) {
-                        const kind = String(data.action || '');
-                        const msg = kind === 'rolled'
-                            ? 'Roll recorded on the Profession Check card.'
-                            : kind === 'decline'
-                                ? 'Marked as not participating.'
-                                : 'Proposal received — awaiting GM approval.';
-                        globalThis.ui?.notifications?.info?.(msg);
+                    const ackId = String(data.ackId || '');
+                    const timer = pendingAcks.get(ackId);
+                    scrDebug('player: socket ack received', { ackId, known: !!timer, ok: data.ok, error: data.error });
+                    if (timer) {
+                        clearTimeout(timer);
+                        pendingAcks.delete(ackId);
                     }
-                    else if (data.error) {
-                        globalThis.ui?.notifications?.warn?.(String(data.error));
-                    }
+                    showPlayerActionResult(data);
                     return;
                 }
-                if (data.type === 'skillCheckRequestAction' && isGm()) {
+                if (data.type === 'skillCheckRequestAction') {
+                    scrDebug('socket: action seen', {
+                        action: data.action,
+                        responsibleGm: isResponsibleGm(),
+                    });
+                    if (!isResponsibleGm())
+                        return;
+                    const requesterUserId = String(data.requesterUserId || '');
+                    const ackId = String(data.ackId || '');
+                    let result;
                     try {
-                        await applyPlayerActionAsGm(data);
+                        result = await resolvePlayerActionAsGm(data);
                     }
                     catch (err) {
-                        console.error('[mastery-system] skill-check GM action failed', err);
-                        emitAckToUser(String(data.requesterUserId || ''), {
-                            ok: false,
-                            error: 'GM failed to apply your action.',
-                        });
+                        scrDebug('gm: socket handler threw', { error: String(err?.stack ?? err) });
+                        result = { ok: false, error: 'GM failed to apply your action.' };
                     }
+                    emitAckToUser(requesterUserId, ackId, result);
                 }
             });
-            console.log('[mastery-system] skill-check socket listener registered');
+            scrDebug('socket: listener registered', {
+                queryRegistered: !!globalThis.CONFIG?.queries?.[PLAYER_ACTION_QUERY],
+            });
         };
         if (globalThis.game?.ready)
             bindSocket();

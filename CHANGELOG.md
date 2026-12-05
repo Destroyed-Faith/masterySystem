@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.884] - 2026-12-05
+
+### Fixed
+
+- **Profession Check:** player Participate / Not Participating / roll results reach the GM through Foundry's GM query (system socket as fallback) and update the same chat card. The GM listener registers before the world migrations, and the player gets a clear warning when the GM does not answer.
+
+### Added
+
+- **Profession Check debug trace:** every step (click, send, GM receive, card write, card render) logs to the browser console with the prefix `[mastery-system][profession-check]`.
+
 ## [0.9.883] - 2026-12-05
 
 ### Fixed

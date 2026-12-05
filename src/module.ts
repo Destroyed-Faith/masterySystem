@@ -3450,6 +3450,14 @@ Hooks.once('ready', async function () {
  */
 Hooks.once('ready', async function() {
   registerEncounterSocket();
+  // Before the GM-only migrations below: a slow or failing step must not leave
+  // players' Profession Check proposals without a GM listener.
+  try {
+    const { registerSkillCheckRequestHandlers } = await import('./chat/skill-check-request.js');
+    registerSkillCheckRequestHandlers();
+  } catch (err) {
+    console.error('Mastery System | Profession Check handlers failed to register', err);
+  }
   // Log system version prominently
   const system = (game as any).system;
   try {
@@ -3706,9 +3714,6 @@ Hooks.once('ready', async function() {
 
   const { registerSkillRaiseAllocationHandlers } = await import('./chat/skill-raise-allocation.js');
   registerSkillRaiseAllocationHandlers();
-  const { registerSkillCheckRequestHandlers } = await import('./chat/skill-check-request.js');
-  registerSkillCheckRequestHandlers();
-
   const { registerReactionWindowChatHandlers } = await import('./combat/reaction-window-chat.js');
   registerReactionWindowChatHandlers();
   const { registerReactionFollowupChatHandlers } = await import('./combat/reaction-followups.js');
