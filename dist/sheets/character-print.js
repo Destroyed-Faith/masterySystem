@@ -45,6 +45,8 @@ import { buildCombatSensesDisplayContext } from '../combat/combat-sense-collecti
 import { basicCombatMrTimesTwo, buildBasicReactionItems, } from '../combat/basic-combat.js';
 import { buildConsumablePrintEntries, buildConsumablePrintSlots } from '../utils/consumable-slots.js';
 import { DF_2026_RULES_SCHEMA_VERSION, ECHO_IMPRINT_MIN_ATTRIBUTE, SPECIALIZATION_MAX_RANK, echoImprintTierFromAttribute, findEchoImprint, isCharacterPerceptionSpec, readSpecializations, skillAdvantageLabel, skillCritDailyAllowance, } from '../rules/index.js';
+import { getLanguage, normalizeKnownLanguages } from '../utils/languages.js';
+import { LOAD_ZONE_LABEL, loadZoneFromRects, MOVEMENT_PENALTY_BY_ZONE } from '../utils/encumbrance.js';
 /**
  * Short table-sheet blurb for a Stone Power (Quick Play style).
  * Linear tiers → "+N per Tier"; irregular → values listed at the end.
@@ -93,16 +95,13 @@ export function summarizeStonePowerPrint(power) {
     return `${base} (${values.join('/')}).`.replace(/\s+/g, ' ').trim();
 }
 /**
- * Print write-in lanes: Normal Abilities show T1–T4 (1/2/4/8);
- * Premium stays T1–T3 (2/4/6) — T4 would not fit beside the larger Premium grids.
+ * Print write-in lanes: Normal Abilities show T1–T4 (costs 1/2/4/8);
+ * Premium shows T1–T4 (incremental 2/4/6/8 → cumulative 2/6/12/20).
  * Support-prefilled tiers print filled.
  */
 function stonePowerPaymentTiersForPrint(powerId, supportTier) {
     const prefill = effectiveStoneSupportPrefillTier(powerId, supportTier);
-    const premium = isPremiumStonePower(powerId);
-    const layouts = premium
-        ? ['t1', 't2', 't3']
-        : ['t1', 't2', 't3', 't4'];
+    const layouts = ['t1', 't2', 't3', 't4'];
     return layouts.map((layout, i) => {
         const tier = i + 1;
         const count = stonePowerRankCost(powerId, tier);
@@ -582,12 +581,19 @@ function buildPrintEquipment(allItems) {
         const item = slotMap[d.key] || null;
         return { key: d.key, label: d.label, item: item ? tile(item) : null };
     });
+    const loadZone = loadZoneFromRects(rects);
+    const penalty = MOVEMENT_PENALTY_BY_ZONE[loadZone];
+    const loadZoneLabel = loadZone === 'normal' ? 'Normal' : LOAD_ZONE_LABEL[loadZone];
+    const loadZoneNote = penalty < 0 ? `Movement ${penalty} m` : 'Movement unmodified';
     return {
         cols,
         rows,
         cells,
         slots,
         hasItems: carry.length > 0 || Object.keys(slotMap).length > 0,
+        loadZone,
+        loadZoneLabel,
+        loadZoneNote,
     };
 }
 /**
@@ -661,10 +667,8 @@ export function buildCharacterPrintContext(actor, options = {}) {
             : []
     };
     // ── Health ────────────────────────────────────────────────────────────
-    // Six-level wound track. Penalties scale as a percentage of the active dice
-    // pool: Bruised −10%, Injured −20%, Wounded −40%, Broken −50%, and
-    // Incapacitated (the character is down). The penalty label is derived from
-    // the stored flat `penalty` value so legacy actors render correctly.
+    // Five bars (Healthy → Broken) with Scarred marks. Incapacitated is a
+    // status when all five bars are Scarred — not a sixth printable bar.
     const healthPenaltyLabel = (penalty) => {
         switch (penalty) {
             case 0: return 'No penalty';
@@ -672,24 +676,29 @@ export function buildCharacterPrintContext(actor, options = {}) {
             case -2: return '−20% pool';
             case -4: return '−40% pool';
             case -5: return '−50% pool';
-            case -6: return 'Out';
             default: return penalty ? `${penalty} dice` : 'No penalty';
         }
     };
-    const healthBars = Array.isArray(system?.health?.bars)
-        ? system.health.bars.map((b) => {
-            const max = num(b?.max);
-            const current = num(b?.current);
-            return {
-                name: String(b?.name ?? ''),
-                max,
-                current,
-                scarred: isHealthBarScarred(b),
-                penalty: num(b?.penalty),
-                penaltyLabel: healthPenaltyLabel(num(b?.penalty)),
-            };
-        })
-        : [];
+    const isIncapacitatedBar = (b) => {
+        const name = String(b?.name ?? '').trim().toLowerCase();
+        return name === 'incapacitated' || num(b?.penalty) === -6;
+    };
+    const rawHealthBars = Array.isArray(system?.health?.bars) ? system.health.bars : [];
+    const healthBars = rawHealthBars
+        .filter((b) => !isIncapacitatedBar(b))
+        .map((b) => {
+        const max = num(b?.max);
+        const current = num(b?.current);
+        return {
+            name: String(b?.name ?? ''),
+            max,
+            current,
+            scarred: isHealthBarScarred(b),
+            penalty: num(b?.penalty),
+            penaltyLabel: healthPenaltyLabel(num(b?.penalty)),
+        };
+    });
+    const incapacitated = healthBars.length > 0 && healthBars.every((b) => b.scarred);
     const tempHP = num(system?.health?.tempHP);
     // ── Stress (mirrors Health: named levels with box tracks) ────────────
     // Each stress bar (Healthy / Stressed / Not Well / Breaking) holds
@@ -752,7 +761,12 @@ export function buildCharacterPrintContext(actor, options = {}) {
                 .filter(Boolean)
             : [];
         const rangeDisplay = formatArtifactWeaponRangeDisplay(prof, baseProfile);
-        return { type, damage, range: rangeDisplay.label, tags: [...innate, ...specials].filter(Boolean).join(', ') };
+        return {
+            type,
+            damage,
+            range: rangeDisplay.label,
+            tags: dedupePrintTags([...innate, ...specials]).join(', '),
+        };
     }
     const artifactWeapons = artifactItems
         .filter((a) => {
@@ -884,11 +898,13 @@ export function buildCharacterPrintContext(actor, options = {}) {
     const battleActive = [];
     const battleBuffs = [];
     const battleReactions = [];
-    // Basic Reactions (default on).
+    // Basic Reaction (Dive for Cover only — PG v0.9.9.6).
     if (includeStandardManeuvers) {
         const mr2 = basicCombatMrTimesTwo(actor);
         for (const r of buildBasicReactionItems(actor)) {
             const key = String(r.basicReaction || '');
+            if (key && key !== 'dive-for-cover')
+                continue;
             const entry = {
                 name: r.name,
                 effect: String(r.system?.description || ''),
@@ -896,18 +912,10 @@ export function buildCharacterPrintContext(actor, options = {}) {
                 baseline: true,
                 hideRank: true,
                 battleCompact: true,
-                battleFootnote: 'Basic Reaction — not a Power; reusable with extra Reactions.',
+                battleFootnote: 'Basic Reaction — leave an AoE completely to avoid the hit.',
+                damageRoll: `Move ${mr2} m`,
+                rollLabel: 'Effect',
             };
-            if (key === 'guard') {
-                entry.damageRoll = `+${mr2} Armor`;
-                entry.rollLabel = 'Effect';
-                entry.battleFootnote = 'Basic Reaction — +Armor vs the triggering attack / damage.';
-            }
-            else if (key === 'dive-for-cover') {
-                entry.damageRoll = `Move ${mr2} m`;
-                entry.rollLabel = 'Effect';
-                entry.battleFootnote = 'Basic Reaction — leave an AoE completely to avoid the hit.';
-            }
             battleReactions.push(entry);
         }
     }
@@ -1184,6 +1192,9 @@ export function buildCharacterPrintContext(actor, options = {}) {
     const rawImg = String(actor?.img ?? '').trim();
     const portraitSrc = rawImg.replace(/\/Players\/Alaris\.png$/i, '/Players/Alaris/Alaris.png');
     const portrait = absImg(portraitSrc);
+    const printSpecs = buildPrintSpecializations(system);
+    const languagesPrint = buildPrintLanguages(system);
+    const schticksPrint = buildPrintSchticks(system, masteryRank);
     return {
         name: String(actor?.name ?? ''),
         player: resolvePlayerName(actor),
@@ -1201,6 +1212,7 @@ export function buildCharacterPrintContext(actor, options = {}) {
         coreCombat,
         stoneDashboard,
         healthBars,
+        incapacitated,
         tempHP,
         stressBars,
         stressBreakdown,
@@ -1217,8 +1229,11 @@ export function buildCharacterPrintContext(actor, options = {}) {
         rerollBoxes: Array.from({ length: Math.max(0, disadvantagePoints) }, () => true),
         // Professions / Echo Imprints. Minor Expressions print only when the
         // character has no Echo Imprints yet.
-        ...buildPrintSpecializations(system),
+        ...printSpecs,
+        singleProfessionGroup: printSpecs.specializationGroups.length === 1,
         ...buildPrintEchoImprints(system),
+        ...languagesPrint,
+        ...schticksPrint,
         minorExpressions,
         hasMinorExpressions: minorExpressions.length > 0,
         // One strike-off square per Minor Expression use per Safe Haven Rest
@@ -1237,7 +1252,8 @@ export function buildCharacterPrintContext(actor, options = {}) {
         gear,
         equipment,
         consumableSlots: buildConsumablePrintSlots(actor),
-        technical
+        technical,
+        blank: false,
     };
 }
 function buildPrintLifetimeProgression(system) {
@@ -1346,6 +1362,55 @@ function splitCompactTags(raw) {
         .map((s) => s.trim())
         .filter((s) => s && s !== '—');
 }
+/** Case-insensitive tag dedupe so innate + specials never print the same profile twice. */
+function dedupePrintTags(tags) {
+    const seen = new Set();
+    const out = [];
+    for (const tag of tags) {
+        const t = String(tag ?? '').trim();
+        if (!t)
+            continue;
+        const key = t.toLowerCase().replace(/\s+/g, ' ');
+        if (seen.has(key))
+            continue;
+        seen.add(key);
+        out.push(t);
+    }
+    return out;
+}
+function buildPrintLanguages(system) {
+    const echoKey = String(system?.echo?.key || '');
+    const knownRaw = system?.languages?.known ?? ['common'];
+    const norm = normalizeKnownLanguages(knownRaw, echoKey);
+    const languages = norm.cleaned
+        .map((key) => getLanguage(key))
+        .filter((d) => !!d)
+        .map((d) => ({ key: d.key, name: d.name, isCommon: !!d.isCommon }));
+    // Always leave at least one blank write-in under Common + additional language.
+    const blanks = Math.max(0, 2 - languages.length) + (languages.length ? 1 : 0);
+    return {
+        languages,
+        languageBlankRows: Array.from({ length: blanks }, (_, i) => i + 1),
+    };
+}
+function buildPrintSchticks(system, masteryRank) {
+    const mr = Math.max(1, masteryRank || 1);
+    const ranks = Array.isArray(system?.schticks?.ranks) ? system.schticks.ranks : [];
+    const schticks = [];
+    for (let rank = 1; rank <= mr; rank += 1) {
+        const row = ranks.find((r) => num(r?.rank) === rank);
+        schticks.push({
+            rank,
+            schtickName: String(row?.schtickName ?? '').trim(),
+            manifestation: String(row?.manifestation ?? '').trim(),
+        });
+    }
+    return {
+        schticks,
+        // Extra write-in only when the sheet is otherwise empty of ranks (blank export).
+        schtickBlankRows: [],
+    };
+}
 function extractRangedMetersFromTags(tags) {
     let max = null;
     for (const tag of tags) {
@@ -1390,19 +1455,19 @@ function formatCompactWeaponPiece(item) {
         }
         const range = formatArtifactWeaponRangeDisplay(aw, sys.baseProfile);
         kindLabel = range.kind === 'ranged' ? `Ranged ${range.label}` : 'Melee';
-        tags = [
+        tags = dedupePrintTags([
             ...splitCompactTags(aw.innateAbilities),
             ...splitCompactTags(sys.freeTrait),
-        ].filter((t) => !/^ranged\b/i.test(t) &&
+        ]).filter((t) => !/^ranged\b/i.test(t) &&
             !/^thrown\b/i.test(t) &&
             !/^artifact$/i.test(t) &&
             !isLegacyRangeBandToken(t));
         tags.push('Artifact');
-        specials = splitCompactTags(aw.specials);
+        specials = dedupePrintTags(splitCompactTags(aw.specials)).filter((s) => !tags.some((t) => t.toLowerCase() === s.toLowerCase()));
     }
     else {
         damage = String(sys.damage ?? '').trim();
-        const innates = splitCompactTags(sys.innateAbilities);
+        const innates = dedupePrintTags(splitCompactTags(sys.innateAbilities));
         // Always print the flat maximum (Players Guide). Prefer innate "Ranged (32 m)"
         // / legacy "10/16/32m" over stale seed values like system.range = "10m".
         const rawInnate = Array.isArray(sys.innateAbilities)
@@ -1424,9 +1489,9 @@ function formatCompactWeaponPiece(item) {
             kindLabel = 'Melee';
         }
         tags = innates.filter((t) => !/^ranged\b/i.test(t) && !/^thrown\b/i.test(t) && !isLegacyRangeBandToken(t));
-        specials = splitCompactTags(sys.specials);
+        specials = dedupePrintTags(splitCompactTags(sys.specials)).filter((s) => !tags.some((t) => t.toLowerCase() === s.toLowerCase()));
     }
-    const metaParts = [damage, kindLabel, ...tags].filter(Boolean);
+    const metaParts = [damage, kindLabel, ...dedupePrintTags(tags)].filter(Boolean);
     return {
         name,
         meta: metaParts.join(' · '),
@@ -2074,10 +2139,226 @@ export function buildCharacterCompactPrintContext(actor) {
  */
 export function characterPrintBodyClass(options = {}) {
     const compact = options.layout === 'compact';
-    const dark = compact || options.theme === 'dark';
-    return ['mastery-print', compact ? 'is-compact' : '', dark ? 'is-dark' : 'is-light']
+    const blank = !!options.blank && !compact;
+    const dark = compact || (!blank && options.theme === 'dark');
+    return [
+        'mastery-print',
+        compact ? 'is-compact' : '',
+        dark ? 'is-dark' : 'is-light',
+        blank ? 'is-blank' : '',
+    ]
         .filter(Boolean)
         .join(' ');
+}
+/** Empty fillable table sheet (light theme) for hand use. */
+export function buildBlankCharacterPrintContext() {
+    const attrKeys = ['might', 'agility', 'vitality', 'intellect', 'resolve', 'influence', 'wits'];
+    const healthNames = [
+        { name: 'Healthy', penalty: 0, penaltyLabel: 'No penalty' },
+        { name: 'Bruised', penalty: -1, penaltyLabel: '−10% pool' },
+        { name: 'Injured', penalty: -2, penaltyLabel: '−20% pool' },
+        { name: 'Wounded', penalty: -4, penaltyLabel: '−40% pool' },
+        { name: 'Broken', penalty: -5, penaltyLabel: '−50% pool' },
+    ];
+    const blankPips = Array.from({ length: SPECIALIZATION_MAX_RANK }, () => ({ filled: false }));
+    const blankSpecRows = Array.from({ length: PRINT_SPEC_MIN_ROWS }, (_, i) => i + 1);
+    const blankAbilities = attrKeys.map((key) => ({
+        key,
+        label: key.charAt(0).toUpperCase() + key.slice(1),
+        value: '',
+        poolTiers: [
+            { label: '75%', pool: '' },
+            { label: '50%', pool: '' },
+            { label: '25%', pool: '' },
+        ],
+    }));
+    const blankPools = attrKeys.map((key) => ({
+        key,
+        label: key.charAt(0).toUpperCase() + key.slice(1),
+        value: '',
+        max: 0,
+        generation: 0,
+        slots: [],
+    }));
+    const stonePowerGroups = STONE_GROUPS.map(({ key, label }) => ({
+        key,
+        label,
+        isGeneral: key === 'generic',
+        freeStones: 0,
+        slots: [],
+        boosts: [],
+        powers: Array.from({ length: 4 }, () => ({
+            name: '',
+            category: '',
+            categoryUpper: '',
+            summary: '',
+            effect: '',
+            oncePerCombat: false,
+            premium: false,
+            supported: false,
+            tier: 0,
+            source: '',
+            supportLabel: '',
+            tiers: [],
+            paymentTiers: ['t1', 't2', 't3', 't4'].map((layout, i) => ({
+                label: `T${i + 1}`,
+                tier: i + 1,
+                layout,
+                count: layout === 't1' ? 1 : layout === 't2' ? 2 : layout === 't3' ? 4 : 8,
+                boxes: Array.from({ length: layout === 't1' ? 1 : layout === 't2' ? 2 : layout === 't3' ? 4 : 8 }, () => ({ filled: false })),
+            })),
+        })),
+    }));
+    return {
+        name: '',
+        player: '',
+        echo: '',
+        masteryRank: '',
+        specialRecovery: '',
+        faithFractures: { current: '', maximum: '' },
+        rerollPoints: { current: '', maximum: '', boxes: Array.from({ length: 8 }, () => ({ state: 'available' })) },
+        abilities: blankAbilities,
+        stonePools: blankPools,
+        defense: {},
+        coreCombat: {
+            attack: '',
+            damage: '',
+            weaponDamage: '',
+            evade: '',
+            armor: '',
+            movement: '',
+            damageNegation: '',
+            damageReduction: '',
+            parry: '',
+        },
+        stoneDashboard: {
+            regeneration: '',
+            initiative: '',
+            iniStoneCost: '',
+            colorlessBoxes: Array.from({ length: 6 }, (_, i) => i + 1),
+            pools: blankPools,
+            exhaustedSlots: Array.from({ length: 8 }, (_, i) => i + 1),
+            powerGroups: stonePowerGroups,
+            hasStonePowers: true,
+        },
+        healthBars: healthNames.map((h) => ({
+            name: h.name,
+            max: '',
+            current: '',
+            scarred: false,
+            penalty: h.penalty,
+            penaltyLabel: h.penaltyLabel,
+        })),
+        incapacitated: false,
+        tempHP: '',
+        stressBars: [],
+        stressBreakdown: { name: 'Breakdown', max: 1 },
+        stress: { current: '', maximum: '' },
+        artifactWeapons: [],
+        hasArtifactWeapons: false,
+        martialPowers: [],
+        passivePowerCards: [],
+        battle: {
+            movement: [
+                { name: 'Move', effect: '', phase: 'Movement', baseline: true },
+                { name: 'Weapon Swap', effect: '', phase: 'Movement', baseline: true },
+            ],
+            active: [],
+            activeBuffs: [],
+            reactions: [
+                {
+                    name: 'Dive for Cover',
+                    effect: '',
+                    phase: 'Reaction',
+                    baseline: true,
+                    hideRank: true,
+                    battleCompact: true,
+                    battleFootnote: 'Basic Reaction — leave an AoE completely to avoid the hit.',
+                    damageRoll: 'Move — m',
+                    rollLabel: 'Effect',
+                },
+            ],
+            passives: [],
+            hasActive: false,
+            hasBuffs: false,
+            hasReactions: true,
+            hasPassives: false,
+            includeStandardManeuvers: true,
+            showBasicAttack: false,
+            activeBuffRoundBoxes: [1, 2],
+            activeBuffDuration: 2,
+        },
+        combatSensesDisplay: { senses: [], hasSenses: false },
+        disadvantages: [],
+        disadvantagePoints: 0,
+        rerollBoxes: Array.from({ length: 8 }, () => true),
+        specializationGroups: [
+            {
+                key: 'professions',
+                label: 'Professions',
+                specs: [],
+            },
+        ],
+        singleProfessionGroup: true,
+        perceptionSpecialization: {
+            name: 'Perception',
+            scope: 'Notice, search, and read the scene',
+            rank: '',
+            raises: '',
+            pips: blankPips,
+            gifted: true,
+        },
+        specializationCount: 0,
+        specializationBlankRows: blankSpecRows,
+        hasSpecializations: false,
+        showEchoImprints: false,
+        echoImprints: [],
+        echoImprintSlots: 0,
+        echoImprintBlankRows: Array.from({ length: 3 }, (_, i) => i + 1),
+        languages: [{ key: 'common', name: 'Common Tongue', isCommon: true }],
+        languageBlankRows: [1, 2],
+        schticks: [],
+        schtickBlankRows: [1, 2],
+        minorExpressions: [],
+        hasMinorExpressions: false,
+        minorExpressionUseBoxes: [],
+        familiars: [],
+        hasFamiliars: false,
+        pageTotal: 3,
+        includeModules: false,
+        portrait: '',
+        hasPortrait: false,
+        lifetimeProgression: {
+            lifetimeLabel: '',
+            unknown: true,
+            lineSlots: 2,
+            rows: [Array.from({ length: 10 }, () => ({ assigned: false, abbrev: '', label: '' }))],
+        },
+        weaponSetTiles: [
+            { index: 1, active: true, title: 'SET 1 —', kindLabel: 'Melee', body: '', meta: '', specials: '' },
+            { index: 2, active: false, title: 'SET 2 —', kindLabel: 'Ranged', body: '', meta: '', specials: '' },
+        ],
+        hasWeaponSets: true,
+        gear: [],
+        equipment: {
+            cols: 24,
+            rows: 9,
+            cells: [],
+            slots: [],
+            hasItems: false,
+            loadZone: 'normal',
+            loadZoneLabel: 'Normal',
+            loadZoneNote: 'Movement unmodified',
+        },
+        consumableSlots: [],
+        technical: {
+            stonePowerGroups,
+            hasStonePowers: true,
+            iniStoneCost: '',
+            colorlessBoxes: Array.from({ length: 10 }, (_, i) => i + 1),
+        },
+        blank: true,
+    };
 }
 export async function openCharacterPrintSheet(actor, options = {}) {
     if (!actor || actor.type !== 'character') {
@@ -2085,15 +2366,18 @@ export async function openCharacterPrintSheet(actor, options = {}) {
         return;
     }
     const compact = options.layout === 'compact';
+    const blank = !!options.blank && !compact;
     let body = '';
     try {
-        const context = compact
-            ? buildCharacterCompactPrintContext(actor)
-            : buildCharacterPrintContext(actor, {
-                includeStandardManeuvers: options.includeStandardManeuvers !== false,
-                showBasicAttack: options.showBasicAttack === true,
-                includeModules: options.includeModules === true,
-            });
+        const context = blank
+            ? buildBlankCharacterPrintContext()
+            : compact
+                ? buildCharacterCompactPrintContext(actor)
+                : buildCharacterPrintContext(actor, {
+                    includeStandardManeuvers: options.includeStandardManeuvers !== false,
+                    showBasicAttack: options.showBasicAttack === true,
+                    includeModules: options.includeModules === true,
+                });
         const template = compact ? PRINT_TEMPLATE_COMPACT : PRINT_TEMPLATE;
         body = await foundry.applications.handlebars.renderTemplate(template, context);
     }
@@ -2112,8 +2396,13 @@ export async function openCharacterPrintSheet(actor, options = {}) {
     // landscape Battle Cheat page) are never served stale from the print window.
     const cssVersion = String(game?.system?.version ?? Date.now());
     const cssHref = `${routed(PRINT_CSS)}?v=${encodeURIComponent(cssVersion)}`;
-    const title = String(actor?.name ?? 'Character');
-    const bodyClass = characterPrintBodyClass(options);
+    const title = blank ? 'DF Character Sheet Blank' : String(actor?.name ?? 'Character');
+    const bodyClass = characterPrintBodyClass({
+        ...options,
+        blank,
+        theme: blank ? options.theme ?? 'light' : options.theme,
+    });
+    const suggestedPdf = blank ? 'DF_Character_Sheet_Blank.pdf' : '';
     const doc = `<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -2127,6 +2416,7 @@ ${body}
   window.addEventListener('load', function () {
     setTimeout(function () {
       window.focus();
+      ${suggestedPdf ? `try { document.title = ${JSON.stringify(suggestedPdf.replace(/\.pdf$/i, ''))}; } catch (e) {}` : ''}
       window.print();
     }, 350);
   });

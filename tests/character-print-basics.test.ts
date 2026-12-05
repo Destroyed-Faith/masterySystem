@@ -205,9 +205,9 @@ describe('character print table sheet', () => {
     expect(melee.paymentTiers.map((t: any) => t.boxes.length)).toEqual([1, 2, 4, 8]);
     const parry = mightGroup.powers.find((p: any) => /parry/i.test(p.name));
     expect(parry.summary).toMatch(/\+2 per Rank/i);
-    // Premium Ability: T1–T3 only (2/4/6) — T4 omitted so boxes stay placeable.
-    expect(parry.paymentTiers.map((t: any) => t.label)).toEqual(['T1', 'T2', 'T3']);
-    expect(parry.paymentTiers.map((t: any) => t.boxes.length)).toEqual([2, 4, 6]);
+    // Premium Ability: T1–T4 incremental costs 2/4/6/8 (cumulative 2/6/12/20).
+    expect(parry.paymentTiers.map((t: any) => t.label)).toEqual(['T1', 'T2', 'T3', 'T4']);
+    expect(parry.paymentTiers.map((t: any) => t.boxes.length)).toEqual([2, 4, 6, 8]);
     expect(parry.oncePerCombat).toBe(false);
 
     const witsGroup = ctx.stoneDashboard.powerGroups.find((g: any) => g.key === 'wits');
@@ -216,7 +216,7 @@ describe('character print table sheet', () => {
     const phasing = witsGroup.powers.find((p: any) => /^phasing$/i.test(p.name));
     expect(phasing.oncePerCombat).toBe(true);
     expect(phasing.paymentTiers[0].label).toBe('T1');
-    expect(phasing.paymentTiers.map((t: any) => t.boxes.length)).toEqual([2, 4, 6]);
+    expect(phasing.paymentTiers.map((t: any) => t.boxes.length)).toEqual([2, 4, 6, 8]);
     expect(phasing.summary).toMatch(/\+1 per Rank/i);
     const vitalityGroup = ctx.stoneDashboard.powerGroups.find((g: any) => g.key === 'vitality');
     const tempHp = vitalityGroup.powers.find((p: any) => /temporary hp/i.test(p.name));
@@ -436,5 +436,64 @@ describe('character print table sheet', () => {
     expect(characterPrintBodyClass({ theme: 'light' })).toBe('mastery-print is-light');
     expect(characterPrintBodyClass({ theme: 'dark' })).toBe('mastery-print is-dark');
     expect(characterPrintBodyClass({ layout: 'compact' })).toBe('mastery-print is-compact is-dark');
+    expect(characterPrintBodyClass({ blank: true })).toBe('mastery-print is-light is-blank');
+  });
+
+  it('prints five Health bars and treats Incapacitated as status', () => {
+    const ctx = buildCharacterPrintContext(
+      mockCharacter(2, {
+        health: {
+          bars: [
+            { name: 'Healthy', max: 8, current: 0, penalty: 0 },
+            { name: 'Bruised', max: 8, current: 0, penalty: -1 },
+            { name: 'Injured', max: 8, current: 0, penalty: -2 },
+            { name: 'Wounded', max: 8, current: 0, penalty: -4 },
+            { name: 'Broken', max: 8, current: 0, penalty: -5 },
+            { name: 'Incapacitated', max: 1, current: 0, penalty: -6 },
+          ],
+        },
+      }),
+    ) as any;
+    expect(ctx.healthBars).toHaveLength(5);
+    expect(ctx.healthBars.map((b: any) => b.name)).toEqual([
+      'Healthy',
+      'Bruised',
+      'Injured',
+      'Wounded',
+      'Broken',
+    ]);
+    expect(ctx.healthBars.every((b: any) => b.scarred)).toBe(true);
+    expect(ctx.incapacitated).toBe(true);
+    expect(ctx.healthBars.some((b: any) => /incapacitated/i.test(b.name))).toBe(false);
+  });
+
+  it('includes Languages, Schticks, and Architect-free disadvantage effects', async () => {
+    const { getDisadvantageDefinition } = await import('../src/system/disadvantages');
+    const ctx = buildCharacterPrintContext(
+      mockCharacter(2, {
+        languages: { known: ['common', 'arcane'] },
+        schticks: { ranks: [{ rank: 1, schtickName: 'Lucky' }] },
+        disadvantages: [{ id: 'berserkers-curse', label: "Berserker's Curse", points: 2, details: {} }],
+      }),
+    ) as any;
+    expect(ctx.languages.map((l: any) => l.name)).toEqual(expect.arrayContaining(['Common Tongue', 'Arcane']));
+    expect(ctx.schticks.some((s: any) => s.schtickName === 'Lucky')).toBe(true);
+    expect(ctx.disadvantages[0].effect).toMatch(/TN 6/);
+    expect(ctx.disadvantages[0].effect).not.toMatch(/\bGM\b/);
+    expect(getDisadvantageDefinition('addiction')?.effect).toMatch(/TN 8/);
+    expect(getDisadvantageDefinition('mental-restrictions')?.effect).toMatch(/TN 4/);
+  });
+
+  it('builds a blank light fillable sheet context', async () => {
+    const { buildBlankCharacterPrintContext, characterPrintBodyClass } = await import(
+      '../src/sheets/character-print'
+    );
+    const ctx = buildBlankCharacterPrintContext() as any;
+    expect(ctx.blank).toBe(true);
+    expect(ctx.name).toBe('');
+    expect(ctx.healthBars).toHaveLength(5);
+    expect(ctx.battle.reactions[0].name).toBe('Dive for Cover');
+    expect(ctx.stoneDashboard.powerGroups[0].powers[0].paymentTiers).toHaveLength(4);
+    expect(characterPrintBodyClass({ blank: true, theme: 'light' })).toContain('is-blank');
   });
 });

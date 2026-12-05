@@ -50,10 +50,13 @@
 /* ── Page frame ───────────────────────────────────────────────────────── */
 .print-page {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 190mm;
   margin: 0 auto 6mm;
-  padding: 4mm 0 8mm;
+  padding: 4mm 0 6mm;
   page: cp-portrait;
+  box-sizing: border-box;
 }
 
 .print-page + .print-page {
@@ -73,14 +76,14 @@
 }
 
 .cp-page-footer {
-  position: absolute;
-  bottom: 1mm;
-  left: 0;
-  right: 0;
+  position: static;
+  margin-top: auto;
+  padding-top: 2mm;
   text-align: center;
   font-size: 9px;
   color: #777;
   letter-spacing: 0.1em;
+  flex: 0 0 auto;
 }
 
 /* ── Generic blocks ───────────────────────────────────────────────────── */
@@ -1092,8 +1095,9 @@
   grid-column: 1 / -1;
   margin-bottom: 0;
   min-height: 0;
-  page-break-inside: avoid;
-  break-inside: avoid;
+  /* Allow professions to continue onto the next page instead of overlapping. */
+  page-break-inside: auto;
+  break-inside: auto;
 }
 
 .print-page-1.print-page-table .cp-perception-block .cp-block-title {
@@ -1164,6 +1168,10 @@
   margin-bottom: 2px;
 }
 
+.print-page-1.print-page-table .cp-skill-category.is-single-group .cp-skill-cat-title {
+  display: none;
+}
+
 .print-page-1.print-page-table .cp-skill-cat-title {
   margin: 0 0 1px;
   font-size: 8px;
@@ -1178,12 +1186,71 @@
 .print-page-1.print-page-table .cp-learned-skills-full .cp-learned-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px 10px;
+  gap: 0 8px;
   align-content: start;
+}
+
+.print-page-1.print-page-table .cp-languages-schticks {
+  margin-top: 3px;
+  padding: 3px 5px;
+}
+
+.print-page-1.print-page-table .cp-lang-schtick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+}
+
+.print-page-1.print-page-table .cp-lang-label {
+  display: block;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 1px;
+  color: #444;
+}
+
+.print-page-1.print-page-table .cp-lang-list,
+.print-page-1.print-page-table .cp-schtick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.print-page-1.print-page-table .cp-lang-list li,
+.print-page-1.print-page-table .cp-schtick-list li {
+  font-size: 8.5px;
+  line-height: 1.25;
+  border-bottom: 0.4px solid #ccc;
+  min-height: 3.2mm;
+  padding: 0.5px 0;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.print-page-1.print-page-table .cp-schtick-rank {
+  font-weight: 700;
+  margin-right: 3px;
+  color: #555;
+}
+
+.print-page-1.print-page-table .cp-health-status {
+  margin: 2px 0 0;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.print-page-1.print-page-table .cp-health-status.is-incapacitated {
+  color: #8a1f1f;
 }
 
 .print-page-1.print-page-table .cp-learned-skills-full .cp-learned-list li {
   font-size: 9px;
+  padding: 0;
+  line-height: 1.15;
+  min-height: 0;
   page-break-inside: avoid;
   break-inside: avoid;
 }
@@ -1669,13 +1736,14 @@
 .cp-sd-power-group[data-attr="influence"] { --attr-color: #ef6c00; }
 .cp-sd-power-group[data-attr="wits"] { --attr-color: #f9a825; }
 
-.cp-sd-power-group-head {
+.cp-sd-power-group-head,
+.cp-sd-attr {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 3px 6px;
-  margin-bottom: 1px;
-  padding-bottom: 1px;
+  margin-bottom: 3px;
+  padding-bottom: 2px;
   border-bottom: 1.5px solid var(--attr-color, #333);
 }
 
@@ -2233,6 +2301,8 @@
   width: 100%;
   min-height: 0;
   box-sizing: border-box;
+  page-break-inside: avoid;
+  break-inside: avoid;
 }
 
 .cp-battle-card.is-baseline {
@@ -4487,4 +4557,73 @@ body.mastery-print.is-dark:not(.is-compact) {
   text-align: center;
   max-width: 7mm;
   overflow: hidden;
+}
+
+/* ── Light table sheet (inventory-sheet look: paper, ink, clear rules) ─── */
+.mastery-print.is-light {
+  background: #f7f4ee;
+  color: #1a1a1a;
+  -webkit-print-color-adjust: economy;
+  print-color-adjust: economy;
+}
+
+.mastery-print.is-light .print-page {
+  background: #f7f4ee;
+  color: #1a1a1a;
+}
+
+.mastery-print.is-light .cp-block,
+.mastery-print.is-light .cp-ability,
+.mastery-print.is-light .cp-health-level,
+.mastery-print.is-light .cp-battle-card,
+.mastery-print.is-light .cp-sd-power,
+.mastery-print.is-light .cp-battle-weapon-set {
+  background: #fffef9;
+  border-color: #2a2a2a;
+}
+
+.mastery-print.is-light .cp-section-title,
+.mastery-print.is-light .cp-block-title,
+.mastery-print.is-light .cp-battle-col-title,
+.mastery-print.is-light .cp-battle-group-title,
+.mastery-print.is-light .cp-sd-powers-title {
+  color: #111;
+  border-color: #333;
+}
+
+.mastery-print.is-light .cp-page-footer {
+  color: #555;
+}
+
+.mastery-print.is-light .cp-vital-lost {
+  background: #fff;
+  border-color: #333;
+}
+
+.mastery-print.is-light .cp-field-value,
+.mastery-print.is-light .cp-meta-value,
+.mastery-print.is-light .cp-core-value {
+  border-bottom: 1px solid #333;
+}
+
+.cp-equip-load {
+  margin: 0 0 4px;
+  font-size: 9px;
+}
+
+/* Blank fillable sheet: empty ruled rows */
+.mastery-print.is-blank .cp-field-value:empty,
+.mastery-print.is-blank .cp-meta-value:empty,
+.mastery-print.is-blank .cp-core-value:empty,
+.mastery-print.is-blank .cp-ability-value-full,
+.mastery-print.is-blank .cp-lang-blank,
+.mastery-print.is-blank .cp-schtick-blank,
+.mastery-print.is-blank .cp-minor-blank,
+.mastery-print.is-blank .cp-spec-blank .cp-sk-name {
+  min-height: 4mm;
+  border-bottom: 0.6px solid #888;
+}
+
+.mastery-print.is-blank .cp-table-portrait {
+  display: none;
 }

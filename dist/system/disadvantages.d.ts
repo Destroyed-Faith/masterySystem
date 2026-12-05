@@ -53,7 +53,7 @@ export interface DisadvantageDefinition {
  */
 /**
  * Addiction withdrawal on Skill Dice Pools.
- * Matches the archived Core: −1/−2/−4/−8. Resolve TN is not set.
+ * Matches the archived Core: −1/−2/−4/−8. Resolve TN bands are Ordinary 8 / Acute 16.
  */
 export declare const ADDICTION_SKILL_DICE_PENALTIES: {
     readonly oneDay: 1;

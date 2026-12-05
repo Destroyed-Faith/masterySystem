@@ -302,7 +302,7 @@ describe('Quick Play character print', () => {
     expect(ctx.hasEchoCards).toBeUndefined();
   });
 
-  it('connects each Attribute to its stones and T1–T3 stone cost layouts', () => {
+  it('connects each Attribute to its stones and T1–T4 stone cost layouts', () => {
     const ctx = buildCharacterCompactPrintContext(alarisActor()) as any;
     expect(ctx.attributeModules).toHaveLength(7);
     const agility = ctx.attributeModules.find((m: any) => m.key === 'agility');
@@ -310,12 +310,13 @@ describe('Quick Play character print', () => {
     expect(agility.stoneReady).toBe(1);
     expect(agility.stones).toEqual([{ ready: true }]);
     const crit = agility.powers.find((p: any) => p.name === 'Crit');
-    // Premium Ability: T1–T3 lane counts 2 / 4 / 6 (T4 omitted on print).
+    // Premium Ability: T1–T4 lane counts 2 / 4 / 6 / 8.
     expect(crit.premium).toBe(true);
-    expect(crit.tiers.map((t: any) => t.label)).toEqual(['T1', 'T2', 'T3']);
-    expect(crit.tiers.map((t: any) => t.boxes.length)).toEqual([2, 4, 6]);
+    expect(crit.tiers.map((t: any) => t.label)).toEqual(['T1', 'T2', 'T3', 'T4']);
+    expect(crit.tiers.map((t: any) => t.boxes.length)).toEqual([2, 4, 6, 8]);
     expect(crit.tiers.find((t: any) => t.label === 'T1').layout).toBe('t1');
     expect(crit.tiers.find((t: any) => t.label === 'T2').layout).toBe('t2');
+    expect(crit.tiers.find((t: any) => t.label === 'T4').layout).toBe('t4');
     expect(crit.effect).toBeUndefined();
 
     const vitality = ctx.attributeModules.find((m: any) => m.key === 'vitality');
@@ -334,8 +335,8 @@ describe('Quick Play character print', () => {
     expect(ctx.generalStones.powers).toHaveLength(4);
     const extraAttack = ctx.generalStones.powers.find((p: any) => p.name === 'Extra Attack');
     expect(extraAttack.premium).toBe(true);
-    expect(extraAttack.tiers.map((t: any) => t.label)).toEqual(['T1', 'T2', 'T3']);
-    expect(extraAttack.tiers.map((t: any) => t.boxes.length)).toEqual([2, 4, 6]);
+    expect(extraAttack.tiers.map((t: any) => t.label)).toEqual(['T1', 'T2', 'T3', 'T4']);
+    expect(extraAttack.tiers.map((t: any) => t.boxes.length)).toEqual([2, 4, 6, 8]);
   });
 
   it('prints Professions only, never the legacy Skill grid', () => {

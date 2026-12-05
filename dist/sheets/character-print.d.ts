@@ -30,8 +30,7 @@ export declare function summarizeStonePowerPrint(power: {
 /** Options for the printable character sheet. */
 export interface CharacterPrintOptions {
     /**
-     * When true, seed Guard / Evade / Dive for Cover onto the battle page
-     * (same universal options as radial / Reaction Window).
+     * When true, seed Dive for Cover onto the battle page (the only Basic Reaction).
      * Defaults to true for the table sheet (layout `full`).
      */
     includeStandardManeuvers?: boolean;
@@ -49,8 +48,14 @@ export interface CharacterPrintOptions {
     /**
      * Ink theme for the full table sheet. Quick Play stays dark by design.
      * Default: `light` (white paper). `dark` matches the Quick Play charcoal look.
+     * Blank sheets default to `light`.
      */
     theme?: 'light' | 'dark';
+    /**
+     * Empty fillable sheet (ruled blank rows) for hand use. Implies light theme
+     * unless theme is set explicitly.
+     */
+    blank?: boolean;
 }
 /**
  * Build the flat data object consumed by `character-print.hbs`.
@@ -89,6 +94,8 @@ export declare function buildCharacterCompactPrintContext(actor: any): Record<st
  * triggers the browser print dialog (save as PDF).
  */
 export declare function characterPrintBodyClass(options?: CharacterPrintOptions): string;
+/** Empty fillable table sheet (light theme) for hand use. */
+export declare function buildBlankCharacterPrintContext(): Record<string, unknown>;
 export declare function openCharacterPrintSheet(actor: any, options?: CharacterPrintOptions): Promise<void>;
 export {};
 //# sourceMappingURL=character-print.d.ts.map

@@ -469,6 +469,11 @@ export class MasteryCharacterSheet extends BaseActorSheet {
           action: 'msPrintCompactSheet',
         },
         {
+          icon: 'fas fa-file',
+          label: 'Blank sheet (weiß)',
+          action: 'msPrintBlankSheet',
+        },
+        {
           icon: 'fas fa-link',
           label: 'MASTERY.image.copyLink',
           action: 'msCopyPictureLink',
@@ -492,6 +497,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       },
       msPrintCompactSheet: function (this: any) {
         void openCharacterPrintSheet(this.actor, { layout: 'compact' });
+      },
+      msPrintBlankSheet: function (this: any) {
+        void openCharacterPrintSheet(this.actor, { blank: true, theme: 'light' });
       },
       msCopyPictureLink: function (this: any) {
         void copyDocumentImageLink(this.actor);
