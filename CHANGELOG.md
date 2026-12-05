@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.887] - 2026-12-05
+
+### Fixed
+
+- **Echo Artifacts compendium:** the pack's LevelDB manifest was missing from the repository, so the pack could not be opened.
+
+### Changed
+
+- Audit reports, architecture diagrams and helper scripts committed.
+
 ## [0.9.886] - 2026-12-05
 
 ### Fixed

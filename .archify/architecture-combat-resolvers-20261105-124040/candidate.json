@@ -1,0 +1,733 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Combat Resolver-Kette (post K0–K9)",
+    "output": ".archify/architecture-combat-resolvers-20261105-124040/combat-resolvers.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:Destroyed-Faith/masterySystem.git",
+      "revision": "afb11ca23b8a82f543125711be3e575a6eca48c7",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "identity",
+      "type": "backend",
+      "label": "Power Identity",
+      "sublabel": "resolvePowerIdentity",
+      "tag": "canonical",
+      "pos": [40, 36],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/utils/power-identity.ts",
+          "line": 277,
+          "end_line": 290,
+          "label": "no name/text reads"
+        },
+        {
+          "path": "src/utils/power-identity.ts",
+          "line": 280,
+          "end_line": 280,
+          "label": "resolvePowerIdentity"
+        }
+      ]
+    },
+    {
+      "id": "contracts",
+      "type": "backend",
+      "label": "Artifact Contracts",
+      "sublabel": "K2 · K3 overlays",
+      "pos": [220, 36],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/utils/artifact-functions.ts",
+          "line": 27,
+          "end_line": 60,
+          "label": "ARTIFACT_FUNCTION_CONTRACT"
+        },
+        {
+          "path": "src/utils/artifact-functions.ts",
+          "line": 68,
+          "end_line": 72,
+          "label": "getArtifactFunctionContract"
+        }
+      ]
+    },
+    {
+      "id": "catalog",
+      "type": "database",
+      "label": "Power Catalog",
+      "sublabel": "ALL_POWER_TEMPLATES",
+      "pos": [400, 36],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/utils/power-catalog.ts",
+          "line": 403,
+          "end_line": 427,
+          "label": "CatalogEntry"
+        },
+        {
+          "path": "src/artifacts/echo-artifact-tree-builder.ts",
+          "line": 63,
+          "end_line": 63,
+          "label": "seedVersion 60"
+        }
+      ]
+    },
+    {
+      "id": "shadow",
+      "type": "security",
+      "label": "Identity Shadow",
+      "sublabel": "prefer identity · bridges",
+      "tag": "fail-open",
+      "pos": [620, 36],
+      "size": [160, 58],
+      "sources": [
+        {
+          "path": "src/utils/identity-shadow.ts",
+          "line": 150,
+          "end_line": 180,
+          "label": "compareIdentityDecision"
+        },
+        {
+          "path": "src/combat/attack-executor.ts",
+          "line": 625,
+          "end_line": 636,
+          "label": "name bridge example"
+        }
+      ]
+    },
+    {
+      "id": "preflight",
+      "type": "backend",
+      "label": "Preflight · Seed",
+      "sublabel": "scan · library hold",
+      "tag": "diagnostic",
+      "pos": [820, 36],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/utils/identity-preflight.ts",
+          "line": 582,
+          "end_line": 582,
+          "label": "runIdentityPreflight"
+        },
+        {
+          "path": "src/utils/seed-artifact-library.ts",
+          "line": 167,
+          "end_line": 172,
+          "label": "seedArtifactLibrary"
+        },
+        {
+          "path": "src/module.ts",
+          "line": 3617,
+          "end_line": 3618,
+          "label": "register preflight"
+        }
+      ]
+    },
+    {
+      "id": "radial",
+      "type": "frontend",
+      "label": "Token Radial",
+      "sublabel": "Optionen · Segmente",
+      "pos": [40, 260],
+      "size": [120, 58],
+      "sources": [
+        {
+          "path": "src/token-action-selector.ts",
+          "line": 280,
+          "end_line": 332,
+          "label": "→ melee card"
+        },
+        {
+          "path": "src/radial-menu/options.ts",
+          "line": 714,
+          "end_line": 743,
+          "label": "getSegmentIdForOption"
+        }
+      ]
+    },
+    {
+      "id": "executor",
+      "type": "backend",
+      "label": "Attack Executor",
+      "sublabel": "createAttackCard · Limited",
+      "pos": [200, 260],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/combat/attack-executor.ts",
+          "line": 543,
+          "end_line": 551,
+          "label": "createAttackCard"
+        },
+        {
+          "path": "src/combat/attack-executor.ts",
+          "line": 604,
+          "end_line": 636,
+          "label": "Limited identity gate"
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "type": "frontend",
+      "label": "Chat-Karten",
+      "sublabel": "Attack · Damage · Heal",
+      "pos": [380, 260],
+      "size": [130, 58],
+      "sources": [
+        {
+          "path": "src/module.ts",
+          "line": 3602,
+          "end_line": 3611,
+          "label": "register handlers"
+        },
+        {
+          "path": "src/combat/attack-executor.ts",
+          "line": 1768,
+          "end_line": 1797,
+          "label": "raise plan hooks"
+        }
+      ]
+    },
+    {
+      "id": "roll",
+      "type": "backend",
+      "label": "Attack Roll Handler",
+      "sublabel": "executeAttackRollFromCard",
+      "pos": [540, 260],
+      "size": [160, 58],
+      "sources": [
+        {
+          "path": "src/chat/attack-roll-handler.ts",
+          "line": 29,
+          "end_line": 52,
+          "label": "click handler"
+        },
+        {
+          "path": "src/chat/attack-roll-handler.ts",
+          "line": 1176,
+          "end_line": 1184,
+          "label": "→ damage dialog"
+        }
+      ]
+    },
+    {
+      "id": "raise",
+      "type": "backend",
+      "label": "Raise Resolver",
+      "sublabel": "resolveRaiseOutcome",
+      "pos": [540, 140],
+      "size": [160, 58],
+      "sources": [
+        {
+          "path": "src/combat/raise-resolution.ts",
+          "line": 126,
+          "end_line": 139,
+          "label": "combat raise"
+        }
+      ]
+    },
+    {
+      "id": "reactions",
+      "type": "backend",
+      "label": "Reaction Window",
+      "sublabel": "kind · eligibility",
+      "pos": [540, 400],
+      "size": [160, 58],
+      "sources": [
+        {
+          "path": "src/chat/attack-roll-handler.ts",
+          "line": 1097,
+          "end_line": 1143,
+          "label": "pre-damage window"
+        },
+        {
+          "path": "src/combat/reaction-kind.ts",
+          "line": 23,
+          "end_line": 39,
+          "label": "shared reaction kind"
+        },
+        {
+          "path": "src/module.ts",
+          "line": 3642,
+          "end_line": 3643,
+          "label": "register handlers"
+        }
+      ]
+    },
+    {
+      "id": "dmgdlg",
+      "type": "backend",
+      "label": "Damage Dialog",
+      "sublabel": "calculateDamageResult",
+      "tag": "Hub",
+      "pos": [740, 260],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/dice/damage-dialog.ts",
+          "line": 486,
+          "end_line": 486,
+          "label": "showDamageDialog"
+        },
+        {
+          "path": "src/dice/damage-dialog.ts",
+          "line": 3335,
+          "end_line": 3335,
+          "label": "calculateDamage"
+        }
+      ]
+    },
+    {
+      "id": "apply",
+      "type": "backend",
+      "label": "applyDamageToTarget",
+      "sublabel": "Damage Resolver",
+      "tag": "Hub",
+      "pos": [980, 260],
+      "size": [150, 64],
+      "sources": [
+        {
+          "path": "src/dice/damage-dialog.ts",
+          "line": 2182,
+          "end_line": 2182,
+          "label": "applyDamage"
+        },
+        {
+          "path": "src/chat/attack-roll-handler.ts",
+          "line": 1210,
+          "end_line": 1236,
+          "label": "deferred apply"
+        }
+      ]
+    },
+    {
+      "id": "mitigation",
+      "type": "backend",
+      "label": "Mitigation",
+      "sublabel": "Armor · DR · Phasing",
+      "pos": [980, 140],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/combat/damage-mitigation.ts",
+          "line": 57,
+          "end_line": 57,
+          "label": "defensive mit"
+        },
+        {
+          "path": "src/combat/phasing.ts",
+          "line": 1,
+          "end_line": 38,
+          "label": "phasing charges"
+        },
+        {
+          "path": "src/utils/power-mechanics.ts",
+          "line": 434,
+          "end_line": 434,
+          "label": "sanctioned DR"
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "type": "backend",
+      "label": "Damage Transfer",
+      "sublabel": "settleDamageTransfer",
+      "pos": [1160, 400],
+      "size": [140, 58],
+      "sources": [
+        {
+          "path": "src/combat/damage-transfer.ts",
+          "line": 36,
+          "end_line": 39,
+          "label": "miss gate"
+        },
+        {
+          "path": "src/combat/damage-transfer.ts",
+          "line": 188,
+          "end_line": 188,
+          "label": "settleTransfer"
+        }
+      ]
+    },
+    {
+      "id": "specials",
+      "type": "backend",
+      "label": "Specials Apply",
+      "sublabel": "applySpecialStrings",
+      "pos": [740, 400],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/combat/apply-special-effects.ts",
+          "line": 92,
+          "end_line": 139,
+          "label": "identity + name bridge"
+        }
+      ]
+    },
+    {
+      "id": "aoe",
+      "type": "backend",
+      "label": "AoE Resolver",
+      "sublabel": "resolveAoeFromSharedRoll",
+      "pos": [740, 520],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/combat/aoe-melee-resolution.ts",
+          "line": 1206,
+          "end_line": 1215,
+          "label": "shared AoE"
+        }
+      ]
+    },
+    {
+      "id": "heal",
+      "type": "backend",
+      "label": "Heal · Cleanse",
+      "sublabel": "identity radial gates",
+      "pos": [40, 400],
+      "size": [120, 58],
+      "sources": [
+        {
+          "path": "src/combat/heal-resolution.ts",
+          "line": 206,
+          "end_line": 252,
+          "label": "isHealRadialOption"
+        },
+        {
+          "path": "src/combat/cleanse-resolution.ts",
+          "line": 53,
+          "end_line": 53,
+          "label": "isCleanseRadialOption"
+        },
+        {
+          "path": "src/module.ts",
+          "line": 3606,
+          "end_line": 3611,
+          "label": "register heal/cleanse"
+        }
+      ]
+    },
+    {
+      "id": "limited",
+      "type": "backend",
+      "label": "Limited · Breath",
+      "sublabel": "charges · ledgers",
+      "pos": [200, 400],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/combat/limited-charge.ts",
+          "line": 52,
+          "end_line": 84,
+          "label": "isLimitedAttackDeclaration"
+        },
+        {
+          "path": "src/combat/attack-executor.ts",
+          "line": 604,
+          "end_line": 636,
+          "label": "declaration gate"
+        }
+      ]
+    },
+    {
+      "id": "move",
+      "type": "backend",
+      "label": "Move · Pursuit",
+      "sublabel": "Flee · Forced · Track",
+      "pos": [980, 400],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/combat/flee.ts",
+          "line": 57,
+          "end_line": 57,
+          "label": "commitFlee"
+        },
+        {
+          "path": "src/combat/forced-movement.ts",
+          "line": 200,
+          "end_line": 200,
+          "label": "forced move"
+        }
+      ]
+    },
+    {
+      "id": "actor",
+      "type": "database",
+      "label": "MasteryActor",
+      "sublabel": "HP · Flags · Stones",
+      "pos": [1220, 260],
+      "size": [120, 58],
+      "sources": [
+        {
+          "path": "src/documents/actor.ts",
+          "line": 187,
+          "end_line": 187,
+          "label": "MasteryActor"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Identity Plane (K0–K9)",
+      "wraps": ["identity", "contracts", "catalog", "shadow"]
+    },
+    {
+      "kind": "region",
+      "label": "Combat Resolver-Schicht",
+      "wraps": [
+        "radial",
+        "executor",
+        "chat",
+        "roll",
+        "raise",
+        "reactions",
+        "dmgdlg",
+        "apply",
+        "mitigation",
+        "transfer",
+        "specials",
+        "aoe",
+        "heal",
+        "limited",
+        "move",
+        "actor"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Legacy bridges · fail-open",
+      "wraps": ["shadow"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "radial-exec",
+      "from": "radial",
+      "to": "executor",
+      "label": "Angriff",
+      "variant": "emphasis"
+    },
+    {
+      "id": "radial-identity",
+      "from": "radial",
+      "to": "identity",
+      "label": "classify",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "identity-contracts",
+      "from": "identity",
+      "to": "contracts",
+      "label": "overlay"
+    },
+    {
+      "id": "identity-catalog",
+      "from": "contracts",
+      "to": "catalog",
+      "label": "templateId",
+      "variant": "dashed"
+    },
+    {
+      "id": "catalog-shadow",
+      "from": "catalog",
+      "to": "shadow",
+      "label": "decide",
+      "variant": "security"
+    },
+    {
+      "id": "shadow-exec",
+      "from": "shadow",
+      "to": "executor",
+      "label": "prefer ID / bridge",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "catalog-preflight",
+      "from": "catalog",
+      "to": "preflight",
+      "label": "scan",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "exec-chat",
+      "from": "executor",
+      "to": "chat",
+      "label": "Karte"
+    },
+    {
+      "id": "chat-roll",
+      "from": "chat",
+      "to": "roll",
+      "label": "Roll"
+    },
+    {
+      "id": "roll-raise",
+      "from": "roll",
+      "to": "raise",
+      "label": "TN / Raise",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "roll-react",
+      "from": "roll",
+      "to": "reactions",
+      "label": "on hit",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "react-dmg",
+      "from": "reactions",
+      "to": "dmgdlg",
+      "label": "after window",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "dlg-apply",
+      "from": "dmgdlg",
+      "to": "apply",
+      "label": "apply"
+    },
+    {
+      "id": "apply-mit",
+      "from": "apply",
+      "to": "mitigation",
+      "label": "mitigate",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "apply-xfer",
+      "from": "apply",
+      "to": "transfer",
+      "label": "Vampyr",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "apply-specials",
+      "from": "apply",
+      "to": "specials",
+      "label": "specials",
+      "variant": "dashed"
+    },
+    {
+      "id": "apply-actor",
+      "from": "apply",
+      "to": "actor",
+      "label": "update HP"
+    },
+    {
+      "id": "aoe-branch",
+      "from": "dmgdlg",
+      "to": "aoe",
+      "label": "AoE",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "radial-heal",
+      "from": "radial",
+      "to": "heal",
+      "label": "Heal/Cleanse",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "heal-actor",
+      "from": "heal",
+      "to": "actor",
+      "label": "HP",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "right",
+      "via": [[100, 620], [1360, 620], [1360, 289]]
+    },
+    {
+      "id": "exec-limited",
+      "from": "executor",
+      "to": "limited",
+      "label": "spend",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "forced",
+      "from": "apply",
+      "to": "move",
+      "label": "forced",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "xfer-actor",
+      "from": "transfer",
+      "to": "actor",
+      "label": "heal atk",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Primärpfad (nach K0–K9)",
+      "items": [
+        "Radial → Identity classify → Executor → Chat-Karte → Roll → Reaction Window → Damage Dialog → applyDamageToTarget → Actor",
+        "Raise sitzt vor dem Damage-Hub; Reaction Window läuft vor dem Dialog bei Hit"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Identity Plane",
+      "items": [
+        "resolvePowerIdentity liest nur templateId / artifactFunctionId / Rank — nie Name oder Effekttext",
+        "compareIdentityDecision mit prefer:'identity' an Radial-, Limited-, Heal/Cleanse- und Executor-Gates",
+        "Fehlende IDs fallen auf allowlisted Text-Bridges zurück (fail-open)"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Was gleich blieb",
+      "items": [
+        "Damage-Hub, Mitigation, Transfer, AoE, Heal/Cleanse und Move bleiben eigene Resolver-Module",
+        "Kein monolithischer Combat-Resolver — die Kette ist weiterhin verteilt"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Legacy Bridges (sichtbar gehalten)",
+      "items": [
+        "Name-Aliase (Moonlight Judgment / Undead Tracer), Breath ohne artifactFunctionId, Specials by display name",
+        "Reaction-Name-Regex und Mechanics-Catalog-Name-Lookup ohne templateId",
+        "Preflight/Seed/Migration sind diagnostisch — nicht auf dem Hit-Pfad"
+      ]
+    }
+  ]
+}

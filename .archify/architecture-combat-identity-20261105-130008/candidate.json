@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Combat: Identity & Angriffspfad",
+    "output": ".archify/architecture-combat-identity-20261105-130008/combat-identity.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:Destroyed-Faith/masterySystem.git",
+      "revision": "f147dc4ce84a545e83a52b2bdc0b4dc2e3c64166",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "radial",
+      "type": "frontend",
+      "label": "Token Radial",
+      "sublabel": "Option wählen",
+      "pos": [40, 40],
+      "size": [130, 58],
+      "sources": [
+        {
+          "path": "src/token-action-selector.ts",
+          "line": 281,
+          "end_line": 332,
+          "label": "melee → card"
+        },
+        {
+          "path": "src/radial-menu/options.ts",
+          "line": 714,
+          "end_line": 743,
+          "label": "getSegmentIdForOption"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "type": "backend",
+      "label": "Power Identity",
+      "sublabel": "templateId · K2/K3",
+      "tag": "canonical",
+      "pos": [250, 40],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/utils/power-identity.ts",
+          "line": 277,
+          "end_line": 290,
+          "label": "kein Name/Text"
+        },
+        {
+          "path": "src/utils/artifact-functions.ts",
+          "line": 27,
+          "end_line": 60,
+          "label": "ARTIFACT_FUNCTION_CONTRACT"
+        },
+        {
+          "path": "src/utils/identity-shadow.ts",
+          "line": 159,
+          "end_line": 180,
+          "label": "prefer identity"
+        }
+      ]
+    },
+    {
+      "id": "executor",
+      "type": "backend",
+      "label": "Attack Executor",
+      "sublabel": "createAttackCard",
+      "pos": [480, 40],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/combat/attack-executor.ts",
+          "line": 543,
+          "end_line": 551,
+          "label": "createAttackCard"
+        },
+        {
+          "path": "src/combat/attack-executor.ts",
+          "line": 604,
+          "end_line": 636,
+          "label": "Limited · Breath"
+        }
+      ]
+    },
+    {
+      "id": "roll",
+      "type": "backend",
+      "label": "Attack Roll",
+      "sublabel": "TN · Raise",
+      "pos": [710, 40],
+      "size": [140, 58],
+      "sources": [
+        {
+          "path": "src/chat/attack-roll-handler.ts",
+          "line": 29,
+          "end_line": 52,
+          "label": "Roll-Button"
+        },
+        {
+          "path": "src/combat/raise-resolution.ts",
+          "line": 126,
+          "end_line": 139,
+          "label": "resolveRaiseOutcome"
+        }
+      ]
+    },
+    {
+      "id": "heal",
+      "type": "backend",
+      "label": "Heal · Cleanse",
+      "sublabel": "Utility-Pfad",
+      "pos": [40, 420],
+      "size": [130, 58],
+      "sources": [
+        {
+          "path": "src/combat/heal-resolution.ts",
+          "line": 206,
+          "end_line": 252,
+          "label": "isHealRadialOption"
+        }
+      ]
+    },
+    {
+      "id": "reactions",
+      "type": "backend",
+      "label": "Reaction Window",
+      "sublabel": "vor Schaden",
+      "pos": [710, 260],
+      "size": [140, 58],
+      "sources": [
+        {
+          "path": "src/chat/attack-roll-handler.ts",
+          "line": 1097,
+          "end_line": 1143,
+          "label": "pre-damage window"
+        },
+        {
+          "path": "src/combat/reaction-kind.ts",
+          "line": 23,
+          "end_line": 39,
+          "label": "reaction kind"
+        }
+      ]
+    },
+    {
+      "id": "damage",
+      "type": "backend",
+      "label": "Damage Hub",
+      "sublabel": "Dialog · Apply",
+      "tag": "Hub",
+      "pos": [960, 260],
+      "size": [150, 64],
+      "sources": [
+        {
+          "path": "src/dice/damage-dialog.ts",
+          "line": 486,
+          "end_line": 486,
+          "label": "showDamageDialog"
+        },
+        {
+          "path": "src/dice/damage-dialog.ts",
+          "line": 2182,
+          "end_line": 2182,
+          "label": "applyDamageToTarget"
+        }
+      ]
+    },
+    {
+      "id": "mitigation",
+      "type": "backend",
+      "label": "Mitigation",
+      "sublabel": "Armor · DR · Phase",
+      "pos": [960, 100],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/combat/damage-mitigation.ts",
+          "line": 57,
+          "end_line": 70,
+          "label": "applyDefensiveMitigation"
+        },
+        {
+          "path": "src/combat/phasing.ts",
+          "line": 1,
+          "end_line": 38,
+          "label": "phasing charges"
+        }
+      ]
+    },
+    {
+      "id": "actor",
+      "type": "database",
+      "label": "MasteryActor",
+      "sublabel": "HP · Flags",
+      "pos": [960, 420],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/documents/actor.ts",
+          "line": 187,
+          "end_line": 199,
+          "label": "MasteryActor"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Angriffspfad",
+      "wraps": ["radial", "identity", "executor", "roll", "reactions", "damage", "mitigation"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "pick",
+      "from": "radial",
+      "to": "identity",
+      "label": "classify",
+      "variant": "emphasis"
+    },
+    {
+      "id": "route",
+      "from": "identity",
+      "to": "executor",
+      "label": "route",
+      "variant": "emphasis"
+    },
+    {
+      "id": "card",
+      "from": "executor",
+      "to": "roll",
+      "label": "Karte",
+      "variant": "emphasis"
+    },
+    {
+      "id": "on-hit",
+      "from": "roll",
+      "to": "reactions",
+      "label": "Hit",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "after-react",
+      "from": "reactions",
+      "to": "damage",
+      "label": "weiter",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mitigate",
+      "from": "damage",
+      "to": "mitigation",
+      "label": "mitigate",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "write-hp",
+      "from": "damage",
+      "to": "actor",
+      "label": "HP",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "heal-path",
+      "from": "radial",
+      "to": "heal",
+      "label": "Utility",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "heal-write",
+      "from": "heal",
+      "to": "actor",
+      "label": "HP",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [[105, 520], [1035, 520]]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Primärpfad",
+      "items": [
+        "Radial → Power Identity → Executor → Roll → Reaction Window → Damage Hub → Actor",
+        "Identity liest nur templateId / artifactFunctionId / Rank — nie Name oder Effekttext"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Legacy Bridges (fail-open)",
+      "items": [
+        "compareIdentityDecision mit prefer:'identity'; ohne ID greifen allowlisted Text-Bridges",
+        "Beispiele: Limited-Namen, Breath ohne artifactFunctionId, Specials per Anzeigename"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Absichtlich ausgelassen",
+      "items": [
+        "AoE, Damage Transfer, Forced Move, Specials Apply — eigene Module am Damage Hub",
+        "Preflight, Migration und Artifact-Library-Seed sind diagnostisch, nicht auf dem Hit-Pfad"
+      ]
+    }
+  ]
+}

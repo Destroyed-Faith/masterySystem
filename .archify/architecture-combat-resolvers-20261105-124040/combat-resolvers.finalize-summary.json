@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261105-124040\\candidate.json",
+    "sha256": "96859fe27b5dd3d65fb4290305e052a71dcef9a43e716db409d627ce0f77a089",
+    "bytes": 18243
+  },
+  "artifact": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261105-124040\\combat-resolvers.html",
+    "sha256": "b12e7c3440f6c8d9c697685036b2edba77c77aac9c247d2b6cffc62c5c5f385f",
+    "bytes": 882616
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261105-124040\\combat-resolvers.finalize.json",
+    "summaryReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261105-124040\\combat-resolvers.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261105-124040\\combat-resolvers.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4092,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 6,
+      "routesOverSuggestedStretch": 3
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "identity-contracts",
+            "from": "identity",
+            "to": "contracts",
+            "label": "overlay",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "bends": 3,
+          "stretch": 1.4
+        },
+        {
+          "relationship": {
+            "id": "identity-catalog",
+            "from": "contracts",
+            "to": "catalog",
+            "label": "templateId",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "bends": 3,
+          "stretch": 1.4
+        },
+        {
+          "relationship": {
+            "id": "catalog-preflight",
+            "from": "catalog",
+            "to": "preflight",
+            "label": "scan",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 3,
+          "stretch": 1.128,
+          "directCorridorBlockers": [
+            {
+              "id": "shadow",
+              "label": "Identity Shadow",
+              "box": [
+                620,
+                36,
+                160,
+                58
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "react-dmg",
+            "from": "reactions",
+            "to": "dmgdlg",
+            "label": "after window",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "bends": 3,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "aoe-branch",
+            "from": "dmgdlg",
+            "to": "aoe",
+            "label": "AoE",
+            "collectionIndex": 17,
+            "artifactIndex": 18
+          },
+          "bends": 4,
+          "stretch": 1.746,
+          "directCorridorBlockers": [
+            {
+              "id": "specials",
+              "label": "Specials Apply",
+              "box": [
+                740,
+                400,
+                150,
+                58
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "heal-actor",
+            "from": "heal",
+            "to": "actor",
+            "label": "HP",
+            "collectionIndex": 19,
+            "artifactIndex": 20
+          },
+          "bends": 3,
+          "stretch": 1.258
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "identity → contracts needs 3 bends: move node identity or contracts so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "contracts → catalog needs 3 bends: move node contracts or catalog so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "reactions → dmgdlg needs 3 bends: move node reactions or dmgdlg so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "heal → actor needs 3 bends: move node heal or actor so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

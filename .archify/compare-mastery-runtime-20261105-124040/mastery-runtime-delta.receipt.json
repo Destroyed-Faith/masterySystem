@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "compare",
+  "type": "architecture",
+  "comparatorVersion": 1,
+  "canonicalVersion": 1,
+  "completeness": "complete",
+  "proofLevel": "revision-pinned",
+  "base": {
+    "title": "Mastery System — Runtime-Übersicht",
+    "rawSha256": "5e8dc8ba2abb41189ce0f7b2341622374a1abc1c354d96b57a3aac61186b2590",
+    "semanticSha256": "df1765ad0fd54a8f27f49d5414f855a1be93160c5ca610bfbd052b05919ed789",
+    "bytes": 7594,
+    "revision": "cf315475a155c7e2853dccd26e792c01706bd7f2"
+  },
+  "head": {
+    "title": "Mastery System — Runtime-Übersicht",
+    "rawSha256": "d788ff725c0b1ed072a40bfbbcf55f8aa7131aa605c700c41ec75eb02176b7b6",
+    "semanticSha256": "dc13fbdb832c4aad66debe7910c02a160a6f59e2851f32dbc86eb7dda11183e5",
+    "bytes": 8377,
+    "revision": "afb11ca23b8a82f543125711be3e575a6eca48c7"
+  },
+  "summary": {
+    "components": {
+      "added": 0,
+      "changed": 4,
+      "evidenceChanged": 3,
+      "removed": 0,
+      "moved": 1
+    },
+    "connections": {
+      "added": 0,
+      "changed": 1,
+      "removed": 0,
+      "rerouted": 0
+    },
+    "boundaries": {
+      "added": 0,
+      "changed": 0,
+      "removed": 0,
+      "geometryChanged": 0
+    },
+    "presentationChanged": true,
+    "provenanceChanged": true
+  },
+  "changes": {
+    "components": [
+      {
+        "id": "combat",
+        "baseLabel": "Combat-Runtime",
+        "headLabel": "Combat-Runtime",
+        "status": "changed",
+        "classifications": [
+          "evidence",
+          "semantic"
+        ],
+        "changedFields": [
+          "/sources",
+          "/sublabel"
+        ]
+      },
+      {
+        "id": "dice",
+        "baseLabel": "Dice & Chat",
+        "headLabel": "Dice & Chat",
+        "status": "changed",
+        "classifications": [
+          "evidence",
+          "geometry",
+          "semantic"
+        ],
+        "changedFields": [
+          "/pos",
+          "/sources",
+          "/sublabel"
+        ]
+      },
+      {
+        "id": "docs",
+        "baseLabel": "Documents",
+        "headLabel": "Documents",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence",
+          "geometry"
+        ],
+        "changedFields": [
+          "/size",
+          "/sources"
+        ]
+      },
+      {
+        "id": "entry",
+        "baseLabel": "System-Entry",
+        "headLabel": "System-Entry",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence"
+        ],
+        "changedFields": [
+          "/sources"
+        ]
+      },
+      {
+        "id": "packs",
+        "baseLabel": "Compendiums",
+        "headLabel": "Compendiums",
+        "status": "changed",
+        "classifications": [
+          "evidence",
+          "semantic"
+        ],
+        "changedFields": [
+          "/sources",
+          "/sublabel"
+        ]
+      },
+      {
+        "id": "socket",
+        "baseLabel": "System-Socket",
+        "headLabel": "System-Socket",
+        "status": "moved",
+        "classifications": [
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos"
+        ]
+      },
+      {
+        "id": "stones",
+        "baseLabel": "Stones & Powers",
+        "headLabel": "Stones & Powers",
+        "status": "changed",
+        "classifications": [
+          "evidence",
+          "geometry",
+          "semantic"
+        ],
+        "changedFields": [
+          "/pos",
+          "/sources",
+          "/sublabel"
+        ]
+      },
+      {
+        "id": "ui",
+        "baseLabel": "UI-Oberflächen",
+        "headLabel": "UI-Oberflächen",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence"
+        ],
+        "changedFields": [
+          "/sources"
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "id": "stone-gate",
+        "base": {
+          "from": "combat",
+          "to": "stones",
+          "label": "round"
+        },
+        "head": {
+          "from": "combat",
+          "to": "stones",
+          "label": "identity"
+        },
+        "status": "changed",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": [
+          "/label"
+        ]
+      }
+    ],
+    "boundaries": []
+  },
+  "provenance": {
+    "changedFields": [
+      "/revision"
+    ],
+    "base": {
+      "revision": "cf315475a155c7e2853dccd26e792c01706bd7f2",
+      "linkMode": "local-only"
+    },
+    "head": {
+      "revision": "afb11ca23b8a82f543125711be3e575a6eca48c7",
+      "linkMode": "local-only"
+    }
+  },
+  "identity": {
+    "components": "components[].id",
+    "connections": "connections[].id (required)",
+    "boundaries": "boundaries[].kind + boundaries[].label (derived)"
+  },
+  "view": {
+    "visualPreset": "classic"
+  },
+  "limitations": [
+    "Authored Architecture IR only; no runtime impact, causality, risk, or mergeability is inferred.",
+    "Boundary identity is conservatively derived from kind + label."
+  ],
+  "artifact": {
+    "sha256": "e96a1ff4f3354e0232a2d90abaa61898bd295c5afe1d3d206dbbc31a2dbe3eaa",
+    "bytes": 2398802
+  },
+  "validation": {
+    "checksPassed": 28,
+    "checkCount": 28,
+    "baseComposition": "pass",
+    "headComposition": "pass"
+  }
+}

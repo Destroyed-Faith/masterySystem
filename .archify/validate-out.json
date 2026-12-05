@@ -1,0 +1,25 @@
+﻿{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "validate",
+  "stage": "input",
+  "type": "architecture",
+  "input": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261103-095621\\candidate.json",
+  "error": "Unexpected token '﻿', \"﻿{\n  \"sche\"... is not valid JSON",
+  "diagnostics": [
+    {
+      "code": "input/json-parse",
+      "severity": "error",
+      "message": "Input JSON could not be parsed: Unexpected token '﻿', \"﻿{\n  \"sche\"... is not valid JSON",
+      "subject": {
+        "input": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261103-095621\\candidate.json"
+      },
+      "evidence": {
+        "reason": "Unexpected token '﻿', \"﻿{\n  \"sche\"... is not valid JSON"
+      },
+      "supportedFixes": [
+        "repair the JSON syntax and run validation again"
+      ]
+    }
+  ]
+}

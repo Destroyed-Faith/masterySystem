@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "98521153-4a3c-451c-b837-8cd81583a9f0",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261105-124040\\candidate.json",
+  "output": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261105-124040\\combat-resolvers.html",
+  "specification": {
+    "sha256": "96859fe27b5dd3d65fb4290305e052a71dcef9a43e716db409d627ce0f77a089",
+    "bytes": 18243
+  },
+  "artifact": {
+    "sha256": "b12e7c3440f6c8d9c697685036b2edba77c77aac9c247d2b6cffc62c5c5f385f",
+    "bytes": 882616
+  }
+}

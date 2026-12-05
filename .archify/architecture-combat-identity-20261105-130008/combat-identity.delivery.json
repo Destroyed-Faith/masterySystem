@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2a01fb5a-9ab5-4bee-bbe7-2100bbbb6cfb",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-identity-20261105-130008\\candidate.json",
+  "output": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-identity-20261105-130008\\combat-identity.html",
+  "specification": {
+    "sha256": "048492feb1a3c142e007c36f7ad2d326db4e0c43b8e5ccf5b89b4177ad548d93",
+    "bytes": 7957
+  },
+  "artifact": {
+    "sha256": "373639e7b7d805825eb65881a1f291ee719e11d619acfed3ca3dba78d9dd0bf0",
+    "bytes": 846255
+  }
+}

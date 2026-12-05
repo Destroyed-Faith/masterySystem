@@ -1,0 +1,714 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "compare",
+  "type": "architecture",
+  "comparatorVersion": 1,
+  "canonicalVersion": 1,
+  "completeness": "complete",
+  "proofLevel": "revision-pinned",
+  "base": {
+    "title": "Combat Resolver-Kette",
+    "rawSha256": "0fe8950f2e6a73b6fa9f333dcd954fc0c17da353a2bfc3424c40ebf35421b231",
+    "semanticSha256": "9ce0bfeeec9f014feeb59ce1696d3bdc8c3d6dd09ade7349f2740ec92136d376",
+    "bytes": 9980,
+    "revision": "cf315475a155c7e2853dccd26e792c01706bd7f2"
+  },
+  "head": {
+    "title": "Combat Resolver-Kette (post K0–K9)",
+    "rawSha256": "96859fe27b5dd3d65fb4290305e052a71dcef9a43e716db409d627ce0f77a089",
+    "semanticSha256": "036f8f1190fdab41cc7b1daf9386430afbb3a3c81e9ed5125bb016bbfebfbfdc",
+    "bytes": 18243,
+    "revision": "afb11ca23b8a82f543125711be3e575a6eca48c7"
+  },
+  "summary": {
+    "components": {
+      "added": 9,
+      "changed": 2,
+      "evidenceChanged": 8,
+      "removed": 0,
+      "moved": 2
+    },
+    "connections": {
+      "added": 14,
+      "changed": 1,
+      "removed": 4,
+      "rerouted": 4
+    },
+    "boundaries": {
+      "added": 2,
+      "changed": 1,
+      "removed": 0,
+      "geometryChanged": 0
+    },
+    "presentationChanged": true,
+    "provenanceChanged": true
+  },
+  "changes": {
+    "components": [
+      {
+        "id": "actor",
+        "baseLabel": "MasteryActor",
+        "headLabel": "MasteryActor",
+        "status": "moved",
+        "classifications": [
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos",
+          "/size"
+        ]
+      },
+      {
+        "id": "aoe",
+        "baseLabel": "AoE Resolver",
+        "headLabel": "AoE Resolver",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence",
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos",
+          "/sources"
+        ]
+      },
+      {
+        "id": "apply",
+        "baseLabel": "applyDamageToTarget",
+        "headLabel": "applyDamageToTarget",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence",
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos",
+          "/sources"
+        ]
+      },
+      {
+        "id": "catalog",
+        "headLabel": "Power Catalog",
+        "status": "added",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "chat",
+        "baseLabel": "Chat-Karten",
+        "headLabel": "Chat-Karten",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence",
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos",
+          "/size",
+          "/sources"
+        ]
+      },
+      {
+        "id": "contracts",
+        "headLabel": "Artifact Contracts",
+        "status": "added",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "dmgdlg",
+        "baseLabel": "Damage Dialog",
+        "headLabel": "Damage Dialog",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence",
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos",
+          "/sources"
+        ]
+      },
+      {
+        "id": "executor",
+        "baseLabel": "Attack Executor",
+        "headLabel": "Attack Executor",
+        "status": "changed",
+        "classifications": [
+          "evidence",
+          "geometry",
+          "semantic"
+        ],
+        "changedFields": [
+          "/pos",
+          "/size",
+          "/sources",
+          "/sublabel"
+        ]
+      },
+      {
+        "id": "heal",
+        "baseLabel": "Heal · Cleanse",
+        "headLabel": "Heal · Cleanse",
+        "status": "changed",
+        "classifications": [
+          "evidence",
+          "geometry",
+          "semantic"
+        ],
+        "changedFields": [
+          "/pos",
+          "/size",
+          "/sources",
+          "/sublabel"
+        ]
+      },
+      {
+        "id": "identity",
+        "headLabel": "Power Identity",
+        "status": "added",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "limited",
+        "headLabel": "Limited · Breath",
+        "status": "added",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "mitigation",
+        "baseLabel": "Mitigation",
+        "headLabel": "Mitigation",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence",
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos",
+          "/sources"
+        ]
+      },
+      {
+        "id": "move",
+        "baseLabel": "Move · Pursuit",
+        "headLabel": "Move · Pursuit",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence",
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos",
+          "/sources"
+        ]
+      },
+      {
+        "id": "preflight",
+        "headLabel": "Preflight · Seed",
+        "status": "added",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "radial",
+        "headLabel": "Token Radial",
+        "status": "added",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "raise",
+        "baseLabel": "Raise Resolver",
+        "headLabel": "Raise Resolver",
+        "status": "moved",
+        "classifications": [
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos",
+          "/size"
+        ]
+      },
+      {
+        "id": "reactions",
+        "headLabel": "Reaction Window",
+        "status": "added",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "roll",
+        "baseLabel": "Attack Roll Handler",
+        "headLabel": "Attack Roll Handler",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence",
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos",
+          "/size",
+          "/sources"
+        ]
+      },
+      {
+        "id": "shadow",
+        "headLabel": "Identity Shadow",
+        "status": "added",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "specials",
+        "headLabel": "Specials Apply",
+        "status": "added",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "transfer",
+        "baseLabel": "Damage Transfer",
+        "headLabel": "Damage Transfer",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence",
+          "geometry"
+        ],
+        "changedFields": [
+          "/pos",
+          "/size",
+          "/sources"
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "id": "apply-specials",
+        "head": {
+          "from": "apply",
+          "to": "specials",
+          "label": "specials"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "apply-xfer",
+        "base": {
+          "from": "apply",
+          "to": "transfer",
+          "label": "Vampyr"
+        },
+        "head": {
+          "from": "apply",
+          "to": "transfer",
+          "label": "Vampyr"
+        },
+        "status": "rerouted",
+        "classifications": [
+          "geometry"
+        ],
+        "changedFields": [
+          "/fromSide"
+        ]
+      },
+      {
+        "id": "card-click",
+        "base": {
+          "from": "chat",
+          "to": "executor",
+          "label": "Angriff"
+        },
+        "status": "removed",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "catalog-preflight",
+        "head": {
+          "from": "catalog",
+          "to": "preflight",
+          "label": "scan"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "catalog-shadow",
+        "head": {
+          "from": "catalog",
+          "to": "shadow",
+          "label": "decide"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "chat-heal",
+        "base": {
+          "from": "chat",
+          "to": "heal",
+          "label": "Heal-Karte"
+        },
+        "status": "removed",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "chat-roll",
+        "head": {
+          "from": "chat",
+          "to": "roll",
+          "label": "Roll"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "dlg-apply",
+        "base": {
+          "from": "dmgdlg",
+          "to": "apply",
+          "label": "pendingApply"
+        },
+        "head": {
+          "from": "dmgdlg",
+          "to": "apply",
+          "label": "apply"
+        },
+        "status": "changed",
+        "classifications": [
+          "semantic"
+        ],
+        "changedFields": [
+          "/label"
+        ]
+      },
+      {
+        "id": "exec-chat",
+        "head": {
+          "from": "executor",
+          "to": "chat",
+          "label": "Karte"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "exec-limited",
+        "head": {
+          "from": "executor",
+          "to": "limited",
+          "label": "spend"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "exec-roll",
+        "base": {
+          "from": "executor",
+          "to": "roll",
+          "label": "Karte"
+        },
+        "status": "removed",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "forced",
+        "base": {
+          "from": "apply",
+          "to": "move",
+          "label": "forced"
+        },
+        "head": {
+          "from": "apply",
+          "to": "move",
+          "label": "forced"
+        },
+        "status": "rerouted",
+        "classifications": [
+          "geometry"
+        ],
+        "changedFields": [
+          "/toSide"
+        ]
+      },
+      {
+        "id": "heal-actor",
+        "base": {
+          "from": "heal",
+          "to": "actor",
+          "label": "HP"
+        },
+        "head": {
+          "from": "heal",
+          "to": "actor",
+          "label": "HP"
+        },
+        "status": "rerouted",
+        "classifications": [
+          "geometry"
+        ],
+        "changedFields": [
+          "/fromSide",
+          "/toSide",
+          "/via"
+        ]
+      },
+      {
+        "id": "identity-catalog",
+        "head": {
+          "from": "contracts",
+          "to": "catalog",
+          "label": "templateId"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "identity-contracts",
+        "head": {
+          "from": "identity",
+          "to": "contracts",
+          "label": "overlay"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "radial-exec",
+        "head": {
+          "from": "radial",
+          "to": "executor",
+          "label": "Angriff"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "radial-heal",
+        "head": {
+          "from": "radial",
+          "to": "heal",
+          "label": "Heal/Cleanse"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "radial-identity",
+        "head": {
+          "from": "radial",
+          "to": "identity",
+          "label": "classify"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "react-dmg",
+        "head": {
+          "from": "reactions",
+          "to": "dmgdlg",
+          "label": "after window"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "roll-dmg",
+        "base": {
+          "from": "roll",
+          "to": "dmgdlg",
+          "label": "Hit"
+        },
+        "status": "removed",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "roll-react",
+        "head": {
+          "from": "roll",
+          "to": "reactions",
+          "label": "on hit"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "shadow-exec",
+        "head": {
+          "from": "shadow",
+          "to": "executor",
+          "label": "prefer ID / bridge"
+        },
+        "status": "added",
+        "classifications": [
+          "topology"
+        ],
+        "changedFields": []
+      },
+      {
+        "id": "xfer-actor",
+        "base": {
+          "from": "transfer",
+          "to": "actor",
+          "label": "heal atk"
+        },
+        "head": {
+          "from": "transfer",
+          "to": "actor",
+          "label": "heal atk"
+        },
+        "status": "rerouted",
+        "classifications": [
+          "geometry"
+        ],
+        "changedFields": [
+          "/fromSide"
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "key": "region:Combat Resolver-Schicht",
+        "kind": "region",
+        "label": "Combat Resolver-Schicht",
+        "status": "changed",
+        "classifications": [
+          "scope"
+        ],
+        "changedFields": [
+          "/wraps"
+        ]
+      },
+      {
+        "key": "region:Identity Plane (K0–K9)",
+        "kind": "region",
+        "label": "Identity Plane (K0–K9)",
+        "status": "added",
+        "classifications": [
+          "scope"
+        ],
+        "changedFields": []
+      },
+      {
+        "key": "security-group:Legacy bridges · fail-open",
+        "kind": "security-group",
+        "label": "Legacy bridges · fail-open",
+        "status": "added",
+        "classifications": [
+          "scope"
+        ],
+        "changedFields": []
+      }
+    ]
+  },
+  "provenance": {
+    "changedFields": [
+      "/revision"
+    ],
+    "base": {
+      "revision": "cf315475a155c7e2853dccd26e792c01706bd7f2",
+      "linkMode": "local-only"
+    },
+    "head": {
+      "revision": "afb11ca23b8a82f543125711be3e575a6eca48c7",
+      "linkMode": "local-only"
+    }
+  },
+  "identity": {
+    "components": "components[].id",
+    "connections": "connections[].id (required)",
+    "boundaries": "boundaries[].kind + boundaries[].label (derived)"
+  },
+  "view": {
+    "visualPreset": "classic"
+  },
+  "limitations": [
+    "Authored Architecture IR only; no runtime impact, causality, risk, or mergeability is inferred.",
+    "Boundary identity is conservatively derived from kind + label."
+  ],
+  "artifact": {
+    "sha256": "6b7a03b80549542a4558a71f981064af0d3a4a1bf9408fd217d1717b26032460",
+    "bytes": 2520351
+  },
+  "validation": {
+    "checksPassed": 28,
+    "checkCount": 28,
+    "baseComposition": "pass",
+    "headComposition": "pass"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "cd1731f6-406e-4f11-b2ac-9f03a4f6081a",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-foundry-runtime-20261105-124040\\candidate.json",
+  "output": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-foundry-runtime-20261105-124040\\foundry-runtime.html",
+  "specification": {
+    "sha256": "bb1955554a7f8aa7451e7b6f8bedd9bc76e337c7a97d182814298dc94e3eb5c3",
+    "bytes": 10409
+  },
+  "artifact": {
+    "sha256": "32d13a4439bd5bfd982820618a0e28788e97cdf39ee57f1885efa0684731df9e",
+    "bytes": 853111
+  }
+}

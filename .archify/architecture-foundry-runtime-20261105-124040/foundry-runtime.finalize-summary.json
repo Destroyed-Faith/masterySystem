@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-foundry-runtime-20261105-124040\\candidate.json",
+    "sha256": "bb1955554a7f8aa7451e7b6f8bedd9bc76e337c7a97d182814298dc94e3eb5c3",
+    "bytes": 10409
+  },
+  "artifact": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-foundry-runtime-20261105-124040\\foundry-runtime.html",
+    "sha256": "32d13a4439bd5bfd982820618a0e28788e97cdf39ee57f1885efa0684731df9e",
+    "bytes": 853111
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-foundry-runtime-20261105-124040\\foundry-runtime.finalize.json",
+    "summaryReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-foundry-runtime-20261105-124040\\foundry-runtime.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-foundry-runtime-20261105-124040\\foundry-runtime.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4268,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

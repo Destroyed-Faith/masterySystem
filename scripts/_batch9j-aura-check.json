@@ -1,0 +1,7534 @@
+{
+  "summary": {
+    "rows": 224,
+    "match": 224,
+    "mismatch": 0,
+    "issues": [],
+    "runtime": {
+      "specialAuraTemplateIds": [
+        "ab-blight-aura",
+        "ab-challenge-aura",
+        "ab-corrode-aura",
+        "ab-disoriented-aura",
+        "ab-expose-aura",
+        "ab-hex-aura",
+        "ab-lacerate-aura",
+        "ab-mark-aura",
+        "ab-root-aura",
+        "ab-ruin-aura",
+        "ab-slow-aura",
+        "ab-soulburn-aura",
+        "ab-sundered-aura",
+        "ab-weaken-aura"
+      ],
+      "retiredLegacyAuraTemplateIds": [
+        "ab-armor-aura",
+        "ab-damage-aura",
+        "ab-summon-damage-aura",
+        "ab-summon-armor-aura",
+        "ab-armor-reduction-aura",
+        "ab-allied-damage-aura"
+      ],
+      "allFourteenRegistered": true,
+      "extraRegistered": []
+    },
+    "leadChecks": {
+      "blight": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "challenge": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "corrode": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "disoriented": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "expose": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "hex": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "lacerate": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "mark": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "root": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "ruin": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "slow": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "soulburn": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "sundered": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      },
+      "weaken": {
+        "rowCount": 16,
+        "oncePerTargetPerRound": true,
+        "casterImmuneAlliesNot": true
+      }
+    },
+    "controlPoints": {
+      "sunderedPL4": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "sunderedPL10": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "sunderedPL16": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "ruinPL4": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "ruinPL10": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 2
+      },
+      "ruinPL16": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 2
+      }
+    }
+  },
+  "results": [
+    {
+      "special": "blight",
+      "pl": 1,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 38,
+        "budget": 40
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 2,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "pp": 65,
+        "budget": 70
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 83,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "pp": 128,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2,
+        "pp": 155,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 2,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "pp": 185,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 2,
+        "pp": 218,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 2,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 2,
+        "pp": 218,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 2,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 248,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "pp": 284,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "pp": 323,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3,
+        "pp": 365,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 13,
+        "radiusM": 3,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3,
+        "pp": 365,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 13,
+        "radiusM": 3,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 14,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 14,
+        "radiusM": 3,
+        "pp": 410,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 14,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 14,
+        "radiusM": 3,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 15,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 15,
+        "radiusM": 3,
+        "pp": 458,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 15,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 15,
+        "radiusM": 3,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "blight",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 15,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 15,
+        "radiusM": 3,
+        "pp": 458,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 15,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-blight-aura",
+        "exists": true,
+        "available": true,
+        "rank": 15,
+        "radiusM": 3,
+        "special": "blight",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 1,
+      "canonical": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "recomputed": {
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "pp": null,
+        "budget": 40
+      },
+      "json": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "special": null,
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 2,
+      "canonical": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "recomputed": {
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "pp": null,
+        "budget": 70
+      },
+      "json": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "special": null,
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 80,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 80,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 146,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 146,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 146,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 236,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "challenge",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-challenge-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "special": "challenge",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 1,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 38,
+        "budget": 40
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 2,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 56,
+        "budget": 70
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 80,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "pp": 110,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 146,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "pp": 236,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "pp": 320,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "pp": 320,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 446,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "corrode",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 446,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-corrode-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "corrode",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 1,
+      "canonical": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "recomputed": {
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "pp": null,
+        "budget": 40
+      },
+      "json": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "special": null,
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 2,
+      "canonical": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "recomputed": {
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "pp": null,
+        "budget": 70
+      },
+      "json": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "special": null,
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "pp": 218,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "pp": 218,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "disoriented",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "pp": 490,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-disoriented-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "special": "disoriented",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 1,
+      "canonical": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "recomputed": {
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "pp": null,
+        "budget": 40
+      },
+      "json": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "special": null,
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 2,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 68,
+        "budget": 70
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "pp": 140,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 244,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 3,
+        "pp": 274,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 3,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 3,
+        "pp": 274,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 3,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "pp": 410,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "pp": 410,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "expose",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 490,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-expose-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "expose",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 1,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 38,
+        "budget": 40
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 2,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 56,
+        "budget": 70
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 80,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "pp": 110,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 146,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "pp": 236,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "pp": 320,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "pp": 320,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 446,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "hex",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 446,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-hex-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "hex",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 1,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 32,
+        "budget": 40
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 2,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 60,
+        "budget": 70
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "pp": 80,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 104,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 132,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "pp": 164,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2,
+        "pp": 200,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 2,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "pp": 240,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 270,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 270,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 314,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "pp": 362,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "pp": 362,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "pp": 414,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "pp": 414,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "lacerate",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3,
+        "pp": 470,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-lacerate-aura",
+        "exists": true,
+        "available": true,
+        "rank": 13,
+        "radiusM": 3,
+        "special": "lacerate",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 1,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 32,
+        "budget": 40
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 2,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 60,
+        "budget": 70
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "pp": 80,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 104,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 132,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "pp": 164,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2,
+        "pp": 200,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 2,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "pp": 240,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 270,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 270,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 314,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "pp": 362,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "pp": 362,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "pp": 414,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "pp": 414,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "mark",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3,
+        "pp": 470,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-mark-aura",
+        "exists": true,
+        "available": true,
+        "rank": 13,
+        "radiusM": 3,
+        "special": "mark",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 1,
+      "canonical": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "recomputed": {
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "pp": null,
+        "budget": 40
+      },
+      "json": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "special": null,
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 2,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 56,
+        "budget": 70
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 80,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "pp": 110,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 146,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "pp": 236,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "pp": 320,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "pp": 320,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 446,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "root",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 446,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-root-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "root",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 1,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 32,
+        "budget": 40
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 2,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 60,
+        "budget": 70
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "pp": 80,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 104,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 132,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "pp": 164,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2,
+        "pp": 200,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "pp": 240,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "pp": 240,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 2,
+        "pp": 284,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 2,
+        "pp": 332,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 11,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 2,
+        "pp": 332,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 11,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 2,
+        "pp": 384,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 12,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 2,
+        "pp": 384,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 12,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 2,
+        "pp": 440,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 13,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "ruin",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 2,
+        "pp": 440,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-ruin-aura",
+        "exists": true,
+        "available": true,
+        "rank": 13,
+        "radiusM": 2,
+        "special": "ruin",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 1,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 32,
+        "budget": 40
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 2,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 60,
+        "budget": 70
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "pp": 80,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 104,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 132,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "pp": 164,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2,
+        "pp": 200,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 2,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "pp": 240,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 2,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 270,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 270,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 314,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "pp": 362,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "pp": 362,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 11,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 11,
+        "radiusM": 3,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "pp": 414,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "pp": 414,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 12,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 12,
+        "radiusM": 3,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "slow",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3,
+        "pp": 470,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 13,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-slow-aura",
+        "exists": true,
+        "available": true,
+        "rank": 13,
+        "radiusM": 3,
+        "special": "slow",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 1,
+      "canonical": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "recomputed": {
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "pp": null,
+        "budget": 40
+      },
+      "json": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "special": null,
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 2,
+      "canonical": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "recomputed": {
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "pp": null,
+        "budget": 70
+      },
+      "json": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "special": null,
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "pp": 218,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "pp": 218,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "soulburn",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "pp": 490,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-soulburn-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "special": "soulburn",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 1,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 38,
+        "budget": 40
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 2,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 56,
+        "budget": 70
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "pp": 80,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 2,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "pp": 110,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 2,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "pp": 146,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 5,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 5,
+        "radiusM": 2,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 6,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 6,
+        "radiusM": 2,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "pp": 236,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 2,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "pp": 266,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 7,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 7,
+        "radiusM": 3,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "pp": 320,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "pp": 320,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 8,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 8,
+        "radiusM": 3,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "pp": 380,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 9,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 9,
+        "radiusM": 3,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 446,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "sundered",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "pp": 446,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 10,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-sundered-aura",
+        "exists": true,
+        "available": true,
+        "rank": 10,
+        "radiusM": 3,
+        "special": "sundered",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 1,
+      "canonical": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "recomputed": {
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "pp": null,
+        "budget": 40
+      },
+      "json": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "special": null,
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 2,
+      "canonical": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "recomputed": {
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "pp": null,
+        "budget": 70
+      },
+      "json": {
+        "available": false,
+        "rank": null,
+        "radiusM": null
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": false,
+        "rank": null,
+        "radiusM": null,
+        "special": null,
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 3,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 100
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 4,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 130
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 5,
+      "canonical": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "pp": 100,
+        "budget": 160
+      },
+      "json": {
+        "available": true,
+        "rank": 1,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 1,
+        "radiusM": 2,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 6,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 190
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 7,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 220
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 8,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "pp": 188,
+        "budget": 250
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 2
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 2,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 9,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "pp": 218,
+        "budget": 280
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 10,
+      "canonical": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "pp": 218,
+        "budget": 310
+      },
+      "json": {
+        "available": true,
+        "rank": 2,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 2,
+        "radiusM": 3,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 11,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 340
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 12,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 370
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 13,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 400
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 14,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 430
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 15,
+      "canonical": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "pp": 338,
+        "budget": 460
+      },
+      "json": {
+        "available": true,
+        "rank": 3,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 3,
+        "radiusM": 3,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    },
+    {
+      "special": "weaken",
+      "pl": 16,
+      "canonical": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "recomputed": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "pp": 490,
+        "budget": 490
+      },
+      "json": {
+        "available": true,
+        "rank": 4,
+        "radiusM": 3
+      },
+      "template": {
+        "id": "ab-weaken-aura",
+        "exists": true,
+        "available": true,
+        "rank": 4,
+        "radiusM": 3,
+        "special": "weaken",
+        "duration": "masteryRankRounds",
+        "hasDamageDice": false
+      },
+      "status": "MATCH",
+      "problems": []
+    }
+  ]
+}

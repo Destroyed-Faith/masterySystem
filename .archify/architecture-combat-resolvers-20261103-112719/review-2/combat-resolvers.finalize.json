@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-03T10:28:27.724Z",
+  "specification": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261103-112719\\candidate.json",
+    "sha256": "b7330ce427985a64699a62524587ad38045d352e7f5cb7cf4ee0e3369bd655ba",
+    "bytes": 9982
+  },
+  "artifact": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261103-112719\\combat-resolvers.html",
+    "sha256": "b77a11cc70da39f771f53934aa54b7e0dc8368c99cb1709426f7c0ca918d7d8f",
+    "bytes": 855571
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "D:\\Dev\\LTS\\node.exe",
+        "D:\\Dev\\VTT\\Mastery System\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261103-112719\\candidate.json",
+        "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261103-112719\\combat-resolvers.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\Dev\\VTT\\Mastery System",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "9ce04814-db64-4841-9dd6-da44ea54049a",
+        "stage": "render",
+        "type": "architecture",
+        "input": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261103-112719\\candidate.json",
+        "output": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261103-112719\\combat-resolvers.html",
+        "error": "Architecture layout validation failed:\n- Components \"transfer\" and \"aoe\" are less than 8px apart — move one or shrink its size.\n  \"transfer\" [780, 400, 150, 58]; \"aoe\" [640, 400, 150, 58]\n  Suggested fix: move \"aoe\" pos to [938, 400] (right of \"transfer\") or [640, 466] (below)\n- Components \"heal\" and \"move\" are less than 8px apart — move one or shrink its size.\n  \"heal\" [1080, 400, 140, 58]; \"move\" [1000, 400, 150, 58]\n  Suggested fix: move \"move\" pos to [1228, 400] (right of \"heal\") or [1000, 466] (below)\n- Component \"actor\" is not wrapped by boundary \"Combat Resolver-Schicht\" but sits inside its frame — move it outside the frame, place the wrapped members in one compact axis-aligned cluster (no empty bay for a non-member), or add it to wraps only when it truly belongs there.\n- [clean-flow/edge-through-node] architecture connections[9] id \"chat-heal\" \"chat\" -> \"heal\" crosses component \"move\" (unrelated to this relationship) on segment 2 [1150, 349] -> [1150, 400] (2px clearance) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.\n- [clean-flow/edge-through-node] architecture connections[11] id \"forced\" \"apply\" -> \"move\" crosses component \"heal\" (unrelated to this relationship) on segment 2 [1174, 334] -> [1174, 429] (2px clearance) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+        "diagnostics": [
+          {
+            "code": "clean-flow/edge-through-node",
+            "severity": "error",
+            "message": "[clean-flow/edge-through-node] architecture connections[9] id \"chat-heal\" \"chat\" -> \"heal\" crosses component \"move\" (unrelated to this relationship) on segment 2 [1150, 349] -> [1150, 400] (2px clearance) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 9,
+              "id": "chat-heal",
+              "from": "chat",
+              "to": "heal"
+            },
+            "evidence": {
+              "obstacleKind": "component",
+              "obstacleId": "move",
+              "segmentIndex": 2,
+              "from": [
+                1150,
+                349
+              ],
+              "to": [
+                1150,
+                400
+              ],
+              "clearancePx": 2
+            },
+            "supportedFixes": [
+              "if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+            ]
+          },
+          {
+            "code": "clean-flow/edge-through-node",
+            "severity": "error",
+            "message": "[clean-flow/edge-through-node] architecture connections[11] id \"forced\" \"apply\" -> \"move\" crosses component \"heal\" (unrelated to this relationship) on segment 2 [1174, 334] -> [1174, 429] (2px clearance) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 11,
+              "id": "forced",
+              "from": "apply",
+              "to": "move"
+            },
+            "evidence": {
+              "obstacleKind": "component",
+              "obstacleId": "heal",
+              "segmentIndex": 2,
+              "from": [
+                1174,
+                334
+              ],
+              "to": [
+                1174,
+                429
+              ],
+              "clearancePx": 2
+            },
+            "supportedFixes": [
+              "if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+            ]
+          },
+          {
+            "code": "layout/component-overlap",
+            "severity": "error",
+            "message": "Components \"transfer\" and \"aoe\" are less than 8px apart — move one or shrink its size.\n  \"transfer\" [780, 400, 150, 58]; \"aoe\" [640, 400, 150, 58]\n  Suggested fix: move \"aoe\" pos to [938, 400] (right of \"transfer\") or [640, 466] (below)",
+            "subject": {
+              "diagramType": "architecture",
+              "nodeId": "transfer"
+            },
+            "evidence": {
+              "otherId": "aoe",
+              "minimumGapPx": 8,
+              "boxes": [
+                {
+                  "id": "transfer",
+                  "type": "backend",
+                  "label": "Damage Transfer",
+                  "x": 780,
+                  "y": 400,
+                  "width": 150,
+                  "height": 58,
+                  "pos": [
+                    780,
+                    400
+                  ]
+                },
+                {
+                  "id": "aoe",
+                  "type": "backend",
+                  "label": "AoE Resolver",
+                  "x": 640,
+                  "y": 400,
+                  "width": 150,
+                  "height": 58,
+                  "pos": [
+                    640,
+                    400
+                  ]
+                }
+              ]
+            },
+            "supportedFixes": [
+              "move component \"aoe\" pos to [938, 400] (right of \"transfer\")",
+              "or move component \"aoe\" pos to [640, 466] (below)",
+              "or shrink \"transfer\" or \"aoe\" while keeping every label and sublabel readable"
+            ]
+          },
+          {
+            "code": "layout/component-overlap",
+            "severity": "error",
+            "message": "Components \"heal\" and \"move\" are less than 8px apart — move one or shrink its size.\n  \"heal\" [1080, 400, 140, 58]; \"move\" [1000, 400, 150, 58]\n  Suggested fix: move \"move\" pos to [1228, 400] (right of \"heal\") or [1000, 466] (below)",
+            "subject": {
+              "diagramType": "architecture",
+              "nodeId": "heal"
+            },
+            "evidence": {
+              "otherId": "move",
+              "minimumGapPx": 8,
+              "boxes": [
+                {
+                  "id": "heal",
+                  "type": "backend",
+                  "label": "Heal · Cleanse",
+                  "x": 1080,
+                  "y": 400,
+                  "width": 140,
+                  "height": 58,
+                  "pos": [
+                    1080,
+                    400
+                  ]
+                },
+                {
+                  "id": "move",
+                  "type": "backend",
+                  "label": "Move · Pursuit",
+                  "x": 1000,
+                  "y": 400,
+                  "width": 150,
+                  "height": 58,
+                  "pos": [
+                    1000,
+                    400
+                  ]
+                }
+              ]
+            },
+            "supportedFixes": [
+              "move component \"move\" pos to [1228, 400] (right of \"heal\")",
+              "or move component \"move\" pos to [1000, 466] (below)",
+              "or shrink \"heal\" or \"move\" while keeping every label and sublabel readable"
+            ]
+          },
+          {
+            "code": "layout/boundary-encloses-non-member",
+            "severity": "error",
+            "message": "Component \"actor\" is not wrapped by boundary \"Combat Resolver-Schicht\" but sits inside its frame — move it outside the frame, place the wrapped members in one compact axis-aligned cluster (no empty bay for a non-member), or add it to wraps only when it truly belongs there.",
+            "subject": {
+              "diagramType": "architecture",
+              "boundary": {
+                "kind": "region",
+                "label": "Combat Resolver-Schicht",
+                "wraps": [
+                  "executor",
+                  "roll",
+                  "raise",
+                  "dmgdlg",
+                  "apply",
+                  "mitigation",
+                  "transfer",
+                  "aoe",
+                  "heal",
+                  "move"
+                ]
+              },
+              "component": "actor"
+            },
+            "evidence": {
+              "bounds": {
+                "x": 190,
+                "y": 50,
+                "width": 1060,
+                "height": 428
+              },
+              "component": {
+                "id": "actor",
+                "type": "database",
+                "label": "MasteryActor",
+                "x": 1080,
+                "y": 220,
+                "width": 130,
+                "height": 80,
+                "pos": [
+                  1080,
+                  220
+                ]
+              }
+            },
+            "supportedFixes": [
+              "move \"actor\" outside the boundary frame",
+              "reposition the wrapped members into one compact axis-aligned cluster (no empty bay) that leaves non-members outside"
+            ]
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[9] id \"chat-heal\" \"chat\" -> \"heal\" crosses component \"move\" (unrelated to this relationship) on segment 2 [1150, 349] -> [1150, 400] (2px clearance) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 9,
+        "id": "chat-heal",
+        "from": "chat",
+        "to": "heal"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "move",
+        "segmentIndex": 2,
+        "from": [
+          1150,
+          349
+        ],
+        "to": [
+          1150,
+          400
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    },
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[11] id \"forced\" \"apply\" -> \"move\" crosses component \"heal\" (unrelated to this relationship) on segment 2 [1174, 334] -> [1174, 429] (2px clearance) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 11,
+        "id": "forced",
+        "from": "apply",
+        "to": "move"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "heal",
+        "segmentIndex": 2,
+        "from": [
+          1174,
+          334
+        ],
+        "to": [
+          1174,
+          429
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    },
+    {
+      "code": "layout/component-overlap",
+      "severity": "error",
+      "message": "Components \"transfer\" and \"aoe\" are less than 8px apart — move one or shrink its size.\n  \"transfer\" [780, 400, 150, 58]; \"aoe\" [640, 400, 150, 58]\n  Suggested fix: move \"aoe\" pos to [938, 400] (right of \"transfer\") or [640, 466] (below)",
+      "subject": {
+        "diagramType": "architecture",
+        "nodeId": "transfer"
+      },
+      "evidence": {
+        "otherId": "aoe",
+        "minimumGapPx": 8,
+        "boxes": [
+          {
+            "id": "transfer",
+            "type": "backend",
+            "label": "Damage Transfer",
+            "x": 780,
+            "y": 400,
+            "width": 150,
+            "height": 58,
+            "pos": [
+              780,
+              400
+            ]
+          },
+          {
+            "id": "aoe",
+            "type": "backend",
+            "label": "AoE Resolver",
+            "x": 640,
+            "y": 400,
+            "width": 150,
+            "height": 58,
+            "pos": [
+              640,
+              400
+            ]
+          }
+        ]
+      },
+      "supportedFixes": [
+        "move component \"aoe\" pos to [938, 400] (right of \"transfer\")",
+        "or move component \"aoe\" pos to [640, 466] (below)",
+        "or shrink \"transfer\" or \"aoe\" while keeping every label and sublabel readable"
+      ]
+    },
+    {
+      "code": "layout/component-overlap",
+      "severity": "error",
+      "message": "Components \"heal\" and \"move\" are less than 8px apart — move one or shrink its size.\n  \"heal\" [1080, 400, 140, 58]; \"move\" [1000, 400, 150, 58]\n  Suggested fix: move \"move\" pos to [1228, 400] (right of \"heal\") or [1000, 466] (below)",
+      "subject": {
+        "diagramType": "architecture",
+        "nodeId": "heal"
+      },
+      "evidence": {
+        "otherId": "move",
+        "minimumGapPx": 8,
+        "boxes": [
+          {
+            "id": "heal",
+            "type": "backend",
+            "label": "Heal · Cleanse",
+            "x": 1080,
+            "y": 400,
+            "width": 140,
+            "height": 58,
+            "pos": [
+              1080,
+              400
+            ]
+          },
+          {
+            "id": "move",
+            "type": "backend",
+            "label": "Move · Pursuit",
+            "x": 1000,
+            "y": 400,
+            "width": 150,
+            "height": 58,
+            "pos": [
+              1000,
+              400
+            ]
+          }
+        ]
+      },
+      "supportedFixes": [
+        "move component \"move\" pos to [1228, 400] (right of \"heal\")",
+        "or move component \"move\" pos to [1000, 466] (below)",
+        "or shrink \"heal\" or \"move\" while keeping every label and sublabel readable"
+      ]
+    },
+    {
+      "code": "layout/boundary-encloses-non-member",
+      "severity": "error",
+      "message": "Component \"actor\" is not wrapped by boundary \"Combat Resolver-Schicht\" but sits inside its frame — move it outside the frame, place the wrapped members in one compact axis-aligned cluster (no empty bay for a non-member), or add it to wraps only when it truly belongs there.",
+      "subject": {
+        "diagramType": "architecture",
+        "boundary": {
+          "kind": "region",
+          "label": "Combat Resolver-Schicht",
+          "wraps": [
+            "executor",
+            "roll",
+            "raise",
+            "dmgdlg",
+            "apply",
+            "mitigation",
+            "transfer",
+            "aoe",
+            "heal",
+            "move"
+          ]
+        },
+        "component": "actor"
+      },
+      "evidence": {
+        "bounds": {
+          "x": 190,
+          "y": 50,
+          "width": 1060,
+          "height": 428
+        },
+        "component": {
+          "id": "actor",
+          "type": "database",
+          "label": "MasteryActor",
+          "x": 1080,
+          "y": 220,
+          "width": 130,
+          "height": 80,
+          "pos": [
+            1080,
+            220
+          ]
+        }
+      },
+      "supportedFixes": [
+        "move \"actor\" outside the boundary frame",
+        "reposition the wrapped members into one compact axis-aligned cluster (no empty bay) that leaves non-members outside"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261103-112719\\review-2\\combat-resolvers.finalize.json",
+    "summaryReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-combat-resolvers-20261103-112719\\review-2\\combat-resolvers.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-11-03T10:28:28.486Z",
+  "durationMs": 762,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "invalid-local-release"
+  }
+}

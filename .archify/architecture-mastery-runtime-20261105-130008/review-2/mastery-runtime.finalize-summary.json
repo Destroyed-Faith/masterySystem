@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-130008\\candidate.json",
+    "sha256": "805174389cecde16cbee8b254128ac69cd1d97582e76ff289bd86aaf6dc03d01",
+    "bytes": 7501
+  },
+  "artifact": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-130008\\mastery-runtime.html",
+    "sha256": "ebfe88dcecca7e91f2fd909ac8b3e52e006406e48342efd15f049e6840c80f7e",
+    "bytes": 850639
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-130008\\review-2\\mastery-runtime.finalize.json",
+    "summaryReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-130008\\review-2\\mastery-runtime.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-130008\\review-2\\mastery-runtime.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3764,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

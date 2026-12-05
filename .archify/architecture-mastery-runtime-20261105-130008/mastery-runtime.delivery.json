@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "db6dcc03-d40a-458c-9de1-85a0b2c40f12",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-130008\\candidate.json",
+  "output": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-130008\\mastery-runtime.html",
+  "specification": {
+    "sha256": "805174389cecde16cbee8b254128ac69cd1d97582e76ff289bd86aaf6dc03d01",
+    "bytes": 7501
+  },
+  "artifact": {
+    "sha256": "ebfe88dcecca7e91f2fd909ac8b3e52e006406e48342efd15f049e6840c80f7e",
+    "bytes": 850639
+  }
+}

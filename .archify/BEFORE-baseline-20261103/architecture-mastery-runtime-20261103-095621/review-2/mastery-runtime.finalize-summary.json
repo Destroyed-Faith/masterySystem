@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261103-095621\\candidate.json",
+    "sha256": "29ea3b8aa0326ed6a4bda0ea6ab192c194718fc2604cb0b4df0c8940eecf4d8d",
+    "bytes": 9849
+  },
+  "artifact": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261103-095621\\mastery-runtime.html",
+    "sha256": "547f3380f288191e3636f58d66652a94f9aec5f591ccf9b40212e33ed3ba7601",
+    "bytes": 856251
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261103-095621\\review-2\\mastery-runtime.finalize.json",
+    "summaryReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261103-095621\\review-2\\mastery-runtime.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261103-095621\\review-2\\mastery-runtime.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4074,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 3,
+      "routesOverSuggestedBends": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "stone-gate",
+            "from": "combat",
+            "to": "stones",
+            "label": "round",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "sheet-edit",
+            "from": "ui",
+            "to": "docs",
+            "label": "edit",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "point": [
+            850,
+            216
+          ]
+        },
+        {
+          "left": {
+            "id": "attack-roll",
+            "from": "combat",
+            "to": "dice",
+            "label": "rolls",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "right": {
+            "id": "emit-socket",
+            "from": "ui",
+            "to": "socket",
+            "label": "emit",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            850,
+            349
+          ]
+        },
+        {
+          "left": {
+            "id": "apply-damage",
+            "from": "dice",
+            "to": "docs",
+            "label": "HP",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "right": {
+            "id": "emit-socket",
+            "from": "ui",
+            "to": "socket",
+            "label": "emit",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            1037.6060606060605,
+            349.04040404040404
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "apply-damage",
+            "from": "dice",
+            "to": "docs",
+            "label": "HP",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "bends": 3,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "gm-relay",
+            "from": "socket",
+            "to": "docs",
+            "label": "GM relay",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "bends": 3,
+          "stretch": 1.306
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "ui has 3 relationships facing its right side, which fits 2 ports: make that side at least 60px, or move some of those neighbours so they face another side of ui.",
+      "combat → stones crosses ui → docs: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "combat → dice crosses ui → socket: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "dice → docs crosses ui → socket: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "dice → docs needs 3 bends: move node dice or docs so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "socket → docs needs 3 bends: move node socket or docs so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

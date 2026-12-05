@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Foundry Client — Angriff & Schreibpfad",
+    "output": ".archify/architecture-foundry-runtime-20261105-130008/foundry-runtime.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:Destroyed-Faith/masterySystem.git",
+      "revision": "f147dc4ce84a545e83a52b2bdc0b4dc2e3c64166",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "player",
+      "type": "external",
+      "label": "Spieler",
+      "sublabel": "Foundry Client",
+      "pos": [40, 200],
+      "size": [120, 58],
+      "sources": [
+        {
+          "path": "src/token-action-selector.ts",
+          "line": 1,
+          "end_line": 8,
+          "label": "Token HUD"
+        }
+      ]
+    },
+    {
+      "id": "module",
+      "type": "frontend",
+      "label": "System Module",
+      "sublabel": "init · ready",
+      "pos": [240, 40],
+      "size": [140, 58],
+      "sources": [
+        {
+          "path": "src/module.ts",
+          "line": 243,
+          "end_line": 256,
+          "label": "Hooks.init"
+        },
+        {
+          "path": "src/module.ts",
+          "line": 1343,
+          "end_line": 1343,
+          "label": "token HUD"
+        },
+        {
+          "path": "src/module.ts",
+          "line": 3603,
+          "end_line": 3603,
+          "label": "attack roll hook"
+        }
+      ]
+    },
+    {
+      "id": "hud",
+      "type": "frontend",
+      "label": "Token Radial",
+      "sublabel": "Identity classify",
+      "pos": [240, 200],
+      "size": [140, 58],
+      "sources": [
+        {
+          "path": "src/radial-menu/options.ts",
+          "line": 714,
+          "end_line": 743,
+          "label": "getSegmentIdForOption"
+        },
+        {
+          "path": "src/token-action-selector.ts",
+          "line": 281,
+          "end_line": 332,
+          "label": "→ Attack Card"
+        }
+      ]
+    },
+    {
+      "id": "executor",
+      "type": "backend",
+      "label": "Attack Executor",
+      "sublabel": "Chat-Karte",
+      "pos": [460, 200],
+      "size": [140, 58],
+      "sources": [
+        {
+          "path": "src/combat/attack-executor.ts",
+          "line": 543,
+          "end_line": 551,
+          "label": "createAttackCard"
+        }
+      ]
+    },
+    {
+      "id": "roll",
+      "type": "backend",
+      "label": "Attack Roll",
+      "sublabel": "Reactions · Dialog",
+      "pos": [680, 200],
+      "size": [140, 58],
+      "sources": [
+        {
+          "path": "src/chat/attack-roll-handler.ts",
+          "line": 29,
+          "end_line": 52,
+          "label": "click handler"
+        },
+        {
+          "path": "src/chat/attack-roll-handler.ts",
+          "line": 1097,
+          "end_line": 1143,
+          "label": "reaction window"
+        }
+      ]
+    },
+    {
+      "id": "damage",
+      "type": "backend",
+      "label": "Damage Hub",
+      "sublabel": "apply HP",
+      "pos": [680, 360],
+      "size": [140, 58],
+      "sources": [
+        {
+          "path": "src/dice/damage-dialog.ts",
+          "line": 2182,
+          "end_line": 2182,
+          "label": "applyDamageToTarget"
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "type": "security",
+      "label": "GM Relay",
+      "sublabel": "owner check",
+      "pos": [680, 500],
+      "size": [140, 58],
+      "sources": [
+        {
+          "path": "src/combat/gm-relay.ts",
+          "line": 72,
+          "end_line": 90,
+          "label": "relayable keys"
+        },
+        {
+          "path": "src/combat/gm-relay.ts",
+          "line": 92,
+          "end_line": 116,
+          "label": "updateActorViaGm"
+        }
+      ]
+    },
+    {
+      "id": "socket",
+      "type": "messagebus",
+      "label": "Encounter Socket",
+      "sublabel": "system.mastery-system",
+      "tag": "GM only",
+      "pos": [460, 500],
+      "size": [150, 58],
+      "sources": [
+        {
+          "path": "src/combat/combat-permissions.ts",
+          "line": 5,
+          "end_line": 5,
+          "label": "ENCOUNTER_SOCKET"
+        },
+        {
+          "path": "src/combat/encounter-socket.ts",
+          "line": 60,
+          "end_line": 68,
+          "label": "socket listener"
+        }
+      ]
+    },
+    {
+      "id": "actor",
+      "type": "backend",
+      "label": "MasteryActor",
+      "sublabel": "Document",
+      "pos": [680, 640],
+      "size": [140, 58],
+      "sources": [
+        {
+          "path": "src/documents/actor.ts",
+          "line": 187,
+          "end_line": 199,
+          "label": "document class"
+        }
+      ]
+    },
+    {
+      "id": "foundry",
+      "type": "external",
+      "label": "Foundry VTT",
+      "sublabel": "Persistenz",
+      "tag": "v14",
+      "pos": [920, 640],
+      "size": [130, 58],
+      "sources": [
+        {
+          "path": "system.json",
+          "line": 39,
+          "end_line": 42,
+          "label": "esmodules"
+        },
+        {
+          "path": "system.json",
+          "line": 159,
+          "end_line": 159,
+          "label": "socket: true"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Mastery Client Runtime",
+      "wraps": ["module", "hud", "executor", "roll", "damage", "relay", "socket", "actor"]
+    },
+    {
+      "kind": "security-group",
+      "label": "GM Write Gate",
+      "wraps": ["relay", "socket"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "boot",
+      "from": "module",
+      "to": "hud",
+      "label": "register",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "open",
+      "from": "player",
+      "to": "hud",
+      "label": "öffnet HUD",
+      "variant": "emphasis"
+    },
+    {
+      "id": "target",
+      "from": "hud",
+      "to": "executor",
+      "label": "Ziel",
+      "variant": "emphasis"
+    },
+    {
+      "id": "card",
+      "from": "executor",
+      "to": "roll",
+      "label": "Karte",
+      "variant": "emphasis"
+    },
+    {
+      "id": "hit",
+      "from": "roll",
+      "to": "damage",
+      "label": "Hit",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "apply",
+      "from": "damage",
+      "to": "relay",
+      "label": "schreiben",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "direct",
+      "from": "relay",
+      "to": "actor",
+      "label": "wenn erlaubt",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "emit",
+      "from": "relay",
+      "to": "socket",
+      "label": "sonst emit",
+      "variant": "security"
+    },
+    {
+      "id": "gm-write",
+      "from": "socket",
+      "to": "actor",
+      "label": "GM update",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "persist",
+      "from": "actor",
+      "to": "foundry",
+      "label": "persist",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Primärpfad",
+      "items": [
+        "Spieler öffnet Radial → Executor postet Chat-Karte → Roll/Reactions → Damage schreibt über GM Relay"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Trust",
+      "items": [
+        "Kann der User den Actor updaten, schreibt der Relay direkt",
+        "Sonst emit an Encounter Socket — nur GM wendet an"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "compare",
+  "type": "architecture",
+  "comparatorVersion": 1,
+  "canonicalVersion": 1,
+  "completeness": "complete",
+  "proofLevel": "revision-pinned",
+  "base": {
+    "title": "Foundry Mastery System runtime",
+    "rawSha256": "ea20f61beeb00fe2e30992ec9b37fd73812ecccb9d00a19554610cdaff21a967",
+    "semanticSha256": "e8dcaa1d91a10488f06a0183dd50e8c5f21a617e55cbd72faaf40ff13ef8d9ea",
+    "bytes": 9901,
+    "revision": "cf315475a155c7e2853dccd26e792c01706bd7f2"
+  },
+  "head": {
+    "title": "Foundry Mastery System runtime",
+    "rawSha256": "bb1955554a7f8aa7451e7b6f8bedd9bc76e337c7a97d182814298dc94e3eb5c3",
+    "semanticSha256": "2fa3dfc67a1532e9103ac9ee2d45dab75c843dd9d6d525ae6a91d4bca64be2b9",
+    "bytes": 10409,
+    "revision": "afb11ca23b8a82f543125711be3e575a6eca48c7"
+  },
+  "summary": {
+    "components": {
+      "added": 0,
+      "changed": 4,
+      "evidenceChanged": 4,
+      "removed": 0,
+      "moved": 0
+    },
+    "connections": {
+      "added": 0,
+      "changed": 0,
+      "removed": 0,
+      "rerouted": 0
+    },
+    "boundaries": {
+      "added": 0,
+      "changed": 0,
+      "removed": 0,
+      "geometryChanged": 0
+    },
+    "presentationChanged": true,
+    "provenanceChanged": true
+  },
+  "changes": {
+    "components": [
+      {
+        "id": "attackCards",
+        "baseLabel": "Attack executor",
+        "headLabel": "Attack executor",
+        "status": "changed",
+        "classifications": [
+          "evidence",
+          "semantic"
+        ],
+        "changedFields": [
+          "/sources",
+          "/sublabel"
+        ]
+      },
+      {
+        "id": "attackRoll",
+        "baseLabel": "Attack roll",
+        "headLabel": "Attack roll",
+        "status": "changed",
+        "classifications": [
+          "evidence",
+          "semantic"
+        ],
+        "changedFields": [
+          "/sources",
+          "/sublabel"
+        ]
+      },
+      {
+        "id": "damage",
+        "baseLabel": "Damage resolution",
+        "headLabel": "Damage resolution",
+        "status": "changed",
+        "classifications": [
+          "evidence",
+          "semantic"
+        ],
+        "changedFields": [
+          "/sources",
+          "/sublabel"
+        ]
+      },
+      {
+        "id": "encounterSocket",
+        "baseLabel": "Encounter socket",
+        "headLabel": "Encounter socket",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence"
+        ],
+        "changedFields": [
+          "/sources"
+        ]
+      },
+      {
+        "id": "foundry",
+        "baseLabel": "Foundry VTT",
+        "headLabel": "Foundry VTT",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence"
+        ],
+        "changedFields": [
+          "/sources"
+        ]
+      },
+      {
+        "id": "module",
+        "baseLabel": "System module",
+        "headLabel": "System module",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence"
+        ],
+        "changedFields": [
+          "/sources"
+        ]
+      },
+      {
+        "id": "player",
+        "baseLabel": "Player",
+        "headLabel": "Player",
+        "status": "evidence-changed",
+        "classifications": [
+          "evidence"
+        ],
+        "changedFields": [
+          "/sources"
+        ]
+      },
+      {
+        "id": "tokenActions",
+        "baseLabel": "Token actions",
+        "headLabel": "Token actions",
+        "status": "changed",
+        "classifications": [
+          "evidence",
+          "semantic"
+        ],
+        "changedFields": [
+          "/sources",
+          "/sublabel"
+        ]
+      }
+    ],
+    "connections": [],
+    "boundaries": []
+  },
+  "provenance": {
+    "changedFields": [
+      "/revision"
+    ],
+    "base": {
+      "revision": "cf315475a155c7e2853dccd26e792c01706bd7f2",
+      "linkMode": "local-only"
+    },
+    "head": {
+      "revision": "afb11ca23b8a82f543125711be3e575a6eca48c7",
+      "linkMode": "local-only"
+    }
+  },
+  "identity": {
+    "components": "components[].id",
+    "connections": "connections[].id (required)",
+    "boundaries": "boundaries[].kind + boundaries[].label (derived)"
+  },
+  "view": {
+    "visualPreset": "classic"
+  },
+  "limitations": [
+    "Authored Architecture IR only; no runtime impact, causality, risk, or mergeability is inferred.",
+    "Boundary identity is conservatively derived from kind + label."
+  ],
+  "artifact": {
+    "sha256": "ac6e54a16819c41e222dd11f06746574e3df7f199d2a5fc64ae525755f01aa83",
+    "bytes": 2378632
+  },
+  "validation": {
+    "checksPassed": 28,
+    "checkCount": 28,
+    "baseComposition": "pass",
+    "headComposition": "pass"
+  }
+}

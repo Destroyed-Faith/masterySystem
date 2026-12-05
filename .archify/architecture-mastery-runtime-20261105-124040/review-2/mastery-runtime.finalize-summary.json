@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-124040\\candidate.json",
+    "sha256": "d788ff725c0b1ed072a40bfbbcf55f8aa7131aa605c700c41ec75eb02176b7b6",
+    "bytes": 8377
+  },
+  "artifact": {
+    "path": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-124040\\mastery-runtime.html",
+    "sha256": "598bc06f1039c79246784213a6c3858e173d994e31696a2b34fc8ff344d8aeb5",
+    "bytes": 856359
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-124040\\review-2\\mastery-runtime.finalize.json",
+    "summaryReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-124040\\review-2\\mastery-runtime.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Dev\\VTT\\Mastery System\\.archify\\architecture-mastery-runtime-20261105-124040\\review-2\\mastery-runtime.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3702,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "stone-gate",
+            "from": "combat",
+            "to": "stones",
+            "label": "identity",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "sheet-edit",
+            "from": "ui",
+            "to": "docs",
+            "label": "edit",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "point": [
+            876,
+            216
+          ]
+        }
+      ],
+      "detours": [],
+      "truncated": false
+    },
+    "hints": [
+      "combat → stones crosses ui → docs: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}
