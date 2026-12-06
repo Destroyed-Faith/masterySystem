@@ -183,6 +183,46 @@ export async function processTurnStartStatusTick(actor: any): Promise<string> {
     notes.push(formatNaturalRecoveryNote(step.id, step.before, step.after, step.reduced));
   }
 
+  // NPC Recovery: Special(X) — after Ticks and Natural Special Recovery, before Decay.
+  try {
+    const { npcRecoveryReductions, announceNpcSpecialTraitOnce } = await import(
+      '../rules/npc-special-traits.js'
+    );
+    const recoveries = npcRecoveryReductions(actor);
+    if (recoveries.size) {
+      for (const [, rec] of recoveries) {
+        let left = rec.amount;
+        for (let i = 0; i < working.length && left > 0; i++) {
+          const entry = working[i]!;
+          const id = statusEntryId(entry);
+          const effect = id ? getEffectById(id) : undefined;
+          const label =
+            specialDisplayName(String(id || '')) ||
+            String(entry.name || effect?.name || '').replace(/\(X\)/, '').trim();
+          if (label.toLowerCase() !== rec.name.toLowerCase()) continue;
+          const before = Math.max(0, Math.floor(Number(entry.value ?? 0)));
+          if (before <= 0) continue;
+          const reduced = Math.min(before, left);
+          const after = before - reduced;
+          left -= reduced;
+          if (after > 0) working[i] = { ...entry, value: after };
+          else {
+            working.splice(i, 1);
+            i -= 1;
+          }
+          notes.push(`NPC Recovery: ${label}(${before}) → ${label}(${after}) (−${reduced})`);
+          await announceNpcSpecialTraitOnce({
+            actor,
+            specialName: label,
+            message: `${label} wird von ${rec.amount} abgeschwächt`,
+          });
+        }
+      }
+    }
+  } catch {
+    /* optional */
+  }
+
   const next: StatusEffectEntry[] = [];
   for (const entry of working) {
     const id = statusEntryId(entry);

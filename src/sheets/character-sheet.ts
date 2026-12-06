@@ -8,17 +8,27 @@ import {
   buildSpecializationSheetRows,
   canShowProfessionDelete,
   canShowProfessionRespec,
-  ensureCharacterHasPerceptionSpec,
   ensureStartingProfessionSlots,
   findSpecializationById,
   isCharacterPerceptionSpec,
   isLegacyFieldSpecialization,
   isProfessionRespecEnabled,
+  listDetectionSkillRefs,
   readSpecializations,
   specializationRankUpCost,
   STARTING_SPECIALIZATION_COUNT,
   STARTING_SPECIALIZATION_RANK,
   validateSpecializationList,
+  ensureCharacterMemories,
+  createAdventureMemory,
+  hasPendingAdventureMemory,
+  setPendingAdventureMemory,
+  readMemories,
+  countMissingMemories,
+  flashbacksRemaining,
+  memoryRecoveryUsedThisRest,
+  isCharacterDead,
+  type MemoryRecord,
 } from '../rules/index.js';
 import {
   bindCheckContestMode,
@@ -1090,13 +1100,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       attrCreationOk[ex] = max > 0 && used <= max;
     }
     
-    // DF 2026 / K8: starting budget = four Rank-2 Professions (Perception free).
-    // Free Perception Spec is ensured on every character and does not consume a slot.
-    const creationEnsured = ensureCharacterHasPerceptionSpec(context.system);
-    if (creationEnsured.changed) {
-      context.system.specializations = creationEnsured.specializations;
-    }
-    const creationSpecs = creationEnsured.specializations;
+    // DF 2026 / K8: starting budget = four Rank-2 Professions. No free Perception;
+    // legacy Perception rows (pre-migration) never consume a slot.
+    const creationSpecs = readSpecializations(context.system);
     const paidCreationSpecs = creationSpecs.filter((s) => !isCharacterPerceptionSpec(s));
     const specBudget = validateSpecializationList(creationSpecs, { requireStartingBudget: true });
     const specializationsValid = specBudget.ok;
@@ -1257,7 +1263,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       specializationCount,
       specializationRank2Count,
       specializationsValid,
-      specializationBudgetHint: `${startingSpecCount}× Rank ${startingSpecRank} (Perception Rank 2 is free)`,
+      specializationBudgetHint: `${startingSpecCount}× Rank ${startingSpecRank} `,
       attrCount4: count4,
       attrCount3: count3,
       attrCount2: count2,
@@ -1360,6 +1366,46 @@ export class MasteryCharacterSheet extends BaseActorSheet {
 
     context.ritualWorkshop = this.#getRitualWorkshop().prepareContext();
     context.minorMagicView = minorMagicSheetView(this.actor);
+    {
+      const ensured = ensureCharacterMemories(context.system);
+      if (ensured.changed) {
+        context.system.memories = ensured.memories;
+        void this.actor.update({ 'system.memories': ensured.memories }).catch(() => undefined);
+      }
+      const memories = ensured.memories;
+      const isGm = !!(globalThis as any).game?.user?.isGM;
+      const pending = hasPendingAdventureMemory(this.actor);
+      const owns = !!(this.actor as any).isOwner;
+      const missing = countMissingMemories(memories);
+      const mr = getRulesMasteryRank(this.actor);
+      const flashRemain = flashbacksRemaining(this.actor, missing, mr);
+      const dead = isCharacterDead(this.actor);
+      const recoveryUsed = memoryRecoveryUsedThisRest(this.actor);
+      const inCombat = !!(globalThis as any).game?.combat?.active;
+      context.memoriesView = {
+        background: (() => {
+          const bg = memories.find((m) => m.kind === 'background') ?? null;
+          return bg ? { ...bg, state: bg.state || 'active' } : null;
+        })(),
+        adventures: memories.filter((m) => m.kind === 'adventure').map((m) => ({
+          ...m,
+          stateLabel: m.state === 'active' ? 'active' : m.state,
+        })),
+        isGm,
+        pendingAdventure: pending,
+        canEditBackground: isGm || owns,
+        canEditAdventure: isGm || owns,
+        canAddAdventure: isGm || (owns && pending),
+        canToggleUsed: isGm || owns,
+        missingCount: missing,
+        flashbacksRemaining: flashRemain,
+        canFlashback: isGm && missing > 0 && flashRemain > 0 && !inCombat,
+        canAllowRecovery: isGm && missing > 0 && !recoveryUsed,
+        canAttemptRecovery: (isGm || owns) && missing > 0 && !recoveryUsed,
+        isDead: dead,
+        canSparkReturn: (isGm || owns) && dead,
+      };
+    }
     context.minorMagicPanel = this.#getMinorMagicPanel().prepareContext();
 
     context.tokenImg = visibleTokenSrc(this.actor) || this.actor.img || '';
@@ -2676,6 +2722,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     // Roll buttons work for everyone
     bindReliableControlClick(html, '.attribute-roll', this.#onAttributeRoll.bind(this));
     bindReliableControlClick(html, '.spec-roll', this.#onSpecializationRoll.bind(this));
+    bindReliableControlClick(html, '.spec-detection-check', this.#onDetectionCheck.bind(this));
     bindReliableControlClick(html, '.spec-add', this.#onSpecializationAdd.bind(this));
     bindReliableControlClick(html, '.spec-add-learn', this.#onSpecializationLearn.bind(this));
     bindReliableControlClick(html, '.spec-grant', this.#onSpecializationGrant.bind(this));
@@ -2685,6 +2732,15 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     bindReliableControlClick(html, '.spec-rank-up', this.#onSpecializationRankUp.bind(this));
     bindReliableControlClick(html, '.spec-map-professions', this.#onProfessionMapping.bind(this));
     bindReliableControlClick(html, '.safe-haven-rest', this.#onSafeHavenRest.bind(this));
+    bindReliableControlClick(html, '.js-memory-add-adventure', this.#onMemoryAddAdventure.bind(this));
+    bindReliableControlClick(html, '.js-memory-flashback', this.#onMemoryFlashback.bind(this));
+    bindReliableControlClick(html, '.js-memory-allow-recovery', this.#onMemoryAllowRecovery.bind(this));
+    bindReliableControlClick(html, '.js-memory-attempt-recovery', this.#onMemoryAttemptRecovery.bind(this));
+    bindReliableControlClick(html, '.js-spark-return', this.#onSparkReturn.bind(this));
+    bindReliableControlClick(html, '.js-memory-delete', this.#onMemoryDelete.bind(this));
+    html.find('.js-memory-used').on('change', this.#onMemoryUsedToggle.bind(this));
+    html.find('.js-memory-text').on('change', this.#onMemoryTextChange.bind(this));
+    html.find('.js-memory-title').on('change', this.#onMemoryTitleChange.bind(this));
     bindReliableControlClick(html, '.passive-regeneration-activate', this.#onPassiveRegeneration.bind(this));
     bindReliableControlClick(html, '.health-fallback-restoration', this.#onPassiveRegeneration.bind(this));
     bindReliableControlClick(html, '.health-fallback-heal', this.#onSheetResolveHealing.bind(this));
@@ -4738,6 +4794,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     const rawBars = Array.isArray(system?.health?.bars) ? system.health.bars : [];
     if (!rawBars.length) return;
     const { toggleScarOnHealthBar } = await import('../utils/calculations.js');
+    const barsBefore = rawBars.map((b: any) => ({ ...b }));
     const toggled = toggleScarOnHealthBar(rawBars, index);
     await this.actor.update(
       {
@@ -4746,6 +4803,15 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       },
       { render: false },
     );
+    try {
+      const barName = String(toggled.bars[index]?.name || '').toLowerCase();
+      if (toggled.scarred && barName === 'broken') {
+        const { maybeOfferDeathMoves } = await import('../combat/death-moves.js');
+        await maybeOfferDeathMoves(this.actor, barsBefore, toggled.bars);
+      }
+    } catch (deathErr) {
+      console.warn('Mastery System | Death Moves (GM scar) failed', deathErr);
+    }
     try {
       const { syncNpcDefeatedPresentationAfterHpChange } = await import('../combat/defeated-token.js');
       await syncNpcDefeatedPresentationAfterHpChange(this.actor);
@@ -4847,6 +4913,112 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     await applySafeHavenRest(this.actor);
     this.activeTab = 'minor-magic';
     (ui as any).notifications?.info(SAFE_HAVEN_REST_INFO);
+    this.render();
+  }
+
+  #readActorMemories(): MemoryRecord[] {
+    return ensureCharacterMemories((this.actor as any).system).memories;
+  }
+
+  async #writeActorMemories(memories: MemoryRecord[]): Promise<void> {
+    await this.actor.update({ 'system.memories': memories });
+  }
+
+  async #onMemoryAddAdventure(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    const isGm = !!(globalThis as any).game?.user?.isGM;
+    const pending = hasPendingAdventureMemory(this.actor);
+    if (!isGm && !pending) {
+      (ui as any).notifications?.warn?.(
+        'New Adventure Memories require the GM to mark an adventure complete first.',
+      );
+      return;
+    }
+    const memories = this.#readActorMemories();
+    memories.push(createAdventureMemory({ title: 'New Memory', text: '' }));
+    await this.#writeActorMemories(memories);
+    if (!isGm) await setPendingAdventureMemory(this.actor, false);
+    this.activeTab = 'memories';
+    this.render();
+  }
+
+  async #onMemoryDelete(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    if (!(globalThis as any).game?.user?.isGM) return;
+    const id = String((event.currentTarget as HTMLElement)?.dataset?.memoryId || '');
+    if (!id) return;
+    // Never delete the Background Story.
+    const next = this.#readActorMemories().filter(
+      (m) => m.kind === 'background' || m.id !== id,
+    );
+    await this.#writeActorMemories(next);
+    this.activeTab = 'memories';
+    this.render();
+  }
+
+  async #onMemoryUsedToggle(event: JQuery.ChangeEvent) {
+    const el = event.currentTarget as HTMLInputElement;
+    const id = String(el?.dataset?.memoryId || '');
+    if (!id) return;
+    const memories = this.#readActorMemories().map((m) =>
+      m.id === id ? { ...m, used: !!el.checked } : m,
+    );
+    await this.#writeActorMemories(memories);
+  }
+
+  async #onMemoryTextChange(event: JQuery.ChangeEvent) {
+    const el = event.currentTarget as HTMLTextAreaElement;
+    const id = String(el?.dataset?.memoryId || '');
+    if (!id) return;
+    const memories = this.#readActorMemories().map((m) =>
+      m.id === id ? { ...m, text: String(el.value ?? '') } : m,
+    );
+    await this.#writeActorMemories(memories);
+  }
+
+  async #onMemoryTitleChange(event: JQuery.ChangeEvent) {
+    const el = event.currentTarget as HTMLInputElement;
+    const id = String(el?.dataset?.memoryId || '');
+    if (!id) return;
+    const memories = this.#readActorMemories().map((m) => {
+      if (m.id !== id || m.kind === 'background') return m;
+      return { ...m, title: String(el.value ?? '').trim() || 'Untitled Memory' };
+    });
+    await this.#writeActorMemories(memories);
+  }
+
+  async #onMemoryFlashback(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    const { triggerFlashback } = await import('../combat/spark-return.js');
+    const result = await triggerFlashback(this.actor);
+    if (!result.ok) (ui as any).notifications?.warn?.(result.error || 'Flashback failed.');
+    this.activeTab = 'memories';
+    this.render();
+  }
+
+  async #onMemoryAllowRecovery(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    const { allowMemoryRecovery } = await import('../combat/spark-return.js');
+    const result = await allowMemoryRecovery(this.actor);
+    if (!result.ok) (ui as any).notifications?.warn?.(result.error || 'Cannot allow recovery.');
+    this.activeTab = 'memories';
+    this.render();
+  }
+
+  async #onMemoryAttemptRecovery(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    const { attemptMemoryRecovery } = await import('../combat/spark-return.js');
+    const result = await attemptMemoryRecovery(this.actor);
+    if (!result.ok && result.error) (ui as any).notifications?.warn?.(result.error);
+    this.activeTab = 'memories';
+    this.render();
+  }
+
+  async #onSparkReturn(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    const { sparkReturnCreateActor } = await import('../combat/spark-return.js');
+    const result = await sparkReturnCreateActor(this.actor);
+    if (!result.ok) (ui as any).notifications?.warn?.(result.error || 'Spark return failed.');
     this.render();
   }
 
@@ -5288,19 +5460,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
    */
   #prepareSpecializations(context: any): void {
     const system = context.system ?? {};
-    const ensured = ensureCharacterHasPerceptionSpec(system);
-    if (ensured.changed) {
-      system.specializations = ensured.specializations;
-      // Persist so existing worlds keep Perception without a one-off migration.
-      void this.actor
-        .update({ 'system.specializations': ensured.specializations })
-        .catch((err: unknown) =>
-          console.warn('Mastery System | Character Perception Spec seed failed', err),
-        );
-    }
-    const rawSpecs = ensured.specializations.length
-      ? ensured.specializations
-      : readSpecializations(system);
+    // Perception is no longer a free Spec (Detection Check). Legacy rows are hidden
+    // below until the migration removes them; nothing is seeded or persisted here.
+    const rawSpecs = readSpecializations(system);
     const withSlots = ensureStartingProfessionSlots(rawSpecs);
     if (withSlots !== rawSpecs) {
       system.specializations = withSlots;
@@ -5315,7 +5477,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     for (const [key, data] of Object.entries(system.attributes ?? {})) {
       attrValues[key] = Number((data as any)?.value) || 0;
     }
-    const rows = buildSpecializationSheetRows(specs, attrValues);
+    // Legacy free Perception rows are never shown (no rank boxes, XP, or roll button).
+    const visibleSpecs = specs.filter((s) => !isCharacterPerceptionSpec(s));
+    const rows = buildSpecializationSheetRows(visibleSpecs, attrValues);
     const isOwner = !!this.actor.isOwner || !!context.isGM;
     const isGM = !!context.isGM;
     const creationComplete = context.creationComplete !== false;
@@ -5331,9 +5495,8 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       canDeleteProfession:
         isOwner && canShowProfessionDelete(specs, row.id, lifecycleCtx),
     }));
-    context.hasSpecializations = specs.length > 0;
-    // Paid Specs only — free Perception does not consume a starting slot.
-    context.specializationCount = specs.filter((s) => !isCharacterPerceptionSpec(s)).length;
+    context.hasSpecializations = visibleSpecs.length > 0;
+    context.specializationCount = visibleSpecs.length;
     context.canEditSpecializations = isOwner;
     // Rank is freely editable only during creation (or for the GM); afterwards Rank-up costs XP.
     context.canEditSpecializationRank = !!context.isGM || context.creationComplete === false;
@@ -5504,11 +5667,8 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     }
 
     // No open GM request — record verbally announced GM check (not server-verified).
-    // Perception is the universal Skill (Wits / Intellect / Resolve Focus), not a Field Spec.
     const skillRef = spec
-      ? isCharacterPerceptionSpec(spec)
-        ? ({ kind: 'perception' as const })
-        : { kind: 'specialization' as const, id: spec.id }
+      ? { kind: 'specialization' as const, id: spec.id }
       : { kind: 'untrained' as const };
     const choice = await promptSkillCheckRollDialog({
       actor: this.actor,
@@ -5531,6 +5691,39 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     });
     if (!result.ok) {
       ui.notifications?.warn(result.error || 'Invalid Skill Check.');
+    }
+  }
+
+  /**
+   * Detection Check (v0.9.9.8): a Profession Check to notice something.
+   * One dialog asks for Profession (own Professions or Untrained) and Attribute,
+   * then the usual GM-announced Task / Base TN. Trained = that Profession's
+   * Advantage / Crit; untrained = Attribute k MR with no rerolls and no Raises.
+   */
+  async #onDetectionCheck(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    const { promptSkillCheckRollDialog } = await import('./skill-check-roll-dialog.js');
+    const { executeSkillCheck } = await import('./skill-check-execute.js');
+    const allowedSkills = listDetectionSkillRefs((this.actor as any).system);
+    const choice = await promptSkillCheckRollDialog({
+      actor: this.actor,
+      source: {
+        kind: 'sheet-verbal',
+        gmVerified: false,
+        taskDescription: 'Detection Check',
+        attributeKey: '',
+        baseTn: Number.NaN,
+        skill: allowedSkills[0] ?? { kind: 'untrained' },
+      },
+      lockGmFields: false,
+      allowedSkills,
+      detectionCheck: true,
+      title: 'Detection Check',
+    });
+    if (!choice) return;
+    const result = await executeSkillCheck({ actor: this.actor, draft: choice.draft });
+    if (!result.ok) {
+      ui.notifications?.warn(result.error || 'Invalid Detection Check.');
     }
   }
 
@@ -7300,11 +7493,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       );
       return;
     }
-    const perceptionEnsured = ensureCharacterHasPerceptionSpec(system);
-    if (perceptionEnsured.changed) {
-      system.specializations = perceptionEnsured.specializations;
-    }
-    const stampedSpecs = ensureStartingProfessionSlots(perceptionEnsured.specializations);
+    const stampedSpecs = ensureStartingProfessionSlots(readSpecializations(system));
     system.specializations = stampedSpecs;
     const specAlloc = validateSpecializationList(stampedSpecs, {
       requireStartingBudget: true,
@@ -7382,6 +7571,36 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       });
     }
     // Schticks validation removed - no longer required
+    // Prompt for Background Story Memory text before locking creation.
+    const ensuredMem = ensureCharacterMemories(system);
+    let backgroundText = String(ensuredMem.memories.find((m) => m.kind === 'background')?.text || '').trim();
+    try {
+      const DialogImpl = (globalThis as any).Dialog;
+      if (typeof DialogImpl?.prompt === 'function') {
+        const entered = await DialogImpl.prompt({
+          title: 'Background Story',
+          content:
+            '<p>Write your character\'s Background Story Memory (used later for Free Raises outside combat).</p>' +
+            `<textarea name="bg" rows="8" style="width:100%">${String(backgroundText)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')}</textarea>`,
+          label: 'Save',
+          callback: (html: any) => {
+            const root = html?.[0] ?? html;
+            return String(root?.querySelector?.('[name="bg"]')?.value ?? '').trim();
+          },
+          rejectClose: false,
+        });
+        if (typeof entered === 'string') backgroundText = entered;
+      }
+    } catch {
+      /* keep seeded text */
+    }
+    const memoriesAtFinalize = ensuredMem.memories.map((m) =>
+      m.kind === 'background' ? { ...m, title: 'Background Story', text: backgroundText, used: false } : m,
+    );
+
     // Sync Faith Fractures: Disadvantage Points = Starting Faith Fractures (both current and maximum)
     const updateData: any = {
       'system.creation.complete': true,
@@ -7390,6 +7609,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       'system.faithFractures.maximum': disadvantagePoints,
       'system.languages.known': langNorm.cleaned,
       'system.specializations': stampedSpecs,
+      'system.memories': memoriesAtFinalize,
     };
     
     // Always persist full per-rank schtick rows (merged 1..MR) so actor data matches the sheet after finalize

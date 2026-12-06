@@ -8,6 +8,7 @@ import { beginMinorMagicRest } from './minor-magic-items.js';
 import { clearLastBreathOnRest } from '../stones/last-breath.js';
 import { safeHavenScarBarsRecovered } from '../rules/fear-health.js';
 import { medicineSpecializationRank } from '../rules/specializations.js';
+import { clearAllMemoryUsed, ensureCharacterMemories } from '../rules/memories.js';
 import {
   calculateDisadvantagePoints,
 } from '../system/disadvantages.js';
@@ -210,7 +211,13 @@ export function buildSafeHavenRestUpdates(
     updates['system.statusEffects'] = [];
   }
 
-  // Training Crit refreshes on Tyhran Day (`currentDayIndex`), not on Safe Haven.
+  // Memories: clear USED so each Memory can grant a Free Raise again.
+  const ensuredMemories = ensureCharacterMemories(system);
+  if (ensuredMemories.memories.length) {
+    updates['system.memories'] = clearAllMemoryUsed(ensuredMemories.memories);
+  }
+
+  // Profession Crit refreshes on Tyhran Day (`currentDayIndex`), not on Safe Haven.
   // Multiple rests in one Tyhran Day must not grant extra Crit allowances.
 
   return updates;
@@ -286,6 +293,12 @@ export async function applySafeHavenRest(
     console.warn('Mastery System | Safe Haven status clear failed', err);
   }
   await actor.update(updates);
+  try {
+    const { clearMemoryRestFlags } = await import('../rules/memories.js');
+    await clearMemoryRestFlags(actor);
+  } catch (err) {
+    console.warn('Mastery System | Safe Haven memory rest flags clear failed', err);
+  }
   // Nuclear Ready sync: world actor + unlinked token actors, whole stonePools
   // replace so Sealed cannot survive on a different economy document.
   const forced = await forceReadyStonePoolsOnCharacter(actor, sealHold);
@@ -355,7 +368,7 @@ export async function applyDayOfRest(actor: any): Promise<boolean> {
     ...(Object.prototype.hasOwnProperty.call(actor.system?.health ?? {}, 'scarred')
       ? { 'system.health.scarred': scarredCount }
       : {}),
-    // Training Crit refreshes on Tyhran Day advance, not on Day of Rest alone.
+    // Profession Crit refreshes on Tyhran Day advance, not on Day of Rest alone.
   });
   return true;
 }

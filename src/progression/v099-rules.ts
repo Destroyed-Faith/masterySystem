@@ -15,7 +15,7 @@ import {
 
 export const V099_SCHEMA_VERSION = '0.9.9.0';
 /** Rules text currently implemented. Does not replay the 0.9.9.0 migration. */
-export const DF_CORE_RULES_VERSION = '0.9.9.1';
+export const DF_CORE_RULES_VERSION = '0.9.9.8';
 
 export const ATTRIBUTE_KEYS = [
   'might',

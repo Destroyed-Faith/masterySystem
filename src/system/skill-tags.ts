@@ -19,6 +19,7 @@ export type SkillTag = 'sight' | 'hearing' | 'touch' | 'smell' | 'concentration'
 const DEFAULT_SKILL_TAGS: Record<string, SkillTag[]> = {
   // Perception / scouting — default to sight; per-roll override via
   // `checkContext.tags = ['hearing']` is respected by the auto-fail engine.
+  detection: ['sight'],
   perception: ['sight'],
   investigation: ['sight'],
   tracking: ['sight'],

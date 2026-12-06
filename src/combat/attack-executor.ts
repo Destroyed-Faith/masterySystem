@@ -17,7 +17,7 @@ import {
   formatNpcAttackSpecialsLine,
   getNpcAttackByIndex,
   npcAttackDiceCount,
-  npcAttackExplodesOn7,
+  npcAttackExplodesOnCrit,
   npcAttackKeepDice,
   npcDamageDiceFormula
 } from "../utils/npc-attack-model.js";
@@ -963,7 +963,7 @@ export async function createAttackCard(
     isNpcAttack && (!!(option as any).npcIsSpell || !!npcAttackRow?.npcIsSpell);
   const npcCrit =
     isNpcAttack &&
-    (npcAttackExplodesOn7(option as any) || npcAttackExplodesOn7(npcAttackRow));
+    (npcAttackExplodesOnCrit(option as any) || npcAttackExplodesOnCrit(npcAttackRow));
   if (npcIsSpell) {
     tnKind = 'casting';
     const npcPl = Math.max(
@@ -1338,7 +1338,7 @@ export async function createAttackCard(
         }
         ${
           npcCrit
-            ? `<div class="detail-row"><span class="detail-label">Crit:</span><span class="detail-value">Attack dice explode on 7–8</span></div>`
+            ? `<div class="detail-row"><span class="detail-label">Crit:</span><span class="detail-value">Attack dice explode on 4 and 8</span></div>`
             : ""
         }
         ${
@@ -1464,7 +1464,7 @@ export async function createAttackCard(
               data-aoe-secondary-ids="${aoeIdsAttr}"
               data-aoe-power-dice="${aoeDiceAttr}"
               data-crit-source="${sources[0]?.source || 'npc'}"
-              title="Spend one Crit application. Natural 7s and 8s explode.">
+              title="Spend one Crit application. Natural 4s and 8s explode.">
         <i class="fas fa-bolt"></i> Roll with Crit
       </button>
     </span>`;

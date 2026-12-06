@@ -34,7 +34,7 @@ export function ritualFreeRaisesFromSpecialization(_rank: number): number {
   return 0;
 }
 
-/** A fitting Profession supplies Training Advantage. No Profession does not impose untrained Disadvantage. */
+/** A fitting Profession supplies Profession Advantage. No Profession does not impose untrained Disadvantage. */
 export function ritualTrainingModifiers(rank: number): {
   rollDisadvantage: false;
   skillAdvantageRerollMax: number;

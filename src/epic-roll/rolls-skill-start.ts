@@ -19,7 +19,7 @@ export interface RollsSkillStartInput {
   /** Optional audience restriction; empty = open join. */
   invitedActorIds: string[];
   comparative: RollsComparativeConfig;
-  /** Everyone rolls Perception; no proposal or approval. */
+  /** Detection Check: players pick a Profession (or Untrained) and Attribute. */
   perceptionCheck?: boolean;
 }
 
@@ -39,7 +39,7 @@ function toComparativeMeta(cfg: RollsComparativeConfig): SkillCheckComparativeMe
 export async function startSkillWorkflowFromRolls(
   input: RollsSkillStartInput,
 ): Promise<{ ok: boolean; error?: string; message?: ChatMessage | null }> {
-  const label = input.perceptionCheck ? 'Perception Check' : 'Profession Check';
+  const label = input.perceptionCheck ? 'Detection Check' : 'Profession Check';
   const task = input.taskDescription.trim() || input.title?.trim() || label;
   if (!task) {
     return { ok: false, error: 'Describe the Task / Obstacle first.' };

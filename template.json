@@ -205,6 +205,7 @@
         "maximum": 100
       },
       "specializations": [],
+      "memories": [],
       "conditions": [],
       "statusEffects": [],
       "schticks": {
@@ -258,7 +259,7 @@
       "situationalSkills": [
         {
           "id": "nss-perception",
-          "name": "Perception",
+          "name": "Detection",
           "poolDice": 6,
           "skillRank": 0
         }
@@ -287,6 +288,7 @@
       "npcMovementSlots": 1,
       "npcReactionSlots": 0,
       "npcReactions": [],
+      "npcSpecialTraits": [],
       "conditions": [],
       "statusEffects": [],
       "notes": ""
@@ -333,7 +335,7 @@
       "situationalSkills": [
         {
           "id": "nss-perception",
-          "name": "Perception",
+          "name": "Detection",
           "poolDice": 6,
           "skillRank": 0
         }

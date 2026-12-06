@@ -1,9 +1,10 @@
 /**
- * Intellect Special Boost + Passive: Special Amplification.
+ * Intellect Special Boost + Passive: Special Amplification + Maximization.
  *
  * Delivery pipeline for eligible numeric Special(X) on the owner's attack:
  * printed X → Raise Special Increase → Stone Special Boost → Passive Amplification
- * → target Vulnerability → Special Negation → 4×MR application limit.
+ * → [Maximization doubles everything before Vulnerability]
+ * → target Vulnerability → Special Negation → NPC Resistance → 4×MR application limit.
  *
  * Binary specials (no parentheses) are unchanged.
  * This is not Active Buff: Special Increase / Passive: Special Aura.
@@ -45,13 +46,24 @@ export function applySpecialBoostToLabels(labels: string[], bonus: number): stri
   return labels.map((label) => applySpecialBoostToLabel(label, bonus));
 }
 
+/** Double every numeric `(N)` in a Special label (Maximization). */
+export function doubleNumericSpecialsInLabel(label: string): string {
+  return String(label ?? '').replace(/\((\d+)\)/g, (_m, n) => `(${Number(n) * 2})`);
+}
+
 /**
- * Apply Stone Special Boost, then Passive Special Amplification, in that order.
+ * Apply Stone Special Boost, then Passive Special Amplification, then optional Maximization.
  * Raise Special Increase is already folded into the printed label before this.
+ * Maximization doubles the attacker-side total before Vulnerability / Negation.
  */
-export function applySpecialDeliveryBonuses(label: string, actor: any): string {
+export function applySpecialDeliveryBonuses(
+  label: string,
+  actor: any,
+  opts?: { maximize?: boolean },
+): string {
   let out = String(label ?? '');
   out = applySpecialBoostToLabel(out, readSpecialBoost(actor));
   out = applySpecialBoostToLabel(out, readPassiveSpecialAmplification(actor));
+  if (opts?.maximize) out = doubleNumericSpecialsInLabel(out);
   return out;
 }

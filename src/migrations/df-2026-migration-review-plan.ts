@@ -265,7 +265,7 @@ export function buildDf2026ReviewPlan(actor: any): Df2026ReviewPlan {
   const warnings: string[] = [];
   if (legacySkillsList.length && currentSpecs.length < STARTING_SPECIALIZATION_COUNT) {
     warnings.push(
-      `Pick exactly ${STARTING_SPECIALIZATION_COUNT} Specializations at Rank ${STARTING_SPECIALIZATION_RANK} (Perception is free and does not use a slot). Legacy Skill ratings are not converted.`,
+      `Pick exactly ${STARTING_SPECIALIZATION_COUNT} Specializations at Rank ${STARTING_SPECIALIZATION_RANK}. Noticing uses a Detection Check. Legacy Skill ratings are not converted.`,
     );
   }
   for (const u of unmappedExpressions) {
@@ -362,13 +362,13 @@ export function buildDf2026ReviewUpdate(
   }
   const imprintIds = [...new Set((input?.echoImprints ?? []).map((v) => String(v ?? '').trim()).filter(Boolean))];
 
-  // Always keep free Perception alongside the four paid Specs.
-  const withPerception = ensureCharacterHasPerceptionSpec({
+  // Core v0.9.9.8: no free Perception Spec — save only the four paid Professions.
+  const reviewedSpecs = ensureCharacterHasPerceptionSpec({
     specializations: specs,
-  }).specializations;
+  }).specializations.filter((s) => !isCharacterPerceptionSpec(s));
 
   const errors: string[] = [];
-  errors.push(...validateSpecializationList(withPerception, { requireStartingBudget: true }).errors);
+  errors.push(...validateSpecializationList(reviewedSpecs, { requireStartingBudget: true }).errors);
 
   const attributes = {} as Partial<Record<EchoImprintAttribute, number>>;
   for (const attr of IMPRINT_ATTRIBUTES) {
@@ -383,17 +383,17 @@ export function buildDf2026ReviewUpdate(
   );
 
   if (errors.length) {
-    return { ok: false, errors, update: null, specializations: withPerception, echoImprints: imprintIds };
+    return { ok: false, errors, update: null, specializations: reviewedSpecs, echoImprints: imprintIds };
   }
   return {
     ok: true,
     errors: [],
     update: {
-      'system.specializations': withPerception,
+      'system.specializations': reviewedSpecs,
       'system.echoImprints': imprintIds,
       [`flags.mastery-system.${DF_2026_REVIEWED_FLAG}`]: now.toISOString(),
     },
-    specializations: withPerception,
+    specializations: reviewedSpecs,
     echoImprints: imprintIds,
   };
 }

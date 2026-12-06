@@ -831,7 +831,7 @@ export function runCatalogRulesAudit(options: CatalogAuditOptions = {}): Catalog
         decisionIds: new Set(),
         notesForId: (id, rulesName) => {
             if (id === 'ab-critical') {
-                return 'Critical(X) = X Critical designations per combat while maintained; Attack Dice explode on 7–8; Damage Dice never explode';
+                return 'Critical(X) = X Critical designations per combat while maintained; Attack Dice explode on 4 and 8; Damage Dice never explode';
             }
             if (id === 'ab-evade') {
                 const tpl = abMap.get(id)?.template;

@@ -73,7 +73,7 @@ function senseInRange(observerToken: any, targetToken: any, senseId: CombatSense
 }
 
 /**
- * Perception TN vs an invisible creature, or the concealment result when only Hidden.
+ * Detection TN vs an invisible creature, or the concealment result when only Hidden.
  * A Profession concealment result is not added on top of an Invisibility TN.
  * Effective TN is the higher of the two.
  */
@@ -286,12 +286,12 @@ async function promptPerceptionCheck(
       new Dialog({
         title: `Perception — ${obsName}`,
         content: `<p>Locate <strong>${tgtName}</strong>?</p>
-          <p>Perception TN: <strong>${tn}</strong> <span class="notes">${formulaNote}</span></p>
+          <p>Detection TN: <strong>${tn}</strong> <span class="notes">${formulaNote}</span></p>
           ${invisGmNote}
           <p class="notes">One attempt per target per Round. Success → located until end of this Round. Failure → cannot target this Turn (action not spent). Stealth is setup-first (no retroactive Stealth Points).</p>`,
         buttons: {
           roll: {
-            label: 'Roll Perception',
+            label: 'Roll Detection',
             callback: async () => {
               try {
                 const { masteryRoll } = await import('../dice/roll-handler.js');
@@ -311,7 +311,7 @@ async function promptPerceptionCheck(
                   if (sit) {
                     const numDice = Math.max(0, Math.floor(Number(sit.poolDice) || 0));
                     const keepDice = numDice <= 0 ? 0 : Math.min(obsMr, numDice);
-                    const poolNote = `NPC situational Perception (Rank ${sit.skillRank}) · Pool ${numDice}k${keepDice}`;
+                    const poolNote = `NPC situational Detection (Rank ${sit.skillRank}) · Pool ${numDice}k${keepDice}`;
                     result = await masteryRoll({
                       numDice,
                       keepDice,
@@ -320,7 +320,7 @@ async function promptPerceptionCheck(
                       normalTn: tn,
                       raiseTn: tn,
                       declaredRaiseSlots: raises,
-                      label: 'Perception Check',
+                      label: 'Detection Check',
                       flavor: `${poolNote}. Locate check vs TN ${tn}.`,
                       actorId: String(observer?.id ?? ''),
                       skillKey: 'perception',
@@ -343,7 +343,7 @@ async function promptPerceptionCheck(
                       normalTn: tn,
                       raiseTn: tn,
                       declaredRaiseSlots: raises,
-                      label: 'Perception Check',
+                      label: 'Detection Check',
                       flavor: `${poolNote}. Locate check vs TN ${tn}.`,
                       actorId: String(observer?.id ?? ''),
                       skillKey: 'perception',
@@ -356,25 +356,34 @@ async function promptPerceptionCheck(
                     });
                   }
                 } else {
+                  const { promptSkillCheckRollDialog } = await import(
+                    '../sheets/skill-check-roll-dialog.js'
+                  );
                   const { executeSkillCheck } = await import('../sheets/skill-check-execute.js');
+                  const { listDetectionSkillRefs } = await import('../rules/skill-check.js');
+                  const allowedSkills = listDetectionSkillRefs(observer?.system);
+                  const choice = await promptSkillCheckRollDialog({
+                    actor: observer,
+                    source: {
+                      kind: 'sheet-verbal',
+                      gmVerified: false,
+                      taskDescription: `Locate ${tgtName}`,
+                      attributeKey: '',
+                      baseTn: tn,
+                      skill: allowedSkills[0] ?? { kind: 'untrained' },
+                    },
+                    lockGmFields: true,
+                    allowedSkills,
+                    detectionCheck: true,
+                    title: 'Detection Check',
+                  });
+                  if (!choice) {
+                    resolve({ success: false, total: 0, tn, cancelled: true });
+                    return;
+                  }
                   const exec = await executeSkillCheck({
                     actor: observer,
-                    draft: {
-                      actorId: String(observer?.id ?? ''),
-                      paidRaises: 0,
-                      skill: { kind: 'perception' },
-                      attributeKey: 'wits',
-                      baseTn: tn,
-                      taskDescription: `Locate ${tgtName}`,
-                      source: {
-                        kind: 'sheet-verbal',
-                        gmVerified: false,
-                        taskDescription: `Locate ${tgtName}`,
-                        attributeKey: 'wits',
-                        baseTn: tn,
-                        skill: { kind: 'perception' },
-                      },
-                    },
+                    draft: { ...choice.draft, baseTn: tn, paidRaises: 0 },
                   });
                   if (!exec.ok || !exec.snapshot) {
                     resolve({ success: false, total: 0, tn, cancelled: true });

@@ -85,7 +85,7 @@ export function initializeTyhraCalendar(): void {
         );
         await syncAllCharacterSkillCritDayBoundaries();
       } catch (err) {
-        console.error('Mastery System | Training Crit Tyhran Day sync failed', err);
+        console.error('Mastery System | Profession Crit Tyhran Day sync failed', err);
       }
     }
   });

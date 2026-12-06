@@ -227,7 +227,7 @@ describe('Summon actor restrictions', () => {
 });
 
 describe('Critical resolution (quota model)', () => {
-  it('Critical(X) grants X designations per combat with fixed 7–8 explode', () => {
+  it('Critical(X) grants X designations per combat with fixed 4/8 explode', () => {
     let quota = syncCriticalRoundQuota(null, 'c1', 2);
     const m = resolveCriticalAttackModifier({ declared: true,
       activeBuffCriticalX: 2,
@@ -240,7 +240,7 @@ describe('Critical resolution (quota model)', () => {
     expect(quota.remaining).toBe(1);
   });
 
-  it('stone Crit charges also enable explode-on-7–8', () => {
+  it('stone Crit charges also enable explode-on-4/8', () => {
     const m = resolveCriticalAttackModifier({ declared: true, stoneCritCharges: 2 });
     expect(m.explodeOn78).toBe(true);
     expect(m.sources).toContain('stone-crit');

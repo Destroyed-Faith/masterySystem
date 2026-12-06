@@ -1,7 +1,7 @@
 /**
  * Pure Specialization roll planning + list helpers (Destroyed Faith Skill System).
  *
- * - Trained roll: Attribute dice, Keep = Mastery Rank; Rank grants Training Advantage / Crit.
+ * - Trained roll: Attribute dice, Keep = Mastery Rank; Rank grants Profession Advantage / Crit.
  * - Untrained: full Attribute pool with Disadvantage, 0 Raises.
  * - Task Level × 4 = Base TN; optional uncapped Paid Raises (+4 TN each).
  * - Free Raises from Skill Rank are retired.
@@ -125,7 +125,7 @@ export function planSpecializationRoll(input: SpecializationRollPlanInput): Spec
     finalTn: finalSkillTn(baseTn, paid),
     numDice,
     keepDice: mr,
-    rollDisadvantage: !trained,
+    rollDisadvantage: false,
     skillAdvantageRerollMax: skillAdvantageRerollMax(rank),
     skillCritDailyAllowance: skillCritDailyAllowance(rank),
   };
@@ -280,7 +280,7 @@ export function buildSpecializationSheetRows(
       maxPaid: Number.isFinite(a.maxPaid) ? a.maxPaid : SKILL_PAID_RAISE_UI_HINT,
       maxFree: 0,
       maxTotal: Number.isFinite(a.maxTotal) ? a.maxTotal : SKILL_PAID_RAISE_UI_HINT,
-      allowanceLabel: crit > 0 ? `${adv} · Training Crit ${crit}/day` : adv,
+      allowanceLabel: crit > 0 ? `${adv} · Profession Crit ${crit}/day` : adv,
       skillAdvantageLabel: adv,
       skillCritDailyAllowance: crit,
       nextRankXpCost: specializationRankUpCost(s.rank),

@@ -23,6 +23,11 @@ import {
   getSkillCritUsesRemaining,
   skillCritDailyAllowance,
 } from '../rules/skill-advantage.js';
+import {
+  ensureCharacterMemories,
+  getUnusedMemories,
+  memoriesEligibleForCheck,
+} from '../rules/memories.js';
 import { poolSpendableStones } from '../utils/artifact-actor-rules.js';
 import { getStoneGemStyle } from '../utils/stone-attribute-ui.js';
 import { masteryLocalize } from '../utils/mastery-localize.js';
@@ -97,6 +102,8 @@ export class RitualWorkshopController {
   /** Player explanation of how the Profession supports this Ritual method (GM adjudicates). */
   professionWhy = '';
   declareTrainingCrit = false;
+  /** Selected Memory ids for Free Raises (trained, out of combat). */
+  selectedMemoryIds: string[] = [];
   placed: string[] = [];
   uiScrollTop = 0;
   private onRefresh: () => void | Promise<void>;
@@ -309,6 +316,21 @@ export class RitualWorkshopController {
       specOptions,
       hasSpecializations: specs.length > 0,
       specRank: spec?.rank ?? 0,
+      showMemories: (() => {
+        const trained = Math.max(0, Math.floor(Number(spec?.rank) || 0)) > 0;
+        return memoriesEligibleForCheck({ actor: this.actor, trained });
+      })(),
+      unusedMemories: (() => {
+        const trained = Math.max(0, Math.floor(Number(spec?.rank) || 0)) > 0;
+        if (!memoriesEligibleForCheck({ actor: this.actor, trained })) return [];
+        const unused = getUnusedMemories(ensureCharacterMemories((this.actor as any).system).memories);
+        const selected = new Set(this.selectedMemoryIds);
+        return unused.map((m) => ({
+          id: m.id,
+          title: m.title,
+          selected: selected.has(m.id),
+        }));
+      })(),
       freeRaises: plan.freeRaises,
       paidRaises: plan.paidRaises,
       totalRaises: plan.totalRaises,
@@ -323,8 +345,8 @@ export class RitualWorkshopController {
       canRoll: this.#canRoll(plan),
       ruleTips: [
         {
-          label: 'Training Check',
-          text: 'Stones are the required resource — no Profession is mandatory. Describe your method, pick a fitting Attribute, and optionally name one learned Profession that genuinely supports that method. The GM approves relevance before Training Advantage / Crit apply.',
+          label: 'Profession Check',
+          text: 'Stones are the required resource — no Profession is mandatory. Describe your method, pick a fitting Attribute, and optionally name one learned Profession that genuinely supports that method. The GM approves relevance before Profession Advantage / Crit apply.',
         },
         {
           label: 'TN',
@@ -434,6 +456,14 @@ export class RitualWorkshopController {
       this.declareTrainingCrit = !!(ev.target as HTMLInputElement).checked;
     });
 
+    root.querySelectorAll('.js-rw-memory').forEach((el) => {
+      el.addEventListener('change', () => {
+        this.selectedMemoryIds = Array.from(root.querySelectorAll('.js-rw-memory:checked')).map((n) =>
+          String((n as HTMLInputElement).value || ''),
+        ).filter(Boolean);
+      });
+    });
+
     root.querySelector('.js-rw-attr')?.addEventListener('change', (ev) => {
       this.attributeKey = (ev.target as HTMLSelectElement).value as PoolAttr;
       refresh();
@@ -498,8 +528,10 @@ export class RitualWorkshopController {
       gmMod: this.gmMod,
       placedAttrs: [...this.placed],
       declareTrainingCrit: this.declareTrainingCrit && !!spec,
+      selectedMemoryIds: [...this.selectedMemoryIds],
     });
     this.placed = [];
+    this.selectedMemoryIds = [];
     await this.onRefresh();
   }
 }

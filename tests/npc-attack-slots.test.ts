@@ -198,7 +198,7 @@ describe('npc attack dice pool', () => {
     ).toBeNull();
   });
 
-  it('reads Crit per power: attack dice explode on 7–8 only when that row is marked', () => {
+  it('reads Crit per power: attack dice explode on 4/8 only when that row is marked', () => {
     expect(npcAttackExplodesOn7(null)).toBe(false);
     expect(npcAttackExplodesOn7({ npcCrit: true })).toBe(true);
     expect(npcAttackExplodesOn7({ npcCrit: 'on' as any })).toBe(true);

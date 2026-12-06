@@ -1952,6 +1952,75 @@ function exposeMasterySystemApi(): void {
       const { rollbackActorV0996 } = await import('./migrations/actives-v0996-migration.js');
       return rollbackActorV0996(actor);
     },
+    /** Spark Roll (MR d8, successes on 4/8). */
+    sparkRoll: async (actorId: string, label?: string) => {
+      const actor = game.actors?.get?.(actorId);
+      if (!actor) return null;
+      const { performSparkRoll } = await import('./dice/spark-roll.js');
+      return performSparkRoll(actor, { label });
+    },
+    sparkReturn: async (actorId: string) => {
+      const actor = game.actors?.get?.(actorId);
+      if (!actor) return { ok: false, error: 'Actor not found.' };
+      const { sparkReturnCreateActor } = await import('./combat/spark-return.js');
+      return sparkReturnCreateActor(actor);
+    },
+    allowMemoryRecovery: async (actorId: string) => {
+      const actor = game.actors?.get?.(actorId);
+      if (!actor) return { ok: false, error: 'Actor not found.' };
+      const { allowMemoryRecovery } = await import('./combat/spark-return.js');
+      return allowMemoryRecovery(actor);
+    },
+    /** Adventure complete: grant one pending Adventure Memory slot to each PC id. */
+    adventureCompleteGrantMemory: async (actorIds: string[]) => {
+      const { setPendingAdventureMemory } = await import('./rules/memories.js');
+      let granted = 0;
+      let skipped = 0;
+      for (const id of actorIds || []) {
+        const actor = game.actors?.get?.(id);
+        if (!actor || actor.type !== 'character') {
+          skipped += 1;
+          continue;
+        }
+        await setPendingAdventureMemory(actor, true);
+        granted += 1;
+      }
+      return { granted, skipped };
+    },
+    /** Memories + safe Perception XP (v0.9.9.8 / 06b): dry-run for all PCs. */
+    memoriesPerceptionXpDryRun: async () => {
+      const mod = await import('./migrations/memories-perception-xp-migration.js');
+      const actors = mod.collectWorldCharactersForMemoriesMigration();
+      return mod.planMemoriesPerceptionXpMigration(actors, { dryRun: true });
+    },
+    /** Memories + safe Perception XP (v0.9.9.8 / 06b): apply for all PCs. */
+    memoriesPerceptionXpApply: async () => {
+      const mod = await import('./migrations/memories-perception-xp-migration.js');
+      const actors = mod.collectWorldCharactersForMemoriesMigration();
+      return mod.applyMemoriesPerceptionXpMigration(actors);
+    },
+    /** Perception → Detection (v0.9.9.8): dry-run plan for all world actors. */
+    perceptionDetectionDryRun: async () => {
+      const {
+        collectWorldActorsForPerceptionMigration,
+        planPerceptionDetectionMigration,
+        formatPerceptionDetectionReport,
+      } = await import('./migrations/perception-detection-migration.js');
+      const actors = collectWorldActorsForPerceptionMigration();
+      const plan = planPerceptionDetectionMigration(actors, { dryRun: true });
+      return { plan, report: formatPerceptionDetectionReport(plan) };
+    },
+    /** Perception → Detection (v0.9.9.8): apply after backup. Idempotent per actor. */
+    perceptionDetectionApply: async () => {
+      const {
+        collectWorldActorsForPerceptionMigration,
+        applyPerceptionDetectionMigration,
+        formatPerceptionDetectionReport,
+      } = await import('./migrations/perception-detection-migration.js');
+      const actors = collectWorldActorsForPerceptionMigration();
+      const plan = await applyPerceptionDetectionMigration(actors);
+      return { plan, report: formatPerceptionDetectionReport(plan) };
+    },
     /** Legacy cleanup 2026: open the GM migration review (dry-run report; Apply after confirmation). */
     legacyCleanupReview: async () => {
       const { openLegacyCleanupReview } = await import('./migrations/legacy-cleanup-2026-review-dialog.js');

@@ -58,7 +58,7 @@ export const LANGUAGES: LanguageDefinition[] = [
     {
         key: 'elorian',
         name: 'Elorian',
-        description: 'Fluid and timeless, carried by wind and memory of Eloria.',
+        description: 'Fluid and timeless, carried by wind and memory of Lyria.',
     },
     {
         key: 'draconic',

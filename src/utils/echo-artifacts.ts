@@ -1950,29 +1950,30 @@ export interface EchoArtifactRules {
   exclusiveGroups?: string[][];
 }
 
+/** Echo Artifacts are optional for every Echo (Core v0.9.9.8). requiredAtCreation is always 0. */
 export const ECHO_ARTIFACT_RULES: Record<string, EchoArtifactRules> = {
   humans: { echoKey: 'humans', requiredAtCreation: 0, maxAtCreation: 0, availableKeys: [] },
   dwarfs: {
     echoKey: 'dwarfs',
-    requiredAtCreation: 1,
+    requiredAtCreation: 0,
     maxAtCreation: 1,
     availableKeys: ['stoneboundSoles'],
   },
   elorians: {
     echoKey: 'elorians',
-    requiredAtCreation: 1,
+    requiredAtCreation: 0,
     maxAtCreation: 1,
     availableKeys: ['elorianStride'],
   },
   sentinels: {
     echoKey: 'sentinels',
-    requiredAtCreation: 1,
+    requiredAtCreation: 0,
     maxAtCreation: 1,
     availableKeys: ['sentinelFrame', 'judicatorFrame', 'oracleFrame'],
   },
   titanborn: {
     echoKey: 'titanborn',
-    requiredAtCreation: 1,
+    requiredAtCreation: 0,
     maxAtCreation: 1,
     availableKeys: ['titanScars'],
   },
@@ -1984,7 +1985,7 @@ export const ECHO_ARTIFACT_RULES: Record<string, EchoArtifactRules> = {
   },
   dragonborn: {
     echoKey: 'dragonborn',
-    requiredAtCreation: 1,
+    requiredAtCreation: 0,
     maxAtCreation: 3,
     // Claws (both hands), Head (head) and one Body armor. Wyrm Scales and
     // Serpent Scales both occupy the Body slot, so they are mutually exclusive.
@@ -1993,7 +1994,7 @@ export const ECHO_ARTIFACT_RULES: Record<string, EchoArtifactRules> = {
   },
   unbound: {
     echoKey: 'unbound',
-    requiredAtCreation: 1,
+    requiredAtCreation: 0,
     maxAtCreation: 1,
     availableKeys: UNBOUND_ECHO_ARTIFACT_KEYS,
     // Predator Crown attribute variants + Primal Vestment are mutually exclusive.
@@ -2001,7 +2002,7 @@ export const ECHO_ARTIFACT_RULES: Record<string, EchoArtifactRules> = {
   },
   deathless: {
     echoKey: 'deathless',
-    requiredAtCreation: 1,
+    requiredAtCreation: 0,
     maxAtCreation: 1,
     availableKeys: ['hollowCrown'],
   },

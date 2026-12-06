@@ -238,6 +238,10 @@
         <i class="fas fa-flask" aria-hidden="true"></i>
         <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.minorMagic"}}</span>
       </a>
+      <a class="item" data-tab="memories" aria-label="{{localize 'MASTERY.sheet.tabs.memories'}}">
+        <i class="fas fa-book-open" aria-hidden="true"></i>
+        <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.memories"}}</span>
+      </a>
     </nav>
 
   {{#if encounterSetupStatus}}
@@ -1364,8 +1368,11 @@
         <header class="specializations-header">
           <h3><i class="fas fa-graduation-cap"></i> Professions</h3>
           <div class="specializations-header-actions">
-            <button type="button" class="spec-roll spec-roll-untrained" data-spec-id="" title="Untrained roll: full Attribute pool with Disadvantage, no Raises.">
+            <button type="button" class="spec-roll spec-roll-untrained" data-spec-id="" title="Untrained roll: full Attribute pool, no Profession Advantage, Crit, or Raises.">
               <i class="fas fa-dice-d20"></i> Untrained Roll
+            </button>
+            <button type="button" class="spec-detection-check" title="Detection Check: notice something with a fitting Profession (or untrained) and Attribute.">
+              <i class="fas fa-eye"></i> Detection Check
             </button>
             {{#if canEditSpecializations}}
             {{#if needsProfessionMapping}}
@@ -1391,7 +1398,7 @@
           </div>
         </header>
         <p class="stat-summary-hint specializations-hint">
-          Roll <strong>Attribute dice, keep Mastery Rank</strong>. Profession Rank grants Training Advantage / Training Crit (not extra dice). Base TN = Task Level × 4; optional Raises (+4 TN each). Comparative checks: higher wins, ties favor the observer. Passive value = 2 × Attribute.
+          Roll <strong>Attribute dice, keep Mastery Rank</strong>. Profession Rank grants Profession Advantage / Profession Crit (not extra dice). Base TN = Task Level × 4; optional Raises (+4 TN each). Comparative checks: higher wins, ties favor the observer. Passive value = 2 × Attribute.
         </p>
         {{#if system.combat.physicalSkillPenaltyDisplay}}
         <p class="stat-summary-hint skills-equipment-penalty-hint"><i class="fas fa-shield-alt" aria-hidden="true"></i> {{system.combat.physicalSkillPenaltyDisplay}} from equipped armor / shield / body artifact (physical Profession attempts).</p>
@@ -1431,7 +1438,7 @@
           {{/each}}
         </div>
         {{else}}
-        <p class="stat-summary-hint specializations-empty">No Professions yet. Starting characters pick four Rank&nbsp;2 Professions. Perception Rank&nbsp;2 is free.</p>
+        <p class="stat-summary-hint specializations-empty">No Professions yet. Starting characters pick four Rank&nbsp;2 Professions. Noticing things is a Detection Check with a fitting Profession, or untrained.</p>
         {{/if}}
 
         {{#if creationComplete}}
@@ -2295,7 +2302,7 @@
             <i class="fas fa-plus"></i> New Summon Bond
           </button>
         </div>
-        <p class="summons-tab-hint">Bind Attribute Stones to create a Summon Bond (8 Tokens per Bound Stone). Spend Tokens in the Bond Ritual on Movement, Attack/Damage, Bodies, Shared Senses, Specials, and Powers. Natural noncombat tasks use the owner's Profession or Perception — not Summon Skill Dice.</p>
+        <p class="summons-tab-hint">Bind Attribute Stones to create a Summon Bond (8 Tokens per Bound Stone). Spend Tokens in the Bond Ritual on Movement, Attack/Damage, Bodies, Shared Senses, Specials, and Powers. Natural noncombat tasks use the owner's Profession (or untrained Detection) — not Summon Skill Dice.</p>
         {{#if summonBondsView.length}}
         <ul class="summons-bond-list">
           {{#each summonBondsView}}
@@ -2372,6 +2379,78 @@
         </ul>
         {{else}}
         <p class="summons-tab-hint">{{#if minorMagicView.canManage}}No Minor Magic Items yet. Create one to place a 1×1 consumable in inventory.{{else}}No Minor Magic Items yet. Empty places can only be filled during a Safe Haven Rest.{{/if}}</p>
+        {{/if}}
+      </div>
+    </div>
+
+    <!-- MEMORIES TAB -->
+    <div class="tab memories" data-group="primary" data-tab="memories">
+      <div class="memories-tab-content">
+        <div class="summons-tab-header">
+          <h3><i class="fas fa-book-open"></i> {{localize "MASTERY.sheet.tabs.memories"}}</h3>
+        </div>
+        <p class="summons-tab-hint">{{localize "MASTERY.sheet.memories.hint"}}</p>
+        <p class="summons-tab-hint">Missing Memories (faded + lost): <strong>{{memoriesView.missingCount}}</strong></p>
+        {{#if memoriesView.pendingAdventure}}
+        <p class="summons-tab-hint memories-pending-hint">{{localize "MASTERY.sheet.memories.pendingHint"}}</p>
+        {{else}}
+        {{#unless memoriesView.isGm}}
+        <p class="summons-tab-hint">{{localize "MASTERY.sheet.memories.noPending"}}</p>
+        {{/unless}}
+        {{/if}}
+
+        <div class="memory-actions" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+          {{#if memoriesView.canFlashback}}
+          <button type="button" class="js-memory-flashback dialog-btn">Flashback ({{memoriesView.flashbacksRemaining}} left)</button>
+          {{/if}}
+          {{#if memoriesView.canAllowRecovery}}
+          <button type="button" class="js-memory-allow-recovery dialog-btn">Rückholung erlauben</button>
+          {{/if}}
+          {{#if memoriesView.canAttemptRecovery}}
+          <button type="button" class="js-memory-attempt-recovery dialog-btn">Memory Recovery (Spark)</button>
+          {{/if}}
+          {{#if memoriesView.canSparkReturn}}
+          <button type="button" class="js-spark-return dialog-btn dialog-btn-primary">Funke kehrt zurück</button>
+          {{/if}}
+        </div>
+
+        {{#with memoriesView.background}}
+        <section class="memory-card memory-card--background" data-memory-id="{{this.id}}">
+          <div class="memory-card-header">
+            <strong>{{localize "MASTERY.sheet.memories.background"}}</strong>
+            <span class="memory-state-badge">{{this.state}}</span>
+            <label class="memory-used-toggle">
+              <input type="checkbox" class="js-memory-used" data-memory-id="{{this.id}}" {{#if this.used}}checked{{/if}} {{#unless ../memoriesView.canToggleUsed}}disabled{{/unless}} />
+              {{localize "MASTERY.sheet.memories.used"}}
+            </label>
+          </div>
+          <textarea class="js-memory-text memory-text-large" data-memory-id="{{this.id}}" rows="8" {{#unless ../memoriesView.canEditBackground}}readonly{{/unless}}>{{this.text}}</textarea>
+        </section>
+        {{/with}}
+
+        <h4>{{localize "MASTERY.sheet.memories.adventure"}}</h4>
+        <ul class="memory-adventure-list">
+          {{#each memoriesView.adventures}}
+          <li class="memory-card" data-memory-id="{{this.id}}">
+            <div class="memory-card-header">
+              <input type="text" class="js-memory-title" data-memory-id="{{this.id}}" value="{{this.title}}" {{#unless ../memoriesView.canEditAdventure}}readonly{{/unless}} />
+              <span class="memory-state-badge">{{this.state}}</span>
+              <label class="memory-used-toggle">
+                <input type="checkbox" class="js-memory-used" data-memory-id="{{this.id}}" {{#if this.used}}checked{{/if}} {{#unless ../memoriesView.canToggleUsed}}disabled{{/unless}} />
+                {{localize "MASTERY.sheet.memories.used"}}
+              </label>
+              {{#if ../memoriesView.isGm}}
+              <button type="button" class="js-memory-delete dialog-btn" data-memory-id="{{this.id}}" title="Delete Memory"><i class="fas fa-trash"></i></button>
+              {{/if}}
+            </div>
+            <textarea class="js-memory-text" data-memory-id="{{this.id}}" rows="4" {{#unless ../memoriesView.canEditAdventure}}readonly{{/unless}}>{{this.text}}</textarea>
+          </li>
+          {{/each}}
+        </ul>
+        {{#if memoriesView.canAddAdventure}}
+        <button type="button" class="js-memory-add-adventure dialog-btn dialog-btn-primary">
+          <i class="fas fa-plus"></i> {{localize "MASTERY.sheet.memories.addAdventure"}}
+        </button>
         {{/if}}
       </div>
     </div>

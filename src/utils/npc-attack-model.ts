@@ -217,7 +217,7 @@ export function sanitizeNpcAttackTargetingFields<T extends Record<string, any>>(
     out.npcAoeShape = 'none';
   }
 
-  if (npcAttackExplodesOn7(out)) out.npcCrit = true;
+  if (npcAttackExplodesOnCrit(out)) out.npcCrit = true;
   else delete out.npcCrit;
 
   if (isRanged) {
@@ -825,17 +825,20 @@ export function npcAttackDiceCountIsBlank(attack: AttackValue | null | undefined
   return raw == null || raw === '' || !Number.isFinite(n);
 }
 
-/** True when this NPC power's attack dice explode on 7 and 8 (player Crit). */
-export function npcAttackExplodesOn7(attack: { npcCrit?: unknown } | null | undefined): boolean {
+/** True when this NPC power's attack dice explode on 4 and 8 (player Crit). */
+export function npcAttackExplodesOnCrit(attack: { npcCrit?: unknown } | null | undefined): boolean {
   const v = attack?.npcCrit as unknown;
   return v === true || v === 'true' || v === 'on' || v === 1 || v === '1';
 }
+
+/** @deprecated Prefer npcAttackExplodesOnCrit — Crit faces are now 4 and 8. */
+export const npcAttackExplodesOn7 = npcAttackExplodesOnCrit;
 
 export interface NpcSheetToHit {
   dice: number;
   keep: number;
   name: string;
-  /** Attack pool explodes on 7–8. Damage dice do not. */
+  /** Attack pool explodes on 4 and 8. Damage dice do not. */
   crit: boolean;
 }
 
@@ -880,7 +883,7 @@ export function resolveNpcSheetToHit(args: {
     dice: npcAttackDiceCount(row),
     keep: npcAttackKeepDice(row, args.masteryRank),
     name: String(row.name || '').trim(),
-    crit: npcAttackExplodesOn7(row),
+    crit: npcAttackExplodesOnCrit(row),
   };
 }
 

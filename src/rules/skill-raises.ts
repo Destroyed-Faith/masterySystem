@@ -141,13 +141,18 @@ export function validatePaidRaisesDeclaration(rank: number, paid: number): Raise
   return validateSkillRaiseAllocation(rank, paid, 0);
 }
 
-/** Raise budget after success — Paid only (Free retired). */
+/**
+ * Raise budget after success — Paid Raises + Memory Free Raises (when provided).
+ * Skill-Rank Free Raises stay retired (`memoryFreeRaises` is the only Free source).
+ */
 export function skillCheckSuccessRaiseBudget(
   skillRankAtRoll: number,
   paidRaisesDeclared: number,
+  memoryFreeRaises = 0,
 ): { available: number; paid: number; free: number } {
   const { paid } = clampPaidRaises(skillRankAtRoll, paidRaisesDeclared);
-  return { available: paid, paid, free: 0 };
+  const free = Math.max(0, Math.floor(Number(memoryFreeRaises) || 0));
+  return { available: paid + free, paid, free };
 }
 
 export function emptySkillRaiseEffectAllocation(): SkillRaiseEffectAllocation {

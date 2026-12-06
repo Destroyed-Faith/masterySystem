@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CHARACTER_PERCEPTION_MIN_RANK,
   CHARACTER_PERCEPTION_SPEC_ID,
   ensureCharacterHasPerceptionSpec,
   isCharacterPerceptionSpec,
   specializationIdentityKey,
+  stripCharacterPerceptionSpec,
   validateSpecializationList,
   type SpecializationRecord,
 } from '../src/rules/index.js';
@@ -21,41 +21,15 @@ const paidSpecs = (): SpecializationRecord[] =>
     };
   });
 
-describe('Character free Perception Spec', () => {
-  it('seeds Perception Rank 2 when missing', () => {
+describe('Character Perception Spec retired (Detection Check)', () => {
+  it('does not seed Perception when missing', () => {
     const first = ensureCharacterHasPerceptionSpec({ specializations: paidSpecs() });
-    expect(first.changed).toBe(true);
-    expect(first.specializations).toHaveLength(5);
-    const perc = first.specializations.find((s) => isCharacterPerceptionSpec(s));
-    expect(perc).toMatchObject({
-      id: CHARACTER_PERCEPTION_SPEC_ID,
-      name: 'Perception',
-      field: 'perception',
-      rank: CHARACTER_PERCEPTION_MIN_RANK,
-    });
-    const again = ensureCharacterHasPerceptionSpec({
-      specializations: first.specializations,
-    });
-    expect(again.changed).toBe(false);
+    expect(first.changed).toBe(false);
+    expect(first.specializations).toHaveLength(4);
+    expect(first.specializations.find((s) => isCharacterPerceptionSpec(s))).toBeUndefined();
   });
 
-  it('raises Perception below Rank 2 up to the floor', () => {
-    const specs = [
-      ...paidSpecs(),
-      {
-        id: CHARACTER_PERCEPTION_SPEC_ID,
-        name: 'Perception',
-        field: 'perception' as const,
-        scope: 'Notice, search, and read the scene',
-        rank: 1,
-      },
-    ];
-    const out = ensureCharacterHasPerceptionSpec({ specializations: specs });
-    expect(out.changed).toBe(true);
-    expect(out.specializations.find((s) => s.name === 'Perception')?.rank).toBe(2);
-  });
-
-  it('does not lower Perception above Rank 2', () => {
+  it('stripCharacterPerceptionSpec removes legacy Perception rows', () => {
     const specs = [
       ...paidSpecs(),
       {
@@ -64,33 +38,32 @@ describe('Character free Perception Spec', () => {
         field: 'perception' as const,
         scope: 'Notice, search, and read the scene',
         rank: 4,
+        xpInvested: 14,
       },
     ];
-    const out = ensureCharacterHasPerceptionSpec({ specializations: specs });
-    expect(out.changed).toBe(false);
-    expect(out.specializations.find((s) => s.name === 'Perception')?.rank).toBe(4);
+    const out = stripCharacterPerceptionSpec({ specializations: specs });
+    expect(out.changed).toBe(true);
+    expect(out.specializations).toHaveLength(4);
+    expect(out.specializations.find((s) => isCharacterPerceptionSpec(s))).toBeUndefined();
   });
 
-  it('starting budget ignores free Perception (4 Professions + Perception ok)', () => {
+  it('starting budget is exactly four Professions (no Perception slot)', () => {
     const four = paidSpecs();
     expect(validateSpecializationList(four, { requireStartingBudget: true }).ok).toBe(true);
 
-    const withPerception = ensureCharacterHasPerceptionSpec({
-      specializations: four,
-    }).specializations;
-    expect(withPerception).toHaveLength(5);
+    const withPerception = [
+      ...four,
+      {
+        id: CHARACTER_PERCEPTION_SPEC_ID,
+        name: 'Perception',
+        field: 'perception' as const,
+        scope: 'Notice, search, and read the scene',
+        rank: 2,
+      },
+    ];
+    // Perception is ignored by paidSpecializations, so four paid Specs still pass.
     expect(validateSpecializationList(withPerception, { requireStartingBudget: true }).ok).toBe(
       true,
     );
-  });
-
-  it('starting budget still requires four paid Professions', () => {
-    const three = paidSpecs().slice(0, 3);
-    const withPerception = ensureCharacterHasPerceptionSpec({
-      specializations: three,
-    }).specializations;
-    const check = validateSpecializationList(withPerception, { requireStartingBudget: true });
-    expect(check.ok).toBe(false);
-    expect(check.errors[0]).toMatch(/exactly 4/i);
   });
 });

@@ -65,7 +65,7 @@ describe('K8 Professions', () => {
     expect(plan.skillAdvantageRerollMax).toBe(2);
   });
 
-  it('untrained work uses Attribute k MR, Disadvantage, and no Raises', () => {
+  it('untrained work uses Attribute k MR without Disadvantage, and no Raises', () => {
     const plan = planSpecializationRoll({
       rank: 0,
       attributeValue: 4,
@@ -73,7 +73,7 @@ describe('K8 Professions', () => {
       baseTn: 8,
       paidRaises: 1,
     });
-    expect(plan.rollDisadvantage).toBe(true);
+    expect(plan.rollDisadvantage).toBe(false);
     expect(plan.ok).toBe(false);
     expect(plan.numDice).toBe(4);
     expect(plan.keepDice).toBe(2);

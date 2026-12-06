@@ -1,9 +1,9 @@
 /**
- * Training Advantage + Training Crit (Destroyed Faith Profession / Perception system).
+ * Profession Advantage + Profession Crit (Destroyed Faith Profession / Perception system).
  *
  * Profession Rank controls dice quality, never pool size:
- *   - Training Advantage: reroll initial faces ≤ N once (keep new face, then explode).
- *   - Training Crit: declare before roll → natural 7–8 explode; uses per Tyhran Day.
+ *   - Profession Advantage: reroll initial faces ≤ N once (keep new face, then explode).
+ *   - Profession Crit: declare before roll → natural 4 and 8 explode; uses per Tyhran Day.
  *
  * Crit charges live only under actor flags keyed by existing Spec / situational
  * Skill ids — never rewrite `system.specializations` or XP for charge tracking.
@@ -18,7 +18,7 @@ export const SKILL_CRIT_USES_FLAG = 'skillCritUses' as const;
 /** Tyhran day index the current `skillCritUses` map belongs to. */
 export const SKILL_CRIT_DAY_FLAG = 'skillCritDayIndex' as const;
 
-/** Max initial face that Training Advantage may reroll once (0 = no Advantage). */
+/** Max initial face that Profession Advantage may reroll once (0 = no Advantage). */
 export function skillAdvantageRerollMax(rank: number): 0 | 1 | 2 | 3 | 4 | 5 | 6 {
   const r = Math.max(0, Math.min(8, Math.floor(Number(rank) || 0)));
   switch (r) {
@@ -43,7 +43,7 @@ export function skillAdvantageRerollMax(rank: number): 0 | 1 | 2 | 3 | 4 | 5 | 6
   }
 }
 
-/** Daily Training Crit uses unlocked by Rank (0 below Rank 7). */
+/** Daily Profession Crit uses unlocked by Rank (0 below Rank 7). */
 export function skillCritDailyAllowance(rank: number): 0 | 1 | 2 {
   const r = Math.max(0, Math.min(8, Math.floor(Number(rank) || 0)));
   if (r >= 8) return 2;
@@ -183,7 +183,7 @@ export function getSkillCritUsesRemaining(actor: any, skillId: string, rank: num
 }
 
 /**
- * Spend one Training Crit charge for `skillId`. Returns false if none remain.
+ * Spend one Profession Crit charge for `skillId`. Returns false if none remain.
  * Does not mutate specializations or XP — only the Crit uses flag.
  * Syncs the Tyhran Day boundary first so a calendar advance cannot be double-spent.
  */

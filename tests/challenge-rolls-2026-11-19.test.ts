@@ -110,6 +110,7 @@ describe('Challenge Rolls — Free Raises boundary', () => {
     expect(isEligibleChallengeFreeRaise('intellect-stone-combat')).toBe(false);
     expect(isEligibleChallengeFreeRaise('profession-rank')).toBe(false);
     expect(isEligibleChallengeFreeRaise('explicit-challenge-roll')).toBe(true);
+    expect(isEligibleChallengeFreeRaise('memory')).toBe(true);
 
     const eligible = eligibleRaisesTowardChallengeProgress({
       paidRaisesTowardProgress: 2,

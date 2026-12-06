@@ -42,9 +42,14 @@ import {
   isInvisibleStatusId,
 } from '../combat/invisibility-presentation.js';
 import {
-  ensureNpcHasPerception,
+  formatNpcSpecialTraitsLine,
+  parseNpcSpecialTraitsText,
+  readNpcSpecialTraits,
+} from '../rules/npc-special-traits.js';
+import {
+  ensureNpcHasDetection,
   findSituationalSkillById,
-  isNpcPerceptionSkill,
+  isNpcDetectionSkill,
   newSituationalSkillId,
   poolPreviewLabel,
   readSituationalSkills,
@@ -620,28 +625,38 @@ export class MasteryNpcSheet extends MasteryCharacterSheet {
           cur.value = row.value;
         }
       }
-      const ensured = ensureNpcHasPerception(context.system, mr);
+      const ensured = ensureNpcHasDetection(context.system, mr);
       if (ensured.added) {
         context.system.situationalSkills = ensured.skills;
-        // Persist so existing worlds keep Perception without a one-off migration.
+        // Persist so existing worlds keep Detection without a one-off migration.
         void this.actor
           .update({ 'system.situationalSkills': ensured.skills })
           .catch((err: unknown) =>
-            console.warn('Mastery System | NPC Perception seed failed', err),
+            console.warn('Mastery System | NPC Detection seed failed', err),
           );
       }
       (context as any).npcSituationalSkills = ensured.skills.map((s) => ({
         ...s,
         poolPreview: poolPreviewLabel(s.poolDice, mr),
-        isPerception: isNpcPerceptionSkill(s),
+        isDetection: isNpcDetectionSkill(s),
       }));
-      (context as any).npcSituationalHint = `Nd8 keep MR (${mr}). Perception is required on every NPC. Capable ≈ ${suggestNpcPool(
+      (context as any).npcSituationalHint = `Nd8 keep MR (${mr}). Detection is required on every NPC. Capable ≈ ${suggestNpcPool(
         mr,
         'capable',
       )}d8 · Specialist ≈ ${suggestNpcPool(
         mr,
         'specialist',
       )}d8 (Guide MR1–3). Rank 0 = no Raises.`;
+      const traits = readNpcSpecialTraits(context.system);
+      (context as any).npcSpecialTraits = traits;
+      (context as any).npcSpecialTraitsLine = formatNpcSpecialTraitsLine(traits);
+      (context as any).npcSpecialTraitsText = traits
+        .map((t) => {
+          if (t.type === 'immunity') return `Immunity: ${t.special}`;
+          const label = t.type === 'resistance' ? 'Resistance' : 'Recovery';
+          return `${label}: ${t.special}(${Math.max(0, Math.floor(Number(t.value) || 0))})`;
+        })
+        .join('\n');
     }
 
     if (isNpcLike && context.system) {
@@ -950,6 +965,12 @@ export class MasteryNpcSheet extends MasteryCharacterSheet {
         keys: data ? Object.keys(data) : null,
       });
       return data;
+    }
+    if (Object.prototype.hasOwnProperty.call(data.system, 'npcSpecialTraitsText')) {
+      data.system.npcSpecialTraits = parseNpcSpecialTraitsText(
+        String((data.system as any).npcSpecialTraitsText ?? ''),
+      );
+      delete (data.system as any).npcSpecialTraitsText;
     }
     const beforeRoot = data.system.npcBaseAttack
       ? {
@@ -2284,8 +2305,8 @@ export class MasteryNpcSheet extends MasteryCharacterSheet {
       id,
     );
     if (!current) return;
-    if (isNpcPerceptionSkill(current)) {
-      (ui as any).notifications?.warn('Perception cannot be removed from NPCs.');
+    if (isNpcDetectionSkill(current)) {
+      (ui as any).notifications?.warn('Detection cannot be removed from NPCs.');
       return;
     }
     let ok = true;

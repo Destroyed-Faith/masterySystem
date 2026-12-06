@@ -389,7 +389,7 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
     if (this.rollKind === 'skill') {
       this.readCustomTnFromDom();
       const perception = this.perceptionCheck && !this.comparative.groupAmbush;
-      const label = perception ? 'Perception Check' : 'Profession Check';
+      const label = perception ? 'Detection Check' : 'Profession Check';
       const task =
         this.taskDescription.trim() || this.sceneTitle.trim() || (perception ? label : '');
       if (!task) {

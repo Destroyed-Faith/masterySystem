@@ -714,7 +714,7 @@ const VITALITY_POWERS_RAW: StonePowerDraft[] = [
     category: 'action',
     oncePerCombat: true,
     description:
-      'Once per combat, at the first Preparation Phase, gain 1/2/3/4 Maximizations shared between complete Damage Rolls and Healing Rolls (every die is 8). Forced 8s are not natural 8s and do not explode. Cannot be activated again this combat.',
+      'Once per combat, at the first Preparation Phase, gain 1/2/3/4 Maximizations shared between complete Damage Rolls and Healing Rolls (every die is 8). Forced 8s are not natural 8s and do not explode. The same use also doubles the attack\'s numeric Specials (everything before Vulnerability); Special-only attacks may spend a use for Specials alone. Dieselbe Nutzung verdoppelt auch die numerischen Specials des Angriffs. Cannot be activated again this combat.',
     tiers: [
       { label: '1 Maximization', description: 'Maximize 1 complete Damage or Healing Roll this combat.', value: 1 },
       { label: '2 Maximizations', description: 'Maximize 2 complete Damage or Healing Rolls this combat.', value: 2 },

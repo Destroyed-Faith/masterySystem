@@ -123,7 +123,7 @@ export function buildEchoInfoHtml(actor: any): string {
           <p class="ei-muted">${esc(
             masteryLocalize(
               'MASTERY.echo.info.artifactRules',
-              `Creation: ${rules.requiredAtCreation}–${rules.maxAtCreation} required.`,
+              `Suggested Echo Artifacts: up to ${rules.maxAtCreation} (optional).`,
             ),
           )}</p>
           <ul class="ei-artifacts">${catalog

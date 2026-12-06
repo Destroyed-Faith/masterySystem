@@ -7,7 +7,7 @@
     "df2026": {
       "creation": {
         "specsShortLabel": "Specs",
-        "specsHeaderTitle": "Professions — four at Rank 2 (Perception Rank 2 is free)",
+        "specsHeaderTitle": "Professions — four at Rank 2 (Detection Check for noticing)",
         "bannerSpecs": "Name exactly four Rank 2 Professions before you finalize creation.",
         "finalizeNeedSpecs": "Complete four Rank 2 Professions before finishing character creation.",
         "legacySkillsRetired": "Legacy skill allocation is retired. Use Professions (four at Rank 2 at creation).",
@@ -43,7 +43,7 @@
         "taskLevel": "Task Level",
         "namedTier": "Named Tier",
         "genericRaises": "Generic Raises",
-        "specialization": "Profession (Training Advantage)",
+        "specialization": "Profession (Profession Advantage)",
         "sealedStones": "Sealed Stones",
         "finalTn": "Final TN",
         "sealPassageAlt": "Tier 4 is an alternate mode: open an existing sealed passage instead of sealing one. Declare before rolling."
@@ -71,6 +71,11 @@
       "archive": {
         "minorExpressionsRetired": "Minor Expressions were replaced by Echo Imprints.",
         "skillSpendRetired": "Skill Spend is retired (DF 2026). Raise Professions in Progression."
+      },
+      "skillCheck": {
+        "useMemories": "Memories nutzen / Use Memories",
+        "noUnusedMemories": "No unused Memories.",
+        "memoriesHint": "Each selected Memory grants 1 Free Raise (no TN bump). Stacking allowed. Marked USED on the roll."
       }
     },
     "attributes": {
@@ -606,7 +611,17 @@
         "disadvantages": "Disadvantages",
         "summons": "Summons",
         "rituals": "Rituals",
-        "minorMagic": "Minor Magic"
+        "minorMagic": "Minor Magic",
+        "memories": "Memories"
+      },
+      "memories": {
+        "hint": "Once per Safe Haven Rest, each Memory grants 1 Free Raise on a trained Profession Check outside combat. Memories stack.",
+        "background": "Background Story",
+        "adventure": "Adventure Memories",
+        "used": "USED",
+        "addAdventure": "Add Adventure Memory",
+        "pendingHint": "The GM marked an adventure complete — you may create one new Adventure Memory.",
+        "noPending": "New Adventure Memories are granted only after the GM marks an adventure complete."
       }
     },
     "customCatalog": {

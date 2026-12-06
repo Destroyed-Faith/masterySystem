@@ -64,7 +64,7 @@
         "range": "Self",
         "aoe": "",
         "duration": "MR Rounds",
-        "effect": "Gain **Critical(1)** (1 designated roll per combat; natural 7s and 8s explode).",
+        "effect": "Gain **Critical(1)** (1 designated roll per combat; natural 4s and 8s explode).",
         "special": "",
         "powerTemplateId": "ab-critical",
         "rank": 4
@@ -585,7 +585,7 @@
               "rounds": 1
             },
             "effect": {
-              "text": "Gain **Critical(1)** (1 designated roll per combat; natural 7s and 8s explode)."
+              "text": "Gain **Critical(1)** (1 designated roll per combat; natural 4s and 8s explode)."
             },
             "specials": [],
             "lvl": 3

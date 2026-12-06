@@ -50,8 +50,8 @@ import {
   ensureNpcHealthState,
   resolveNpcAttackSlots,
 } from '../utils/npc-attack-model.js';
-import { ensureNpcHasPerception } from '../rules/npc-situational-skills.js';
-import { ensureCharacterHasPerceptionSpec } from '../rules/specializations.js';
+import { ensureNpcHasDetection } from '../rules/npc-situational-skills.js';
+import { ensureCharacterMemories } from '../rules/memories.js';
 import {
   quarantineLegacySkillWrites,
   LEGACY_SKILL_MIGRATION_OPTION,
@@ -603,22 +603,18 @@ export class MasteryActor extends Actor {
       }
     }
 
-    // NPC / Summon: every actor has Perception (Capable pool if newly seeded).
+    // NPC / Summon: every actor has Detection (Capable pool if newly seeded).
     if ((this as any).type === 'npc' || (this as any).type === 'summon') {
-      const ensured = ensureNpcHasPerception(system);
+      const ensured = ensureNpcHasDetection(system);
       if (ensured.added) {
         system.situationalSkills = ensured.skills;
       }
     }
-
-    // Characters: free universal Perception Spec at Rank ≥ 2.
+    // Characters: seed Background Story Memory; no free Perception Spec.
     if ((this as any).type === 'character') {
-      const ensured = ensureCharacterHasPerceptionSpec(system);
-      if (ensured.changed) {
-        system.specializations = ensured.specializations;
-      }
+      const ensured = ensureCharacterMemories(system);
+      if (ensured.changed) system.memories = ensured.memories;
     }
-
   }
 
   /**

@@ -1,5 +1,5 @@
 /**
- * Minimal Summon Natural Task dialog — owner Profession / Perception Training Roll.
+ * Minimal Summon Natural Task dialog — owner Profession / Perception Profession Check.
  */
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;

@@ -1,7 +1,7 @@
 /**
  * Group Ambush — one Stealth roll for the party vs observer Perception.
  *
- * Specialist rolls Attribute k MR with Training Advantage / optional Training Crit.
+ * Specialist rolls Attribute k MR with Profession Advantage / optional Profession Crit.
  * Pool is reduced by the *combined* Physical Skill penalties of every
  * participating character (armor + shields), including the specialist.
  */
@@ -170,23 +170,24 @@ export async function executeGroupAmbushStealthRoll(opts: {
       plan.skillRank,
     );
     if (remaining <= 0) {
-      return { ok: false, error: 'No Training Crit uses remaining for this Profession today.', plan };
+      return { ok: false, error: 'No Profession Crit uses remaining for this Profession today.', plan };
     }
     const spent = await consumeSkillCritUse(
       opts.specialist,
       plan.skillCritTrackId,
       plan.skillRank,
     );
-    if (!spent) return { ok: false, error: 'Failed to spend Training Crit use.', plan };
+    if (!spent) return { ok: false, error: 'Failed to spend Profession Crit use.', plan };
     skillCritActive = true;
   }
 
-  const rollDisadvantage = plan.skillRank <= 0;
+  // Untrained concealment: Attribute k MR without Disadvantage (v0.9.9.8).
+  const rollDisadvantage = false;
   const flavor =
     `Group Ambush · ${plan.skillName} (Rank ${plan.skillRank}) · ` +
     `${plan.attributeKey} ${plan.basePool} − ${plan.combinedPenalty} combined armor/shield = ` +
     `${plan.finalPool}k${plan.keepDice}` +
-    (skillCritActive ? ' · Training Crit' : '');
+    (skillCritActive ? ' · Profession Crit' : '');
 
   const { masteryRoll } = await import('../dice/roll-handler.js');
   const result = await masteryRoll({

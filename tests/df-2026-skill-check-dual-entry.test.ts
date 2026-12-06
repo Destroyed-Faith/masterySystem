@@ -373,7 +373,7 @@ describe('DF 2026 Skill Check — validation & allocation', () => {
       },
     });
     expect(untrained.ok).toBe(true);
-    expect(untrained.rollDisadvantage).toBe(true);
+    expect(untrained.rollDisadvantage).toBe(false);
     expect(untrained.freeRaisesOnSuccess).toBe(0);
   });
 

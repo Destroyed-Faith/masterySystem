@@ -1,7 +1,7 @@
 <div class="summon-natural-task-dialog">
   <header class="snt-header">
     <h3 class="snt-title">Natural Task — {{bondName}}</h3>
-    <p class="snt-subtitle">Owner Attribute k MR with one Profession or Perception. No Summon Skill Dice. GM must approve Profession transfers.</p>
+    <p class="snt-subtitle">Owner Attribute k MR with one Profession or Untrained. No Summon Skill Dice. GM must approve Profession transfers.</p>
   </header>
 
   <label class="snt-field">Owner Attribute
@@ -12,7 +12,7 @@
     </select>
   </label>
 
-  <label class="snt-field">Profession or Perception
+  <label class="snt-field">Profession or Untrained
     <select class="js-snt-profession" name="ms-js-snt-profession" form="ms-ui-only">
       {{#each professionOptions}}
       <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
@@ -52,7 +52,7 @@
 
   <label class="snt-check">
     <input type="checkbox" class="js-snt-crit" {{#if declareTrainingCrit}}checked{{/if}} {{#unless canDeclareTrainingCrit}}disabled{{/unless}} name="ms-js-snt-crit" form="ms-ui-only" />
-    Declare Training Crit {{#if canDeclareTrainingCrit}}({{critRemaining}} left){{else}}(unavailable){{/if}}
+    Declare Profession Crit {{#if canDeclareTrainingCrit}}({{critRemaining}} left){{else}}(unavailable){{/if}}
   </label>
 
   {{#if planError}}

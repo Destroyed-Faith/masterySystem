@@ -7,6 +7,19 @@ import {
 } from '../src/utils/safe-haven-rest.js';
 
 describe('buildSafeHavenRestUpdates', () => {
+  it('clears Memory USED flags', () => {
+    const updates = buildSafeHavenRestUpdates({
+      mastery: { rank: 2 },
+      memories: [
+        { id: 'bg', kind: 'background', title: 'Background Story', text: 'x', used: true },
+        { id: 'a1', kind: 'adventure', title: 'Raid', text: 'y', used: true },
+      ],
+    });
+    const memories = updates['system.memories'] as Array<{ used: boolean }>;
+    expect(Array.isArray(memories)).toBe(true);
+    expect(memories.every((m) => m.used === false)).toBe(true);
+  });
+
   it('restores active bar + 1 scarred bar, refreshes daily resources, leaves stress and bound stones alone', () => {
     const updates = buildSafeHavenRestUpdates({
       skills: { athletics: 3 },

@@ -80,7 +80,7 @@ describe('DF 2026 Specializations — Acceptance B (Raises / TN)', () => {
     expect(plan.finalTn).toBe(20);
   });
 
-  it('untrained: full Attribute pool + Disadvantage and 0 Raises', () => {
+  it('untrained: full Attribute pool without Disadvantage and 0 Raises', () => {
     const plan = planSpecializationRoll({
       rank: 0,
       attributeValue: 5,
@@ -91,7 +91,7 @@ describe('DF 2026 Specializations — Acceptance B (Raises / TN)', () => {
     expect(plan.trained).toBe(false);
     expect(plan.numDice).toBe(5);
     expect(plan.keepDice).toBe(2);
-    expect(plan.rollDisadvantage).toBe(true);
+    expect(plan.rollDisadvantage).toBe(false);
     expect(plan.paidRaises).toBe(0);
     expect(plan.freeRaises).toBe(0);
     expect(plan.finalTn).toBe(plan.baseTn);

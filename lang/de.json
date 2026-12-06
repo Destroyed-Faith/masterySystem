@@ -606,7 +606,17 @@
         "disadvantages": "Nachteile",
         "summons": "Beschwörungen",
         "rituals": "Rituale",
-        "minorMagic": "Minor Magic"
+        "minorMagic": "Minor Magic",
+        "memories": "Erinnerungen"
+      },
+      "memories": {
+        "hint": "Einmal pro Safe-Haven-Rast gewährt jede Erinnerung 1 Free Raise auf einen trainierten Profession Check außerhalb des Kampfes. Erinnerungen stapeln.",
+        "background": "Hintergrundgeschichte",
+        "adventure": "Abenteuer-Erinnerungen",
+        "used": "VERBRAUCHT",
+        "addAdventure": "Abenteuer-Erinnerung hinzufügen",
+        "pendingHint": "Der SL hat ein Abenteuer abgeschlossen — du darfst eine neue Abenteuer-Erinnerung anlegen.",
+        "noPending": "Neue Abenteuer-Erinnerungen gibt es nur, nachdem der SL ein Abenteuer als abgeschlossen markiert."
       }
     },
     "customCatalog": {

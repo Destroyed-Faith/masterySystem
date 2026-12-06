@@ -2,11 +2,11 @@
 
 **Public technical reference for Power design, pricing, and mechanical audit**
 
-**Framework version:** 1.3 (2026-11-23)  
-**Rules status:** Destroyed Faith v0.9.9.6 Beta  
+**Framework version:** 1.5 (2026-12-06)  
+**Rules status:** Destroyed Faith v0.9.9.8 Beta  
 **Canonical source review:** 2026-11-23 (Core and all six Power Catalogues)  
-**Primary Core baseline:** Destroyed Faith Core v0.9.9.6 (2026-11-23)  
-**Catalogue baseline:** Actives, Active Buffs, Passives, Reactions, Movement and Artifacts v0.9.9.6 (2026-11-23)  
+**Primary Core baseline:** Destroyed Faith Core v0.9.9.8 (2026-12-06)  
+**Catalogue baseline:** Actives, Active Buffs, Passives and Artifacts v0.9.9.6 (2026-12-06); Reactions and Movement v0.9.9.6 (2026-11-23)  
 **Implementation status:** Rules documents synchronized; Foundry runtime still requires migration (see Section 24)  
 **Scope:** Powers, Specials, Movement, Artifacts, Stone Power Support, and the separation between character construction math and encounter calibration.
 
@@ -14,14 +14,14 @@
 
 ## Review Status – Read Before Using This Framework
 
-**This framework is synchronized with the v0.9.9.6 rules documents dated 2026-11-23.** The source of truth remains the current Core and the exact relevant catalogue. This file changes no repository files, Foundry worlds, Actor items or Compendiums.
+**This framework is synchronized with Core v0.9.9.8 (2026-12-06) and the v0.9.9.6 catalogues (Actives, Active Buffs, Passives and Artifacts 2026-12-06; Reactions and Movement 2026-11-23).** The source of truth remains the current Core and the exact relevant catalogue. This file changes no repository files, Foundry worlds, Actor items or Compendiums.
 
 | Topic | Status as of 2026-11-23 |
 |---|---|
 | Core | v0.9.9.6 (2026-11-23), governs play |
 | Actives, Active Buffs, Passives, Reactions, Movement, Artifacts | v0.9.9.6 (2026-11-23); audited against this framework; calculation tooltips reflect the current rows |
 | Repeatable Active Powers, Basic Attack removal, immediate Ruin damage, Mental Attack retirement | **Implemented in Core and Actives**; Foundry migration pending |
-| Changes of 2026-11-23 | Basic Reactions Evade and Guard removed; natural-8 minimum damage removed; Large Damage Pool averaging added; Protective Auras added; Split Attack target progression; unified AoE radius table for Support and Barrier; refilled AoE/Autofire/Cleanse/Restoration rows; see Section 24 |
+| Changes of 2026-11-23 | Basic Reaction Evade removed; natural-8 minimum damage removed; Large Damage Pool averaging added; Protective Auras added; Split Attack target progression; unified AoE radius table for Support and Barrier; refilled AoE/Autofire/Cleanse/Restoration rows; see Section 24 |
 | Persistent Zones | Printed rules and values are authoritative; **no PP formula by design** |
 | Ruin pricing | Deliberately unchanged at 4 × T(X) while immediate damage is playtested (`RUIN_BALANCE_REVIEW_PENDING`) |
 | Absorption | Rules complete; playtest pending |
@@ -186,7 +186,7 @@ At the start of combat each creature chooses **Risky** (MR d8, keep all, natural
 
 ### 4.6 Combat Raises – current Core
 
-- **Before** an eligible Attack/Casting Roll, declare the count of Paid Raises. Each adds **+4 to the relevant TN**. Commit eligible Intellect Free Raises before rolling; these add **no TN**.
+- **Before** an eligible Attack/Casting Roll, declare the count of Paid Raises. Each adds **+4 to the relevant TN**. Commit eligible Intellect Free Raises before rolling; these add **no TN**. Memories grant Free Raises only on Profession Checks, never on Attack or Casting Rolls.
 - **After** the roll and hit checks, choose one shared allocation of the already declared/committed Raises to eligible effects on that Power. Never declare extra Raises after rolling.
 - Each Damage Raise adds **+MR d8 Damage** to an existing damaging Attack; for an AoE, it adds **+ceil(MR/2) d8** instead.
 - Each Special Raise adds **+MR** to an existing numeric Special(X) applied by the Power.
@@ -523,6 +523,7 @@ A Martial AoE uses one Attack Roll, checked separately against eligible creature
 - **Damage AoE:** one shared Damage Roll includes the purchased Power Damage and matching Weapon Damage (Martial) or Spell Focus Damage (Spell) **once**. Each successful target resolves its own mitigation.
 - **Special-only AoE:** no direct Damage Roll or delivery damage, but the printed Special is applied separately to each successful target.
 - The radius tax uses the **instant Attack AoE table** in Section 8.6. For printed numeric Special ranks, use the exact special-cost rule and full catalogue row; do not invent a generic AoE Special multiplier.
+- **Special-only AoE Radius = Damage AoE Radius.** Every Melee/Ranged AoE Special uses exactly the Radius per PL of the Melee/Ranged AoE Attack (Melee 2/2/3/3/4/4/5/5/6/6/7/7/8/8/8/8 m; Ranged 2/2/3/3/4/4/5/5/6/6/7/7/7/8/8/8 m). Only `Root` PL 1 uses Radius 1 m, because Root(2) does not fit with 2 m. Do not choose a separate Radius curve per Special. The Special value is then filled with the +5 PP tolerance (Section 3.3) and the monotonicity rule (Section 7.6); a Melee row may never have a smaller Radius or a lower Special value than the Ranged row of the same Special and PL.
 
 ### 9.4 Ranged Persistent Special Zones – fixed rules, no PP formula
 
@@ -663,7 +664,7 @@ Normal rules:
 - Reaction effects normally do not create maintained states;
 - Reaction Temporary HP protects only its triggering damage instance.
 
-The only **Basic Reaction** available without a purchase is **Dive for Cover**. There is **no Basic Evade or Guard Reaction**; defensive Reactions require `Reaction: Evade`, `Reaction: Armor`, or another Reaction Power.
+**Basic Reactions** available without a purchase are only **Guard** (+MR × 2 Armor against the triggering hit or damage) and **Dive for Cover**. There is **no Basic Evade Reaction**; Evade as a Reaction requires `Reaction: Evade`.
 
 ### 12.1 Trigger identity
 
@@ -827,11 +828,11 @@ Corrode can open Armor, Expose reduces Evade, Mark adjusts damage dice floors on
 
 Stones are a runtime resource system, not PP. Never convert PP into Stones or Stones into PP unless an exact subsystem defines it.
 
-### 15.1 Stone Ability Ranks and costs
+### 15.1 Stone Ability Tiers and costs
 
-Every Stone Ability has **exactly four Ranks**; Rank 4 is the absolute maximum.
+Every Stone Ability has **exactly four Tiers**; Tier 4 is the absolute maximum.
 
-| Rank | Normal (incremental / total) | Premium (incremental / total) |
+| Tier | Normal (incremental / total) | Premium (incremental / total) |
 |---:|---:|---:|
 | 1 | 1 / 1 | 2 / 2 |
 | 2 | 2 / 3 | 4 / 6 |
@@ -842,7 +843,7 @@ Every Stone Ability has **exactly four Ranks**; Rank 4 is the absolute maximum.
 
 ### 15.2 Lower Ranks always exist
 
-All Stone Abilities, Premium included, have a payable Rank 1. A higher Rank requires every lower Rank to be activated and paid in the same Preparation Phase unless a rule explicitly waives it (for example Artifact Awakening).
+All Stone Abilities, Premium included, have a payable Tier 1. A higher Tier requires every lower Tier to be activated and paid in the same Preparation Phase unless a rule explicitly waives it (for example Artifact Awakening).
 
 ---
 
@@ -907,7 +908,7 @@ Artifact Level 10 grants **Artifact Awakening** under the universal Core rules (
 
 ### 16.6 Stone Power Support
 
-Stone Power Support pre-fills one named Rank of a Stone Ability. Every lower Rank must still be activated and paid normally. Support never skips unpaid lower Ranks.
+Stone Power Support pre-fills one named Tier of a Stone Ability. Every lower Tier must still be activated and paid normally. Support never skips unpaid lower Tiers.
 
 ---
 
@@ -981,6 +982,20 @@ Never copy the Boss rule into the player Power catalogue or vice versa.
 ### 18.3 Higher-MR calibration status
 
 The encounter tables provide mechanical coverage through MR6 in the audited Quick Encounter draft. Higher-MR encounter values should still be treated as playtest-calibration material rather than evidence that every high-MR encounter has been empirically solved.
+
+### 18.4 NPC Resistance, Immunity and Recovery are encounter tools
+
+Core v0.9.9.8 adds three NPC-only traits against one named Special: **Resistance: Special(X)** (each application loses X points, applied with Special Negation), **Immunity: Special** (the Special and its own damage never apply; the attack's normal damage still does) and **Recovery: Special(X)** (X extra reduction at Turn start, after Ticks and Natural Special Recovery). They mirror the player Disadvantage **Vulnerability** and are **not** part of player PP.
+
+Use them to answer a party that leans on one Special, not to switch Specials off everywhere:
+
+- Give a trait a story reason (a construct does not bleed, a swamp creature shrugs off Blight).
+- Suggested values: Resistance X and Recovery X about equal to the NPC's MR.
+- Immunity is the strongest form; reserve it for creatures whose nature excludes the effect, or for Bosses.
+- At most two such traits per NPC, and never against every Special a party uses.
+- Tell the players the first time a trait blunts their Special, so they can adapt.
+
+These values are playtest guidance, not audited constants.
 
 ---
 
@@ -1225,9 +1240,8 @@ BUFFS:
   same_value_active_buff_bonus_stacking = highest_only
 
 REACTIONS:
-  basic_reactions = DiveForCover
+  basic_reactions = Guard, DiveForCover
   basic_evade = NONE
-  basic_guard = NONE
   reaction_special_increase = NONE
 
 PASSIVES:
@@ -1331,17 +1345,43 @@ Do not silently edit a formula without updating examples that depend on it. Rule
 ### 24.2 Decisions of 2026-11-23
 
 - **Basic Reaction Evade removed.** It equalled a maximum-PL Reaction: Evade for free.
-- **Basic Reaction Guard removed.** It duplicated `Reaction: Armor` for free. Principle: no universal option may duplicate a purchasable Power.
 - **Natural-8 minimum damage removed.**
 - **Large Damage Pools:** optional 5 per die from 40 dice after Damage Negation.
 - **Protective Auras added** (Armor, Evade, Spell Resistance only) with the same-value stacking rule.
 - **Split Attack targets:** 2 / 3 / 4 at PL 1–6 / 7–12 / 13–16.
 - **+5 PP tolerance** formalized; AoE, Autofire, Split, AoE Cleanse, AoE Restoration, Barrier and Reaction: Cleanse rows refilled under the monotonicity rule.
 - **Unified radius table** (4 m = 80 PP) for Support AoE and Barrier.
-- **Otherworld Reflex** (Elorian Stride) aligned to PL 4/10/16.
+- **Otherworld Reflex** (Lyrian Stride) aligned to PL 4/10/16.
 - **Lor-Keth's Titanstorm Staff** completed (Levels 1–10 and Staff Base).
 - **Tactical Choices** (All-Out Attack, Regular Attack Action Transfer) finalized; Shared Free Raises live under the Intellect Stone Ability.
 - **Persistent Zones** keep their printed rules and values; no PP formula.
+
+### 24.2a Refill of 2026-11-29
+
+- **All Special-only families refilled** (Melee/Ranged Single Target, Melee/Ranged AoE) under the +5 PP tolerance and monotonicity; the refill of 2026-11-23 had skipped them.
+- **Special-only AoE** now use the Damage AoE Radius curve (Section 9.3). Before, each Special had its own Radius curve; for Lacerate/Mark/Ruin/Slow the Melee Radius was smaller than the Ranged one (PL 10–11), and Challenge had the same issue at PL 11.
+- **Also refilled:** Ranged Single Target Attack, Melee Single Target Damage Transfer, Ranged Push/Pull, Melee and Ranged Single Target Cleanse (values within target + 5 PP had been left unused).
+
+### 24.2b Terminology of 2026-11-30
+
+- **Stone Ability Ranks are now Tiers (T1–T4)** in Core, Artifacts and this framework. Costs, prerequisites and Stone Power Support are unchanged; only the name changed, to keep Stone Abilities apart from Mastery Rank, Training Rank and Profession Rank.
+
+### 24.2c Name change of 2026-12-03
+
+- **The Lyrian Echo is now the Lyrian Echo.** This covers the Echo, its language and its Echo Artifact (**Lyrian Stride** with Lyrian Feet, Lyrian Cling and Lyrian Focus). Values, costs and rules are unchanged. Foundry keeps stable IDs; only display names change.
+
+### 24.2d Rules changes of 2026-12-06 (Core v0.9.9.8)
+
+- **Critical:** every Critical source (Passive, Active Buff, Crit Stone Ability, Profession Crit, Disadvantage interaction) now explodes on natural **4s and 8s** instead of 7s and 8s. PP and charge counts are unchanged. Simulation: the average kept total drops slightly and very high results become rarer, while hit chance at ordinary TNs stays about the same.
+- **Perception removed:** there is no separate Perception Rank, no free Perception Rank 2 at creation and no compensation. Noticing uses a **Detection Check**: a Profession Check with a Profession the player can explain, or untrained. Invisibility uses **Detection TN** (formula unchanged).
+- **NPC Resistance, Immunity and Recovery** against one named Special (see 18.4).
+- **Name change:** Training Checks and Training Rolls are now **Profession Checks**; Training Rank is **Profession Rank**; Training Advantage, Training Crit and Passive Training Value are now **Profession Advantage**, **Profession Crit** and **Passive Profession Value**. Values are unchanged.
+- **Lyria:** the Lyrian homeland Eloria is now **Lyria**.
+- **Untrained Profession Checks** no longer use Disadvantage: roll the full Attribute k MR, dice explode normally, with no Profession Advantage, no Profession Crit and no Raises (not even from Memories). The simulation showed the old Disadvantage changed success chances by at most about 2 percentage points.
+- **Maximization and Specials:** one Maximization use (Passive or Vitality Stone Ability) now also **doubles the numeric Specials** of the same attack: everything before target Vulnerability is doubled (printed value, Raise Special Increase, Intellect Special Boost, Passive Amplification), then Vulnerability, Special Negation and NPC Resistance apply; Immunity still blocks. Spend the use at Step 8; it also maximizes that attack's Damage Roll. PP, Stone costs and uses are unchanged. Review flag: Special-only attacks now benefit from Maximization; average uplift is +100 % on the Special versus about +78 % for maximized damage dice.
+- **Death Moves (player characters only):** when a PC's Broken Bar becomes Scarred, the player chooses **Last Flare** (one final Attack or Special that hits automatically and is maximized, then death), **Hold Fast** (Incapacitated, fight lost; each Spark Roll die without a 4 or 8 fades one Memory) or **All In** (Spark Roll; each 4 and 8 clears one Scar, none means death). **Spark Roll** = Mastery Rank d8, no explosions, no rerolls; each 4 and 8 is a success. NPCs follow the existing Incapacitation rules. On death, a Spark Roll keeps one Memory per 4 and 8; all others are lost. Faded or lost Memories return through earned roleplay plus a Spark Roll with at least one 4 or 8, at most once per Safe Haven Rest. **Fractured Self** applies to every PC: while Memories are missing, the Architect may trigger one flashback per missing Memory (at most MR) between Safe Haven Rests, outside combat (Resolve k1 vs TN 8). None of this changes PP, PL or XP math. **A dead PC's Spark returns as the normal case:** the player rebuilds the character with the normal creation rules, keeps the Lifetime XP (and therefore the Mastery Rank) and spends it anew; may keep, change or combine Echoes (Size, Speed and creature type from the current Echo; Echo Artifacts from every Echo carried, Artifact Capacity stays 4); chooses Professions anew; decides which Artifacts return (their Levels are paid again from Lifetime XP; the rest remain in the world, where others can find and bind them); keeps only the Memories the Spark Roll held and is a Fractured Self. When and in what form it appears is the Architect's story decision. Review flag: death allows a full respec, paid for with Memories.
+- **Echo Artifacts are optional for every Echo.** The Echo tables now list suggested, not required, Echo Artifacts. A character without Echo Artifacts keeps all 4 Artifact Capacity. No PP or capacity math changes. Design principle: a character's story ends with the campaign, not with death.
+- **Memories (new, character rule):** a Memory records something that changed the character for good. Every character starts with one Memory, the **Background Story**. New Memories are gained **only when an adventure ends**, as the Architect decides (typically every 3–8 sessions). Once per Safe Haven Rest, each Memory grants **1 Free Raise** (no TN) on **any trained Profession Check outside combat**: Standard, Comparative, Detection, Rituals and Challenge Rolls (counts toward the four-Raise threshold). On a Comparative check, Memory Free Raises are the only Raises allowed; their declared effects apply if the character wins. Untrained checks allow no Raises, not even from Memories. **Several Memories may be stacked on one check.** No combat use. Memories are not bought with XP and do not count toward PL, PP or Power Level math. Character sheet page 5 records them.
 
 ### 24.3 Foundry migration checklist
 

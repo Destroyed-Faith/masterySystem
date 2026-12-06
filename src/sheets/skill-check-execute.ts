@@ -129,20 +129,58 @@ export async function executeSkillCheck(
   const numDice = Math.max(0, plan.numDice - equipPenalty);
   const attrLabel =
     plan.attributeKey.charAt(0).toUpperCase() + plan.attributeKey.slice(1);
-  const label = `${plan.skillName} Check`;
+  const npcSkillNorm = plan.skillName.trim().toLowerCase();
+  const isDetection =
+    !!plan.detectionCheck ||
+    (isNpcSituational && (npcSkillNorm === 'detection' || npcSkillNorm === 'perception'));
+  const label = isDetection
+    ? isNpcSituational
+      ? `${plan.skillName} Check`
+      : plan.skillName === 'Untrained'
+      ? 'Detection Check (Untrained)'
+      : `Detection Check · ${plan.skillName}`
+    : `${plan.skillName} Check`;
   const verified = plan.gmVerified ? ' · GM-verified request' : ' · GM-announced (local)';
 
   let skillCritActive = false;
   if (draft.declareSkillCrit && plan.skillCritTrackId) {
     const remaining = getSkillCritUsesRemaining(actor, plan.skillCritTrackId, plan.rank);
     if (remaining <= 0) {
-      return { ok: false, error: 'No Training Crit uses remaining for this Profession today.' };
+      return { ok: false, error: 'No Profession Crit uses remaining for this Profession today.' };
     }
     const spent = await consumeSkillCritUse(actor, plan.skillCritTrackId, plan.rank);
     if (!spent) {
-      return { ok: false, error: 'Failed to spend Training Crit use.' };
+      return { ok: false, error: 'Failed to spend Profession Crit use.' };
     }
     skillCritActive = true;
+  }
+
+  // Memories → Free Raises (trained Profession Checks outside combat only).
+  const {
+    clearAllMemoryUsed: _unusedClear,
+    ensureCharacterMemories,
+    formatMemoriesChatLine,
+    getUnusedMemories,
+    markMemoriesUsed,
+    memoriesEligibleForCheck,
+    readMemories,
+  } = await import('../rules/memories.js');
+  void _unusedClear;
+  const memoryEligible = memoriesEligibleForCheck({ actor, trained: plan.trained });
+  const requestedMemoryIds = Array.isArray(draft.selectedMemoryIds)
+    ? draft.selectedMemoryIds.map(String).filter(Boolean)
+    : [];
+  let selectedMemories: Array<{ id: string; title: string }> = [];
+  let memoryFreeRaises = 0;
+  if (memoryEligible && requestedMemoryIds.length) {
+    const unused = new Map(
+      getUnusedMemories(ensureCharacterMemories(system).memories).map((m) => [m.id, m]),
+    );
+    selectedMemories = requestedMemoryIds
+      .map((id) => unused.get(id))
+      .filter((m): m is NonNullable<typeof m> => !!m)
+      .map((m) => ({ id: m.id, title: m.title }));
+    memoryFreeRaises = selectedMemories.length;
   }
 
   const advLabel = skillAdvantageLabel(plan.rank);
@@ -152,17 +190,19 @@ export async function executeSkillCheck(
       isNpcSituational
         ? `Pool ${numDice}k${keepDice}`
         : `${attrLabel} ${plan.attributeValue}d8 keep ${keepDice}`
-    } · ${advLabel}${verified}. No Task TN · No Raises.`;
+    } · ${advLabel}${verified}. No Task TN · No Paid Raises.`;
   } else if (isNpcSituational) {
     flavor = `${plan.taskDescription ? `${plan.taskDescription} · ` : ''}NPC ${plan.skillName} (Rank ${plan.rank}) · Pool ${numDice}k${keepDice} · Base TN ${plan.baseTn} · Paid ${plan.paidRaises} (+${plan.paidRaises * 4}) · Final TN ${plan.finalTn} · ${advLabel}${verified}.`;
   } else {
     flavor = `${plan.taskDescription ? `${plan.taskDescription} · ` : ''}${plan.skillName} (Rank ${plan.rank}) · ${attrLabel} ${plan.attributeValue}d8 keep ${keepDice} · Base TN ${plan.baseTn} · Paid ${plan.paidRaises} (+${plan.paidRaises * 4}) · Final TN ${plan.finalTn} · ${advLabel}${verified}.`;
-    if (plan.rollDisadvantage) {
-      flavor = `${plan.taskDescription ? `${plan.taskDescription} · ` : ''}Untrained · ${attrLabel} ${plan.attributeValue}d8 keep ${keepDice} with Disadvantage · Base TN ${plan.baseTn} · Final TN ${plan.finalTn} · 0 Raises${verified}.`;
+    if (!plan.trained) {
+      flavor = `${plan.taskDescription ? `${plan.taskDescription} · ` : ''}${
+        isDetection ? 'Untrained Detection' : 'Untrained'
+      } · ${attrLabel} ${plan.attributeValue}d8 keep ${keepDice} · no Advantage, no Raises · Base TN ${plan.baseTn} · Final TN ${plan.finalTn}${verified}.`;
     }
   }
   if (skillCritActive) {
-    flavor += ' Training Crit: explode on 7–8.';
+    flavor += ' Profession Crit: explode on 4 and 8.';
   }
   if (equipPenalty > 0) {
     flavor += ` Equipped armor/shield physical penalty: −${equipPenalty}d8.`;
@@ -171,7 +211,15 @@ export async function executeSkillCheck(
   if (challengeContribution) {
     flavor += ' Challenge contribution.';
   }
+  const memoryLine = formatMemoriesChatLine(selectedMemories);
+  if (memoryLine) flavor += ` ${memoryLine}.`;
   if (opts.flavorExtra) flavor += ` ${opts.flavorExtra}`;
+
+  // Mark selected Memories used on the roll (success or fail).
+  if (selectedMemories.length) {
+    const next = markMemoriesUsed(readMemories(system), selectedMemories.map((m) => m.id));
+    await actor.update({ 'system.memories': next });
+  }
 
   const normalizedName = plan.skillName.trim().toLowerCase();
   const { masteryRoll } = await import('../dice/roll-handler.js');
@@ -185,7 +233,7 @@ export async function executeSkillCheck(
     raiseTn: isComparative ? 0 : plan.finalTn,
     declaredRaiseSlots: isComparative ? 0 : plan.paidRaises,
     stoneBonusRaises: 0,
-    freeRaisesAvailableAtSuccess: 0,
+    freeRaisesAvailableAtSuccess: memoryFreeRaises,
     raiseModel: 'skill',
     rollDisadvantage: plan.rollDisadvantage,
     skillAdvantageRerollMax: plan.rollDisadvantage ? 0 : plan.skillAdvantageRerollMax,
@@ -194,7 +242,7 @@ export async function executeSkillCheck(
     flavor,
     actorId: String(actor.id),
     ...(draft.concealmentAttempt ? { skillKey: 'stealth' } : {}),
-    ...(draft.skill.kind === 'perception' ? { skillKey: 'perception' } : {}),
+    ...(isDetection ? { skillKey: 'detection' } : {}),
     isSkillRoll: true,
     baseModifier: 0,
     rollKind: 'skill',
@@ -202,20 +250,24 @@ export async function executeSkillCheck(
     applyPoolPenalties: !isNpcSituational,
     autoFailIntent: 'skill',
     checkContext: {
-      skillKey: normalizedName || undefined,
-      ...(normalizedName === 'perception' ? { tags: ['sight'] } : {}),
+      skillKey: isDetection ? 'detection' : normalizedName || undefined,
+      ...(isDetection || normalizedName === 'perception' || normalizedName === 'detection'
+        ? { tags: ['sight'] }
+        : {}),
     },
     skillCheckMeta: {
       source: draft.source,
       skillRankAtRoll: plan.rank,
       paidRaisesDeclared: isComparative ? 0 : plan.paidRaises,
-      freeRaisesAvailableAtSuccess: 0,
+      freeRaisesAvailableAtSuccess: memoryFreeRaises,
       skillName: plan.skillName,
       attributeKey: plan.attributeKey,
       taskDescription: plan.taskDescription,
       gmVerified: plan.gmVerified,
       comparative: isComparative,
       challengeContribution,
+      challengeFreeRaisesTowardProgress: challengeContribution ? memoryFreeRaises : 0,
+      challengeFreeRaiseSource: challengeContribution && memoryFreeRaises > 0 ? 'memory' : undefined,
       baseTn: isComparative ? 0 : plan.baseTn,
     },
   } as any);
@@ -223,11 +275,12 @@ export async function executeSkillCheck(
   const rollTotal = Number(result?.total) || 0;
   const success = isComparative ? true : !!result?.success;
   const snapshot = buildSkillCheckResolvedSnapshot({
-    plan: { ...plan, keepDice, numDice },
+    plan: { ...plan, keepDice, numDice, freeRaisesOnSuccess: memoryFreeRaises },
     actorId: String(actor.id),
     source: draft.source,
     rollTotal,
     success,
+    memoryFreeRaises,
   });
 
   return { ok: true, snapshot };

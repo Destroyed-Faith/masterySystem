@@ -5,7 +5,6 @@
 
 import type { SkillCheckSkillRef } from '../rules/index.js';
 import { skillRefsEqual } from '../rules/index.js';
-import { isPerceptionFocusAttribute } from '../rules/specializations.js';
 
 export const SKILL_CHECK_REQUEST_SCHEMA = 'df-skill-check-request-chat-driven-2026-10-26' as const;
 
@@ -38,7 +37,7 @@ export interface SkillCheckComparativeMeta {
   stealthSpecialistId?: string;
   /** Chosen concealment Profession on the specialist. Empty / omitted = untrained. */
   ambushProfessionId?: string;
-  /** Declared Training Crit for the Group Ambush concealment roll. */
+  /** Declared Profession Crit for the Group Ambush concealment roll. */
   declareSkillCrit?: boolean;
 }
 
@@ -107,24 +106,29 @@ export interface SkillCheckRequestPayload {
   resultsPublished?: boolean;
   createdBy: string;
   /**
-   * GM-requested Perception Check: every participant rolls Perception with a
-   * Perception Focus Attribute; joining needs no proposal or GM approval.
+   * GM-requested Detection Check: participants pick a Profession (or Untrained)
+   * and Attribute; joining needs no proposal or GM approval.
+   * Flag name kept for world/API compat.
    */
   perceptionCheck?: boolean;
 }
 
+/** @deprecated Legacy Perception ref — Detection resolves this as Untrained. */
 export const PERCEPTION_SKILL_REF: SkillCheckSkillRef = { kind: 'perception' };
 
-/** Join a Perception Check: approved at once with Perception and the chosen Focus Attribute. */
+/** Join a Detection Check: approved at once with Profession/Untrained + Attribute. */
 export function applyPerceptionJoin(
   payload: SkillCheckRequestPayload,
   actorId: string,
   attributeKey: string,
+  skill: SkillCheckSkillRef = { kind: 'untrained' },
 ): SkillCheckRequestPayload | null {
-  if (!payload.perceptionCheck || !isPerceptionFocusAttribute(attributeKey)) return null;
+  if (!payload.perceptionCheck || !String(attributeKey || '').trim()) return null;
   if (!canActorJoinRequest(payload, actorId)) return null;
-  const proposed = applyProposal(payload, actorId, { skill: PERCEPTION_SKILL_REF, attributeKey });
-  return applyApprove(proposed, actorId, { skill: PERCEPTION_SKILL_REF, attributeKey });
+  const skillRef: SkillCheckSkillRef =
+    skill?.kind === 'perception' ? { kind: 'untrained' } : skill;
+  const proposed = applyProposal(payload, actorId, { skill: skillRef, attributeKey });
+  return applyApprove(proposed, actorId, { skill: skillRef, attributeKey });
 }
 
 export function canActorJoinRequest(

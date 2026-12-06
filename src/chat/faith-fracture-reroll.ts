@@ -339,7 +339,7 @@ async function triggerAttackFaithReroll(
   opts: { preserveAttackExplode78?: boolean } = {},
 ): Promise<void> {
   const cardRoot = $(`.message[data-message-id="${attackCardMessageId}"]`);
-  // Prefer the Crit button when the original roll exploded on 7–8 so data-use-crit
+  // Prefer the Crit button when the original roll exploded on 4/8 so data-use-crit
   // is present; explode is still forced via preserveAttackExplode78 if charges are gone.
   let button = opts.preserveAttackExplode78
     ? cardRoot.find('.roll-attack-btn--crit, .roll-attack-btn[data-use-crit="1"]').first()

@@ -65,7 +65,7 @@ export async function executeAttackRollFromCard(
   messageId: string,
   opts: {
     faithReroll?: { spenderName: string; free?: boolean };
-    /** Original roll used Crit (7–8 explode). Faith reroll must keep that without re-spending. */
+    /** Original roll used Crit (4 and 8 explode). Faith reroll must keep that without re-spending. */
     preserveAttackExplode78?: boolean;
   } = {},
 ): Promise<void> {
@@ -670,7 +670,7 @@ export async function executeAttackRollFromCard(
       } catch {
         buffCriticalX = 0;
       }
-      // Critical(X) = X Critical attacks per Round; explode threshold always 7–8 on Attack Dice.
+      // Critical(X) = X Critical attacks per Round; explode faces always 4 and 8 on Attack Dice.
       const {
         resolveCriticalAttackModifier,
         syncCriticalRoundQuota,
@@ -696,7 +696,7 @@ export async function executeAttackRollFromCard(
         spell: tnKind === 'casting',
         damageDice: spellDamageDice,
       });
-      // Faith reroll of a Crit roll: keep 7–8 explode even though the charge
+      // Faith reroll of a Crit roll: keep 4/8 explode even though the charge
       // was already spent and `.roll-attack-btn`.first() is the non-Crit button.
       const critDeclared =
         button.attr('data-use-crit') === '1' || (isFaithReroll && preserveAttackExplode78);

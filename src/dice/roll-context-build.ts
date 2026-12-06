@@ -1,6 +1,6 @@
 /**
  * Shared roll-context builders for attribute checks (Epic Mastery Roll).
- * Training Checks use `executeSkillCheck` (sheets/skill-check-execute.ts).
+ * Profession Checks use `executeSkillCheck` (sheets/skill-check-execute.ts).
  *
  * Builders return the BASE attribute pool. Specials (Weaken / Soulburn / Disoriented),
  * the percentage Health / Encumbrance penalty are applied centrally by `masteryRoll` via

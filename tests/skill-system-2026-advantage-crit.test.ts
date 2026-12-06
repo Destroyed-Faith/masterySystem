@@ -170,6 +170,9 @@ describe('Paid Raises uncapped; Free Raises retired', () => {
       expect(freeAllowance(r)).toBe(0);
       expect(getSkillRaiseAllowance(r).maxFree).toBe(0);
       expect(skillCheckSuccessRaiseBudget(r, 3).free).toBe(0);
+      expect(skillCheckSuccessRaiseBudget(r, 3, 2).free).toBe(2);
+      // Memory Free Raises stack on Paid; Rank 0 still clamps Paid to 0.
+      expect(skillCheckSuccessRaiseBudget(r, 3, 2).available).toBe(r <= 0 ? 2 : 5);
     }
   });
 

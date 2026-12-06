@@ -273,6 +273,13 @@ export interface CharacterEchoData {
   subChoiceKey?: string;
   veiledFormKey?: string;
   traitUses: Record<string, number>;
+  /** Prior Echoes after Spark return (Core v0.9.9.8). */
+  formerEchoes?: Array<{
+    key: string;
+    subChoiceKey?: string | null;
+    name?: string;
+    at?: string;
+  }>;
 }
 
 export interface CharacterData {
@@ -317,6 +324,8 @@ export interface CharacterData {
   resources: ResourcesData;
   /** DF 2026 free-named Specializations (replaces fixed purchasable Skills). */
   specializations?: SpecializationRecord[];
+  /** Core v0.9.9.8 Memories (Background Story + adventure Memories). */
+  memories?: import('../rules/memories.js').MemoryRecord[];
   /** Chosen minor expression (cantrip) IDs; max length = mastery.rank; each requires attribute ≥ 2 */
   /** @deprecated Replaced by `echoImprints` (DF 2026); kept for legacy data / migration. */
   minorExpressions?: string[];
@@ -448,7 +457,7 @@ export interface AttackValue {
    */
   npcIsSpell?: boolean;
   /**
-   * Attack dice explode on 7 and 8, like player Crit. Damage dice stay flat.
+   * Attack dice explode on 4 and 8, like player Crit. Damage dice stay flat.
    * Set per power on the NPC sheet.
    */
   npcCrit?: boolean;
@@ -600,6 +609,8 @@ export interface NpcData {
   npcReactionSlots?: number;
   /** Configured Reaction rows (standard / catalog / custom). Empty = no reactions. */
   npcReactions?: NpcReactionRow[];
+  /** NPC-only Resistance / Immunity / Recovery vs named Specials (v0.9.9.8). */
+  npcSpecialTraits?: import('../rules/npc-special-traits.js').NpcSpecialTrait[];
   conditions: any[];
   statusEffects?: StatusEffect[];
   notes: string;

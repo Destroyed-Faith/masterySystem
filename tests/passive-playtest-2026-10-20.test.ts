@@ -142,7 +142,7 @@ describe('Passive: Critical', () => {
     });
     expect(mod.applyCritical).toBe(true);
     expect(mod.consumeFrom).toBe('passive-crit');
-    expect(mod.explodeFaces).toEqual([7, 8]);
+    expect(mod.explodeFaces).toEqual([4, 8]);
     const state: any = { stoneBonuses: { critRaises: 1 }, criticalQuota: { roundKey: 'c:1', granted: 1, remaining: 1 } };
     expect(applyDeclaredCritSpend(state, mod)).toBe(true);
     expect(state.passiveCritPending).toBe(true);
@@ -157,7 +157,7 @@ describe('Passive: Critical', () => {
       passiveCritCharges: 2,
       declared: true,
     });
-    expect(mod.explodeFaces).toEqual([7, 8]);
+    expect(mod.explodeFaces).toEqual([4, 8]);
     expect(mod.consumeFrom).toBe('active-buff'); // single default pick
   });
 });

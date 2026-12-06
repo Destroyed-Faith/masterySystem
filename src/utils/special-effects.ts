@@ -372,7 +372,7 @@ export const UNTIL_USED_EFFECTS: SpecialEffect[] = [
     id: 'crit',
     name: 'Crit(X)',
     category: 'untilUsed',
-    description: 'For your next X attack rolls, all dice explode on 7–8.',
+    description: 'For your next X attack rolls, all dice explode on 4 and 8.',
     duration: 'Until used',
     stacking: 'No',
     removal: 'Consumed as the affected attacks are made.',

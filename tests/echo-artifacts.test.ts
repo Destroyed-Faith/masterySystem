@@ -6,6 +6,7 @@ import {
     getEchoArtifact,
     getEchoArtifactRules,
     listSelectableEchoArtifacts,
+    validateEchoArtifactSelection,
 } from '../src/utils/echo-artifacts.js';
 
 const KNOWN_ECHOES = ['dwarfs', 'elorians', 'titanborn', 'dragonborn', 'sentinels', 'unbound', 'halflings'];
@@ -87,9 +88,10 @@ describe('Echo Artifact catalog — lookups', () => {
         const list = listSelectableEchoArtifacts('elorians');
         expect(list.map((d) => d.key)).toEqual(['elorianStride']);
         const rule = getEchoArtifactRules('elorians');
-        expect(rule.requiredAtCreation).toBe(1);
+        expect(rule.requiredAtCreation).toBe(0);
         expect(rule.maxAtCreation).toBe(1);
         expect(rule.exclusiveGroups).toBeUndefined();
+        expect(validateEchoArtifactSelection('elorians', [])).toBeNull();
     });
 
     it('getEchoArtifactRules resolves legacy elves echo key', () => {
@@ -107,9 +109,9 @@ describe('Echo Artifact catalog — lookups', () => {
         expect(getEchoArtifact('serpentScales')?.key).toBe('wyrmScalesLight');
     });
 
-    it('Unbound grants exactly one identity artifact', () => {
+    it('Unbound may optionally take one identity artifact', () => {
         const rule = getEchoArtifactRules('unbound');
-        expect(rule.requiredAtCreation).toBe(1);
+        expect(rule.requiredAtCreation).toBe(0);
         expect(rule.maxAtCreation).toBe(1);
         expect(listSelectableEchoArtifacts('unbound', 'witch-root').map((d) => d.key)).toEqual([
             'witchStaffRoot',

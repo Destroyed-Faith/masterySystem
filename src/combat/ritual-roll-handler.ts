@@ -87,9 +87,9 @@ export interface PerformRitualRollOptions {
   taskLevel: number;
   /** Free-text description of how the Ritual is performed. */
   approach?: string;
-  /** Optional relevant Profession — Training Advantage and optional Training Crit. No Profession does not impose untrained Disadvantage. */
+  /** Optional relevant Profession — Profession Advantage and optional Profession Crit. No Profession does not impose untrained Disadvantage. */
   specialization?: { id?: string; name: string; field?: string; rank: number } | null;
-  /** Spend one Training Crit use before the roll when a fitting Profession is selected. */
+  /** Spend one Profession Crit use before the roll when a fitting Profession is selected. */
   declareTrainingCrit?: boolean;
   /** Named tier 0–4 (Seal Passage Tier 4 = open-passage mode). */
   namedTier: number;
@@ -98,6 +98,8 @@ export interface PerformRitualRollOptions {
   /** Situational TN modifier from the GM. */
   gmMod?: number;
   placedAttrs?: string[];
+  /** Unused Memory ids → Free Raises (trained Profession, out of combat). */
+  selectedMemoryIds?: string[];
 }
 
 export async function performRitualRoll(
@@ -162,12 +164,12 @@ export async function performRitualRoll(
   if (opts.declareTrainingCrit && specRank > 0 && specId && skillCritDailyAllowance(specRank) > 0) {
     const remaining = getSkillCritUsesRemaining(actor, specId, specRank);
     if (remaining <= 0) {
-      ui.notifications?.warn('No Training Crit uses remaining for this Profession today.');
+      ui.notifications?.warn('No Profession Crit uses remaining for this Profession today.');
       return;
     }
     const spent = await consumeSkillCritUse(actor, specId, specRank);
     if (!spent) {
-      ui.notifications?.warn('Failed to spend Training Crit use.');
+      ui.notifications?.warn('Failed to spend Profession Crit use.');
       return;
     }
     trainingCrit = true;
@@ -175,6 +177,40 @@ export async function performRitualRoll(
   const specLabel = opts.specialization?.name
     ? ` Profession: ${opts.specialization.name} (Rank ${specRank}).`
     : ' No fitting Profession — no untrained Disadvantage.';
+
+  const {
+    ensureCharacterMemories,
+    formatMemoriesChatLine,
+    getUnusedMemories,
+    markMemoriesUsed,
+    memoriesEligibleForCheck,
+    readMemories,
+  } = await import('../rules/memories.js');
+  const memoryEligible = memoriesEligibleForCheck({
+    actor,
+    trained: specRank > 0,
+  });
+  const requestedMemoryIds = Array.isArray(opts.selectedMemoryIds)
+    ? opts.selectedMemoryIds.map(String).filter(Boolean)
+    : [];
+  let selectedMemories: Array<{ id: string; title: string }> = [];
+  let memoryFreeRaises = 0;
+  if (memoryEligible && requestedMemoryIds.length) {
+    const unused = new Map(
+      getUnusedMemories(ensureCharacterMemories(system).memories).map((m) => [m.id, m]),
+    );
+    selectedMemories = requestedMemoryIds
+      .map((id) => unused.get(id))
+      .filter((m): m is NonNullable<typeof m> => !!m)
+      .map((m) => ({ id: m.id, title: m.title }));
+    memoryFreeRaises = selectedMemories.length;
+  }
+  if (selectedMemories.length) {
+    const next = markMemoriesUsed(readMemories(system), selectedMemories.map((m) => m.id));
+    await (actor as any).update({ 'system.memories': next });
+  }
+  const memoryLine = formatMemoriesChatLine(selectedMemories);
+
   const result = await masteryRoll({
     numDice,
     keepDice: masteryRank,
@@ -182,12 +218,14 @@ export async function performRitualRoll(
     tn: finalTn,
     normalTn: baseTn,
     declaredRaiseSlots: plan.paidRaises,
+    freeRaisesAvailableAtSuccess: memoryFreeRaises,
     label: `Ritual: ${ritual.name}`,
     flavor:
       `Base TN ${baseTn}, ${plan.totalRaises} Raise(s) → Final TN ${finalTn}` +
       `${gmMod ? ` · situational ${gmMod >= 0 ? '+' : ''}${gmMod}` : ''}.${specLabel}` +
       `${approach ? ` Approach: ${approach}.` : ''}` +
-      (trainingCrit ? ' Training Crit: explode on 7–8.' : ''),
+      (trainingCrit ? ' Profession Crit: explode on 4 and 8.' : '') +
+      (memoryLine ? ` ${memoryLine}.` : ''),
     actorId: (actor as any).id,
     isSkillRoll: true,
     rollKind: 'skill',
@@ -244,7 +282,8 @@ export async function performRitualRoll(
       <div class="ritual-roll-outcome">
         <h4>${escapeHtml(heading)}</h4>
         ${approach ? `<p><em>Approach: ${escapeHtml(approach)}</em></p>` : ''}
-        <p>Base TN ${baseTn} · Named Tier ${plan.namedTier} + ${plan.genericRaises} generic = ${plan.totalRaises} Raise(s) (${plan.paidRaises} Paid, ${plan.freeRaises} Free) · Final TN ${finalTn} · roll ${result.total}</p>
+        <p>Base TN ${baseTn} · Named Tier ${plan.namedTier} + ${plan.genericRaises} generic = ${plan.totalRaises} Raise(s) (${plan.paidRaises} Paid, ${plan.freeRaises + memoryFreeRaises} Free) · Final TN ${finalTn} · roll ${result.total}</p>
+        ${memoryLine ? `<p><em>${escapeHtml(memoryLine)}</em></p>` : ''}
         ${effectHtml}
         <p><em>${cost} stone(s) Sealed until Safe Haven Rest${ritual.id === 'word-of-recall' ? ' (or until the mark is used or dismissed, then a Safe Haven Rest)' : ''}.</em></p>
         ${wordOfRecallHtml}

@@ -472,18 +472,18 @@ export const ACTIVE_BUFF_TEMPLATES: PowerTemplate[] = [
         category: 'activeBuff',
         tags: [],
         fluff:
-            'While maintained, Critical(X) designates X Martial Attack or damaging Spell Casting Pools per combat (7s and 8s explode). Reactivation does not refill the allowance. Independent from Agility Stone Crit and Passive: Critical.',
+            'While maintained, Critical(X) designates X Martial Attack or damaging Spell Casting Pools per combat (4s and 8s explode). Reactivation does not refill the allowance. Independent from Agility Stone Crit and Passive: Critical.',
         cost: { action: 'attack' },
         roll: { kind: 'none' },
         // Final catalogue: L1–3 unavailable; L4–7 Critical(1); L8–11 Critical(2); L12–14 Critical(3); L15–16 Critical(4).
-        // Critical(X) = X designations per combat while maintained; explode threshold always 7–8.
+        // Critical(X) = X designations per combat while maintained; explode faces always 4 and 8.
         levels: buildLevels((lvl) => {
             const criticalTier = lvl >= 15 ? 4 : lvl >= 12 ? 3 : lvl >= 8 ? 2 : lvl >= 4 ? 1 : 0;
             return activeBuffRow({
                 duration: DURATION_MR_ROUNDS,
                 effectText: criticalTier === 0
                     ? 'No effect at this PL; unavailable for selection.'
-                    : `Gain **Critical(${criticalTier})** (${criticalTier} designated roll${criticalTier === 1 ? '' : 's'} per combat; natural 7s and 8s explode).`,
+                    : `Gain **Critical(${criticalTier})** (${criticalTier} designated roll${criticalTier === 1 ? '' : 's'} per combat; natural 4s and 8s explode).`,
                 mechanics: criticalTier === 0
                     ? { duration: 'masteryRankRounds' }
                     : { critical: criticalTier, duration: 'masteryRankRounds' },
@@ -729,7 +729,7 @@ export const ACTIVE_BUFF_TEMPLATES: PowerTemplate[] = [
         tags: [],
         fluff:
             'Temporary Invisibility Bonus for Mastery Rank rounds. Obscures Normal Combat Awareness (and Darkvision). ' +
-            'Stacks with Passive: Invisibility (add both bonuses). Perception TN uses (4×MR)+Bonus−(Lost Bars×MR); Stealth stays separate. ' +
+            'Stacks with Passive: Invisibility (add both bonuses). Detection TN uses (4×MR)+Bonus−(Lost Bars×MR); Stealth stays separate. ' +
             'Attacking does not interrupt Invisibility. Does not obscure Special Combat Senses by itself.',
         cost: { action: 'attack' },
         roll: { kind: 'none' },

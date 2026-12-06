@@ -178,7 +178,7 @@ const GUIDED_PASSIVE2_WRAPPERS: Record<string, GuidedPassiveWrapper> = {
         playerTitle: 'Critical',
         powerName: 'Critical',
         explanation:
-            'Each combat you get free Critical(1) charges. Spend one before an eligible Martial Attack or damaging Spell Casting Roll so 7s and 8s explode in that roll pool. Misses still spend the charge. Separate from Active Buff Critical and Agility Stone Crit.',
+            'Each combat you get free Critical(1) charges. Spend one before an eligible Martial Attack or damaging Spell Casting Roll so 4s and 8s explode in that roll pool. Misses still spend the charge. Separate from Active Buff Critical and Agility Stone Crit.',
     },
     'passive-maximization': {
         playerTitle: 'Maximization',
@@ -263,7 +263,7 @@ const GUIDED_PASSIVE2_WRAPPERS: Record<string, GuidedPassiveWrapper> = {
         playerTitle: 'Invisibility',
         powerName: 'Invisibility',
         explanation:
-            'Always on: harder to locate and target (Perception TN + bonus), not higher Evade. Blocks Normal Awareness; higher ranks also block chosen Special Senses. AoE still hits.',
+            'Always on: harder to locate and target (Detection TN + bonus), not higher Evade. Blocks Normal Awareness; higher ranks also block chosen Special Senses. AoE still hits.',
     },
     'passive-parry': {
         playerTitle: 'Parry',

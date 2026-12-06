@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.898] - 2026-12-06
+
+### Added
+
+- **Memories (Core v0.9.9.8):** PC Memories tab with fixed Background Story plus Adventure Memories. Trained Profession Checks outside combat can spend unused Memories for Free Raises (no TN bump; marked USED on the roll). Safe Haven Rest clears USED. GM Adventure Complete grants one pending Adventure Memory slot per PC (`game.masterySystem.adventureCompleteGrantMemory`). Memory `state` (`active` / `faded` / `lost`).
+- **Death Moves (PCs):** when Broken becomes Scarred — Last Flare / Hold Fast / All In. Spark Roll = MR d8 (4/8 success, no explode/reroll). Death Spark keeps Memories; Funke kehrt zurück rebuilds with Lifetime XP banked and `formerEchoes`. Memory recovery once per Safe Haven Rest.
+- **Fractured Self:** Flashback (GM) Resolve k1 vs TN 8; budget `min(missing Memories, MR)` per Safe Haven period.
+- **Memories + Perception XP migration:** dry-run → confirm macro seeds Background Story and refunds Perception Banked XP without double-crediting Prompt 1 (`memoriesV0998Migrated`).
+- **Crit 4/8, Detection, NPC special traits** from Prompt 1 (Core display **v0.9.9.8**).
+
+### Changed
+
+- **Profession terminology:** UI / lang / pack copy uses Profession Check / Rank / Advantage / Crit (internal Training ids unchanged).
+- **Untrained Profession Checks:** no longer force Disadvantage (still no Advantage / Crit / Raises; 8s explode).
+- **Homeland:** Eloria → **Lyria** in Echo / language / pack lore (stable `elorians` ids kept).
+- **Maximization:** one use also doubles the attack's numeric Specials (before Vulnerability / Negation); Special-only attacks may spend for Specials. PP/charges unchanged.
+- **Echo Artifacts:** optional for every Echo (Suggested, not Required); Capacity stays 4 without picks.
+
 ## [0.9.890] - 2026-12-05
 
 ### Added

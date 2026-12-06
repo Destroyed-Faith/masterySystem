@@ -20,6 +20,12 @@ import {
   readManualAdjustments,
 } from '../utils/manual-adjustments.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
+
+/** Crit explode faces (must match CRITICAL_ATTACK_EXPLODE_FACES in critical-resolution). */
+const CRIT_EXPLODE_FACES = new Set([4, 8]);
+function isCriticalExplodeFace(face: number): boolean {
+  return CRIT_EXPLODE_FACES.has(Math.floor(Number(face) || 0));
+}
 /** Roll-kind hint used by the Power Mechanics Engine to look up dice-pool deltas. */
 export type MasteryRollKind =
   | 'attack'
@@ -99,8 +105,9 @@ export interface RollOptions {
    */
   attackDiceCap?: number;
   /**
-   * Agility stone Crit / similar: pool d8s explode on **7–8** (each exploding face
+   * Crit / similar: pool d8s explode on natural **4 and 8** (each exploding face
    * adds another d8) instead of the default face-equals-8 chain.
+   * Flag name kept for recipe/API compat.
    */
   attackExplodeDiceOn78?: boolean;
   /** See `MasteryRollRecipe.attackCardMessageId` — links attack rolls to their attack card. */
@@ -113,7 +120,7 @@ export interface RollOptions {
    */
   rollAdvantage?: boolean;
   /**
-   * Training Advantage: each initial face ≤ this value is rerolled once (keep new
+   * Profession Advantage: each initial face ≤ this value is rerolled once (keep new
    * face), then explosions resolve. 0 / omitted with rollAdvantage false = none.
    * When set > 0, overrides the combat `rollAdvantage` face-1 shortcut.
    */
@@ -178,7 +185,7 @@ export interface RollOptions {
     taskDescription?: string;
     gmVerified?: boolean;
     comparative?: boolean;
-    /** Standard Training Check contributing to the active Challenge. */
+    /** Standard Profession Check contributing to the active Challenge. */
     challengeContribution?: boolean;
     /** Base Task TN before Paid Raises (for Challenge progress resolve). */
     baseTn?: number;
@@ -218,7 +225,7 @@ export interface MasteryRollRecipe {
   attackExplodeDiceOn78?: boolean;
   /** Mirrors `RollOptions.rollAdvantage` for Faith Fracture rerolls. */
   rollAdvantage?: boolean;
-  /** Mirrors `RollOptions.skillAdvantageRerollMax` for Faith Fracture / Training Crit rerolls. */
+  /** Mirrors `RollOptions.skillAdvantageRerollMax` for Faith Fracture / Profession Crit rerolls. */
   skillAdvantageRerollMax?: number;
   /** Mirrors `RollOptions.rollDisadvantage` for Faith Fracture rerolls. */
   rollDisadvantage?: boolean;
@@ -250,19 +257,22 @@ function rollExplodingDieChain(): { faces: number[]; total: number; exploded: bo
   return { faces, total, exploded };
 }
 
-/** Crit stone / similar: each face of 7–8 triggers another d8 in the same pool die chain. */
-function rollExplodingDieChain78(): { faces: number[]; total: number; exploded: boolean } {
+/** Crit: each natural 4 or 8 triggers another d8 in the same pool die chain. */
+function rollExplodingDieChainCritFaces(): { faces: number[]; total: number; exploded: boolean } {
   const faces: number[] = [];
   let exploded = false;
   while (true) {
     const face = Math.floor(Math.random() * 8) + 1;
     faces.push(face);
-    if (face < 7) break;
+    if (!isCriticalExplodeFace(face)) break;
     exploded = true;
   }
   const total = faces.reduce((a, b) => a + b, 0);
   return { faces, total, exploded };
 }
+
+/** @deprecated Alias — Crit faces are now 4 and 8. */
+const rollExplodingDieChain78 = rollExplodingDieChainCritFaces;
 
 /** Single non-exploding d8 face. */
 function rollFlatD8(): number {
@@ -279,7 +289,7 @@ type PoolRollOpts = {
 
 function resolveAdvantageRerollMax(options?: PoolRollOpts): number {
   const explicit = Math.max(0, Math.floor(Number(options?.skillAdvantageRerollMax) || 0));
-  // Training Advantage Rank 6–8 rerolls initial faces 1–6.
+  // Profession Advantage Rank 6–8 rerolls initial faces 1–6.
   if (explicit > 0) return Math.min(6, explicit);
   return options?.rollAdvantage ? 1 : 0;
 }
@@ -315,7 +325,7 @@ function rollDice(
 
   if (rollDisadvantage) {
     // Phase 1: roll every die flat (no explosions yet). Phase 2: explode
-    // exactly one eligible die (8 normally; 7–8 with Crit). Any choice among
+    // exactly one eligible die (8 normally; 4 or 8 with Crit). Any choice among
     // eligible faces is equivalent for the explosion expectation.
     const initial: number[] = [];
     for (let i = 0; i < numDice; i++) {
@@ -323,12 +333,13 @@ function rollDice(
       face = applyAdvantageReroll(face, rerollMax);
       initial.push(face);
     }
-    const explodeFaceMin = explodeOn78 ? 7 : 8;
-    const explodeIndex = initial.findIndex((f) => f >= explodeFaceMin);
+    const explodeIndex = initial.findIndex((f) =>
+      explodeOn78 ? isCriticalExplodeFace(f) : f === EXPLODE_VALUE,
+    );
     for (let i = 0; i < numDice; i++) {
       const face = initial[i]!;
       if (i === explodeIndex) {
-        const tail = explodeOn78 ? rollExplodingDieChain78() : rollExplodingDieChain();
+        const tail = explodeOn78 ? rollExplodingDieChainCritFaces() : rollExplodingDieChain();
         const faces = [face, ...tail.faces];
         const total = faces.reduce((a, b) => a + b, 0);
         dieChains.push(faces);
@@ -347,13 +358,13 @@ function rollDice(
       // Initial face — Skill/Combat Advantage reroll, then explosion chain.
       let initialFace = rollFlatD8();
       initialFace = applyAdvantageReroll(initialFace, rerollMax);
-      const explodes = explodeOn78 ? initialFace >= 7 : initialFace === 8;
+      const explodes = explodeOn78 ? isCriticalExplodeFace(initialFace) : initialFace === EXPLODE_VALUE;
       if (!explodes) {
         dieChains.push([initialFace]);
         dice.push(initialFace);
         continue;
       }
-      const tail = explodeOn78 ? rollExplodingDieChain78() : rollExplodingDieChain();
+      const tail = explodeOn78 ? rollExplodingDieChainCritFaces() : rollExplodingDieChain();
       const faces = [initialFace, ...tail.faces];
       const total = faces.reduce((a, b) => a + b, 0);
       dieChains.push(faces);
@@ -362,7 +373,7 @@ function rollDice(
       continue;
     }
 
-    const chain = explodeOn78 ? rollExplodingDieChain78() : rollExplodingDieChain();
+    const chain = explodeOn78 ? rollExplodingDieChainCritFaces() : rollExplodingDieChain();
     dieChains.push(chain.faces);
     dice.push(chain.total);
     if (chain.exploded) exploded.push(i);
@@ -661,7 +672,9 @@ export async function masteryRoll(options: RollOptions): Promise<MasteryRollResu
 
   const explodeAttack78 = !!options.attackExplodeDiceOn78;
   if (explodeAttack78) {
-    flavor = flavor ? `${flavor} | Crit: d8 pool explodes on 7–8` : 'Crit: d8 pool explodes on 7–8';
+    flavor = flavor
+      ? `${flavor} | Crit: d8 pool explodes on 4 and 8`
+      : 'Crit: d8 pool explodes on 4 and 8';
   }
 
   const rollAdvantage = !!options.rollAdvantage;
@@ -674,13 +687,13 @@ export async function masteryRoll(options: RollOptions): Promise<MasteryRollResu
   if (effectiveAdvMax > 0) {
     const note =
       effectiveAdvMax === 1
-        ? 'Training Advantage: reroll any face of 1 once'
-        : `Training Advantage: reroll initial faces 1–${effectiveAdvMax} once`;
+        ? 'Profession Advantage: reroll any face of 1 once'
+        : `Profession Advantage: reroll initial faces 1–${effectiveAdvMax} once`;
     flavor = flavor ? `${flavor} | ${note}` : note;
   }
   if (rollDisadvantage) {
     const note = explodeAttack78
-      ? 'Disadvantage: only one 7–8 may explode'
+      ? 'Disadvantage: only one 4 or 8 may explode'
       : 'Disadvantage: only one 8 may explode';
     flavor = flavor ? `${flavor} | ${note}` : note;
   }
@@ -1122,10 +1135,20 @@ async function sendRollToChat(
             Number(skillCheckMeta.baseTn ?? (result as any).normalTn ?? result.tn) || 0,
           ),
         );
+        const freeToward = Math.max(
+          0,
+          Math.floor(Number((skillCheckMeta as any)?.challengeFreeRaisesTowardProgress) || 0),
+        );
+        const freeSource = String((skillCheckMeta as any)?.challengeFreeRaiseSource || '');
         const resolved = resolveChallengeContribution({
           rollTotal: result.total,
           baseTn,
           paidRaises: paidDeclared,
+          freeRaisesTowardProgress: freeToward,
+          freeRaiseSource:
+            freeSource === 'memory' || freeSource === 'explicit-challenge-roll'
+              ? (freeSource as 'memory' | 'explicit-challenge-roll')
+              : 'other',
           alreadyContributed: already,
         });
         if (!resolved.ok) {

@@ -1004,7 +1004,9 @@ export async function showDamageDialog(
   }
 
   if (shownSpecials) {
-    shownSpecials = applySpecialDeliveryBonuses(shownSpecials, actorToUse);
+    shownSpecials = applySpecialDeliveryBonuses(shownSpecials, actorToUse, {
+      maximize: activeDamageMaximized,
+    });
   }
 
   let npcAutoDamageDice = 0;
@@ -1980,7 +1982,8 @@ async function calculatePassiveDamage(actor: Actor): Promise<string> {
 async function collectAvailableSpecials(actor: Actor, weapon: any | null, selectedPower?: any): Promise<SpecialOption[]> {
   const specials: SpecialOption[] = [];
   const items = (actor as any).items || [];
-  const boosted = (label: string) => applySpecialDeliveryBonuses(label, actor);
+  const boosted = (label: string) =>
+    applySpecialDeliveryBonuses(label, actor, { maximize: activeDamageMaximized });
   
   // Get power specials from selected power (e.g., "Lacerate(3)")
   if (selectedPower && selectedPower.specials && selectedPower.specials.length > 0) {
@@ -2499,15 +2502,30 @@ export async function applyDamageToTarget(
       } catch (pendingErr) {
         console.warn('Mastery System | pending Resolve Healing offer failed', pendingErr);
       }
+      const barsBeforeDeath = liveBars.map((b: any) => ({ ...b }));
       const bars = [...liveBars];
       let barIndex = applyDamageToBars(bars, 0, remaining);
+      let deathMovesHandled = false;
 
       try {
-        const { maybeApplyLastBreath } = await import('../stones/last-breath.js');
-        const lastBreathBar = await maybeApplyLastBreath(target, bars);
-        if (lastBreathBar != null) barIndex = lastBreathBar;
-      } catch (lastBreathErr) {
-        console.warn('Mastery System | Last Breath failed', lastBreathErr);
+        const { maybeOfferDeathMoves, isPlayerCharacterActor } = await import(
+          '../combat/death-moves.js'
+        );
+        if (isPlayerCharacterActor(target)) {
+          deathMovesHandled = await maybeOfferDeathMoves(target, barsBeforeDeath, bars);
+        }
+      } catch (deathMoveErr) {
+        console.warn('Mastery System | Death Moves failed', deathMoveErr);
+      }
+
+      if (!deathMovesHandled) {
+        try {
+          const { maybeApplyLastBreath } = await import('../stones/last-breath.js');
+          const lastBreathBar = await maybeApplyLastBreath(target, bars);
+          if (lastBreathBar != null) barIndex = lastBreathBar;
+        } catch (lastBreathErr) {
+          console.warn('Mastery System | Last Breath failed', lastBreathErr);
+        }
       }
 
       // Clamp barIndex to valid range
@@ -2517,8 +2535,20 @@ export async function applyDamageToTarget(
       newBarIndex = barIndex;
       barsAfter = bars.map((b) => ({ current: Number(b?.current) || 0 }));
 
-      // Merge tempHP pool updates with bar updates for a single write.
-      try {
+      // Death Moves already wrote bars when handled; still merge tempHP if needed.
+      if (deathMovesHandled) {
+        try {
+          if (tempHPConsumption.patch && Object.keys(tempHPConsumption.patch).length) {
+            await (await import('../combat/gm-relay.js')).updateActorViaGm(
+              target,
+              { ...tempHPConsumption.patch },
+              { masteryBloodHandled: true },
+            );
+          }
+        } catch (e) {
+          console.warn('Mastery System | Death Moves tempHP patch failed', e);
+        }
+      } else try {
         await (await import('../combat/gm-relay.js')).updateActorViaGm(
           target,
           {
@@ -3582,16 +3612,19 @@ export async function calculateDamageResult(
     Math.max(0, Math.floor(npcAutoDamageDice));
 
   // Maximization AFTER Damage Negation, BEFORE any dice are revealed.
-  // Skip entirely when Negation removed the whole pool (no charge for a 0-dice roll).
+  // Skip when Negation emptied a normal damage pool. Special-only attacks may still
+  // spend one use to double numeric Specials (Core v0.9.9.8).
   // Autofire: pool is not stripped here (per-hit omit later); Maximization applies to
   // the full shared pool when that pool still has dice.
   if (damageRollOpts?.spendMaximizationAfterNegation && !skipPhasingPrompt) {
     const { shouldSpendMaximizationAfterNegation } = await import('../combat/maximization-order.js');
+    const specialOnlyAttack = isSpecialOnlyAttack(damageRollOpts as any);
     if (
       shouldSpendMaximizationAfterNegation({
         wantMaximization: true,
         remainingDice,
-        specialOnly: isSpecialOnlyAttack(damageRollOpts as any) || remainingDice <= 0,
+        allowSpecialOnlySpend: specialOnlyAttack,
+        specialOnly: specialOnlyAttack,
       })
     ) {
       activeDamageMaximized = await damageRollOpts.spendMaximizationAfterNegation();

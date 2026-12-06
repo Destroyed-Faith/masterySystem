@@ -66,7 +66,7 @@ describe('GM faith reroll', () => {
     expect(String(masteryRoll.mock.calls[0][0].flavor)).not.toContain('spent 1 Reroll Point');
   });
 
-  it('keeps Crit explode-on-7–8 when replaying a non-attack-card recipe', async () => {
+  it('keeps Crit explode-on-4/8 when replaying a non-attack-card recipe', async () => {
     const message = recipeMessage();
     (message.flags['mastery-system'].rollRecipe as any).attackExplodeDiceOn78 = true;
     (globalThis as any).game = {

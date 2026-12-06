@@ -129,27 +129,58 @@ export function poolPreviewLabel(poolDice: number, masteryRank: number): string 
   return `${n}k${keep}`;
 }
 
-/** Stable id for the required NPC Perception situational entry. */
-export const NPC_PERCEPTION_SKILL_ID = 'nss-perception';
+/** Display name of the required NPC / Summon noticing pool. */
+export const NPC_DETECTION_SKILL_NAME = 'Detection';
 
-export function isNpcPerceptionSkill(skill: Pick<NpcSituationalSkill, 'id' | 'name'>): boolean {
+/**
+ * Stable id of the required NPC Detection entry. Kept as `nss-perception` so
+ * existing actors, statblocks and flags keep resolving after the rename.
+ */
+export const NPC_DETECTION_SKILL_ID = 'nss-perception';
+/** @deprecated Use {@link NPC_DETECTION_SKILL_ID} (same stable id). */
+export const NPC_PERCEPTION_SKILL_ID = NPC_DETECTION_SKILL_ID;
+
+/** True for the required Detection row (stable id, or name Detection / legacy Perception). */
+export function isNpcDetectionSkill(skill: Pick<NpcSituationalSkill, 'id' | 'name'>): boolean {
+  const norm = normalizeName(skill.name);
   return (
-    String(skill.id || '') === NPC_PERCEPTION_SKILL_ID ||
-    normalizeName(skill.name) === 'perception'
+    String(skill.id || '') === NPC_DETECTION_SKILL_ID ||
+    norm === 'detection' ||
+    norm === 'perception'
+  );
+}
+/** @deprecated Legacy name; also matches Detection. */
+export const isNpcPerceptionSkill = isNpcDetectionSkill;
+
+/** Find the Detection row (accepts legacy Perception name / id). */
+export function findNpcDetectionSkill(skills: NpcSituationalSkill[]): NpcSituationalSkill | null {
+  return (
+    skills.find((s) => String(s.id || '') === NPC_DETECTION_SKILL_ID) ??
+    skills.find((s) => normalizeName(s.name) === 'detection') ??
+    skills.find((s) => normalizeName(s.name) === 'perception') ??
+    null
   );
 }
 
 /**
- * Every NPC/Summon must have Perception. If missing, append Capable-pool Perception.
- * Does not overwrite an existing Perception entry (name match or stable id).
+ * Every NPC/Summon must have Detection. If missing, append a Capable-pool Detection.
+ * A legacy "Perception" row is relabelled "Detection" (pool, Rank and id are kept).
+ * `added` is true when the returned list differs from the stored one.
  */
-export function ensureNpcHasPerception(
+export function ensureNpcHasDetection(
   system: any,
   masteryRank?: number,
 ): { skills: NpcSituationalSkill[]; added: boolean } {
   const skills = readSituationalSkills(system);
-  if (findSituationalSkillByName(skills, 'Perception')) {
-    return { skills, added: false };
+  const found = findNpcDetectionSkill(skills);
+  if (found) {
+    if (found.name === NPC_DETECTION_SKILL_NAME) return { skills, added: false };
+    return {
+      skills: skills.map((s) =>
+        s === found ? { ...s, name: NPC_DETECTION_SKILL_NAME } : s,
+      ),
+      added: true,
+    };
   }
   const mr = Math.max(
     1,
@@ -158,26 +189,31 @@ export function ensureNpcHasPerception(
     ),
   );
   const next = upsertSituationalSkill(skills, {
-    id: NPC_PERCEPTION_SKILL_ID,
-    name: 'Perception',
+    id: NPC_DETECTION_SKILL_ID,
+    name: NPC_DETECTION_SKILL_NAME,
     poolDice: suggestNpcPool(mr, 'capable'),
     skillRank: 0,
   });
   return { skills: next, added: true };
 }
+/** @deprecated Use {@link ensureNpcHasDetection}. */
+export const ensureNpcHasPerception = ensureNpcHasDetection;
 
 /**
- * Resolve an NPC Perception pool for combat gates.
- * Uses the situational skill named Perception (seeded on every NPC).
+ * Resolve an NPC Detection pool for combat gates.
+ * Uses the situational Detection row (seeded on every NPC).
  * Returns pool dice + skill rank, or null when none can be resolved.
  */
-export function resolveNpcPerceptionSituational(system: any): {
+export function resolveNpcDetectionSituational(system: any): {
   poolDice: number;
   skillRank: number;
   name: string;
 } | null {
-  const { skills } = ensureNpcHasPerception(system);
-  const found = findSituationalSkillByName(skills, 'Perception');
+  const { skills } = ensureNpcHasDetection(system);
+  const found = findNpcDetectionSkill(skills);
   if (!found) return null;
   return { poolDice: found.poolDice, skillRank: found.skillRank, name: found.name };
 }
+/** @deprecated Use {@link resolveNpcDetectionSituational}. */
+export const resolveNpcPerceptionSituational = resolveNpcDetectionSituational;
+

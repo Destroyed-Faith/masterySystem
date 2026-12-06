@@ -98,8 +98,20 @@
         </label>
         <label class="rw-field">
           <input type="checkbox" class="js-rw-training-crit" name="ms-js-rw-training-crit" form="ms-ui-only" {{#if declareTrainingCrit}}checked{{/if}} {{#unless canDeclareTrainingCrit}}disabled{{/unless}} />
-          Training Crit (if Profession approved)
+          Profession Crit (if Profession approved)
         </label>
+        {{#if showMemories}}
+        <div class="rw-field rw-memories">
+          <span class="rw-label">Memories nutzen / Use Memories</span>
+          {{#each unusedMemories}}
+          <label class="rw-memory-row">
+            <input type="checkbox" class="js-rw-memory" name="ms-js-rw-memory" form="ms-ui-only" value="{{this.id}}" {{#if this.selected}}checked{{/if}} />
+            {{this.title}}
+          </label>
+          {{/each}}
+          <p class="rw-hint notes">Each selected Memory grants 1 Free Raise (no TN bump). Marked USED on the roll.</p>
+        </div>
+        {{/if}}
         <p class="rw-hint notes">No Profession? The Ritual still uses full Attribute k MR with no mundane Untrained Disadvantage.</p>
         <label class="rw-field">Attribute
           <select class="js-rw-attr" name="ms-js-rw-attr" form="ms-ui-only">

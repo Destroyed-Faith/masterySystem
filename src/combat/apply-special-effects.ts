@@ -200,6 +200,45 @@ export async function applySpecialStringsToTarget(
         wardedValue = wardResult.value;
       }
 
+      // NPC Resistance / Immunity (with Special Negation; after delivery bonuses).
+      {
+        const {
+          applyNpcTraitToIncomingSpecial,
+          announceNpcSpecialTraitOnce,
+        } = await import('../rules/npc-special-traits.js');
+        const traitResult = applyNpcTraitToIncomingSpecial({
+          actor: target,
+          specialName: effectName,
+          value: wardedValue,
+        });
+        if (traitResult.blockedByImmunity) {
+          limitNotes.push(`Immunity: ${effectName} — not applied`);
+          if (traitResult.traitNote) {
+            await announceNpcSpecialTraitOnce({
+              actor: target,
+              specialName: effectName,
+              message: traitResult.traitNote,
+            });
+          }
+          continue;
+        }
+        if (traitResult.resistanceApplied > 0 && traitResult.traitNote) {
+          const before = wardedValue;
+          wardedValue = traitResult.value;
+          limitNotes.push(
+            wardedValue == null
+              ? `Resistance −${traitResult.resistanceApplied}: ${effectName}(${before}) fully blocked`
+              : `Resistance −${traitResult.resistanceApplied}: ${effectName}(${before}) → ${effectName}(${wardedValue})`,
+          );
+          await announceNpcSpecialTraitOnce({
+            actor: target,
+            specialName: effectName,
+            message: traitResult.traitNote,
+          });
+          if (wardedValue == null) continue;
+        }
+      }
+
       if (effectId === 'root' && wardedValue !== null && wardedValue > 0 && wardedValue < 2) {
         limitNotes.push('Root(1) is below the minimum applied value of Root(2) — not applied.');
         continue;

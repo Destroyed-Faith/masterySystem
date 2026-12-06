@@ -1,9 +1,9 @@
 /**
- * Summon natural noncombat tasks — owner Profession / Perception Training Rolls.
+ * Summon natural noncombat tasks — owner Profession / Perception Profession Checks.
  *
  * There is no Summon Skill list and no Summon Skill Dice pool. A plausible
  * animal-like task uses the owner's Attribute Pool, MR Keep, and one eligible
- * Profession (or free Perception), with Training Advantage / Crit unchanged.
+ * Profession (or free Perception), with Profession Advantage / Crit unchanged.
  */
 
 import {
@@ -215,27 +215,32 @@ export function planSummonNaturalTask(
     };
   };
 
-  if (usesPerception) {
-    profession =
-      asRecord(specs.find((s) => isCharacterPerceptionSpec(s))) ??
-      asRecord(specs.find((s) => String(s.id) === CHARACTER_PERCEPTION_SPEC_ID)) ??
-      null;
-    if (!profession) {
-      return failPlan('Owner has no Perception Profession record.', attributeKey, poolDice, mr);
-    }
-  } else {
-    const want = String(input.professionId || '').trim();
-    if (!want) {
-      return failPlan('Name one owner Profession for this natural transfer.', attributeKey, poolDice, mr);
-    }
+  const want = String(input.professionId || '').trim();
+  if (want && want !== 'untrained') {
     profession = asRecord(specs.find((s) => String(s.id) === want));
     if (!profession) {
       return failPlan('Selected Profession was not found on the owner.', attributeKey, poolDice, mr);
     }
-    if (isCharacterPerceptionSpec(profession) && !input.independentPerception) {
-      // Perception may still be used for observation tasks when explicitly chosen.
+    if (isCharacterPerceptionSpec(profession)) {
+      return failPlan(
+        'Perception is retired. Choose a fitting owner Profession or Untrained for Detection.',
+        attributeKey,
+        poolDice,
+        mr,
+      );
     }
-    if (!input.gmApproved) {
+  } else if (!usesPerception) {
+    return failPlan(
+      'Name one owner Profession for this natural transfer (or Untrained).',
+      attributeKey,
+      poolDice,
+      mr,
+    );
+  }
+  // usesPerception with empty/untrained professionId → untrained Detection (Attribute k MR).
+
+  if (!usesPerception || (profession && !isCharacterPerceptionSpec(profession))) {
+    if (!input.gmApproved && profession) {
       return {
         ...failPlan(
           'GM must approve that this Profession credibly transfers to the creature\'s natural method.',
@@ -248,14 +253,16 @@ export function planSummonNaturalTask(
           'GM approval required for Profession transfer to a Summon natural task.',
       };
     }
-    const explanation = String(input.transferExplanation || '').trim();
-    if (!explanation) {
-      return failPlan(
-        'Explain why this Profession applies to the creature\'s natural capability.',
-        attributeKey,
-        poolDice,
-        mr,
-      );
+    if (profession) {
+      const explanation = String(input.transferExplanation || '').trim();
+      if (!explanation) {
+        return failPlan(
+          'Explain why this Profession applies to the creature\'s natural capability.',
+          attributeKey,
+          poolDice,
+          mr,
+        );
+      }
     }
   }
 
@@ -279,9 +286,9 @@ export function planSummonNaturalTask(
     flavor:
       `Summon natural task · owner ${attributeKey} ${poolDice}k${mr}` +
       (profession
-        ? ` · ${profession.name} Rank ${rank}` + (adv > 0 ? ` (Training Advantage 1–${adv})` : '')
+        ? ` · ${profession.name} Rank ${rank}` + (adv > 0 ? ` (Profession Advantage 1–${adv})` : '')
         : '') +
-      (usesPerception ? ' · Perception' : ''),
+      (usesPerception ? ' · Detection' : ''),
   };
 }
 
@@ -330,11 +337,11 @@ export async function executeSummonNaturalTask(
   let trainingCrit = false;
   if (input.declareTrainingCrit) {
     if (!plan.canDeclareTrainingCrit) {
-      return { ok: false, plan, error: 'No Training Crit use available for this Profession today.' };
+      return { ok: false, plan, error: 'No Profession Crit use available for this Profession today.' };
     }
     const spent = await consumeSkillCritUse(owner, String(plan.profession.id), plan.profession.rank);
     if (!spent) {
-      return { ok: false, plan, error: 'Failed to spend Training Crit use.' };
+      return { ok: false, plan, error: 'Failed to spend Profession Crit use.' };
     }
     trainingCrit = true;
   }
@@ -355,7 +362,7 @@ export async function executeSummonNaturalTask(
     skillAdvantageRerollMax: plan.skillAdvantageRerollMax,
     attackExplodeDiceOn78: trainingCrit,
     label: 'Summon Natural Task',
-    flavor: plan.flavor + (trainingCrit ? ' · Training Crit' : ''),
+    flavor: plan.flavor + (trainingCrit ? ' · Profession Crit' : ''),
     actorId: String(owner?.id ?? ''),
     isSkillRoll: true,
     rollKind: 'skill',

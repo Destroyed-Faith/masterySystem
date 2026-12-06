@@ -70,7 +70,7 @@ export const DISADVANTAGES: DisadvantageDefinition[] = [
     name: 'Addiction',
     basePoints: 2,
     description:
-      'You are dependent on a substance, ritual, faith, or contact. If denied that source, all Attribute-based Training Check Pools take −1d8 after 1 Tyhran Day, −2d8 after 7 Tyhran Days, −4d8 after 1 Lunar Month (44 Tyhran Days), and −8d8 after 3 Lunar Months or more. When the Addiction is offered, threatened, denied, or becomes dangerous, the Architect may call for Resolve k1 (TN stated before the roll): TN 8 ordinary temptation / manageable withdrawal; TN 16 acute compulsion / severe withdrawal.',
+      'You are dependent on a substance, ritual, faith, or contact. If denied that source, all Attribute-based Profession Check Pools take −1d8 after 1 Tyhran Day, −2d8 after 7 Tyhran Days, −4d8 after 1 Lunar Month (44 Tyhran Days), and −8d8 after 3 Lunar Months or more. When the Addiction is offered, threatened, denied, or becomes dangerous, the Architect may call for Resolve k1 (TN stated before the roll): TN 8 ordinary temptation / manageable withdrawal; TN 16 acute compulsion / severe withdrawal.',
     fields: [
       {
         name: 'substance',
@@ -81,7 +81,7 @@ export const DISADVANTAGES: DisadvantageDefinition[] = [
       },
     ],
     effect:
-      'Withdrawal (all Attribute-based Training Check Pools): 1 Tyhran Day −1d8; 7 Tyhran Days −2d8; 1 Lunar Month −4d8; 3 Lunar Months+ −8d8. Resolve k1 when triggered: TN 8 ordinary / TN 16 acute.',
+      'Withdrawal (all Attribute-based Profession Check Pools): 1 Tyhran Day −1d8; 7 Tyhran Days −2d8; 1 Lunar Month −4d8; 3 Lunar Months+ −8d8. Resolve k1 when triggered: TN 8 ordinary / TN 16 acute.',
   },
   {
     id: 'berserkers-curse',

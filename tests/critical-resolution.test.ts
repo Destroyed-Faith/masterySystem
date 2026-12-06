@@ -128,16 +128,16 @@ describe('Critical(X) — Active Buff combat-wide quota', () => {
 });
 
 describe('Critical(X) — fixed explode threshold, not strength', () => {
-  it('uses explode faces 7–8 for every Critical value', () => {
+  it('uses explode faces 4 and 8 for every Critical value', () => {
     for (const x of [1, 2, 3, 4]) {
       const m = resolveCriticalAttackModifier({
         declared: true,
         activeBuffCriticalX: x,
         buffQuotaRemaining: x,
       });
-      expect(m.explodeFaces).toEqual([7, 8]);
+      expect(m.explodeFaces).toEqual([4, 8]);
       expect(m.explodeOn78).toBe(true);
-      expect(CRITICAL_ATTACK_EXPLODE_FACES).toEqual([7, 8]);
+      expect(CRITICAL_ATTACK_EXPLODE_FACES).toEqual([4, 8]);
     }
   });
 

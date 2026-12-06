@@ -99,7 +99,11 @@ export interface SpecializationValidation {
   errors: string[];
 }
 
-/** Free universal Perception — not one of the four starting Professions. */
+/**
+ * Legacy free universal Perception row (retired in v0.9.9.8 — noticing is a
+ * Detection Check). Constants stay so legacy actors can be recognised, filtered
+ * and stripped by migration.
+ */
 export const CHARACTER_PERCEPTION_FIELD: SkillField = 'perception';
 /** Legacy id when Perception was wrongly stored under Investigation. */
 export const CHARACTER_PERCEPTION_LEGACY_SPEC_ID = 'investigation:perception';
@@ -108,10 +112,10 @@ export const CHARACTER_PERCEPTION_SPEC_ID = specializationIdentityKey(
   CHARACTER_PERCEPTION_FIELD,
 );
 export const CHARACTER_PERCEPTION_SCOPE = 'Notice, search, and read the scene';
-/** Matches `UNIVERSAL_PERCEPTION_RANK` in skill-check.ts. */
+/** @deprecated Legacy Perception floor; no longer enforced. */
 export const CHARACTER_PERCEPTION_MIN_RANK = 2;
 
-/** Attribute Focus options for every Perception Check (Core Skill rules). */
+/** @deprecated Detection Checks use any Attribute; the Wits/Intellect/Resolve Focus rule is retired. */
 export const PERCEPTION_FOCUS_ATTRIBUTES = ['wits', 'intellect', 'resolve'] as const;
 export type PerceptionFocusAttribute = (typeof PERCEPTION_FOCUS_ATTRIBUTES)[number];
 
@@ -139,13 +143,29 @@ export function paidSpecializations(
 }
 
 /**
- * Every character has Perception at least Rank 2 (free). Adds the Spec when
- * missing; raises Rank when below the floor. Never lowers a higher Rank.
+ * @deprecated Perception is no longer a free Spec (v0.9.9.8): noticing is a
+ * Detection Check with a fitting Profession, or untrained. Kept so old callers
+ * compile; it only normalizes the list and never adds, raises, or removes
+ * Perception. Use {@link stripCharacterPerceptionSpec} to drop legacy rows.
  */
 export function ensureCharacterHasPerceptionSpec(system: any): {
   specializations: SpecializationRecord[];
   changed: boolean;
 } {
+  return { specializations: normalizeSpecializationList(system), changed: false };
+}
+
+/** Remove legacy free Perception rows (the future migration reuses this). */
+export function stripCharacterPerceptionSpec(system: any): {
+  specializations: SpecializationRecord[];
+  changed: boolean;
+} {
+  const all = normalizeSpecializationList(system);
+  const specializations = all.filter((s) => !isCharacterPerceptionSpec(s));
+  return { specializations, changed: specializations.length !== all.length };
+}
+
+function normalizeSpecializationList(system: any): SpecializationRecord[] {
   const raw = system?.specializations;
   const list: any[] = Array.isArray(raw)
     ? raw
@@ -153,7 +173,6 @@ export function ensureCharacterHasPerceptionSpec(system: any): {
       ? Object.values(raw)
       : [];
   const specializations: SpecializationRecord[] = [];
-  let foundIdx = -1;
   for (const s of list) {
     if (!s || !String(s.name ?? '').trim()) continue;
     const field = isSkillField(s.field) ? s.field : undefined;
@@ -177,43 +196,9 @@ export function ensureCharacterHasPerceptionSpec(system: any): {
       scope: String(s.scope ?? ''),
       rank: Math.max(0, Math.floor(Number(s.rank) || 0)),
     };
-    if (foundIdx < 0 && isCharacterPerceptionSpec(rec)) foundIdx = specializations.length;
     specializations.push(rec);
   }
-
-  if (foundIdx < 0) {
-    specializations.push({
-      id: CHARACTER_PERCEPTION_SPEC_ID,
-      name: 'Perception',
-      field: CHARACTER_PERCEPTION_FIELD,
-      scope: CHARACTER_PERCEPTION_SCOPE,
-      rank: CHARACTER_PERCEPTION_MIN_RANK,
-    });
-    return { specializations, changed: true };
-  }
-
-  const cur = specializations[foundIdx]!;
-  const nextRank = Math.max(CHARACTER_PERCEPTION_MIN_RANK, Math.floor(Number(cur.rank) || 0));
-  const nextScope = String(cur.scope || '').trim() || CHARACTER_PERCEPTION_SCOPE;
-  // Always the universal Perception Field — never Investigation or another Skill Field.
-  const nextField: SkillField = CHARACTER_PERCEPTION_FIELD;
-  if (
-    nextRank === cur.rank &&
-    nextScope === cur.scope &&
-    nextField === cur.field &&
-    cur.id === CHARACTER_PERCEPTION_SPEC_ID
-  ) {
-    return { specializations, changed: false };
-  }
-  specializations[foundIdx] = {
-    ...cur,
-    id: CHARACTER_PERCEPTION_SPEC_ID,
-    name: 'Perception',
-    field: nextField,
-    scope: nextScope,
-    rank: nextRank,
-  };
-  return { specializations, changed: true };
+  return specializations;
 }
 
 export function validateSpecializationList(
@@ -254,21 +239,12 @@ export function validateSpecializationList(
     const paid = paidSpecializations(specs);
     if (paid.length !== STARTING_SPECIALIZATION_COUNT) {
       errors.push(
-        `Starting characters need exactly ${STARTING_SPECIALIZATION_COUNT} Professions (Perception is free and does not count).`,
+        `Starting characters need exactly ${STARTING_SPECIALIZATION_COUNT} Professions.`,
       );
     }
     const ranks = paid.map((s) => Math.floor(Number(s.rank) || 0));
     if (ranks.length === STARTING_SPECIALIZATION_COUNT && !ranks.every((r) => r === STARTING_SPECIALIZATION_RANK)) {
       errors.push(`Each starting Profession must be Rank ${STARTING_SPECIALIZATION_RANK}.`);
-    }
-    const perception = specs.find((s) => isCharacterPerceptionSpec(s));
-    if (perception) {
-      const pRank = Math.floor(Number(perception.rank) || 0);
-      if (pRank < CHARACTER_PERCEPTION_MIN_RANK) {
-        errors.push(
-          `Perception must be at least Rank ${CHARACTER_PERCEPTION_MIN_RANK} (free universal check).`,
-        );
-      }
     }
   }
   return { ok: errors.length === 0, errors };

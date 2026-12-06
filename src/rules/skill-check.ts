@@ -3,7 +3,7 @@
  *
  * GM defines: task, Attribute, Specialization/Untrained, Base TN.
  * Player declares optional uncapped Paid Raises before rolling.
- * Profession Rank grants Training Advantage / Training Crit (not Free Raises).
+ * Profession Rank grants Profession Advantage / Profession Crit (not Free Raises).
  * Paid Raise effects allocate on the result chat card.
  */
 
@@ -26,7 +26,6 @@ import {
 import {
   SPEC_ATTRIBUTE_KEYS,
   findSpecializationById,
-  findSpecializationByName,
   readSpecializations,
   type SpecAttributeKey,
 } from './specialization-roll.js';
@@ -34,7 +33,6 @@ import {
   PERCEPTION_FOCUS_ATTRIBUTES,
   isCharacterPerceptionSpec,
   isPerceptionFocusAttribute,
-  normalizeSpecializationName,
   type SpecializationRecord,
 } from './specializations.js';
 import {
@@ -42,14 +40,15 @@ import {
   readSituationalSkills,
 } from './npc-situational-skills.js';
 
-/** Universal free starting Perception acts as Rank 2 when no Spec is present. */
+/** @deprecated Legacy free Perception Rank; Perception is no longer a Skill. */
 export const UNIVERSAL_PERCEPTION_RANK = 2;
 
-/** Re-export Focus options for dialogs / tests. */
+/** @deprecated Detection Checks use any Attribute; re-exported for legacy callers. */
 export { PERCEPTION_FOCUS_ATTRIBUTES, isPerceptionFocusAttribute };
 
 export type SkillCheckSkillRef =
   | { kind: 'specialization'; id: string }
+  /** @deprecated Legacy Perception ref; resolves as an untrained Detection Check. */
   | { kind: 'perception' }
   | { kind: 'untrained' }
   /** NPC/Summon situational pool entry (system.situationalSkills). */
@@ -91,18 +90,28 @@ export interface SkillCheckDraft {
   actorId: string;
   /** Only player-chosen pre-roll values. */
   paidRaises: number;
-  /** Declare Training Crit before the roll (consumes one daily charge when available). */
+  /** Declare Profession Crit before the roll (consumes one daily charge when available). */
   declareSkillCrit?: boolean;
   /** Physical Profession attempt: armor and shield dice penalties apply. */
   physicalAttempt?: boolean;
   /** Concealment approach. Stores the result for Hidden / Invisibility comparison. */
   concealmentAttempt?: boolean;
   /**
-   * When true, this Standard Training Check contributes to the active Challenge.
+   * Detection Check: a Profession Check to notice something. The chosen Profession
+   * (or Untrained) supplies Advantage / Crit; untrained gets no rerolls and no Raises.
+   */
+  detectionCheck?: boolean;
+  /**
+   * When true, this Standard Profession Check contributes to the active Challenge.
    * Comparative checks never contribute. Paid Raises count toward the four-Raise
    * progress threshold. Intellect Stone Free Raises do not apply.
    */
   challengeContribution?: boolean;
+  /**
+   * Unused Memory ids selected for Free Raises (trained, out of combat only).
+   * Each selected Memory → 1 Free Raise (no TN bump); marked used on roll.
+   */
+  selectedMemoryIds?: string[];
   /**
    * Skill / Attribute / Base TN / task — mirrored for convenience; authoritative
    * values always come from `source` via `authoritativeCheckContext`.
@@ -173,7 +182,10 @@ export interface SkillCheckPlan {
   baseTn: number;
   taskDescription: string;
   paidRaises: number;
-  /** Always 0 — Skill Free Raises retired. */
+  /**
+   * Free Raises granted on success from selected Memories (0 when none / ineligible).
+   * Skill-Rank Free Raises stay retired.
+   */
   freeRaisesOnSuccess: number;
   finalTn: number;
   numDice: number;
@@ -183,6 +195,8 @@ export interface SkillCheckPlan {
   skillCritDailyAllowance: 0 | 1 | 2;
   /** Skill id for Crit charge tracking (Spec id / situational id / ''). */
   skillCritTrackId: string;
+  /** True for a Detection Check (Profession Check to notice something). */
+  detectionCheck?: boolean;
   paidOptions: Array<{ paid: number; finalTn: number; label: string }>;
   /** Always false — Free Raise banner retired. */
   showFreeBanner: boolean;
@@ -213,12 +227,29 @@ export function skillRefsEqual(a: SkillCheckSkillRef, b: SkillCheckSkillRef): bo
   return skillRefKey(a) === skillRefKey(b);
 }
 
-/** Resolve Perception Rank: Spec named Perception if present, else universal Rank 2. */
-export function resolvePerceptionRank(system: any): number {
-  const specs = readSpecializations(system);
-  const found = findSpecializationByName(specs, 'Perception');
-  if (found) return Math.max(0, Math.floor(Number(found.rank) || 0));
-  return UNIVERSAL_PERCEPTION_RANK;
+/**
+ * Methods a character may name for a Detection Check: one of its own
+ * Professions (legacy free Perception rows excluded) or Untrained.
+ */
+export function listDetectionSkillRefs(system: any): SkillCheckSkillRef[] {
+  const own = readSpecializations(system)
+    .filter((s) => !isCharacterPerceptionSpec(s))
+    .map((s): SkillCheckSkillRef => ({ kind: 'specialization', id: s.id }));
+  return [...own, { kind: 'untrained' }];
+}
+
+/** True when `skill` is a valid Detection method for this character's own data. */
+export function isValidDetectionSkill(system: any, skill: SkillCheckSkillRef | undefined): boolean {
+  if (!skill) return false;
+  if (skill.kind === 'untrained') return true;
+  if (skill.kind !== 'specialization') return false;
+  const spec = findSpecializationById(readSpecializations(system), skill.id);
+  return !!spec && !isCharacterPerceptionSpec(spec);
+}
+
+/** @deprecated Perception is no longer a Skill; Detection uses a chosen Profession or Untrained. */
+export function resolvePerceptionRank(_system: any): number {
+  return 0;
 }
 
 export function resolveSkillForDraft(
@@ -257,15 +288,8 @@ export function resolveSkillForDraft(
     };
   }
   if (skill.kind === 'perception') {
-    const specs = readSpecializations(system);
-    const found = findSpecializationByName(specs, 'Perception');
-    const rank = found ? found.rank : UNIVERSAL_PERCEPTION_RANK;
-    return {
-      name: 'Perception',
-      rank,
-      spec: found,
-      trained: rank > 0,
-    };
+    // Legacy ref: Perception is no longer a Skill. Resolve as an untrained Detection Check.
+    return { name: 'Untrained', rank: 0, spec: null, trained: false };
   }
   const specs = readSpecializations(system);
   const spec = findSpecializationById(specs, skill.id);
@@ -508,20 +532,9 @@ export function planSkillCheckDraft(input: {
       : '';
   if (!isNpcSituational && !attrKey) return emptyFail('Invalid Attribute.');
 
-  const isPerceptionCheck =
-    ctx.skill.kind === 'perception' ||
-    (resolved.spec != null && isCharacterPerceptionSpec(resolved.spec)) ||
-    normalizeSpecializationName(resolved.name) === 'perception';
-  if (
-    isPerceptionCheck &&
-    !isNpcSituational &&
-    attrKey &&
-    !isPerceptionFocusAttribute(attrKey)
-  ) {
-    return emptyFail(
-      'Perception Checks use Attribute Focus Wits, Intellect, or Resolve only.',
-    );
-  }
+  // Detection Check = Profession Check to notice something (any fitting Attribute).
+  // Legacy `perception` refs and rows are treated as an untrained Detection Check.
+  const isDetectionCheck = !!draft.detectionCheck || ctx.skill.kind === 'perception';
 
   const attributeValue = Math.max(
     0,
@@ -544,16 +557,15 @@ export function planSkillCheckDraft(input: {
     ? Math.max(0, Math.floor(Number(npcSnap.poolDice) || 0))
     : attributeValue;
   const keepDice = masteryRank;
-  // Untrained PC Spec path uses Disadvantage; NPC situational Rank 0 is "no Raises", not Disadvantage.
-  const rollDisadvantage = !isNpcSituational && !resolved.trained;
+  // Untrained Profession Checks: full Attribute k MR, normal 8-explode, no Advantage/Crit/Raises,
+  // and no Disadvantage (v0.9.9.8). Other Disadvantage sources still apply at roll time.
+  const rollDisadvantage = false;
   const skillCritTrackId =
     ctx.skill.kind === 'specialization'
       ? String(ctx.skill.id || '')
       : ctx.skill.kind === 'npc-situational'
         ? String(ctx.skill.id || '')
-        : ctx.skill.kind === 'perception'
-          ? 'perception:perception'
-          : '';
+        : '';
 
   return {
     ok: !error && paidCheck.ok,
@@ -576,6 +588,7 @@ export function planSkillCheckDraft(input: {
     skillAdvantageRerollMax: skillAdvantageRerollMax(rank),
     skillCritDailyAllowance: skillCritDailyAllowance(rank),
     skillCritTrackId,
+    detectionCheck: isDetectionCheck,
     paidOptions: paidRaiseSelectOptions(rank, baseTn),
     showFreeBanner: false,
     gmVerified: ctx.gmVerified,
@@ -590,11 +603,21 @@ export function buildSkillCheckResolvedSnapshot(input: {
   source: SkillRollSource;
   rollTotal: number;
   success: boolean;
+  /** Memory Free Raises already validated for this roll (defaults to plan). */
+  memoryFreeRaises?: number;
 }): SkillCheckResolvedSnapshot {
   const { plan, actorId, source, rollTotal, success } = input;
+  const memoryFree = Math.max(
+    0,
+    Math.floor(
+      Number(
+        input.memoryFreeRaises !== undefined ? input.memoryFreeRaises : plan.freeRaisesOnSuccess,
+      ) || 0,
+    ),
+  );
   const budget = success
-    ? skillCheckSuccessRaiseBudget(plan.rank, plan.paidRaises)
-    : { available: 0, paid: plan.paidRaises, free: 0 };
+    ? skillCheckSuccessRaiseBudget(plan.rank, plan.paidRaises, memoryFree)
+    : { available: 0, paid: plan.paidRaises, free: memoryFree };
   return {
     actorId,
     ...(source.kind === 'gm-request' ? { requestId: source.requestId } : {}),
@@ -636,6 +659,7 @@ export function finalizeSkillCheckAllocation(
   const budget = skillCheckSuccessRaiseBudget(
     snapshot.skillRankAtRoll,
     snapshot.paidRaisesDeclared,
+    snapshot.freeRaisesAvailableAtSuccess,
   );
   const check = validateSkillRaiseEffectAllocation(budget.available, allocation);
   if (!check.ok) return { ok: false, error: check.error, snapshot };
