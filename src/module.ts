@@ -1960,12 +1960,20 @@ function exposeMasterySystemApi(): void {
       return performSparkRoll(actor, { label });
     },
     sparkReturn: async (actorId: string) => {
+      const { isMemoriesDeathMovesModuleEnabled } = await import('./rules/memories.js');
+      if (!isMemoriesDeathMovesModuleEnabled()) {
+        return { ok: false, error: 'Memories and Death Moves module is disabled.' };
+      }
       const actor = game.actors?.get?.(actorId);
       if (!actor) return { ok: false, error: 'Actor not found.' };
       const { sparkReturnCreateActor } = await import('./combat/spark-return.js');
       return sparkReturnCreateActor(actor);
     },
     allowMemoryRecovery: async (actorId: string) => {
+      const { isMemoriesDeathMovesModuleEnabled } = await import('./rules/memories.js');
+      if (!isMemoriesDeathMovesModuleEnabled()) {
+        return { ok: false, error: 'Memories and Death Moves module is disabled.' };
+      }
       const actor = game.actors?.get?.(actorId);
       if (!actor) return { ok: false, error: 'Actor not found.' };
       const { allowMemoryRecovery } = await import('./combat/spark-return.js');
@@ -1973,7 +1981,12 @@ function exposeMasterySystemApi(): void {
     },
     /** Adventure complete: grant one pending Adventure Memory slot to each PC id. */
     adventureCompleteGrantMemory: async (actorIds: string[]) => {
-      const { setPendingAdventureMemory } = await import('./rules/memories.js');
+      const { isMemoriesDeathMovesModuleEnabled, setPendingAdventureMemory } = await import(
+        './rules/memories.js'
+      );
+      if (!isMemoriesDeathMovesModuleEnabled()) {
+        return { granted: 0, skipped: (actorIds || []).length, disabled: true };
+      }
       let granted = 0;
       let skipped = 0;
       for (const id of actorIds || []) {
@@ -2118,7 +2131,16 @@ function registerSystemSettings() {
     type: Boolean,
     default: false,
   });
-  
+
+  (game as any).settings.register('mastery-system', 'memoriesDeathMovesModule', {
+    name: 'MASTERY.settings.memoriesDeathMovesModule.name',
+    hint: 'MASTERY.settings.memoriesDeathMovesModule.hint',
+    scope: 'world',
+    config: true,
+    type: Boolean,
+    default: true,
+  });
+
   // Safety gate (K0–K9 audit P1): when held, GM-ready will not refresh stale
   // seedVersion trees or push system overwrites to actor-owned artifacts.
   // Manual "Refresh Artifact Library" still works (force: true). Default ON.

@@ -1,6 +1,6 @@
 {
   "name": "mastery-system",
-  "version": "0.9.898",
+  "version": "0.9.900",
   "description": "Foundry VTT system for Mastery System / Destroyed Faith",
   "main": "dist/module.js",
   "scripts": {

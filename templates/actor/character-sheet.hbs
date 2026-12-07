@@ -2389,6 +2389,7 @@
         <div class="summons-tab-header">
           <h3><i class="fas fa-book-open"></i> {{localize "MASTERY.sheet.tabs.memories"}}</h3>
         </div>
+        {{#if memoriesView.moduleEnabled}}
         <p class="summons-tab-hint">{{localize "MASTERY.sheet.memories.hint"}}</p>
         <p class="summons-tab-hint">Missing Memories (faded + lost): <strong>{{memoriesView.missingCount}}</strong></p>
         {{#if memoriesView.pendingAdventure}}
@@ -2398,7 +2399,9 @@
         <p class="summons-tab-hint">{{localize "MASTERY.sheet.memories.noPending"}}</p>
         {{/unless}}
         {{/if}}
+        {{/if}}
 
+        {{#if memoriesView.showModuleActions}}
         <div class="memory-actions" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
           {{#if memoriesView.canFlashback}}
           <button type="button" class="js-memory-flashback dialog-btn">Flashback ({{memoriesView.flashbacksRemaining}} left)</button>
@@ -2413,21 +2416,27 @@
           <button type="button" class="js-spark-return dialog-btn dialog-btn-primary">Funke kehrt zurück</button>
           {{/if}}
         </div>
+        {{/if}}
 
         {{#with memoriesView.background}}
         <section class="memory-card memory-card--background" data-memory-id="{{this.id}}">
           <div class="memory-card-header">
             <strong>{{localize "MASTERY.sheet.memories.background"}}</strong>
+            {{#if ../memoriesView.moduleEnabled}}
             <span class="memory-state-badge">{{this.state}}</span>
+            {{/if}}
+            {{#if ../memoriesView.showUsed}}
             <label class="memory-used-toggle">
               <input type="checkbox" class="js-memory-used" data-memory-id="{{this.id}}" {{#if this.used}}checked{{/if}} {{#unless ../memoriesView.canToggleUsed}}disabled{{/unless}} />
               {{localize "MASTERY.sheet.memories.used"}}
             </label>
+            {{/if}}
           </div>
           <textarea class="js-memory-text memory-text-large" data-memory-id="{{this.id}}" rows="8" {{#unless ../memoriesView.canEditBackground}}readonly{{/unless}}>{{this.text}}</textarea>
         </section>
         {{/with}}
 
+        {{#if memoriesView.moduleEnabled}}
         <h4>{{localize "MASTERY.sheet.memories.adventure"}}</h4>
         <ul class="memory-adventure-list">
           {{#each memoriesView.adventures}}
@@ -2435,10 +2444,12 @@
             <div class="memory-card-header">
               <input type="text" class="js-memory-title" data-memory-id="{{this.id}}" value="{{this.title}}" {{#unless ../memoriesView.canEditAdventure}}readonly{{/unless}} />
               <span class="memory-state-badge">{{this.state}}</span>
+              {{#if ../memoriesView.showUsed}}
               <label class="memory-used-toggle">
                 <input type="checkbox" class="js-memory-used" data-memory-id="{{this.id}}" {{#if this.used}}checked{{/if}} {{#unless ../memoriesView.canToggleUsed}}disabled{{/unless}} />
                 {{localize "MASTERY.sheet.memories.used"}}
               </label>
+              {{/if}}
               {{#if ../memoriesView.isGm}}
               <button type="button" class="js-memory-delete dialog-btn" data-memory-id="{{this.id}}" title="Delete Memory"><i class="fas fa-trash"></i></button>
               {{/if}}
@@ -2451,6 +2462,7 @@
         <button type="button" class="js-memory-add-adventure dialog-btn dialog-btn-primary">
           <i class="fas fa-plus"></i> {{localize "MASTERY.sheet.memories.addAdventure"}}
         </button>
+        {{/if}}
         {{/if}}
       </div>
     </div>

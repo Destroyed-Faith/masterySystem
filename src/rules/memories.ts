@@ -10,6 +10,24 @@ export const FLASHBACKS_USED_FLAG = 'flashbacksUsedThisRest' as const;
 export const PENDING_DEATH_MOVE_FLAG = 'pendingDeathMove' as const;
 export const CHARACTER_DEAD_FLAG = 'characterDead' as const;
 
+/** World setting key: Memories + Death Moves optional module (default on). */
+export const MEMORIES_DEATH_MOVES_MODULE_SETTING = 'memoriesDeathMovesModule' as const;
+
+/**
+ * Optional module gate (Core v0.9.9.8). Default on when unset / unavailable.
+ * When off: no Memory Free Raises; PCs Incapacitate like NPCs (no Death Moves).
+ */
+export function isMemoriesDeathMovesModuleEnabled(): boolean {
+  try {
+    const g = (globalThis as any).game;
+    if (!g?.settings?.get) return true;
+    const v = g.settings.get('mastery-system', MEMORIES_DEATH_MOVES_MODULE_SETTING);
+    return v !== false;
+  } catch {
+    return true;
+  }
+}
+
 export type MemoryKind = 'background' | 'adventure';
 export type MemoryState = 'active' | 'faded' | 'lost';
 
@@ -163,6 +181,7 @@ export function memoriesEligibleForCheck(opts: {
   actor: any;
   trained: boolean;
 }): boolean {
+  if (!isMemoriesDeathMovesModuleEnabled()) return false;
   if (!opts.trained) return false;
   if (String(opts.actor?.type || '') !== 'character') return false;
   if (actorInActiveCombat(opts.actor)) return false;

@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.900] - 2026-12-07
+
+### Changed
+
+- **Last Flare:** Architect-approved last action — Attack, Special, another Power, or heroic deed. Succeeds automatically and is maximized (damage dice as 8; numeric Specials doubled); then death. PH / agent.md / Death Move dialog updated.
+
+## [0.9.899] - 2026-12-06
+
+### Added
+
+- **Optional module (world setting, default on):** Memories and Death Moves. When off: no Memory Free Raises; Broken-Scarred PCs Incapacitate like NPCs (no Death Moves dialog); Spark / Flashback / recovery / Funke-kehrt-zurück controls hidden. Stored Memory `state` and `formerEchoes` are kept.
+
 ## [0.9.898] - 2026-12-06
 
 ### Added

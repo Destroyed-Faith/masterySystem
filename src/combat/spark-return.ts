@@ -6,22 +6,26 @@ import {
   CHARACTER_DEAD_FLAG,
   FLASHBACKS_USED_FLAG,
   MEMORY_RECOVERY_USED_FLAG,
+  actorInActiveCombat,
   clearMemoryRestFlags,
   countMissingMemories,
   ensureCharacterMemories,
   flashbacksRemaining,
   getMissingMemories,
   isCharacterDead,
+  isMemoriesDeathMovesModuleEnabled,
   memoryRecoveryUsedThisRest,
   readMemories,
   setMemoryStates,
 } from '../rules/memories.js';
 import { performSparkRoll } from '../dice/spark-roll.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
-import { actorInActiveCombat } from '../rules/memories.js';
+
+const MODULE_OFF = 'Memories and Death Moves module is disabled.';
 
 /** GM: allow one Memory recovery attempt (player then rolls). */
 export async function allowMemoryRecovery(actor: any): Promise<{ ok: boolean; error?: string }> {
+  if (!isMemoriesDeathMovesModuleEnabled()) return { ok: false, error: MODULE_OFF };
   if (!actor || actor.type !== 'character') return { ok: false, error: 'Not a character.' };
   const memories = ensureCharacterMemories(actor.system).memories;
   if (countMissingMemories(memories) <= 0) {
@@ -38,6 +42,7 @@ export async function allowMemoryRecovery(actor: any): Promise<{ ok: boolean; er
 }
 
 export async function attemptMemoryRecovery(actor: any): Promise<{ ok: boolean; error?: string }> {
+  if (!isMemoriesDeathMovesModuleEnabled()) return { ok: false, error: MODULE_OFF };
   if (!actor?.isOwner && !(globalThis as any).game?.user?.isGM) {
     return { ok: false, error: 'Only the owner or GM can attempt recovery.' };
   }
@@ -96,6 +101,7 @@ export async function attemptMemoryRecovery(actor: any): Promise<{ ok: boolean; 
 
 /** Fractured Self flashback: Resolve k1 vs TN 8. */
 export async function triggerFlashback(actor: any): Promise<{ ok: boolean; error?: string }> {
+  if (!isMemoriesDeathMovesModuleEnabled()) return { ok: false, error: MODULE_OFF };
   if (!(globalThis as any).game?.user?.isGM) {
     return { ok: false, error: 'GM only.' };
   }
@@ -147,6 +153,7 @@ export async function triggerFlashback(actor: any): Promise<{ ok: boolean; error
  * Transfers Lifetime XP → Banked, Memories, formerEchoes; leaves artifacts choice.
  */
 export async function sparkReturnCreateActor(deadActor: any): Promise<{ ok: boolean; actorId?: string; error?: string }> {
+  if (!isMemoriesDeathMovesModuleEnabled()) return { ok: false, error: MODULE_OFF };
   if (!deadActor || deadActor.type !== 'character') {
     return { ok: false, error: 'Not a character.' };
   }

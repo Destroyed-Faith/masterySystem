@@ -8,6 +8,7 @@ import {
   PENDING_DEATH_MOVE_FLAG,
   ensureCharacterMemories,
   getActiveMemories,
+  isMemoriesDeathMovesModuleEnabled,
   readMemories,
   setMemoryStates,
   type MemoryRecord,
@@ -105,7 +106,7 @@ async function pickDeathMove(actor: any): Promise<DeathMoveChoice | null> {
   const content = `
     <p><strong>${name}</strong>'s Broken Health Bar is Scarred. Choose a Death Move before becoming Incapacitated:</p>
     <ul>
-      <li><strong>Last Flare</strong> — one auto-hit maximized Attack/Special, then death.</li>
+      <li><strong>Last Flare</strong> — one Architect-approved last action (Attack, Special, another Power or heroic deed); succeeds automatically and is maximized, then death.</li>
       <li><strong>Hold Fast</strong> — Incapacitated; Spark Roll fades Memories on failed dice.</li>
       <li><strong>All In</strong> — Spark Roll; each 4/8 restores a Scarred bar from Broken up. No successes → death.</li>
     </ul>`;
@@ -190,9 +191,23 @@ async function pickMemoryIds(
   return selected.slice(0, n);
 }
 
-function listLastFlarePowers(actor: any): Array<{ id: string; name: string; damageDice: number; specials: string[] }> {
+export type LastFlarePowerInfo = {
+  id: string;
+  name: string;
+  damageDice: number;
+  specials: string[];
+  /** True when the Power has damage dice and/or numeric Specials (Attack/Special path). */
+  combatCapable: boolean;
+};
+
+export type LastFlareActionKind = 'attack-special' | 'other-power' | 'heroic-deed';
+
+export function listLastFlarePowers(
+  actor: any,
+  opts?: { combatCapableOnly?: boolean },
+): LastFlarePowerInfo[] {
   const items = [...(actor?.items ?? [])].filter((i: any) => i.type === 'power');
-  const out: Array<{ id: string; name: string; damageDice: number; specials: string[] }> = [];
+  const out: LastFlarePowerInfo[] = [];
   for (const item of items) {
     const sys = item.system ?? {};
     const damageDice = Math.max(
@@ -203,25 +218,35 @@ function listLastFlarePowers(actor: any): Array<{ id: string; name: string; dama
     const specials = Array.isArray(specialsRaw)
       ? specialsRaw.map(String).filter(Boolean)
       : [];
-    if (damageDice <= 0 && !specials.length) continue;
-    out.push({ id: String(item.id), name: String(item.name || 'Power'), damageDice, specials });
+    const combatCapable = damageDice > 0 || specials.length > 0;
+    if (opts?.combatCapableOnly && !combatCapable) continue;
+    out.push({
+      id: String(item.id),
+      name: String(item.name || 'Power'),
+      damageDice,
+      specials,
+      combatCapable,
+    });
   }
   return out;
 }
 
-async function resolveLastFlare(actor: any): Promise<void> {
-  const powers = listLastFlarePowers(actor);
-  const DialogCls = (globalThis as any).Dialog;
-  const powerOpts = powers
-    .map(
-      (p) =>
-        `<option value="${p.id}">${p.name} (${p.damageDice}d8${
-          p.specials.length ? ` · ${p.specials.join(', ')}` : ''
-        })</option>`,
-    )
-    .join('');
+function escapeHtml(s: string): string {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function collectLastFlareTargets(actor: any): any[] {
   const targets = [...((globalThis as any).game?.actors ?? [])]
-    .filter((a: any) => a?.id && a.id !== actor.id && (a.type === 'npc' || a.type === 'character' || a.type === 'summon'))
+    .filter(
+      (a: any) =>
+        a?.id &&
+        a.id !== actor.id &&
+        (a.type === 'npc' || a.type === 'character' || a.type === 'summon'),
+    )
     .slice(0, 40);
   const combatTargets = [
     ...new Set(
@@ -230,73 +255,175 @@ async function resolveLastFlare(actor: any): Promise<void> {
         .filter((a: any) => a && a.id !== actor.id),
     ),
   ];
-  const targetList = combatTargets.length ? combatTargets : targets;
+  return combatTargets.length ? combatTargets : targets;
+}
+
+async function applyLastFlarePowerToTarget(
+  actor: any,
+  power: LastFlarePowerInfo,
+  target: any,
+): Promise<void> {
+  const maxDamage = power.damageDice * 8;
+  const boostedSpecials = power.specials.map((s) =>
+    applySpecialDeliveryBonuses(s, actor, { maximize: true }),
+  );
+  if (maxDamage > 0) {
+    const { applyDamageToTarget } = await import('../dice/damage-dialog.js');
+    await applyDamageToTarget(target, maxDamage, actor, {
+      skipPhasing: true,
+      skipReactionPrompt: true,
+      lastFlare: true,
+    } as any);
+  }
+  if (boostedSpecials.length) {
+    const { applySpecialStringsToTarget } = await import('./apply-special-effects.js');
+    await applySpecialStringsToTarget(target, boostedSpecials, actor, {
+      sourceName: `${actor.name} · Last Flare · ${power.name}`,
+    } as any);
+  }
+  await (globalThis as any).ChatMessage?.create?.({
+    speaker: (globalThis as any).ChatMessage?.getSpeaker?.({ actor }),
+    content: `<div class="last-flare-outcome"><h4>Last Flare — ${escapeHtml(power.name)}</h4>
+      <p>Succeeds automatically · maximized.
+      ${maxDamage > 0 ? ` Damage: <strong>${maxDamage}</strong> (${power.damageDice}×8) before Armor.` : ''}
+      ${boostedSpecials.length ? ` Specials (×2 before Vulnerability): ${escapeHtml(boostedSpecials.join(', '))}.` : ''}
+      ${maxDamage <= 0 && !boostedSpecials.length ? ' (no damage or Specials to maximize.)' : ''}</p></div>`,
+  });
+}
+
+async function resolveLastFlare(actor: any): Promise<void> {
+  const DialogCls = (globalThis as any).Dialog;
+  const combatPowers = listLastFlarePowers(actor, { combatCapableOnly: true });
+  const allPowers = listLastFlarePowers(actor);
+  const targetList = collectLastFlareTargets(actor);
   const targetOpts = targetList
-    .map((a: any) => `<option value="${a.id}">${String(a.name || a.id)}</option>`)
+    .map((a: any) => `<option value="${a.id}">${escapeHtml(String(a.name || a.id))}</option>`)
     .join('');
 
-  if (!powers.length) {
-    (globalThis as any).ui?.notifications?.warn?.('No Attack/Special Powers available for Last Flare.');
-  }
-
-  const pick = await new Promise<{ powerId: string; targetId: string } | null>((resolve) => {
+  const kind = await new Promise<LastFlareActionKind | null>((resolve) => {
     new DialogCls({
-      title: 'Last Flare',
+      title: 'Last Flare — choose action',
       content: `
-        <form>
-          <label>Power<br/><select name="power" class="md-select">${powerOpts || '<option value="">—</option>'}</select></label>
-          <label style="display:block;margin-top:8px;">Target<br/><select name="target" class="md-select">${targetOpts || '<option value="">—</option>'}</select></label>
-        </form>`,
+        <p>One last action the <strong>Architect approves</strong>. It succeeds automatically and is maximized; then death.</p>
+        <ul>
+          <li><strong>Attack / Special</strong> — auto-hit maximized Power with damage or Specials.</li>
+          <li><strong>Another Power</strong> — any owned Power; maximized where applicable.</li>
+          <li><strong>Heroic deed</strong> — narrative last act; Architect confirms success.</li>
+        </ul>`,
       buttons: {
-        ok: {
-          label: 'Strike',
-          callback: (html: any) => {
-            const root = html?.[0] ?? html;
-            resolve({
-              powerId: String(root.querySelector('[name="power"]')?.value || ''),
-              targetId: String(root.querySelector('[name="target"]')?.value || ''),
-            });
-          },
-        },
-        cancel: { label: 'Skip strike', callback: () => resolve(null) },
+        attack: { label: 'Attack / Special', callback: () => resolve('attack-special') },
+        other: { label: 'Another Power', callback: () => resolve('other-power') },
+        deed: { label: 'Heroic deed', callback: () => resolve('heroic-deed') },
+        skip: { label: 'Skip (die only)', callback: () => resolve(null) },
       },
-      default: 'ok',
+      default: 'attack',
       close: () => resolve(null),
     }).render(true);
   });
 
-  if (pick?.powerId && pick?.targetId) {
-    const power = powers.find((p) => p.id === pick.powerId);
-    const target = (globalThis as any).game?.actors?.get?.(pick.targetId);
-    if (power && target) {
-      const maxDamage = power.damageDice * 8;
-      const boostedSpecials = power.specials.map((s) =>
-        applySpecialDeliveryBonuses(s, actor, { maximize: true }),
+  if (kind === 'heroic-deed') {
+    const deed = await new Promise<string | null>((resolve) => {
+      new DialogCls({
+        title: 'Last Flare — Heroic deed',
+        content: `
+          <form>
+            <p>Describe the deed. The Architect must approve; it succeeds automatically (no roll).</p>
+            <label>Deed<br/><textarea name="deed" rows="4" style="width:100%;" placeholder="e.g. hold the gate while the others escape…"></textarea></label>
+          </form>`,
+        buttons: {
+          ok: {
+            label: 'Confirm deed',
+            callback: (html: any) => {
+              const root = html?.[0] ?? html;
+              resolve(String(root.querySelector('[name="deed"]')?.value || '').trim());
+            },
+          },
+          cancel: { label: 'Cancel', callback: () => resolve(null) },
+        },
+        default: 'ok',
+        close: () => resolve(null),
+      }).render(true);
+    });
+    if (deed) {
+      await (globalThis as any).ChatMessage?.create?.({
+        speaker: (globalThis as any).ChatMessage?.getSpeaker?.({ actor }),
+        content: `<div class="last-flare-outcome"><h4>Last Flare — Heroic deed</h4>
+          <p>Succeeds automatically (Architect-approved).</p>
+          <blockquote>${escapeHtml(deed)}</blockquote></div>`,
+      });
+    }
+  } else if (kind === 'attack-special' || kind === 'other-power') {
+    const powers = kind === 'attack-special' ? combatPowers : allPowers;
+    if (!powers.length) {
+      (globalThis as any).ui?.notifications?.warn?.(
+        kind === 'attack-special'
+          ? 'No Attack/Special Powers available for Last Flare.'
+          : 'No Powers available for Last Flare.',
       );
-      try {
-        if (maxDamage > 0) {
-          const { applyDamageToTarget } = await import('../dice/damage-dialog.js');
-          await applyDamageToTarget(target, maxDamage, actor, {
-            skipPhasing: true,
-            skipReactionPrompt: true,
-            lastFlare: true,
-          } as any);
+    }
+    const powerOpts = powers
+      .map(
+        (p) =>
+          `<option value="${p.id}">${escapeHtml(p.name)}${
+            p.damageDice > 0 || p.specials.length
+              ? ` (${p.damageDice}d8${p.specials.length ? ` · ${escapeHtml(p.specials.join(', '))}` : ''})`
+              : ''
+          }</option>`,
+      )
+      .join('');
+
+    const pick = await new Promise<{ powerId: string; targetId: string } | null>((resolve) => {
+      new DialogCls({
+        title: kind === 'attack-special' ? 'Last Flare — Attack / Special' : 'Last Flare — Power',
+        content: `
+          <form>
+            <p>Architect-approved. Succeeds automatically; damage and numeric Specials are maximized.</p>
+            <label>Power<br/><select name="power" class="md-select">${powerOpts || '<option value="">—</option>'}</select></label>
+            <label style="display:block;margin-top:8px;">Target (optional for non-damage Powers)<br/>
+              <select name="target" class="md-select"><option value="">— none —</option>${targetOpts}</select>
+            </label>
+          </form>`,
+        buttons: {
+          ok: {
+            label: 'Resolve',
+            callback: (html: any) => {
+              const root = html?.[0] ?? html;
+              resolve({
+                powerId: String(root.querySelector('[name="power"]')?.value || ''),
+                targetId: String(root.querySelector('[name="target"]')?.value || ''),
+              });
+            },
+          },
+          cancel: { label: 'Skip action', callback: () => resolve(null) },
+        },
+        default: 'ok',
+        close: () => resolve(null),
+      }).render(true);
+    });
+
+    if (pick?.powerId) {
+      const power = powers.find((p) => p.id === pick.powerId);
+      const target = pick.targetId
+        ? (globalThis as any).game?.actors?.get?.(pick.targetId)
+        : null;
+      if (power) {
+        try {
+          if (target && (power.damageDice > 0 || power.specials.length)) {
+            await applyLastFlarePowerToTarget(actor, power, target);
+          } else {
+            await (globalThis as any).ChatMessage?.create?.({
+              speaker: (globalThis as any).ChatMessage?.getSpeaker?.({ actor }),
+              content: `<div class="last-flare-outcome"><h4>Last Flare — ${escapeHtml(power.name)}</h4>
+                <p>Succeeds automatically (Architect-approved)${
+                  power.damageDice > 0 || power.specials.length
+                    ? '; pick a target next time to apply maximized damage/Specials.'
+                    : '.'
+                }</p></div>`,
+            });
+          }
+        } catch (err) {
+          console.warn('Mastery System | Last Flare apply failed', err);
         }
-        if (boostedSpecials.length) {
-          const { applySpecialStringsToTarget } = await import('./apply-special-effects.js');
-          await applySpecialStringsToTarget(target, boostedSpecials, actor, {
-            sourceName: `${actor.name} · Last Flare · ${power.name}`,
-          } as any);
-        }
-        await (globalThis as any).ChatMessage?.create?.({
-          speaker: (globalThis as any).ChatMessage?.getSpeaker?.({ actor }),
-          content: `<div class="last-flare-outcome"><h4>Last Flare — ${String(power.name)
-            .replace(/</g, '&lt;')}</h4>
-            <p>Auto-hit · Damage maximized: <strong>${maxDamage}</strong> (${power.damageDice}×8) before Armor.
-            ${boostedSpecials.length ? ` Specials (×2 before Vulnerability): ${boostedSpecials.join(', ')}.` : ''}</p></div>`,
-        });
-      } catch (err) {
-        console.warn('Mastery System | Last Flare apply failed', err);
       }
     }
   }
@@ -395,6 +522,7 @@ export async function maybeOfferDeathMoves(
   barsBefore: Array<{ name?: string; current?: number; max?: number }>,
   barsAfter: Array<{ name?: string; current?: number; max?: number }>,
 ): Promise<boolean> {
+  if (!isMemoriesDeathMovesModuleEnabled()) return false;
   if (!isPlayerCharacterActor(actor)) return false;
   if (!isBrokenNewlyScarred(barsBefore, barsAfter)) return false;
 

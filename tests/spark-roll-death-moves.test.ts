@@ -3,6 +3,7 @@ import { evaluateSparkFaces, isSparkSuccessFace } from '../src/dice/spark-roll.j
 import {
   holdIncapacitatedUntilDeathMove,
   isBrokenNewlyScarred,
+  listLastFlarePowers,
   restoreScarredBarsFromBroken,
 } from '../src/combat/death-moves.js';
 import {
@@ -57,6 +58,33 @@ describe('Death Moves helpers', () => {
     expect(bars[2]!.current).toBe(10); // Broken
     expect(bars[1]!.current).toBe(10); // Wounded
     expect(bars[0]!.current).toBe(0);
+  });
+
+  it('Last Flare lists combat Powers separately from support Powers', () => {
+    const actor = {
+      items: [
+        {
+          id: 'a1',
+          type: 'power',
+          name: 'Strike',
+          system: { damageDice: 3, specials: ['Slow(2)'] },
+        },
+        {
+          id: 'a2',
+          type: 'power',
+          name: 'Ward',
+          system: { damageDice: 0, specials: [] },
+        },
+        { id: 'gear', type: 'equipment', name: 'Sword', system: {} },
+      ],
+    };
+    const combat = listLastFlarePowers(actor, { combatCapableOnly: true });
+    const all = listLastFlarePowers(actor);
+    expect(combat).toHaveLength(1);
+    expect(combat[0]!.name).toBe('Strike');
+    expect(combat[0]!.combatCapable).toBe(true);
+    expect(all).toHaveLength(2);
+    expect(all.map((p) => p.name).sort()).toEqual(['Strike', 'Ward']);
   });
 });
 

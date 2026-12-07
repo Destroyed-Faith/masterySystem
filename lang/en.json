@@ -4,6 +4,12 @@
       "name": "Mastery System / Destroyed Faith",
       "version": "0.0.2"
     },
+    "settings": {
+      "memoriesDeathMovesModule": {
+        "name": "Optional module: Memories and Death Moves",
+        "hint": "Without the module there are no Memory Raises, and a player character becomes Incapacitated like a non-player character."
+      }
+    },
     "df2026": {
       "creation": {
         "specsShortLabel": "Specs",

@@ -1671,7 +1671,7 @@ The world of Destroyed Faith is harsh and uncertain. Resources are scarce, allie
 
 **Keep** — How many rolled dice count; equal to your Mastery Rank. 6k2 means roll six dice, keep the best two. *(p. 159)*
 
-**Last Flare** — Death Move: one final Attack or Special that hits automatically and is maximized; then death. *(p. 226)*
+**Last Flare** — Death Move: one last Architect-approved action (Attack, Special, another Power or heroic deed) that succeeds automatically and is maximized; then death. *(p. 226)*
 
 **Lifetime Experience** — All XP ever earned. It grants one Stone per 20 XP and determines Mastery Rank. *(p. 237)*
 
@@ -8310,9 +8310,9 @@ When a **player character's Broken Health Bar becomes Scarred**, the player choo
 Death Moves and Memories use the **Spark Roll**: roll **Mastery Rank d8**. The dice do not explode, and no rerolls apply, including Reroll Points. **Each 4 and each 8 is a success**; every other face is a failure. The same roll also recovers Memories *(p. 71)*.
 
 ### Last Flare
-Your Spark flares up one last time before it goes out. Act **at once**, outside the normal order, with one **Attack or Special**:
-- It **hits automatically**. Make no Attack or Casting Roll and declare no Raises.
-- It is **maximized**: every Damage Die counts as 8 and every numeric Special it applies is doubled, as with Maximization *(p. 204)*. The targets' defenses apply normally.
+Your Spark flares up one last time before it goes out. Act **at once**, outside the normal order, with **one last action the Architect approves**: an **Attack**, a **Special**, **another Power**, or a **heroic deed**.
+- It **succeeds automatically**. Make no Attack or Casting Roll and declare no Raises.
+- It is **maximized**: every Damage Die counts as 8 and every numeric Special it applies is doubled, as with Maximization *(p. 204)*. The targets' defenses apply normally. A deed or Power without damage or Specials simply succeeds.
 - Then your character **dies**.
 
 ### Hold Fast

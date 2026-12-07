@@ -28,6 +28,7 @@ import {
   flashbacksRemaining,
   memoryRecoveryUsedThisRest,
   isCharacterDead,
+  isMemoriesDeathMovesModuleEnabled,
   type MemoryRecord,
 } from '../rules/index.js';
 import {
@@ -1382,7 +1383,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       const dead = isCharacterDead(this.actor);
       const recoveryUsed = memoryRecoveryUsedThisRest(this.actor);
       const inCombat = !!(globalThis as any).game?.combat?.active;
+      const moduleOn = isMemoriesDeathMovesModuleEnabled();
       context.memoriesView = {
+        moduleEnabled: moduleOn,
         background: (() => {
           const bg = memories.find((m) => m.kind === 'background') ?? null;
           return bg ? { ...bg, state: bg.state || 'active' } : null;
@@ -1392,18 +1395,20 @@ export class MasteryCharacterSheet extends BaseActorSheet {
           stateLabel: m.state === 'active' ? 'active' : m.state,
         })),
         isGm,
-        pendingAdventure: pending,
+        pendingAdventure: moduleOn && pending,
         canEditBackground: isGm || owns,
-        canEditAdventure: isGm || owns,
-        canAddAdventure: isGm || (owns && pending),
-        canToggleUsed: isGm || owns,
+        canEditAdventure: moduleOn && (isGm || owns),
+        canAddAdventure: moduleOn && (isGm || (owns && pending)),
+        canToggleUsed: moduleOn && (isGm || owns),
+        showUsed: moduleOn,
+        showModuleActions: moduleOn,
         missingCount: missing,
         flashbacksRemaining: flashRemain,
-        canFlashback: isGm && missing > 0 && flashRemain > 0 && !inCombat,
-        canAllowRecovery: isGm && missing > 0 && !recoveryUsed,
-        canAttemptRecovery: (isGm || owns) && missing > 0 && !recoveryUsed,
+        canFlashback: moduleOn && isGm && missing > 0 && flashRemain > 0 && !inCombat,
+        canAllowRecovery: moduleOn && isGm && missing > 0 && !recoveryUsed,
+        canAttemptRecovery: moduleOn && (isGm || owns) && missing > 0 && !recoveryUsed,
         isDead: dead,
-        canSparkReturn: (isGm || owns) && dead,
+        canSparkReturn: moduleOn && (isGm || owns) && dead,
       };
     }
     context.minorMagicPanel = this.#getMinorMagicPanel().prepareContext();
