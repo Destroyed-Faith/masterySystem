@@ -131,7 +131,7 @@ const SOUL_SIGIL: GeneralArtifactDefinition = {
   description:
     'A bound Body Artifact that appears as thin silver lines running across the bearer\u2019s skin. It pulls the bearer slightly out of harm\u2019s path, catches damage in a temporary soul shell, and slowly knits the body back together through silver soul-light.',
   restriction:
-    'The Soul Sigil occupies the Body Slot. Silver Veil uses the Evade Body Armor profile (Light Armor layer + Evade). The Soul Sigil cannot be worn together with another Body Artifact. Listed Armor values are the full Silver Veil totals — no extra Artifact Armor Bonus.',
+    'The Soul Sigil occupies the Body Slot. Silver Veil is a Veil with Evade as its Base Value (0 Armor, Evade +4 plus +1 per Artifact Level). The Soul Sigil cannot be worn together with another Body Artifact.',
   stoneFunction: {
     kind: 'stonePowerSupport',
     attribute: 'vitality',
@@ -140,8 +140,11 @@ const SOUL_SIGIL: GeneralArtifactDefinition = {
     name: 'Soul Shell',
   },
   baseValues: [
-    { slot: 'a', label: 'Light Armor', note: 'Silver Veil Armor totals 4→8 (paired bands L1–2 / L3–4 / …).' },
-    { slot: 'a', label: 'Evade (Silver Veil)', note: '+2 to +11 Evade across levels (+1 per level).' },
+    {
+      slot: 'a',
+      label: 'Evade (Silver Veil)',
+      note: 'Veil chassis: 0 Armor, Evade +5 at L1 through +14 at L10 (+4 plus +1 per level).',
+    },
   ],
   // Compatibility catalogue + Core:
   //   L1 Soul Shell    → Temporary HP Stone Power Support
@@ -253,7 +256,11 @@ const SHADOWGRAVE_ARMOR: GeneralArtifactDefinition = {
     name: 'Shadow Shell',
   },
   baseValues: [
-    { slot: 'a', label: 'Hybrid Defense', note: '4\u20139 Armor and +4 to +13 Evade across levels.' },
+    {
+      slot: 'a',
+      label: 'Hybrid Defense (Evade)',
+      note: 'Light Armor chassis (4 Armor) with Evade Base Value: +1 Evade per Artifact Level.',
+    },
   ],
   // Compatibility catalogue:
   //   L1 Shadow Shell → Temporary HP Support

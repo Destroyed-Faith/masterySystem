@@ -18,18 +18,10 @@
         "slot": "a",
         "type": "bodyArmor",
         "label": "Light Echo Armor",
-        "value": 4,
-        "note": "Light Armor Artifact: Armor + Evade on slot A. No Initiative or Physical Skill penalty.",
+        "value": 10,
+        "note": "Light Armor Artifact: one slot-A Base Value — Armor or Evade (+1/level). No Initiative or Physical Skill penalty.",
         "isBaseline": true,
         "armorWeightClass": "light"
-      },
-      {
-        "slot": "a",
-        "type": "evade",
-        "label": "Evade",
-        "value": 12,
-        "note": "Final Evade Modifier for this Artifact armor weight class (slot A).",
-        "isBaseline": true
       }
     ],
     "levelProgression": [
@@ -962,8 +954,8 @@
     "inventorySize": "1x1",
     "artifactArmor": {
       "type": "light",
-      "armorValue": 4,
-      "evadeModifier": 12,
+      "armorValue": 10,
+      "evadeModifier": 0,
       "skillPenalty": ""
     },
     "equipSlots": [
@@ -979,7 +971,7 @@
       "childIds": [],
       "echoBound": "dragonborn",
       "echoArtifactKey": "wyrmScalesLight",
-      "seedVersion": 61
+      "seedVersion": 62
     }
   },
   "_id": "JoNIlEYBz9jEnYa1",

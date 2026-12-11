@@ -8,7 +8,7 @@ import type { WeaponDefinition as CatalogWeapon } from './weapons.js';
 
 export interface ArmorDefinition {
   name: string;
-  type: 'light' | 'medium' | 'heavy';
+  type: 'light' | 'medium' | 'heavy' | 'veil';
   armorValue: number;
   evadeModifier: number;
   /** Initiative roll modifier; null = no penalty (—). */
@@ -64,6 +64,16 @@ export const BASE_ARMOR: ArmorDefinition[] = [
     initiativeModifier: -8,
     skillPenalty: '−2d8 to Physical Skill checks',
     description: 'Heavy armor provides maximum protection but significantly restricts movement. Common examples include plate mail, full plate, or heavy chainmail.'
+  },
+  {
+    name: 'Veil',
+    type: 'veil',
+    armorValue: 0,
+    evadeModifier: 4,
+    initiativeModifier: null,
+    skillPenalty: '—',
+    description:
+      'Warded protection without weight — soul-shells, shadow, or woven light. No Initiative or Profession penalty.'
   }
 ];
 
@@ -108,8 +118,8 @@ export function normalizeShieldTypeKey(raw: string | undefined): 'parry' | 'medi
 }
 
 export function getArmorDefinitionForType(type: string | undefined): ArmorDefinition | null {
-  const t = (type || '').toLowerCase().trim() as 'light' | 'medium' | 'heavy';
-  if (t !== 'light' && t !== 'medium' && t !== 'heavy') return null;
+  const t = (type || '').toLowerCase().trim() as 'light' | 'medium' | 'heavy' | 'veil';
+  if (t !== 'light' && t !== 'medium' && t !== 'heavy' && t !== 'veil') return null;
   return BASE_ARMOR.find((a) => a.type === t) || null;
 }
 

@@ -18,18 +18,10 @@
         "slot": "a",
         "type": "bodyArmor",
         "label": "Heavy Echo Armor",
-        "value": 3,
-        "note": "Heavy Armor Artifact: Armor + Final Evade on slot A (Final includes −4). Keeps −8 Initiative and −2d8 Physical Skills.",
+        "value": 7,
+        "note": "Heavy Armor Artifact: one slot-A Base Value — Armor or Evade (+1/level). Keeps −8 Initiative and −2d8 Physical Skills.",
         "isBaseline": true,
         "armorWeightClass": "heavy"
-      },
-      {
-        "slot": "a",
-        "type": "evade",
-        "label": "Evade",
-        "value": -2,
-        "note": "Final Evade Modifier for this Artifact armor weight class (slot A).",
-        "isBaseline": true
       }
     ],
     "levelProgression": [
@@ -744,8 +736,8 @@
     "inventorySize": "1x1",
     "artifactArmor": {
       "type": "heavy",
-      "armorValue": 3,
-      "evadeModifier": -2,
+      "armorValue": 7,
+      "evadeModifier": -4,
       "skillPenalty": "−2d8 to Physical Skill checks"
     },
     "equipSlots": [
@@ -763,7 +755,7 @@
       ],
       "echoBound": "dragonborn",
       "echoArtifactKey": "wyrmScalesHeavy",
-      "seedVersion": 61
+      "seedVersion": 62
     }
   },
   "_id": "EFhe0Czr5m1CiztN",

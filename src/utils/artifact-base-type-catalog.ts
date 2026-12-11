@@ -57,7 +57,7 @@ interface ArmorBaseTypePrefill {
   kind: 'armor';
   slot: ArtifactSlotKey;
   baseProfile: ArtifactBaseProfileKey;
-  armorType: 'light' | 'medium' | 'heavy';
+  armorType: 'light' | 'medium' | 'heavy' | 'veil';
   armorValue: number;
   evadeModifier: number;
   skillPenalty: string;
@@ -193,7 +193,7 @@ export function resolveArtifactBaseType(id: string): ArtifactBaseTypePrefill | n
   }
 
   if (key.startsWith(ARMOR_PREFIX)) {
-    const type = key.slice(ARMOR_PREFIX.length) as 'light' | 'medium' | 'heavy';
+    const type = key.slice(ARMOR_PREFIX.length) as 'light' | 'medium' | 'heavy' | 'veil';
     const armor = BASE_ARMOR.find((a) => a.type === type);
     if (!armor) return null;
     return {

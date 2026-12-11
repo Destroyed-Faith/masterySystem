@@ -90,17 +90,16 @@ describe('Echo Artifact tree builder — structure', () => {
 });
 
 describe('Echo Artifact tree builder — exact Base Values', () => {
-  it('Light Wyrm Scales stores Light Armor bonus + Evade on A', () => {
+  it('Light Wyrm Scales stores Light Armor path only on A (+1/level)', () => {
     const tree = buildEchoArtifactTree(getEchoArtifact('wyrmScalesLight')!);
     const armor = (lvl: number) =>
       (tree.nodes[lvl - 1].itemData.system as any).baseValues.find((b: any) => b.type === 'bodyArmor');
     const evade = (lvl: number) =>
       (tree.nodes[lvl - 1].itemData.system as any).baseValues.find((b: any) => b.type === 'evade');
-    expect(armor(1).value).toBe(0);
+    expect(armor(1).value).toBe(1);
     expect(armor(1).armorWeightClass).toBe('light');
-    expect(evade(1).value).toBe(3);
-    expect(armor(10).value).toBe(4);
-    expect(evade(10).value).toBe(12);
+    expect(evade(1)).toBeUndefined();
+    expect(armor(10).value).toBe(10);
   });
 
   it('Dragon Claws unlock weapon specials at L4 / L7', () => {
@@ -490,16 +489,15 @@ describe('Echo Artifact tree builder — Stone Function auto-fill', () => {
 });
 
 describe('Echo Artifact tree builder — Titan Scars', () => {
-  it('Medium Echo Armor stores artifact bonus + weight class + Evade on A (L1 total 8)', () => {
+  it('Medium Echo Armor stores only Armor on A (L1 bonus +1, total 9)', () => {
     const tree = buildEchoArtifactTree(getEchoArtifact('titanScars')!);
     const bvs = (tree.nodes[0].itemData.system as any).baseValues;
     const armor = bvs.find((b: any) => b.type === 'bodyArmor');
     const evade = bvs.find((b: any) => b.type === 'evade');
-    expect(armor.value).toBe(0);
+    expect(armor.value).toBe(1);
     expect(armor.armorWeightClass).toBe('medium');
-    expect(evade.value).toBe(-1);
-    expect(evade.slot).toBe('a');
-    expect((tree.nodes[9].itemData.system as any).baseValues.find((b: any) => b.type === 'bodyArmor').value).toBe(4);
+    expect(evade).toBeUndefined();
+    expect((tree.nodes[9].itemData.system as any).baseValues.find((b: any) => b.type === 'bodyArmor').value).toBe(10);
     expect((tree.nodes[0].itemData.system as any).artifactArmor.type).toBe('medium');
   });
 

@@ -1146,7 +1146,7 @@ export class MasteryActor extends Actor {
     }
 
     // Artifact Base Values (Artefacts.md spec) — equipped artifacts
-    // contribute armor / evade / minor armor / head armor / movement
+    // contribute armor / evade / head & feet armor / movement
     // numbers from their `system.baseValues` rows. Echo-bound artifacts
     // always contribute; other artifacts only contribute when equipped.
     const artifactBv = buildArtifactBaseValueBreakdown(this);
@@ -1186,7 +1186,7 @@ export class MasteryActor extends Actor {
       for (const row of artifactBv.rows.minorArmor) {
         (system.combat.armorBreakdownRows as any[]).push({
           label: row.source,
-          detail: `Minor Armor · ${row.label ?? row.type}`,
+          detail: `Head/Feet Armor · ${row.label ?? row.type}`,
           value: row.value,
           display: fmtArtifact(row.value),
         });

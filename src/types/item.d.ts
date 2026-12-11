@@ -930,8 +930,8 @@ export interface ArtifactBaseValue {
   note?: string;
   /** True if the value follows the spec baseline, false if GM overrode. */
   isBaseline?: boolean;
-  /** Light / Medium / Heavy — mundane base + class drawbacks apply on top of `value` (artifact bonus). */
-  armorWeightClass?: 'light' | 'medium' | 'heavy';
+  /** Light / Medium / Heavy / Veil — chassis base + class drawbacks apply on top of `value`. */
+  armorWeightClass?: 'light' | 'medium' | 'heavy' | 'veil';
   /** Printed per-level drawback override (e.g. Wyrm Scales −2/−4/−6 Evade). Overrides the class default. */
   evadeModifier?: number;
   /** Printed per-level drawback override (e.g. Wyrm Scales −2/−4/−6 Initiative). Overrides the class default. */

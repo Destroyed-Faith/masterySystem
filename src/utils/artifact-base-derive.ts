@@ -93,36 +93,22 @@ export interface DerivedBaseValue {
   derivable: boolean;
 }
 
-export type ArtifactArmorWeightClass = 'light' | 'medium' | 'heavy';
+export type ArtifactArmorWeightClass = 'light' | 'medium' | 'heavy' | 'veil';
 
-/** Mundane armor base (Light 4 / Medium 8 / Heavy 12). */
+/** Mundane armor chassis (Light 4 / Medium 8 / Heavy 12 / Veil 0). */
 export const ARTIFACT_ARMOR_MUNDANE_BASE: Record<ArtifactArmorWeightClass, number> = {
   light: 4,
   medium: 8,
   heavy: 12,
+  veil: 0,
 };
 
-/**
- * Artifact Body Armor — absolute Armor totals by weight class and level.
- * Both Armor and Evade live on Base Value slot A (two modifiers).
- */
-const ARTIFACT_ARMOR_TOTAL_TABLE: Record<ArtifactArmorWeightClass, readonly number[]> = {
-  // Light: strongest Evade path, modest Armor layer
-  light: [4, 4, 5, 5, 6, 6, 7, 7, 8, 8],
-  // Medium: balanced Armor, slower Evade recovery
-  medium: [8, 8, 9, 9, 10, 10, 11, 11, 12, 12],
-  // Heavy: strongest Armor path
-  heavy: [12, 12, 13, 13, 14, 14, 15, 15, 16, 16],
-};
-
-/**
- * Final Evade Modifier contributed by an Artifact Body Armor (slot A).
- * Medium/Heavy values already include the mundane −2 / −4 Evade drawbacks.
- */
-const ARTIFACT_ARMOR_EVADE_TABLE: Record<ArtifactArmorWeightClass, readonly number[]> = {
-  light: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-  medium: [-1, -1, 0, 0, 1, 1, 2, 2, 3, 3],
-  heavy: [-4, -4, -4, -4, -4, -2, -2, -2, -2, -2],
+/** Chassis Evade modifier before the Body Base Value path (Light +0 … Veil +4). */
+export const ARTIFACT_ARMOR_CHASSIS_EVADE: Record<ArtifactArmorWeightClass, number> = {
+  light: 0,
+  medium: -2,
+  heavy: -4,
+  veil: 4,
 };
 
 export function normalizeArtifactArmorWeight(
@@ -131,7 +117,8 @@ export function normalizeArtifactArmorWeight(
   const t = String(raw || '')
     .toLowerCase()
     .trim();
-  if (t === 'light' || t === 'medium' || t === 'heavy') return t;
+  if (t === 'light' || t === 'medium' || t === 'heavy' || t === 'veil') return t;
+  if (t.includes('veil') || t.includes('silver')) return 'veil';
   if (t.includes('heavy')) return 'heavy';
   if (t.includes('medium')) return 'medium';
   if (t.includes('light') || t.includes('hybrid') || t.includes('robe') || t.includes('noarmor')) {
@@ -140,54 +127,64 @@ export function normalizeArtifactArmorWeight(
   return null;
 }
 
-/** Absolute Armor total for an Artifact Body Armor at the given level. */
+/**
+ * Absolute Armor total for an Artifact Body Armor on the **Armor** Base Value path
+ * (+1 Armor per Artifact Level on the weight-class chassis).
+ */
 export function artifactArmorTotalForLevel(
   weight: ArtifactArmorWeightClass,
   level: number,
 ): number {
-  return ARTIFACT_ARMOR_TOTAL_TABLE[weight][clampLevel(level) - 1]!;
+  return ARTIFACT_ARMOR_MUNDANE_BASE[weight] + clampLevel(level);
 }
 
 /**
  * Artifact Armor Bonus stored on the `bodyArmor` Base Value
- * (absolute total minus mundane Light/Medium/Heavy base).
+ * (absolute total minus mundane chassis base).
  */
 export function artifactArmorBonusForLevel(
   weight: ArtifactArmorWeightClass,
   level: number,
 ): number {
-  return artifactArmorTotalForLevel(weight, level) - ARTIFACT_ARMOR_MUNDANE_BASE[weight];
+  return clampLevel(level);
 }
 
-/** Final Evade Modifier for an Artifact Body Armor at the given level. */
+/**
+ * Final Evade Modifier on the **Evade** Base Value path
+ * (+1 Evade per Artifact Level on the chassis Evade).
+ */
 export function artifactArmorEvadeForLevel(
   weight: ArtifactArmorWeightClass,
   level: number,
 ): number {
-  return ARTIFACT_ARMOR_EVADE_TABLE[weight][clampLevel(level) - 1]!;
+  return ARTIFACT_ARMOR_CHASSIS_EVADE[weight] + clampLevel(level);
+}
+
+/** Chassis Evade while the Body Artifact uses the Armor Base Value path. */
+export function artifactBodyChassisEvadeForWeight(weight: ArtifactArmorWeightClass): number {
+  return ARTIFACT_ARMOR_CHASSIS_EVADE[weight];
 }
 
 /**
- * @deprecated Old shared +4…+14 Artifact Armor Bonus. All Artifact Body Armors
- * now use `artifactArmorBonusForLevel(weight, level)` instead.
+ * @deprecated Body Armor bonus — now `artifactArmorBonusForLevel(weight, level)`.
  */
 export function bodyArmorBonusForLevel(level: number): number {
   return artifactArmorBonusForLevel('light', level);
 }
 
-/** @deprecated Alias of Light Armor Artifact Evade (`artifactArmorEvadeForLevel('light', …)`). */
+/** @deprecated Silver Veil / Veil Evade path (`artifactArmorEvadeForLevel('veil', …)`). */
 export function noArmorEvadeForLevel(level: number): number {
-  return artifactArmorEvadeForLevel('light', level);
+  return artifactArmorEvadeForLevel('veil', level);
 }
 
-/** @deprecated Alias of Light Armor Artifact bonus. */
-export function soulSigilArmorForLevel(level: number): number {
-  return artifactArmorBonusForLevel('light', level);
+/** @deprecated Veil Evade path — Soul Sigil has 0 Armor on the Evade path. */
+export function soulSigilArmorForLevel(_level: number): number {
+  return 0;
 }
 
-/** @deprecated Alias of Light Armor Artifact total. */
-export function soulSigilArmorTotalForLevel(level: number): number {
-  return artifactArmorTotalForLevel('light', level);
+/** @deprecated Veil Evade path — Soul Sigil keeps 0 Armor. */
+export function soulSigilArmorTotalForLevel(_level: number): number {
+  return 0;
 }
 
 /** Feet Evade (Elorian Stride). L1–2=+1, L3–4=+2, … L9–10=+5. */
@@ -195,7 +192,7 @@ export function feetEvadeForLevel(level: number): number {
   return Math.ceil(clampLevel(level) / 2);
 }
 
-/** Minor Armor (Head / Feet). L1-2=+1, L3-4=+2 … L9-10=+5. */
+/** Head / Feet Armor baseline. L1-2=+1, L3-4=+2 … L9-10=+5. */
 export function minorArmorForLevel(level: number): number {
   return Math.min(5, Math.ceil(clampLevel(level) / 2));
 }
@@ -270,8 +267,8 @@ export function senseTierForLevel(level: number): string {
 
 /**
  * Derive the read-only display string for a non-Special Base Value type at the
- * given level. `profile` disambiguates `evade` (body no-armor vs feet) and
- * `bodyArmor`/`headArmor` minor-vs-full armor.
+ * given level. `profile` disambiguates `evade` (body vs feet) and body armor
+ * weight class for Armor / Evade paths.
  */
 export function deriveBaseValueDisplay(
   type: ArtifactBaseValueType,
@@ -294,10 +291,11 @@ export function deriveBaseValueDisplay(
       if (weight) {
         const total = artifactArmorTotalForLevel(weight, level);
         const bonus = artifactArmorBonusForLevel(weight, level);
-        // data-derived must parse as the stored bonus; visible text is richer.
+        const weightLabel =
+          weight === 'veil' ? 'Veil' : `${weight[0]!.toUpperCase()}${weight.slice(1)}`;
         return {
           display: String(bonus),
-          label: `Armor ${total} (${weight[0]!.toUpperCase()}${weight.slice(1)})`,
+          label: `Armor ${total} (${weightLabel})`,
           derivable: true,
         };
       }
@@ -335,7 +333,6 @@ export function deriveBaseValueDisplay(
     case 'sense':
       return { display: senseTierForLevel(level), derivable: true };
     case 'weaponSpecial':
-      // Handled via the Special picker, not this generic path.
       return { display: '', derivable: false };
     case 'minorFeature':
     default:

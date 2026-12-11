@@ -46,6 +46,7 @@ import {
   BASE_VALUE_HARD_CAP,
   BASE_VALUE_LIMIT_BY_SLOT,
   BASE_VALUE_TYPE_LABELS,
+  bodyArtifactArmorEvadeXorError,
   isBaseValueTypeAllowedForSlot,
   weaponBasicsForProfile,
   SLOT_POWER_ACCESS,
@@ -297,9 +298,7 @@ const BV_LETTER_LABELS: Record<'a' | 'b' | 'c', string> = {
 const BV_UNLOCK_LEVEL: Record<'a' | 'b' | 'c', number> = { a: 1, b: 4, c: 7 };
 const BV_LETTERS: readonly ('a' | 'b' | 'c')[] = ['a', 'b', 'c'];
 
-/** Body Armor always uses two slot-A rows (Armor + Evade), both from Level 1. */
 function lettersForSpecSlot(slot: string, limit: number): Array<'a' | 'b' | 'c'> {
-  if (slot === 'body') return ['a', 'a'];
   return BV_LETTERS.slice(0, Math.max(1, limit));
 }
 
@@ -717,58 +716,40 @@ export class NodeEditor extends BaseDialog {
     };
 
     // The Slot fixes how many Base Value slots exist (A=Level 1, B=Level 4,
-    // C=Level 7). Body is special: two modifiers on A (Armor + Evade).
+    // C=Level 7). Body uses one slot-A Base Value (Armor or Evade).
     const bvLimit = specSlot ? BASE_VALUE_LIMIT_BY_SLOT[specSlot] : BASE_VALUE_HARD_CAP;
     data.specBaseValueLimit = bvLimit;
     const bvLetters = lettersForSpecSlot(specSlot || '', bvLimit);
-    // Prefer matching existing rows by type for body (both may be letter A).
     const remainingBvs = [...baseValues];
-    const takeBvForLetter = (letter: 'a' | 'b' | 'c', preferredType?: string): ArtifactBaseValue | undefined => {
-      let idx = -1;
-      if (preferredType) {
-        idx = remainingBvs.findIndex(
-          (bv) =>
-            (bv.slot === 'b' || bv.slot === 'c' ? bv.slot : 'a') === letter && bv.type === preferredType,
-        );
-      }
-      if (idx < 0) {
-        idx = remainingBvs.findIndex(
-          (bv) => (bv.slot === 'b' || bv.slot === 'c' ? bv.slot : 'a') === letter,
-        );
-      }
+    const takeBvForLetter = (letter: 'a' | 'b' | 'c'): ArtifactBaseValue | undefined => {
+      const idx = remainingBvs.findIndex(
+        (bv) => (bv.slot === 'b' || bv.slot === 'c' ? bv.slot : 'a') === letter,
+      );
       if (idx < 0) return undefined;
       return remainingBvs.splice(idx, 1)[0];
     };
 
-    data.specBaseValueRows = bvLetters.map((letter, index) => {
-      const preferredType =
-        specSlot === 'body' ? (index === 0 ? 'bodyArmor' : 'evade') : undefined;
-      const slotLabel =
-        specSlot === 'body'
-          ? index === 0
-            ? 'A · Armor'
-            : 'A · Evade'
-          : BV_LETTER_LABELS[letter];
+    data.specBaseValueRows = bvLetters.map((letter) => {
+      const slotLabel = BV_LETTER_LABELS[letter];
       const unlocked = isBaseValueSlotUnlocked(letter, nodeLevel);
-      const bv = takeBvForLetter(letter, preferredType);
+      const bv = takeBvForLetter(letter);
       if (!bv) {
         return {
           slot: letter,
           slotLabel,
           unlocked,
           unlockLevel: BV_UNLOCK_LEVEL[letter],
-          type: preferredType || 'none',
-          isNone: !preferredType,
+          type: 'none',
+          isNone: true,
           isSpecial: false,
           specialId: '',
-          derivedDisplay: preferredType ? deriveRowLabel(letter, preferredType, '') : '',
-          derivedValue: preferredType ? deriveRowDisplay(letter, preferredType, '') : '',
+          derivedDisplay: '',
+          derivedValue: '',
           overrideStr: '',
         };
       }
       const type =
         bv.type ||
-        preferredType ||
         (['mainHand', 'offHand', 'bothHands'].includes(specSlot || '') && letter === 'a'
           ? 'weaponDamage'
           : '');
@@ -834,7 +815,7 @@ export class NodeEditor extends BaseDialog {
       autoFromTables: true,
     };
     data.bodyArmorHint =
-      'Artifact Body Armor always grants Armor + Evade on slot A. Values follow the Light / Medium / Heavy Artifact tables for this node level.';
+      'Body Armor keeps its weight class (Light / Medium / Heavy / Veil). Slot A grants either Armor or Evade (+1 per Artifact Level on the chassis). The other value stays at its class base.';
 
     data.specSpecialOptions = specialOptions.map((o) => ({
       id: o.id,
@@ -1036,7 +1017,7 @@ export class NodeEditor extends BaseDialog {
     };
 
     // Render exactly the Base Value slots this Slot grants (A / B / C up to the
-    // slot limit). Body always gets two slot-A rows (Armor + Evade).
+    // slot limit).
     const rebuildBaseValueRows = (slot: ArtifactSlotKey | '') => {
       const limit = slot ? BASE_VALUE_LIMIT_BY_SLOT[slot] : BASE_VALUE_HARD_CAP;
       const letters = lettersForSpecSlot(slot || '', limit);
@@ -1069,15 +1050,10 @@ export class NodeEditor extends BaseDialog {
         const $row = $(el);
         const letter = letters[i] || 'a';
         $row.attr('data-bv-slot', letter);
-        const bodyLabel =
-          slot === 'body' ? (i === 0 ? 'A · Armor' : 'A · Evade') : BV_LETTER_LABELS[letter];
-        $row.find('.node-spec-bv-slot-label').text(bodyLabel);
+        $row.find('.node-spec-bv-slot-label').text(BV_LETTER_LABELS[letter]);
 
         const $type = $row.find('.node-spec-bv-type');
         let prev = String($type.val() || 'none');
-        if (slot === 'body' && (prev === 'none' || prev === '')) {
-          prev = i === 0 ? 'bodyArmor' : 'evade';
-        }
         $type.empty();
         $type.append('<option value="none">— None —</option>');
         for (const t of allowedTypes) {
@@ -1090,7 +1066,7 @@ export class NodeEditor extends BaseDialog {
           $type.append(`<option value="${t}"${sel}>${label}</option>`);
         }
         if (prev !== 'none' && !allowedTypes.includes(prev as SpecBaseValueType)) {
-          $type.val(slot === 'body' ? (i === 0 ? 'bodyArmor' : 'evade') : 'none');
+          $type.val('none');
         } else {
           $type.val(prev);
         }
@@ -1789,8 +1765,7 @@ export class NodeEditor extends BaseDialog {
       const slotLetterRaw = String($row.attr('data-bv-slot') || 'a').trim().toLowerCase();
       const slotLetter: 'a' | 'b' | 'c' =
         slotLetterRaw === 'b' || slotLetterRaw === 'c' ? slotLetterRaw : 'a';
-      // Body Armor intentionally stores Armor + Evade as two slot-A rows.
-      if (usedLetters.has(slotLetter) && specSlot !== 'body') continue;
+      if (usedLetters.has(slotLetter)) continue;
       const typeRaw = String($row.find('.node-spec-bv-type').val() || '').trim();
       if (!typeRaw || typeRaw === 'none') continue; // "None" slots are not stored
       if (specSlot && !isBaseValueTypeAllowedForSlot(specSlot, typeRaw as SpecBaseValueType)) {
@@ -1825,10 +1800,30 @@ export class NodeEditor extends BaseDialog {
         label,
         value: valueStr === '' || Number.isNaN(valueNum) ? valueStr : valueNum,
       };
-      if (typeRaw === 'bodyArmor' && specSlot === 'body') {
+      if ((typeRaw === 'bodyArmor' || typeRaw === 'evade') && specSlot === 'body') {
         (entry as any).armorWeightClass = armorWeight;
       }
       baseValues.push(entry);
+    }
+
+    if (specSlot === 'body') {
+      const xorErr = bodyArtifactArmorEvadeXorError(baseValues);
+      if (xorErr) {
+        ui.notifications?.error(xorErr);
+        return;
+      }
+    }
+
+    const bodyUsesArmorBv = baseValues.some((b) => b.type === 'bodyArmor');
+    const bodyUsesEvadeBv = baseValues.some((b) => b.type === 'evade');
+    if (specSlot === 'body' && armorDef) {
+      if (bodyUsesArmorBv && !bodyUsesEvadeBv) {
+        artifactArmor.armorValue = artifactArmorBonusForLevel(armorWeight, nodeLevelForArmor);
+        artifactArmor.evadeModifier = armorDef.evadeModifier;
+      } else if (bodyUsesEvadeBv && !bodyUsesArmorBv) {
+        artifactArmor.armorValue = 0;
+        artifactArmor.evadeModifier = artifactArmorEvadeForLevel(armorWeight, nodeLevelForArmor);
+      }
     }
 
     // ---- Level Progression picks (Level 1/2/3 = Power or Stone Function) ----

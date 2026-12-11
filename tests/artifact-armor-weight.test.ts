@@ -39,7 +39,7 @@ describe('resolveArtifactBodyArmor', () => {
 });
 
 describe('buildArtifactBaseValueBreakdown — armor class', () => {
-  it('applies medium Init/Skill drawbacks; Final Evade comes from Evade BV', () => {
+  it('applies medium Init/Skill drawbacks; armor path adds chassis Evade', () => {
     const actor = {
       items: [
         {
@@ -54,14 +54,8 @@ describe('buildArtifactBaseValueBreakdown — armor class', () => {
                 slot: 'a',
                 type: 'bodyArmor',
                 label: 'Medium Echo Armor',
-                value: 0,
+                value: 2,
                 armorWeightClass: 'medium',
-              },
-              {
-                slot: 'a',
-                type: 'evade',
-                label: 'Evade',
-                value: -1,
               },
             ],
           },
@@ -70,8 +64,8 @@ describe('buildArtifactBaseValueBreakdown — armor class', () => {
       ],
     };
     const bd = buildArtifactBaseValueBreakdown(actor);
-    expect(bd.armorBonus).toBe(8);
-    expect(bd.evadeBonus).toBe(-1);
+    expect(bd.armorBonus).toBe(10);
+    expect(bd.evadeBonus).toBe(-2);
     expect(bd.bodyArmorClassPenalty).toMatchObject({
       weightClass: 'medium',
       evade: 0,

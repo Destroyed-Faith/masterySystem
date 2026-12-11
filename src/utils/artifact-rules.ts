@@ -309,13 +309,12 @@ export function artifactIsSpellFocusOnly(system: any): boolean {
 
 /**
  * Max number of Base Values per slot (Artefacts.md "Base Values" table):
- *   Main Hand / Off Hand: 2 · Both Hands: 3 · Body: 2 (Armor + Evade on A)
+ *   Main Hand / Off Hand: 2 · Both Hands: 3 · Body: 1 (Armor or Evade on A)
  *   Head: 2 · Feet: 2 · Ring / Amulet: 3 each — but an equipped Ring + Amulet
  *   share a combined maximum of 4 printed Base Values
  *   (see ringAmuletCombinedBaseValueError).
  *
- * Body is the exception to the old "one Base Value" rule: every Artifact Body
- * Armor always contributes **Armor** and **Evade** as two modifiers on slot A.
+ * Body Armor uses a single Base Value on slot A — **either** Armor **or** Evade.
  */
 export const BASE_VALUE_LIMIT_BY_SLOT: Record<ArtifactSlot, number> = {
   mainHand: 2,
@@ -323,7 +322,7 @@ export const BASE_VALUE_LIMIT_BY_SLOT: Record<ArtifactSlot, number> = {
   // Two-handed weapons may carry Weapon Damage + two Weapon Specials
   // (e.g. Dragon Claws: Damage A, Penetration B, Precision C).
   bothHands: 3,
-  body: 2,
+  body: 1,
   head: 2,
   feet: 2,
   amulet: 3,
@@ -565,18 +564,17 @@ export function getThrownRangeBaseline(level: number): number {
   return artifactThrownRangeForLevel(level);
 }
 
-/** Body Armor Bonus from Artifact (+Armor on top of base mundane armor type). */
+/** Body Armor Bonus on the Armor Base Value path (+1 per Artifact Level). */
 export function getBodyArmorBaselineBonus(level: number): number {
-  const l = clampLevel(level);
-  if (l === 10) return 14;
-  return 3 + l; // L1=+4, L9=+12
+  return clampLevel(level);
 }
 
-/** No-Armor Body Evade Bonus. */
+/**
+ * Body Evade on the Evade Base Value path (+1 per level on the chassis).
+ * Veil (+4 chassis) → +5 at L1, +14 at L10.
+ */
 export function getNoArmorBodyEvadeBaseline(level: number): number {
-  const l = clampLevel(level);
-  if (l === 10) return 26;
-  return 6 + l * 2; // L1=8, L9=24
+  return 4 + clampLevel(level);
 }
 
 /** Feet Evade Baseline (Base Value A). */
@@ -586,7 +584,7 @@ export function getFeetEvadeBaseline(level: number): number {
   return 1 + l; // L1=+2, L9=+10
 }
 
-/** Minor Armor Baseline (Head / Feet Base Value A). */
+/** Head / Feet Armor baseline (+1 every two Artifact Levels). */
 export function getMinorArmorBaseline(level: number): number {
   const l = clampLevel(level);
   // Pattern: 1,1,2,2,3,3,4,4,5,5
@@ -719,6 +717,19 @@ export function isBaseProfileAllowedForSlot(
 }
 
 /** True if the given Base Value type is generally allowed in the given slot. */
+/** Body slot must not carry both Armor and Evade Base Values. */
+export function bodyArtifactArmorEvadeXorError(
+  baseValues: Array<{ type?: string }> | null | undefined,
+): string | null {
+  if (!baseValues?.length) return null;
+  const hasArmor = baseValues.some((b) => b?.type === 'bodyArmor');
+  const hasEvade = baseValues.some((b) => b?.type === 'evade');
+  if (hasArmor && hasEvade) {
+    return 'Body Artifacts may have either an Armor or an Evade Base Value on slot A, not both.';
+  }
+  return null;
+}
+
 export function isBaseValueTypeAllowedForSlot(
   slot: ArtifactSlot,
   type: ArtifactBaseValueType,

@@ -229,25 +229,20 @@ describe('Moonlight Greatsword', () => {
 describe('Soul Sigil', () => {
   const tree = buildEchoArtifactTree(getGeneralArtifact('soulSigil')!);
 
-  it('is Silver Veil Light Armor (4→8 paired) with Evade +3 → +12', () => {
+  it('is Silver Veil (Evade path): 0 Armor, Evade +5 → +14', () => {
     const sys = sysAt(tree, 1);
     expect(sys.slot).toBe('body');
     expect(sys.baseProfile).toBe('bodyArmor');
-    const armorTotals = [4, 4, 5, 5, 6, 6, 7, 7, 8, 8];
-    const lightArmorBase = 4;
     for (let lvl = 1; lvl <= 10; lvl++) {
       const bv = sysAt(tree, lvl).baseValues;
-      expect(bv).toHaveLength(2);
-      const armor = bv.find((b: any) => b.type === 'bodyArmor');
+      expect(bv).toHaveLength(1);
       const evade = bv.find((b: any) => b.type === 'evade');
-      expect(armor.value).toBe(armorTotals[lvl - 1]! - lightArmorBase);
-      expect(armor.armorWeightClass).toBe('light');
-      expect(evade.value).toBe(2 + lvl);
+      expect(evade?.armorWeightClass).toBe('veil');
+      expect(evade?.value).toBe(4 + lvl);
+      expect(bv.find((b: any) => b.type === 'bodyArmor')).toBeUndefined();
     }
-    expect(baseValue(tree, 1, 'Evade (Silver Veil)').value).toBe(3);
-    expect(baseValue(tree, 10, 'Evade (Silver Veil)').value).toBe(12);
-    expect(baseValue(tree, 1, 'Light Armor').value).toBe(0);
-    expect(baseValue(tree, 10, 'Light Armor').value).toBe(4);
+    expect(baseValue(tree, 1, 'Evade (Silver Veil)').value).toBe(5);
+    expect(baseValue(tree, 10, 'Evade (Silver Veil)').value).toBe(14);
   });
 
   it('supports the Temporary HP Stone Power from L1', () => {
@@ -601,15 +596,12 @@ describe('Falcon Wide Brim', () => {
 describe('Shadowgrave Armor', () => {
   const tree = buildEchoArtifactTree(getGeneralArtifact('shadowgraveArmor')!);
 
-  it('uses Light Armor Artifact tables: Armor 4→8 and Evade +3→+12, both from L1', () => {
-    const armorTotalTable = [4, 4, 5, 5, 6, 6, 7, 7, 8, 8];
-    const evadeTable = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-    const lightArmorBase = 4;
+  it('uses Light chassis with Evade path: 4 Armor + Evade +1/level', () => {
     for (let lvl = 1; lvl <= 10; lvl++) {
-      const armorRow = baseValue(tree, lvl, 'Hybrid Defense (Armor)');
-      expect(armorRow.value).toBe(armorTotalTable[lvl - 1]! - lightArmorBase);
-      expect(armorRow.armorWeightClass).toBe('light');
-      expect(baseValue(tree, lvl, 'Hybrid Defense (Evade)').value).toBe(evadeTable[lvl - 1]);
+      const evadeRow = baseValue(tree, lvl, 'Hybrid Defense (Evade)');
+      expect(evadeRow.value).toBe(lvl);
+      expect(evadeRow.armorWeightClass).toBe('light');
+      expect(baseValue(tree, lvl, 'Hybrid Defense (Armor)')).toBeUndefined();
     }
   });
 
@@ -826,8 +818,8 @@ describe('Staff of the Dark', () => {
 describe('Starfallen Forceshield', () => {
   const tree = buildEchoArtifactTree(getGeneralArtifact('starfallenForceshield')!);
 
-  it('is a shield with Shield Value +4 … +8 per the rulebook table', () => {
-    const expected = [4, 4, 4, 5, 5, 5, 6, 6, 6, 8];
+  it('is a shield with Shield Value +5 … +14 (Medium +4, +1/level)', () => {
+    const expected = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
     const sys = sysAt(tree, 1);
     expect(sys.artifactKind).toBe('shield');
     expect(sys.equipSlots).toEqual(['mainhand', 'offhand']);
