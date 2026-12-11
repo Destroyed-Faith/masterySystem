@@ -2496,10 +2496,12 @@ export async function applyAutomaticStoneRegen(actor: Actor): Promise<void> {
 }
 
 /**
- * Apply a player-chosen regen allocation. Attribute Stones and designated
- * Colorless Stones share one limit when `recoveryLimit` is set (Mastery Rank).
- * Colorless Stones regenerate only by id, and only when Colorless Recovery
- * designated that Stone. The designation itself is not consumed.
+ * Apply a player-chosen regen allocation.
+ *
+ * Recovery points = Mastery Rank (`recoveryLimit`). Attribute Stones cost 1
+ * point each; Colorless Stones cost 2 each (permanent or Initiative). No
+ * Colorless Recovery designation is required. Bound/Sealed stones stay out of
+ * the recoverable pool via reserved capacity / ledger state.
  */
 export async function applyStoneRegenAllocation(
   actor: Actor,
@@ -2514,6 +2516,9 @@ export async function applyStoneRegenAllocation(
   const { setCombatPoolCurrent, combatReadyRemaining, minLivePoolCurrent } = await import(
     '../stones/stone-combat-ledger.js'
   );
+  const { STONE_RECOVERY_COST_ATTRIBUTE, STONE_RECOVERY_COST_COLORLESS } = await import(
+    '../stones/stone-recovery.js'
+  );
   const keys: AttributeKey[] = [
     'might',
     'agility',
@@ -2526,11 +2531,12 @@ export async function applyStoneRegenAllocation(
   const colorlessIds = allocation.colorlessIds ?? [];
   const limit = allocation.recoveryLimit;
   let room = limit == null ? Number.POSITIVE_INFINITY : Math.max(0, Math.floor(Number(limit) || 0));
-  let spentAttributes = 0;
   for (const attr of keys) {
     const add = Math.max(0, Math.floor(Number(allocation[attr]) || 0));
-    if (!add || room <= 0) continue;
-    const take = Math.min(add, room);
+    if (!add || room < STONE_RECOVERY_COST_ATTRIBUTE) continue;
+    const maxByPoints = Math.floor(room / STONE_RECOVERY_COST_ATTRIBUTE);
+    const take = Math.min(add, maxByPoints);
+    if (take <= 0) continue;
     const pool = getStonePool(owner, attr);
     const reserved = stonePoolReservedStones(system, attr);
     const cap = Math.max(0, pool.max - reserved);
@@ -2540,17 +2546,20 @@ export async function applyStoneRegenAllocation(
     const gained = Math.max(0, next - before);
     if (gained > 0) {
       await setCombatPoolCurrent(owner, attr, next, combat);
-      room -= gained;
-      spentAttributes += gained;
+      room -= gained * STONE_RECOVERY_COST_ATTRIBUTE;
     }
   }
-  void spentAttributes;
 
-  if (room > 0 && colorlessIds.length) {
-    const { restoreDesignatedColorlessStones } = await import('../stones/colorless-recovery.js');
-    const restored = await restoreDesignatedColorlessStones(owner, colorlessIds.slice(0, room));
-    room -= restored.length;
+  if (room >= STONE_RECOVERY_COST_COLORLESS && colorlessIds.length) {
+    const maxColorless = Math.floor(room / STONE_RECOVERY_COST_COLORLESS);
+    const { restoreExhaustedColorlessStones } = await import('../stones/colorless-recovery.js');
+    const restored = await restoreExhaustedColorlessStones(
+      owner,
+      colorlessIds.slice(0, maxColorless),
+    );
+    room -= restored.length * STONE_RECOVERY_COST_COLORLESS;
   }
+  void room;
 }
 
 /**

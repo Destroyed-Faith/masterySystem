@@ -319,7 +319,7 @@
     <div class="stone-recovery-bar" role="region" aria-label="Stone Recovery">
       <div class="stone-recovery-copy">
         <strong>Stone Recovery</strong>
-        <span>Pick spent stones to take back — up to <b>{{recovery.points}}</b> (Mastery Rank), shared by Attribute Stones and designated Colorless Stones. Confirm anytime; unused recovery is lost.</span>
+        <span>Pick spent stones to take back — up to <b>{{recovery.points}}</b> Recovery points (Mastery Rank). Attribute Stones cost 1; Colorless Stones cost 2. Confirm anytime; unused points are lost.</span>
         {{#each recovery.colorlessChoices}}
         <label>
           <input type="checkbox" class="js-recover-colorless" data-stone-id="{{id}}" {{#if picked}}checked{{/if}} {{#unless canPick}}disabled{{/unless}}  name="ms-js-recover-colorless" form="ms-ui-only"/>

@@ -1,6 +1,11 @@
 /**
- * Colorless Recovery (v0.9.9.5) designates specific Colorless Stones.
- * It does not regenerate them and does not raise the shared MR recovery limit.
+ * Colorless Recovery ability (v0.9.9.5) still designates stones for the
+ * Influence Stone Ability UI until A3 replaces it with Inspire.
+ *
+ * Round-End Stone Recovery no longer needs that designation: Exhausted
+ * permanent and Initiative Colorless Stones cost 2 Recovery points each and
+ * may return without Colorless Recovery. Bound, Sealed, and Inspired stones
+ * never recover this way. Absorption/granted stones still vanish when spent.
  */
 
 import { getActionEconomyActor, spendStoneAbility } from '../combat/action-economy.js';
@@ -87,6 +92,28 @@ export function designatedExhaustedColorlessIds(actor: any): string[] {
   const chosen = new Set(record.selectedIds);
   return rows
     .filter((row) => chosen.has(row.id) && row.state === 'exhausted')
+    .map((row) => row.id);
+}
+
+/** Sources that can return through Round-End Recovery (2 points each). */
+export function isRecoverableColorlessSource(source: string): boolean {
+  return source === 'permanent' || source === 'initiative';
+}
+
+/**
+ * Exhausted Colorless Stones eligible for Round-End Recovery.
+ * Skips Bound, Sealed, Inspired, and spent Absorption/granted stones.
+ */
+export function exhaustedRecoverableColorlessIds(actor: any): string[] {
+  return readLedger(actor).stones
+    .filter(
+      (row) =>
+        row.state === 'exhausted' &&
+        isRecoverableColorlessSource(row.source) &&
+        // Inspired is reserved for A3; never recover if present on a row.
+        String((row as { inspired?: unknown }).inspired || '') !== 'true' &&
+        !String(row.id).startsWith('inspired:'),
+    )
     .map((row) => row.id);
 }
 
@@ -336,16 +363,19 @@ export async function assignLaterColorlessRecovery(actor: any, ids: string[]): P
   return { ok: true, added };
 }
 
-export async function restoreDesignatedColorlessStones(actor: any, ids: string[]): Promise<string[]> {
+/**
+ * Restore Exhausted Colorless Stones by id for Round-End Recovery.
+ * No Colorless Recovery designation required. Permanent and Initiative only.
+ */
+export async function restoreExhaustedColorlessStones(actor: any, ids: string[]): Promise<string[]> {
   const owner = getActionEconomyActor(actor) ?? actor;
-  const record = readColorlessRecovery(owner);
-  if (!record) return [];
   const restored: string[] = [];
   for (const id of ids) {
-    if (!record.selectedIds.includes(id) || restored.includes(id)) continue;
+    if (!id || restored.includes(id)) continue;
     const stones = await syncColorlessStoneLedger(owner);
     const row = stones.find((stone) => stone.id === id);
-    if (!row || row.state !== 'exhausted') continue;
+    if (!row || row.state !== 'exhausted' || !isRecoverableColorlessSource(row.source)) continue;
+    if (String(row.id).startsWith('inspired:')) continue;
     row.state = 'ready';
     const ledger = readLedger(owner);
     ledger.stones = ledger.stones.map((stone) => (stone.id === row.id ? row : stone));
@@ -380,6 +410,15 @@ export async function restoreDesignatedColorlessStones(actor: any, ids: string[]
     await syncColorlessStoneLedger(owner);
   }
   return restored;
+}
+
+/** @deprecated Prefer {@link restoreExhaustedColorlessStones}; designation is no longer required. */
+export async function restoreDesignatedColorlessStones(actor: any, ids: string[]): Promise<string[]> {
+  const owner = getActionEconomyActor(actor) ?? actor;
+  const record = readColorlessRecovery(owner);
+  if (!record) return [];
+  const allowed = ids.filter((id) => record.selectedIds.includes(id));
+  return restoreExhaustedColorlessStones(owner, allowed);
 }
 
 /** Remove a temporary source. Designated slots stay occupied; the Stones are gone. */

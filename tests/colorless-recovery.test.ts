@@ -126,7 +126,7 @@ describe('Colorless Recovery selection', () => {
     }
   });
 
-  it('selects Ready and Exhausted stones, and leaves an undesignated Exhausted stone spent', async () => {
+  it('selects Ready and Exhausted stones for Colorless Recovery; Round-End Recovery needs no designation', async () => {
     const actor = makeActor('select');
     actor.system.stonePools.colorless.current = 1;
     actor.system.stonePools.colorless.max = 3;
@@ -147,47 +147,34 @@ describe('Colorless Recovery selection', () => {
     expect(readColorlessRecovery(actor, 'enc')?.selectedIds).toEqual([ready.id, chosen.id]);
     expect(actor.system.stonePools.colorless.current).toBe(1);
 
-    await applyStoneRegenAllocation(actor, { colorlessIds: [ignored.id], recoveryLimit: 3 });
-    expect(actor.system.stonePools.colorless.current).toBe(1);
-    expect(listColorlessStones(actor).find((row) => row.id === ignored.id)?.state).toBe('exhausted');
-
-    await applyStoneRegenAllocation(actor, { colorlessIds: [chosen.id], recoveryLimit: 3 });
+    // A1: undesignated Exhausted Colorless still recover for 2 points.
+    await applyStoneRegenAllocation(actor, { colorlessIds: [ignored.id], recoveryLimit: 2 });
     expect(actor.system.stonePools.colorless.current).toBe(2);
+    expect(listColorlessStones(actor).find((row) => row.id === ignored.id)?.state).toBe('ready');
+
+    await applyStoneRegenAllocation(actor, { colorlessIds: [chosen.id], recoveryLimit: 2 });
+    expect(actor.system.stonePools.colorless.current).toBe(3);
     expect(listColorlessStones(actor).find((row) => row.id === chosen.id)?.state).toBe('ready');
-    expect(listColorlessStones(actor).find((row) => row.id === ignored.id)?.state).toBe('exhausted');
   });
 
-  it('shares one Mastery Rank limit between Attribute and designated Colorless Stones', async () => {
+  it('shares Recovery points: Attribute = 1, Colorless = 2', async () => {
     const actor = makeActor('shared');
     actor.system.stonePools.colorless.max = 2;
     actor.system.stonePools.colorless.current = 0;
     const stones = await syncColorlessStoneLedger(actor);
-    await commitColorlessRecovery({
-      actor,
-      combatant: {},
-      rank: 1,
-      selectedIds: stones.map((row) => row.id),
-      combat,
-    });
     await applyStoneRegenAllocation(actor, {
       might: 1,
       colorlessIds: stones.map((row) => row.id),
       recoveryLimit: 3,
     });
     expect(actor.system.stonePools.might.current).toBe(1);
-    expect(actor.system.stonePools.colorless.current).toBe(2);
+    // 1 Attribute + 1 Colorless (2 pts) = 3; second Colorless has no points left.
+    expect(actor.system.stonePools.colorless.current).toBe(1);
 
     const over = makeActor('over');
     over.system.stonePools.colorless.max = 2;
     over.system.stonePools.colorless.current = 0;
     const overStones = await syncColorlessStoneLedger(over);
-    await commitColorlessRecovery({
-      actor: over,
-      combatant: {},
-      rank: 1,
-      selectedIds: overStones.map((row) => row.id),
-      combat,
-    });
     await applyStoneRegenAllocation(over, {
       might: 3,
       colorlessIds: overStones.map((row) => row.id),

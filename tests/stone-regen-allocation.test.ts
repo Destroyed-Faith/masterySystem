@@ -6,6 +6,14 @@ import {
   getInitiativeColorlessStones,
   spendTempColorlessStones,
 } from '../src/stones/colorless-stones.js';
+import {
+  STONE_RECOVERY_COST_COLORLESS,
+  colorlessRecoveryPointsSpent,
+} from '../src/stones/stone-recovery.js';
+import {
+  exhaustedRecoverableColorlessIds,
+  syncColorlessStoneLedger,
+} from '../src/stones/colorless-recovery.js';
 
 function mockRegenActor(stonePools: Record<string, any>) {
   const own: Record<string, unknown> = {};
@@ -50,45 +58,67 @@ describe('applyStoneRegenAllocation', () => {
     expect(actor.updates['system.stonePools.vitality.current']).toBeUndefined();
   });
 
-  it('does not restore Exhausted Permanent Colorless Stones from the shared budget', async () => {
+  it('restores Exhausted Permanent Colorless Stones at 2 Recovery points each', async () => {
     const actor = mockRegenActor({
       might: { current: 0, max: 4, sustained: 0 },
       colorless: { current: 0, max: 2, sustained: 0 },
     });
-    await applyStoneRegenAllocation(actor as unknown as Actor, { colorless: 2 } as any);
-    // v0.9.9.5: ordinary regeneration does not return Colorless Stones.
-    expect(actor.updates['system.stonePools.colorless.current']).toBeUndefined();
-  });
-
-  it('restores Attribute Stones and leaves Colorless spent in the same allocation', async () => {
-    const actor = mockRegenActor({
-      might: { current: 0, max: 4, sustained: 0 },
-      colorless: { current: 0, max: 2, sustained: 0 },
-    });
+    await syncColorlessStoneLedger(actor);
+    const ids = exhaustedRecoverableColorlessIds(actor);
+    expect(ids.length).toBe(2);
     await applyStoneRegenAllocation(actor as unknown as Actor, {
-      might: 2,
-      colorless: 2,
+      colorlessIds: ids.slice(0, 1),
+      recoveryLimit: 2,
     } as any);
-    expect(actor.updates['system.stonePools.might.current']).toBe(2);
+    expect(actor.updates['system.stonePools.colorless.current']).toBe(1);
+  });
+
+  it('cannot restore a Colorless Stone when fewer than 2 Recovery points remain', async () => {
+    const actor = mockRegenActor({
+      might: { current: 0, max: 4, sustained: 0 },
+      colorless: { current: 0, max: 2, sustained: 0 },
+    });
+    await syncColorlessStoneLedger(actor);
+    const ids = exhaustedRecoverableColorlessIds(actor);
+    await applyStoneRegenAllocation(actor as unknown as Actor, {
+      might: 1,
+      colorlessIds: ids,
+      recoveryLimit: 1,
+    } as any);
+    expect(actor.updates['system.stonePools.might.current']).toBe(1);
     expect(actor.updates['system.stonePools.colorless.current']).toBeUndefined();
   });
 
-  it('does not return Exhausted Initiative Colorless Stones through ordinary regen', async () => {
+  it('Attribute Stones leave enough points for at most floor(remaining/2) Colorless', async () => {
     const actor = mockRegenActor({
-      colorless: { current: 1, max: 2, sustained: 0 },
+      might: { current: 0, max: 4, sustained: 0 },
+      colorless: { current: 0, max: 2, sustained: 0 },
+    });
+    await syncColorlessStoneLedger(actor);
+    const ids = exhaustedRecoverableColorlessIds(actor);
+    // MR 3: spend 1 Attribute + 1 Colorless (2 pts) = 3 points.
+    await applyStoneRegenAllocation(actor as unknown as Actor, {
+      might: 1,
+      colorlessIds: ids,
+      recoveryLimit: 3,
+    } as any);
+    expect(actor.updates['system.stonePools.might.current']).toBe(1);
+    expect(actor.updates['system.stonePools.colorless.current']).toBe(1);
+  });
+
+  it('returns Exhausted Initiative Colorless Stones through Round-End Recovery', async () => {
+    const actor = mockRegenActor({
+      colorless: { current: 0, max: 0, sustained: 0 },
     });
     await addInitiativeColorlessStones(actor, 2);
     await spendTempColorlessStones(actor, 2);
-    await applyStoneRegenAllocation(actor as unknown as Actor, { colorless: 3 } as any);
-    expect(actor.updates['system.stonePools.colorless.current']).toBeUndefined();
-    expect(getExhaustedInitiativeColorlessStones(actor)).toBe(2);
-  });
-
-  it('leaves Exhausted Initiative Colorless Stones spent when no Permanent pool exists', async () => {
-    const actor = mockRegenActor({});
-    await addInitiativeColorlessStones(actor, 2);
-    await spendTempColorlessStones(actor, 1);
-    await applyStoneRegenAllocation(actor as unknown as Actor, { colorless: 1 } as any);
+    await syncColorlessStoneLedger(actor);
+    const ids = exhaustedRecoverableColorlessIds(actor).filter((id) => id.startsWith('initiative:'));
+    expect(ids.length).toBe(2);
+    await applyStoneRegenAllocation(actor as unknown as Actor, {
+      colorlessIds: ids.slice(0, 1),
+      recoveryLimit: 2,
+    } as any);
     expect(getInitiativeColorlessStones(actor)).toBe(1);
     expect(getExhaustedInitiativeColorlessStones(actor)).toBe(1);
   });
@@ -99,5 +129,14 @@ describe('applyStoneRegenAllocation', () => {
     });
     await applyStoneRegenAllocation(actor as unknown as Actor, { might: 5 });
     expect(actor.updates['system.stonePools.might.current']).toBe(2);
+  });
+});
+
+describe('colorless recovery point costs', () => {
+  it('charges 2 Recovery points per Colorless Stone', () => {
+    expect(STONE_RECOVERY_COST_COLORLESS).toBe(2);
+    expect(colorlessRecoveryPointsSpent(0)).toBe(0);
+    expect(colorlessRecoveryPointsSpent(1)).toBe(2);
+    expect(colorlessRecoveryPointsSpent(3)).toBe(6);
   });
 });

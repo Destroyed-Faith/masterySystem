@@ -4,10 +4,10 @@
  * Initiative Exchange: convert remaining Initiative into Initiative Colorless
  * Stones at `4 × Mastery Rank` Initiative per Stone. They join the Colorless
  * Pool for the current combat and may pay any part of an unlocked Stone
- * Ability's normal cost. Spending one makes it Exhausted. Colorless Stones
- * are not recovered at the end of the Round unless Colorless Recovery has
- * designated them. They disappear when combat ends — Ready or Exhausted —
- * and can never be Burned, Sealed, or Bound.
+ * Ability's normal cost. Spending one makes it Exhausted. Round-End Recovery
+ * can return Exhausted Colorless Stones for **2 Recovery points** each (no
+ * designation required). They disappear when combat ends — Ready or Exhausted
+ * — and can never be Burned, Sealed, or Bound.
  *
  * Item-granted stones stay on the actor and follow that item's own rule
  * (Absorption: vanish when spent, gone at the end of the next turn). Combat
@@ -15,9 +15,8 @@
  *
  * Permanent Colorless Stones (progression, `system.stonePools.colorless`)
  * cost **2 earned Stones each** after the 2 starting Attribute Stones. Spent
- * Colorless Stones stay Exhausted unless Colorless Recovery designated them.
- * Permanent Colorless Stones return Ready at the end of combat unless Sealed
- * or Bound.
+ * Colorless Stones stay Exhausted until Round-End Recovery (2 points) or the
+ * end of combat, when permanent Colorless return Ready unless Sealed or Bound.
  */
 
 export const COLORLESS_STONE_ATTR = 'colorless';

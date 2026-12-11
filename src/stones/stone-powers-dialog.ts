@@ -92,7 +92,7 @@ import {
   colorlessRecoveryPreparationOpen,
   colorlessRecoverySpec,
   commitColorlessRecovery,
-  designatedExhaustedColorlessIds,
+  exhaustedRecoverableColorlessIds,
   listColorlessStones,
   readColorlessRecovery,
   syncColorlessStoneLedger,
@@ -160,7 +160,9 @@ import {
   type PendingStoneActivation,
 } from './stone-payment-rules.js';
 import {
+  STONE_RECOVERY_COST_COLORLESS,
   clampStoneRecoveryAllocation,
+  colorlessRecoveryPointsSpent,
   planStoneRecovery,
   type StoneRecoveryPoolInput,
 } from './stone-recovery.js';
@@ -2050,29 +2052,27 @@ export class StonePowersDialog extends BaseDialog {
 
   #pickedRecoverableColorless(): string[] {
     const owner = getActionEconomyActor(this.actor) ?? this.actor;
-    const legal = new Set(designatedExhaustedColorlessIds(owner));
+    const legal = new Set(exhaustedRecoverableColorlessIds(owner));
     return this._recoveryColorlessIds.filter((id) => legal.has(id));
   }
 
   #colorlessRecoveryChoices(): Array<{ id: string; label: string; picked: boolean; canPick: boolean }> {
     const owner = getActionEconomyActor(this.actor) ?? this.actor;
     const rows = listColorlessStones(owner);
-    const record = readColorlessRecovery(owner);
-    if (!record) return [];
+    const legal = new Set(exhaustedRecoverableColorlessIds(owner));
     const picked = new Set(this.#pickedRecoverableColorless());
-    const room = Math.max(
-      0,
-      this.#stoneRecoveryPoints() - this.#currentAttributeRecoveryCount() - picked.size,
-    );
+    const attrPoints = this.#currentAttributeRecoveryCount();
+    const pickedPoints = colorlessRecoveryPointsSpent(picked.size);
+    const room = Math.max(0, this.#stoneRecoveryPoints() - attrPoints - pickedPoints);
     return rows
-      .filter((row) => record.selectedIds.includes(row.id) && row.state === 'exhausted')
+      .filter((row) => legal.has(row.id) && row.state === 'exhausted')
       .map((row) => {
         const isPicked = picked.has(row.id);
         return {
           id: row.id,
-          label: `${row.source} ${row.id}`,
+          label: `${row.source} ${row.id} (2 pts)`,
           picked: isPicked,
-          canPick: isPicked || room > 0,
+          canPick: isPicked || room >= STONE_RECOVERY_COST_COLORLESS,
         };
       });
   }
@@ -2082,8 +2082,8 @@ export class StonePowersDialog extends BaseDialog {
   }
 
   /**
-   * Attribute pools only. Designated Colorless Stones are individual choices
-   * and share this same Mastery Rank limit.
+   * Attribute pools only. Colorless Stones are chosen separately and cost
+   * {@link STONE_RECOVERY_COST_COLORLESS} Recovery points each.
    */
   #recoveryPoolInputs(pools: StoneDialogPoolRow[]): StoneRecoveryPoolInput[] {
     return pools
@@ -2132,10 +2132,11 @@ export class StonePowersDialog extends BaseDialog {
 
     const inputs = this.#recoveryPoolInputs(pools);
     const pickedColorless = this.#pickedRecoverableColorless();
+    const colorlessPoints = colorlessRecoveryPointsSpent(pickedColorless.length);
     const plan = planStoneRecovery(
       inputs,
       this._recoveryAlloc,
-      Math.max(0, this.#stoneRecoveryPoints() - pickedColorless.length),
+      Math.max(0, this.#stoneRecoveryPoints() - colorlessPoints),
     );
 
     const byKey = new Map(plan.rows.map((row) => [row.key, row]));
@@ -2154,7 +2155,7 @@ export class StonePowersDialog extends BaseDialog {
     return {
       active: true,
       points: this.#stoneRecoveryPoints(),
-      allocated: plan.allocated + pickedColorless.length,
+      allocated: plan.allocated + colorlessPoints,
       remaining: plan.remaining,
       saturated: plan.saturated && choices.every((row) => !row.canPick),
       canFinish: true,
@@ -2186,7 +2187,11 @@ export class StonePowersDialog extends BaseDialog {
       plan: planStoneRecovery(
         inputs,
         this._recoveryAlloc,
-        Math.max(0, this.#stoneRecoveryPoints() - this.#pickedRecoverableColorless().length),
+        Math.max(
+          0,
+          this.#stoneRecoveryPoints() -
+            colorlessRecoveryPointsSpent(this.#pickedRecoverableColorless().length),
+        ),
       ),
     };
   }

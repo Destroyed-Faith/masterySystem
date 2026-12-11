@@ -1,8 +1,21 @@
 /**
  * Stone Recovery maths — round 2+, the player decides which spent stones come
- * back (Mastery Rank many). Kept free of Foundry globals so it can be tested;
- * the Stone Powers dialog renders these rows above its power matrix.
+ * back. Recovery points equal Mastery Rank. Kept free of Foundry globals so it
+ * can be tested; the Stone Powers dialog renders these rows above its matrix.
+ *
+ * Costs (Homebrewery):
+ * - Attribute Stone → Ready: **1** Recovery point
+ * - Colorless Stone → Ready: **2** Recovery points (any source except Inspired)
+ *
+ * Bound and Sealed Stones never return through Recovery. Unused points expire.
+ * Inspired Stones (when present) cannot be recovered.
  */
+
+/** Recovery points to return one Exhausted Attribute Stone. */
+export const STONE_RECOVERY_COST_ATTRIBUTE = 1;
+
+/** Recovery points to return one Exhausted Colorless Stone. */
+export const STONE_RECOVERY_COST_COLORLESS = 2;
 
 export interface StoneRecoveryPoolInput {
   key: string;
@@ -10,7 +23,7 @@ export interface StoneRecoveryPoolInput {
   max: number;
   /** Stones currently sitting in the pool. */
   current: number;
-  /** Capacity tied up by Sustain — never refills. */
+  /** Capacity tied up by Sustain / Bound / Sealed / Burned — never refills. */
   sustained: number;
 }
 
@@ -48,6 +61,11 @@ export function stoneRecoverySpace(pool: StoneRecoveryPoolInput): number {
   return Math.max(0, max - sustained - current);
 }
 
+/** Points spent by a colorless recovery selection (2 per stone). */
+export function colorlessRecoveryPointsSpent(stoneCount: number): number {
+  return Math.max(0, Math.floor(Number(stoneCount) || 0)) * STONE_RECOVERY_COST_COLORLESS;
+}
+
 function poolCurrent(pool: StoneRecoveryPoolInput): number {
   return Math.max(0, Math.floor(Number(pool.current) || 0));
 }
@@ -65,9 +83,12 @@ function clampOwn(pool: StoneRecoveryPoolInput, raw: unknown): number {
 
 /**
  * Rows a player can act on, plus the running totals. Every pool with capacity
- * gets a row: "+" takes a spent stone back (Mastery Rank budget), "−" undoes
- * one of your own "+" clicks. Allocation never goes below zero. Confirm never
- * blocks.
+ * gets a row: "+" takes a spent Attribute stone back (1 Recovery point), "−"
+ * undoes one of your own "+" clicks. Allocation never goes below zero. Confirm
+ * never blocks.
+ *
+ * @param points Recovery points still available for Attribute stones after any
+ *   Colorless picks (each Colorless costs {@link STONE_RECOVERY_COST_COLORLESS}).
  */
 export function planStoneRecovery(
   pools: readonly StoneRecoveryPoolInput[],
