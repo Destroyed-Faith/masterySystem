@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.901] - 2026-12-11
+
+### Changed
+
+- **Core SoT:** Homebrewery `Destroyed_Faith_Regelwerk_Homebrewery.txt` is the sole Core / Players Handbook authority; Canonical PH is a pointer only.
+- **Permanent Colorless Stones:** conversion restored to **2:1** (`cap = floor((total − 2) / 2)`).
+- **Stone Recovery:** Round-End points = Mastery Rank; Attribute Exhausted→Ready costs **1**, Colorless costs **2** (no Colorless Recovery designation).
+- **Influence Inspire:** replaces Colorless Recovery. Grants Ready Inspired Colorless Stones to allies in Preparation (after Absorption, before Confirm); Inspired Stones cannot recover and expire at combat end.
+- **Brutal Impact → Penetration / Precision:** weapons and Dragon Claws base values aligned with Homebrewery (seed 61+).
+- **Summon Bond Specials:** 7-special whitelist, cost **4×X**, MR caps **4 / 8 / 8**; Push/Pull direction chosen at Bond time; Token Generator removed.
+- **Artifacts:** Thrown is a weapon property (4–24 m) with auto Returning; Body Base Value is Armor **or** Evade (+ Veil); Base Value B/C table shift; ranks Artifact / Relic / Divinity with function budgets; slot power matrix removed; matching Weapon Specials stack; halved movement uses ceil.
+- **Attack Reflection:** uses per combat from Mastery Rank (`floor(MR / 2)`, min 1); redirects the original payload.
+
+### Docs
+
+- Canonical catalogues, agent notes, rules journals, and Foundry-Analyse status synced to Steps 1–12.
+
 ## [0.9.900] - 2026-12-07
 
 ### Changed
