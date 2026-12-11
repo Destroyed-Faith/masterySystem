@@ -14,9 +14,10 @@
  * cleanup must not treat them as leftover Initiative.
  *
  * Permanent Colorless Stones (progression, `system.stonePools.colorless`)
- * are 1:1 after the 2 starting Attribute Stones. Spent Colorless Stones stay
- * Exhausted unless Colorless Recovery designated them. Permanent Colorless
- * Stones return Ready at the end of combat unless Sealed or Bound.
+ * cost **2 earned Stones each** after the 2 starting Attribute Stones. Spent
+ * Colorless Stones stay Exhausted unless Colorless Recovery designated them.
+ * Permanent Colorless Stones return Ready at the end of combat unless Sealed
+ * or Bound.
  */
 
 export const COLORLESS_STONE_ATTR = 'colorless';

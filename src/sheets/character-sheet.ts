@@ -163,9 +163,10 @@ import {
 } from '../progression/v099-rules.js';
 import { lifetimeXpForActor } from '../progression/build-value.js';
 import { STONE_REDISTRIBUTE_FLAG, v099PrepareUpdate } from '../progression/v099-migration.js';
-import { openStoneSlotChoice } from '../progression/v099-respec-dialog.js';
+import { openPartnerChoice, openStoneSlotChoice } from '../progression/v099-respec-dialog.js';
 import {
   migrationStoneSlotLabel,
+  placeColorlessPair,
   releaseAllStoneSlots,
   releaseStoneSlot,
   stoneOrderActorUpdate,
@@ -1681,14 +1682,16 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         lifetimeLabel: lifetimeXp == null ? '—' : String(lifetimeXp),
         lifetimeXp,
         permanentStones: stones,
-        unassigned: Math.max(0, stones - assigned - colorless),
+        unassigned: Math.max(0, stones - assigned - colorless * 2),
         permanentColorless: colorless,
         permanentColorlessCap: permanentColorlessCap(stones),
         concentrationCap,
         stoneSummary: lifetimeXp == null
           ? 'Lifetime XP not set yet.'
           : `${assigned}/${stones} Stones assigned` +
-            (colorless > 0 ? ` · ${colorless} Permanent Colorless (max ${permanentColorlessCap(stones)})` : '') +
+            (colorless > 0
+              ? ` · ${colorless} Permanent Colorless (2:1, max ${permanentColorlessCap(stones)})`
+              : '') +
             ` · max ${concentrationCap} per Attribute`,
         slots,
         rows: chunkLifetimeSlots(slots, Math.max(1, slots.length)),
@@ -6905,7 +6908,31 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     } else if (choice.kind === 'attribute' && choice.key) {
       next[index] = choice.key;
     } else if (choice.kind === 'colorless' && index >= 2) {
-      next[index] = 'colorless';
+      const partners = (gmCombine ? base.map((_, i) => i) : progress.openIndexes)
+        .filter((i) => i !== index && i >= 2);
+      if (!partners.length) {
+        ui.notifications?.warn('A Permanent Colorless Stone needs two open boxes.');
+        return;
+      }
+      let otherIndex = partners[0]!;
+      if (partners.length > 1) {
+        const picked = await openPartnerChoice(
+          migrationStoneSlotLabel(index),
+          partners.map((i) => ({
+            index: i,
+            label: `${migrationStoneSlotLabel(i)}${base[i] ? ` (${base[i]})` : ''}`,
+          })),
+        );
+        if (picked == null) return;
+        otherIndex = picked;
+      }
+      if (gmCombine && next[otherIndex]) next[otherIndex] = null;
+      const paired = placeColorlessPair(next, index, otherIndex);
+      if (!paired) {
+        ui.notifications?.warn('Could not place the Permanent Colorless Stone pair.');
+        return;
+      }
+      next = paired;
     } else return;
     await this.actor.update(stoneOrderActorUpdate(sys, next));
     try {

@@ -98,14 +98,15 @@ describe('Permanent Colorless Stones — conversion and caps', () => {
       storedRank: 2,
     });
     expect(check.ok).toBe(true);
-    // After one conversion: 4 − 1 = 3 unassigned remain.
+    expect(check.cap).toBe(2);
+    // After one conversion: 4 − 2 = 2 unassigned remain.
     expect(
       unassignedPermanentStones({ assignments, totalPermanent: 6, permanentColorless: 1 }),
-    ).toBe(3);
+    ).toBe(2);
   });
 
-  it('needs 1 unassigned Stone', () => {
-    const assignments = { ...emptyAssignments(), might: 6 };
+  it('needs 2 unassigned Stones', () => {
+    const assignments = { ...emptyAssignments(), might: 5 };
     const check = canConvertToPermanentColorless({
       assignments,
       totalPermanent: 6,
@@ -113,16 +114,16 @@ describe('Permanent Colorless Stones — conversion and caps', () => {
       storedRank: 2,
     });
     expect(check.ok).toBe(false);
-    expect(check.reason).toMatch(/1 unassigned/);
+    expect(check.reason).toMatch(/2 unassigned/);
   });
 
   it('keeps the 2 starting Stones as Attribute Stones', () => {
     expect(permanentColorlessCap(2)).toBe(0);
-    expect(permanentColorlessCap(8)).toBe(6);
+    expect(permanentColorlessCap(8)).toBe(3);
     const check = canConvertToPermanentColorless({
       assignments: emptyAssignments(),
       totalPermanent: 6,
-      permanentColorless: 4,
+      permanentColorless: 2,
       storedRank: 2,
     });
     expect(check.ok).toBe(false);
@@ -171,10 +172,12 @@ describe('Permanent Colorless Stones — conversion and caps', () => {
     expect(full.reason).toMatch(/No unassigned/);
   });
 
-  it('assignmentsAreLegal accounts for converted Stones', () => {
-    const assignments = { ...emptyAssignments(), might: 4, agility: 2 };
+  it('assignmentsAreLegal accounts for converted Stones at 2:1', () => {
+    // 8 earned − 2×2 Colorless = 4 Attribute Stones required.
+    const assignments = { ...emptyAssignments(), might: 2, agility: 2 };
     expect(assignmentsAreLegal(assignments, 8, 2, 2).ok).toBe(true);
     expect(assignmentsAreLegal(assignments, 8, 2, 0).ok).toBe(false);
+    expect(assignmentsAreLegal({ ...emptyAssignments(), might: 4, agility: 2 }, 8, 2, 2).ok).toBe(false);
   });
 
   it('does not reduce Mastery Stone Value: total stays 2 + floor(XP / 20)', () => {
@@ -186,6 +189,7 @@ describe('Permanent Colorless Stones — conversion and caps', () => {
     expect(permanentStonesFromLifetimeXp(120)).toBe(8);
     expect(resolvedPermanentStoneTotal(system, 0)).toBe(8);
     expect(permanentColorlessCount(system)).toBe(2);
+    expect(permanentColorlessCap(8)).toBe(3);
   });
 });
 

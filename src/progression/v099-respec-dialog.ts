@@ -20,6 +20,7 @@ import {
   emptyStoneSlotOrder,
   isColorlessSlot,
   migrationStoneSlotLabel,
+  placeColorlessPair,
   planFinalAttributes,
   slotAbbrev,
   stonePlacementOptions,
@@ -340,7 +341,7 @@ export function openStoneSlotChoice(args: {
       {
         title: args.label,
         content: `<form class="v099-respec-form" onsubmit="return false;">
-          <p class="v099-pick-intro">Choose where this Stone goes. One earned Stone becomes one Permanent Colorless Stone. The 2 starting Stones stay Attribute Stones.</p>
+          <p class="v099-pick-intro">Choose where this Stone goes. Two earned Stones become one Permanent Colorless Stone. The 2 starting Stones stay Attribute Stones.</p>
           <div class="v099-pick-list"><div class="v099-pick-attrs">${attrButtons}</div>${colorlessBtn}${clearBtn}</div>
         </form>`,
         buttons: {
@@ -374,7 +375,7 @@ export function openStoneSlotChoice(args: {
   });
 }
 
-function openPartnerChoice(label: string, partners: Array<{ index: number; label: string }>): Promise<number | null> {
+export function openPartnerChoice(label: string, partners: Array<{ index: number; label: string }>): Promise<number | null> {
   const DialogCtor = (globalThis as any).Dialog;
   if (!DialogCtor || !partners.length) return Promise.resolve(null);
   let startNth = 0;
@@ -553,7 +554,19 @@ function openStoneStep(
       } else if (choice.kind === 'attribute' && choice.key) {
         order[index] = choice.key;
       } else if (choice.kind === 'colorless' && index >= 2 && !order[index]) {
-        order[index] = 'colorless';
+        const eligible = partners.filter((p) => p.index >= 2);
+        if (!eligible.length) return;
+        let otherIndex = eligible[0].index;
+        if (eligible.length > 1) {
+          const picked = await openPartnerChoice(migrationStoneSlotLabel(index), eligible);
+          if (picked == null) return;
+          otherIndex = picked;
+        }
+        const paired = placeColorlessPair(order, index, otherIndex);
+        if (!paired) return;
+        paired.forEach((entry, i) => {
+          order[i] = entry;
+        });
       }
       paint();
     };

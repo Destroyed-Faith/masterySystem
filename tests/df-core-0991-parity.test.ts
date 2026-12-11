@@ -396,14 +396,14 @@ describe('Stored Mastery Rank is mechanical; Lifetime XP only suggests', () => {
     expect(canConvertToPermanentColorless({
       assignments: emptyAssignments(),
       totalPermanent: 6,
-      permanentColorless: 2,
+      permanentColorless: 0,
       storedRank: 2,
       lifetimeXp: 100,
-    })).toMatchObject({ ok: true, cap: 4 });
+    })).toMatchObject({ ok: true, cap: 2 });
     expect(canConvertToPermanentColorless({
       assignments: emptyAssignments(),
       totalPermanent: 6,
-      permanentColorless: 4,
+      permanentColorless: 2,
       storedRank: 2,
     }).ok).toBe(false);
   });

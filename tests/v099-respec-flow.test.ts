@@ -86,19 +86,38 @@ describe('Per-slot Stones', () => {
     expect(slots[2].abbrev).toBe('MIG');
   });
 
-  it('turns one earned Stone into one Permanent Colorless Stone', () => {
-    const order = ['might', 'agility', 'colorless', 'vitality', 'intellect', 'resolve', 'influence', 'wits'];
+  it('turns two earned Stones into one Permanent Colorless Stone', () => {
+    const order = [
+      'might',
+      'agility',
+      'colorless#2-3',
+      'colorless#2-3',
+      'vitality',
+      'intellect',
+      'resolve',
+      'influence',
+    ];
     const tallied = tallyStoneSlotOrder(order);
     expect(tallied.ok).toBe(true);
     expect(tallied.colorless).toBe(1);
     expect(tallied.assignments.might).toBe(1);
+    expect(Object.values(tallied.assignments).reduce((a, b) => a + b, 0)).toBe(6);
     const open = ['might', null, null, null, null, null, null, null];
     expect(stonePlacementOptions(open, 2, null, 0).colorless).toBe(false);
     expect(stonePlacementOptions(open, 2, null, 2).colorless).toBe(true);
   });
 
   it('accepts the slot order in the migration plan', () => {
-    const order = ['might', 'agility', 'colorless', 'vitality', 'intellect', 'resolve', 'influence', 'wits'];
+    const order = [
+      'might',
+      'agility',
+      'colorless#2-3',
+      'colorless#2-3',
+      'vitality',
+      'intellect',
+      'resolve',
+      'influence',
+    ];
     const actor = {
       system: {
         mastery: { rank: 3 },

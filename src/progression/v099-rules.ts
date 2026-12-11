@@ -263,23 +263,28 @@ export function sumAssignments(assignments: Record<string, number>): number {
   return ATTRIBUTE_KEYS.reduce((sum, key) => sum + Math.max(0, Math.floor(Number(assignments[key]) || 0)), 0);
 }
 
-/** Permanent Colorless Stones owned by this character (1:1, after the 2 starting Stones). */
+/** Permanent Colorless Stones owned by this character (2:1 after the 2 starting Stones). */
 export function permanentColorlessCount(system: any): number {
   return Math.max(0, Math.floor(Number(system?.progression?.permanentColorless) || 0));
 }
 
 /**
- * How many earned Stones may be Permanent Colorless.
- * The 2 starting Stones stay Attribute Stones. There is no Mastery Rank cap.
- * `totalPermanent` is the earned stone count, not the Mastery Rank.
+ * How many Permanent Colorless Stones may be owned.
+ * Each Colorless Stone costs **2** earned Stones after the 2 starting Attribute Stones.
+ * There is no Mastery Rank cap. `totalPermanent` is the earned stone count.
  */
 export function permanentColorlessCap(totalPermanent: number): number {
-  return Math.max(0, Math.floor(Number(totalPermanent) || 0) - 2);
+  return Math.max(0, Math.floor((Math.floor(Number(totalPermanent) || 0) - 2) / 2));
+}
+
+/** Earned Stones consumed by Permanent Colorless Stones (2:1). */
+export function permanentColorlessEarnedCost(permanentColorless: number): number {
+  return Math.max(0, Math.floor(Number(permanentColorless) || 0)) * 2;
 }
 
 /**
  * Unassigned permanent progression Stones: earned total minus assigned
- * Attribute Stones minus Permanent Colorless Stones (1:1).
+ * Attribute Stones minus Permanent Colorless cost (2 earned each).
  */
 export function unassignedPermanentStones(args: {
   assignments: Record<string, number>;
@@ -288,11 +293,11 @@ export function unassignedPermanentStones(args: {
 }): number {
   const total = Math.max(0, Math.floor(Number(args.totalPermanent) || 0));
   const colorless = Math.max(0, Math.floor(Number(args.permanentColorless) || 0));
-  return total - sumAssignments(args.assignments) - colorless;
+  return total - sumAssignments(args.assignments) - permanentColorlessEarnedCost(colorless);
 }
 
 /**
- * Convert 1 unassigned earned Stone into 1 Permanent Colorless Stone.
+ * Convert **2** unassigned earned Stones into **1** Permanent Colorless Stone.
  * The 2 starting Stones cannot be converted. There is no Mastery Rank cap.
  */
 export function canConvertToPermanentColorless(args: {
@@ -320,8 +325,13 @@ export function canConvertToPermanentColorless(args: {
     totalPermanent: total,
     permanentColorless: colorless,
   });
-  if (unassigned < 1) {
-    return { ok: false, masteryRank, cap, reason: 'The conversion needs 1 unassigned permanent Stone.' };
+  if (unassigned < 2) {
+    return {
+      ok: false,
+      masteryRank,
+      cap,
+      reason: 'The conversion needs 2 unassigned permanent Stones.',
+    };
   }
   return { ok: true, masteryRank, cap };
 }
@@ -373,7 +383,7 @@ export function assignmentsAreLegal(
   if (colorless > permanentColorlessCap(total)) {
     return { ok: false, reason: 'The 2 starting Stones stay Attribute Stones.' };
   }
-  const assignable = total - colorless;
+  const assignable = total - permanentColorlessEarnedCost(colorless);
   if (assignable < 0) {
     return { ok: false, reason: 'More Permanent Colorless Stones than earned progression allows.' };
   }
@@ -433,7 +443,11 @@ export function buildStoneProgressionSlots(
       for (let i = 0; i < n; i += 1) queue.push(key);
     }
     const colorless = Math.max(0, Math.floor(Number(permanentColorless) || 0));
-    for (let i = 0; i < colorless; i += 1) queue.push('colorless');
+    // Each Permanent Colorless Stone occupies two earned-Stone boxes (2:1).
+    for (let i = 0; i < colorless; i += 1) {
+      const id = `colorless#q${i}`;
+      queue.push(id, id);
+    }
   }
   const slots: StoneProgressSlot[] = [];
   const count = 2 + span / 20;
@@ -453,7 +467,7 @@ export function buildStoneProgressionSlots(
       assigned: i < unlocked && !!attr,
       attribute: i < unlocked ? attr : null,
       abbrev:
-        attr === 'colorless'
+        attr === 'colorless' || (attr != null && attr.startsWith('colorless#'))
           ? 'CLS'
           : attr
             ? ATTRIBUTE_ABBREV[attr as AttributeKeyName] ?? attr.slice(0, 3).toUpperCase()
