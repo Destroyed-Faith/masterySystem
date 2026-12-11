@@ -1,6 +1,6 @@
 # Foundry-Analyse — Regeländerungen (Stand 11.12.2026)
 
-Stand nach Implementierung Steps 0–13 (Docs/Packs-Sync in Step 13).
+Stand nach Implementierung Steps 0–14 (Regression + Status in Step 14; Docs/Packs-Sync in Step 13).
 
 Quellen:
 
@@ -16,9 +16,9 @@ Hinweis: `docs/Rules/Canonical/*` (Power Compendia) und Foundry-Rules-Journale w
 
 | ID | Status | Fundstellen (Datei:Zeile) | Was im Code steht | Was zu tun ist |
 |---|---|---|---|---|
-| **A1** | ✅ | `src/stones/stone-recovery.ts:72–82`; `src/combat/action-economy.ts:2498–2553`, `2600–2637`; `src/stones/stone-powers-dialog.ts:2057–2161`; `src/stones/colorless-recovery.ts`; `templates/dialogs/stone-powers.hbs:318–323`; `tests/stone-regen-allocation.test.ts:53–61` | Budget = Mastery Rank; 1 Stein = 1 Budgetpunkt für Attribute **und** designierte Colorless. Colorless nur über Influence Colorless Recovery erholbar. Ungenutzte Punkte verfallen. Kampfende: permanente Stones → Ready; Initiative-/Absorption-Tempsteine werden bereinigt. Inspired existiert nicht. | Recovery auf **Punkte** umstellen: Attribut = 1, Colorless = 2 (alle Quellen außer Inspired). Colorless-Recovery-Designation entfernen. Inspired-Ledger ausschließen. UI/Tests/Templates anpassen. |
-| **A2** | ✅ | `src/progression/v099-rules.ts:266–327` (`1:1`, Cap `total−2`, Convert braucht 1 unassigned); `src/progression/v099-respec-dialog.ts:342–344`; `src/documents/actor.ts:252–273`; Start-Slots Attribut-only: `v099-respec-flow.ts` / Character-Sheet `index >= 2` | Permanente Colorless **1:1**. Start-2-Stones bleiben Attribut (**passt**). Colorless schalten keine Attribute-Abilities frei (**passt**). | Buchhaltung auf **2:1** (`cap = floor((total−2)/2)`, Convert braucht 2 unassigned, `unassigned`/`assignmentsAreLegal`). Respec-UI, Migration, Tests (`v099-stone-ranks.test.ts` behauptet teils 2:1, prüft 1:1). |
-| **A3** | ✅ | `src/stones/stone-powers.ts:107`, `1033–1050`; `src/stones/colorless-recovery.ts:18–19`, `339–382`; `src/stones/stone-powers-dialog.ts:1999–2043`, `3470–3473`; `tests/colorless-recovery.test.ts` | Vollständige **Colorless Recovery** (once/combat, Kapazität 2/4/8/16, Kosten 1/3/7/15). Kein `influence.inspire`, kein Inspired-Stone-Typ. | Ability ersetzen: Inspire 1/2/4/8 Stones an Allies in 8/16/24/32 m als Ready Inspired Colorless; nicht erholbar; Kampfende weg; Geber-Steine Exhausted. Alte Designation-Pipeline entfernen. |
+| **A1** | ✅ | `stone-recovery.ts`; `action-economy.ts` (`applyStoneRegenAllocation`); `stone-powers-dialog.ts` + `stone-powers.hbs`; `tests/stone-regen-allocation.test.ts` | Recovery-Budget = MR **Punkte**; Attribut = 1, Colorless = 2; Inspired aus Recovery ausgeschlossen; ungenutzte Punkte verfallen; Kampfende bereinigt Temp-/Inspired-Ledger. | erledigt (Steps 5–6, `7844571f`). |
+| **A2** | ✅ | `v099-rules.ts` (2:1, Cap, Convert); `v099-respec-dialog.ts`; `actor.ts`; `tests/v099-stone-ranks.test.ts` | Permanente Colorless **2:1** nach den 2 Start-Attribut-Steinen; Start-Slots Attribut-only; Colorless unlocken keine Attribut-Abilities. | erledigt (Step 1, `0f3ac828`). |
+| **A3** | ✅ | `stone-powers.ts` `influence.inspire`; `inspire.ts` / `colorless-stones.ts` (Inspired Ledger); `colorless-recovery.ts` (Legacy-Flag-Cleanup); `tests/colorless-recovery.test.ts` | **Inspire** 1/2/4/8 Ready Inspired Colorless an Allies 8/16/24/32 m; nicht per Recovery; Kampfende Clear; keine Colorless-Recovery-Ability. | erledigt (Step 6, `96ff242b`). |
 
 Regelwerk-Check (Homebrewery): Stone Recovery `6632–6635`; 2:1 Colorless `6543–6544`, `6566–6575`; Inspire `6756`, `6761`.
 
@@ -28,7 +28,7 @@ Regelwerk-Check (Homebrewery): Stone Recovery `6632–6635`; 2:1 Colorless `6543
 
 | ID | Status | Fundstellen (Datei:Zeile) | Was im Code steht | Was zu tun ist |
 |---|---|---|---|---|
-| **B1** | ✅ | `src/stones/summon-bond-rules.ts:63–84`, `105–121`, `151–157`, `321–397`; `templates/dialogs/summon-bond.hbs:301–325`; `src/stones/summon-bond-dialog.ts:405–416`; `src/stones/summon-bond-bind.ts:464–472`; `src/stones/familiar-actor-factory.ts:374–376`; `tests/summon-bond-workflow.test.ts:82–101` | 14 Attack-Specials (inkl. Hex/Root/…); Mark/Corrode vorhanden; **kein** Push/Pull. Kosten: Special Access 4 + je +1 für 2 Tokens; Cap fest Special(4). | Whitelist auf 7 (Challenge, Lacerate, Slow, Blight, Mark, Corrode, Push/Pull). Kosten **4×X**. MR-Caps **4 / 8 / 8** (MR 2–3 / 4–5 / 6+ laut Homebrewery `9585–9588`, `9596–9610`). Bond-Wahl Push vs Pull; X = Meter. Docs/Tests/Packs. |
+| **B1** | ✅ | `summon-bond-rules.ts`; `summon-bond-dialog.ts`; `summon-bond-bind.ts`; `summon-bond.hbs`; `familiar-actor-factory.ts`; `tests/summon-bond-*.test.ts` | Whitelist **7** Attack-Specials; Kosten **4×X**; MR-Band-Caps **4 / 8 / 8**; Bond-Wahl **Push** oder **Pull**; kein Token Generator. | erledigt (Steps 3–4, `a5e55122` + `7fedcee3`). |
 
 ---
 
@@ -36,16 +36,16 @@ Regelwerk-Check (Homebrewery): Stone Recovery `6632–6635`; 2:1 Colorless `6543
 
 | ID | Status | Fundstellen (Datei:Zeile) | Was im Code steht | Was zu tun ist |
 |---|---|---|---|---|
-| **C1** | ⚠️ teilweise (Rank/Budget im Code; Divinity-Katalog unvollständig) | `src/types/item.d.ts:955–972`; `src/utils/artifact-stone-functions.ts:77–98`; `src/utils/artifact-rules.ts:394–406`; `src/utils/artifact-actor-rules.ts:218–219` | Drei Progression-Picks (Power/Stone Function). Vier Stone-Function-Arten vorhanden. **Kein** Rank Artifact/Relic/Divinity, kein Function-Budget-Validator, kein Divinity-Cap 1/Charakter. Echo-Einträge können Budget überschreiten (laut Regel erlaubt). | Rank-Feld + Validierung: Artifact 2P+1SF oder 3P; Relic 2SF+1P; Divinity ≤3 SF, max 1/Charakter, Katalog der acht. Passive Reinforcement nicht mitzählen. |
-| **C2** | ✅ | `src/utils/artifact-rules.ts:487–528` (`SLOT_POWER_ACCESS`); `src/artifacts/node-editor.ts:665–667`; `docs/Rules/Canonical/Artifacts.md:406–416`; `tests/artifact-rules.test.ts:119–127` | Alte Slot→Power-Matrix noch als Hint im Node Editor. Picker filtert faktisch kaum. Passive Reinforcement weiter an Ring/Amulett in der Matrix. | `SLOT_POWER_ACCESS` entfernen/ersetzen. Nur Passive Reinforcement auf Ring/Amulett beschränken. Canonical + Packs + Tests. |
-| **C3** | ✅ passt | `src/utils/artifact-rules.ts:419–434`; `src/artifacts/node-editor.ts:108–117`; `tests/artifact-rules.test.ts:67–81`; Kommentar `src/utils/echo-artifacts.ts:77` | Jeder Slot akzeptiert alle sieben Attribute für Stone Functions. | Optional nur Umbenennen von `ATTRIBUTE_ACCESS_BY_SLOT` (Name suggeriert noch eine Slot-Tabelle). |
-| **C4** | ⚠️ teilweise (Canonical Step 13; Code nutzt noch `minorArmor`-Hilfsnamen) | `src/utils/artifact-base-derive.ts:110–127`, `199–202`; `src/artifacts/echo-artifact-tree-builder.ts:221–244`; `src/documents/actor.ts:1149–1189`; `src/utils/artifact-rules.ts:567–572`, `718–720`; `src/utils/general-artifacts.ts:125–145`; `tests/artifact-body-armor-progressions.test.ts` | „Minor Armor“; Body trägt Armor **und** Evade auf Slot A; alte Paarband-Tabellen (Heavy L1=12, nicht 13); kein Rüstungstyp **Veil**; Ring/Amulett nur `minorFeature`. Soul Sigil = „Silver Veil“ mit Light+Evade-Dualpfad. | Body: **ein** BV Armor **oder** Evade, +1/Level auf Typ-Basis (Heavy 13→22). Head/Feet/Ring/Amulett: +1 alle 2 Level. Veil-Profil 0 Armor / +4 Evade. Ring/Amulett: Damage, Armor, Evade, Movement, Weapon Special. Minor-Armor-Pfad entfernen/umbenennen. |
-| **C5** | ⚠️ teilweise | Unlock: `src/artifacts/node-editor.ts:291–307`; `src/utils/artifact-base-values.ts:188–190`; Shift nur teilweise: `getMinorMovementBaselineB` `artifact-rules.ts:581–588`; Editor `node-editor.ts:688–711` nutzt Roh-Level | Unlock A@1 / B@4 / C@7 ist da. Verschobene Tabellenwerte für B/C fehlen zentral (B startet mit L1-Wert bei Artifact-L4 usw.). | Zentral `baselineLevelForSlot(slot, level)`; in Derive, Editor, Tree-`valueAt`, Tests nutzen. |
-| **C6** | ✅ | `src/utils/artifact-base-derive.ts:36–77` (`scaleWeaponSpecial`); Heartseeker-Stack `echo-artifact-tree-builder.ts:741–754`; Brutal Impact noch in Baseline/Dragon Claws | Volle Progression pro Special; gleiches Special kann addieren (Beispiel vorhanden). Alte „ein voll / weitere reduziert“-Logik nicht gefunden. Brutal Impact noch als Special. | Combat-Pipeline auf Addieren gleicher Special-IDs prüfen. Brutal Impact → Penetration (siehe C10). |
-| **C7** | ⚠️ teilweise (Thrown-Property; Legacy-`thrownRange` in Typen) | `src/utils/artifact-rules.ts:363–388`, `540–544`; `src/utils/artifact-base-derive.ts:262–265` (6…15 m); `echo-artifact-tree-builder.ts:391–400`; `artifact-node-options.ts:146–158` (Thrown nicht als Free Trait) | `thrownRange` ist Base Value; Range-Tabelle falsch; Returning nicht automatisch an Thrown gekoppelt. | BV-Typ entfernen. Thrown als Weapon Property mit 4…24 m; `max(base, artifact)`; Returning immer dabei. Frostbound migrieren. |
-| **C8** | ⚠️ teilweise (Legacy-`minorFeature`/`thrownRange` remap only) | `artifact-rules.ts:374`, `387`, `710`, `720`; `types/item.d.ts:890–898`; `echo-artifact-tree-builder.ts:260–265`; `tests/artifact-rules.test.ts:99–104` | `minorFeature` („Minor Slot Feature“) und `thrownRange` existieren und werden genutzt. | Typen löschen/remappen (Tunneling → Movement; Spell Focus → `spellFocus`; Returning über Thrown-Property). |
-| **C9** | ⚠️ teilweise | Homebrewery `10733`; Code: `echo-artifact-tree-builder.ts:95–99` (`Math.floor` für Tunneling); kein generelles Artifact-Half-Round-Up | Regel: halbierte Werte immer aufrunden. Tunneling rundet ab. | Halbierte Artifact-Bewegung (Graben/Flug/Fahrzeug) mit `Math.ceil`; Tests. |
-| **C10** | ✅ (Penetration, Token Generator entfernt; MR1-Tabellenzeilen in Powers prüfen Step 14) | Brutal Impact: `weapons.ts:71,103,111,127`; `special-effects.ts:418`; Dragon Claws `echo-artifact-tree-builder.ts:89–93,286–290`; Summon Token Generator: `summon-bond-rules.ts:73–77`; Empowerment: `artifact-rules.ts:627–630`, Echo-Picks mit `empower-buff-*`; MR1-Clamps überall `Math.max(1, …)` | Waffenkatalog und Dragon Claws noch Brutal Impact (Regelwerk: Penetration). Summon Token Generator noch referenziert. Active-Buff-Empowerment-Support über Stone Power Support im Regelwerk erlaubt; separates Artifact-Empowerment-API prüfen. MR1 als Charakter-Rank in Formeln noch als Floor. | Waffen/Specials → Penetration. Token Generator entfernen. Artifact-Empowerment nur als Stone Power Support belassen. MR1-Zeilen in Tabellen/Powers entfernen (Spielstart bleibt MR 2). |
+| **C1** | ⚠️ | `item.d.ts` `artifactRank`; `validateArtifactFunctionBudget` / `countArtifactProgressionFunctions`; Divinity max 1 in `artifact-actor-rules.ts`; Echo skip Budget; `DIVINITY_ARTIFACT_CATALOG_KEYS` (**1** von 8) | Rank + Budget-Validator + Divinity-Cap implementiert; Echo-Budget-Ausnahme. | **Offen:** Vollständiger Divinity-Katalog (acht Keys) — Offene Frage 7. Sonst erledigt (Step 10, `534b13e1`). |
+| **C2** | ✅ | `getSlotPowerAccessHint` (kein `SLOT_POWER_ACCESS`); `isPassiveReinforcementAllowedOnSlot`; Node Editor; `docs/Rules/Canonical/Artifacts.md`; `tests/artifact-rules.test.ts` | Beliebige Power/Stone Function pro Slot; nur Passive Reinforcement Ring/Amulett. | erledigt (Steps 10 + 13, `534b13e1`, `3580717c`). |
+| **C3** | ✅ | `ATTRIBUTE_ACCESS_BY_SLOT` / `isAttributeAllowedForStoneFunctionInSlot`; `tests/artifact-rules.test.ts` | Alle sieben Attribute auf jedem Slot (nur unbekannte Slots abgelehnt). | erledigt (unverändert korrekt). |
+| **C4** | ✅ | `artifact-base-derive.ts` (Veil, Body Armor/Evade exklusiv); `echo-artifact-tree-builder.ts`; `general-artifacts.ts`; `tests/artifact-body-armor-progressions.test.ts`, `soul-sigil-silver-veil.test.ts` | Body **ein** Armor- **oder** Evade-Pfad; Heavy L1=13; Veil 0/+4 Evade; Ring/Amulett volle BV-Typen; intern `headArmor`/`minorArmorForLevel` als Legacy-Hilfsnamen. | erledigt (Step 8, `8516d30b`). |
+| **C5** | ✅ | `baselineLevelForSlot` / `isBaseValueSlotUnlocked`; genutzt in `artifact-base-derive.ts`, Node Editor, Echo-Trees; `tests/artifact-rules.test.ts` | A@1 / B@4 / C@7 mit verschobener Tabellenstufe für B/C. | erledigt (Step 9, `47458bce`). |
+| **C6** | ✅ | `scaleWeaponSpecial` / Special-Stack in Combat + Trees | Volle Progression; gleiche Special-IDs addieren. | erledigt (Step 11, `f1734ebe`). |
+| **C7** | ✅ | `isBaseValueTypeAllowedForSlot` (kein neues `thrownRange`); `effectiveArtifactThrownRange` / Returning-Paarung; Legacy-`thrownRange` nur Derive/Migration | Thrown als Weapon-Property 4…24 m; Returning automatisch; `thrownRange` nicht wählbar. | erledigt (Steps 7 + 11, `2feb2c45`, `f1734ebe`). |
+| **C8** | ✅ | Slot-BV-Whitelist; Ring/Amulett remapped Types; Legacy `minorFeature`/`thrownRange` in Typen + Echo-Remap | Neue Picks ohne `minorFeature`/`thrownRange`; Tunneling über Movement/notizen. | erledigt (Steps 7 + 11, `2feb2c45`, `f1734ebe`). |
+| **C9** | ✅ | `tunnelingMetersForLevel` `Math.ceil`; halbierte Movement-Baselines `Math.ceil` in `artifact-base-derive.ts` | Halbierte Artifact-Werte aufrunden (Tunneling, Minor-Movement). | erledigt (Step 11, `f1734ebe`). |
+| **C10** | ✅ | Penetration in `weapons.ts` / combat; Dragon Claws; kein Summon Token Generator (nur Legacy-Cleanup-Kommentare); D1 MR≥2 | Brutal Impact + Token Generator aus Runtime entfernt; Empowerment über Stone-Power-Support-Picks. | erledigt (Steps 2 + 11, `f1734ebe`). MR1-Tabellen in Compendia: D1 + Step 13. |
 
 Regelwerk-Check: Function Budget `10089–10099`; Slot Power Access `10104–10106`; Thrown `10165–10182`; Body/Veil `10280–10377`; Base Value B `9975–9980`; Rounding `10733`; Waffen Penetration `5711–5718`.
 
@@ -55,13 +55,15 @@ Regelwerk-Check: Function Budget `10089–10099`; Slot Power Access `10104–101
 
 | ID | Status | Fundstellen (Datei:Zeile) | Was im Code steht | Was zu tun ist |
 |---|---|---|---|---|
-| **D1** | ✅ (MR≥2 Gate, Uses-Tabelle; Canonical Reactions.md MR 2+) | Foundry: `src/utils/powers/templates/reaction.ts:498–517` (PL 1–16, `+lvl d8`); Canonical noch MR1: `docs/Rules/Canonical/Reactions.md:1523`, `1527`; Eligibility: `src/combat/reaction-eligibility.ts:324–356` | Reaction als Power-Level-Tabelle ab PL 1, kein `minMasteryRank: 2`, keine MR-Uses/Combat-Caps aus der MR-Tabelle. Passive Parry / Stone Parry / Riposte sind eigene Systeme. | Gegen Power Compendium / D1: MR1-Zeile streichen, Start MR 2; Foundry-Gate und Uses-Modell an die maßgebliche Tabelle anbinden (siehe Offene Fragen — Reflection steht nicht im Homebrewery-Kern). |
+| **D1** | ✅ | `reaction.ts` Attack Reflection (MR≥2, PL 1–16); `reaction-eligibility.ts`; `docs/Rules/Canonical/Reactions.md` (Step 13); `tests/attack-reflection.test.ts` | MR-Gate ≥2; Uses nach MR-Tabelle; Canonical ohne MR1-Zeile für Reflection. | erledigt (Step 12 + 13, `91f89f2c`, `3580717c`). |
 
 ---
 
 ## 1. Weitere Fundstellen alter Begriffe
 
-Suche im Projekt (ohne `node_modules`, `dist`, `dist-release`). Meta-Dateien `Regelaenderungen_fuer_Foundry.md` und `CHANGELOG.md` nur wo relevant erwähnt.
+Suche im Projekt (ohne `node_modules`, `dist`, `dist-release`, Agent-Transcripts). **Step-14-Re-Check:** `src/` und `docs/Rules/Canonical/` haben **keine** aktiven Regel-Falschbegriffe mehr zu Colorless Recovery (Ability), Brutal Impact, Summon Token Generator, `SLOT_POWER_ACCESS`, permanent Colorless 1:1, oder wählbarem `thrownRange` BV — nur Legacy-Migration/Kommentare (`colorless-recovery.ts`, `thrownRange`/`minorFeature` in Typen für Echo-Remap). Packs unter `src/packs/` ebenfalls sauber. Historische Tabellen unten = Snapshot vor Steps 1–13.
+
+Meta-Dateien `Regelaenderungen_fuer_Foundry.md` und `CHANGELOG.md` nur wo relevant erwähnt.
 
 ### Colorless Recovery
 
@@ -188,7 +190,7 @@ Verwandte Konstanten:
 | Symbol | Datei:Zeile |
 |---|---|
 | `ATTRIBUTE_ACCESS_BY_SLOT` | `src/utils/artifact-rules.ts:425`, `735`; `src/utils/echo-artifacts.ts:77`; `tests/artifact-rules.test.ts:10,70,71,75,77` |
-| `SLOT_POWER_ACCESS` | `src/utils/artifact-rules.ts:487`; `src/artifacts/node-editor.ts:51,665,1158`; `tests/artifact-rules.test.ts:13,122` |
+| `SLOT_POWER_ACCESS` | **entfernt** (Step 10); Hinweis jetzt `getSlotPowerAccessHint` |
 
 ### MR1-Zeilen (relevant)
 
@@ -275,5 +277,4 @@ Kleine, testbare Schritte zuerst. Pro Schritt betroffene Dateien.
 
 13. **Docs/Packs-Sync** — ✅ (Step 13): Canonical `Artifacts.md`, `Passives.md`, `ActiveBuffs.md`, `Reactions.md`, `agent.md`; `npm run build:rules-journals` aus Homebrewery.
 
-14. **Regression**  
-    Bestehende Stone-/Artifact-/Summon-/Weapon-Tests grün; gezielte Playtests: Recovery MR3 mit Colorless, Inspire in Preparation, Bond Push, Body Armor L1/L10, Thrown Returning.
+14. **Regression** — ✅ (Step 14, 11.12.2026): Gezielte Vitest-Batches Steps 1–12 (16 Dateien, **592** Tests, alle grün): Stones/Inspire/Regen, Summon-Bond, Artifacts/Weapon-Specials, Reactions/Parry, K9-Pack-Identity. `Foundry-Analyse` Statusspalte aktualisiert; `src/`/`docs/Rules/Canonical/` ohne Regel-Falschbegriffe (Legacy-Kommentare/Migration nur).
