@@ -11,6 +11,7 @@ import {
   emptyBodySpend,
   emptyBondSpend,
   maxMovementPurchases,
+  maxSummonSpecialValue,
   normalizeMovementMode,
   type SummonBondUpgradeSpend,
   type SummonBodyUpgradeSpend,
@@ -49,7 +50,7 @@ const BOND_FIELD_COST: Record<BondSpendField, number> = {
   extraAttackPurchases: SUMMON_CAPS.extraAttackTokenCost,
   skillDicePurchases: SUMMON_CAPS.skillDiceTokenCost,
   additionalBodies: SUMMON_CAPS.extraBodyTokenCost,
-  specialValuePurchases: SUMMON_CAPS.specialValueTokenCost,
+  specialValuePurchases: SUMMON_CAPS.specialTokenCostPerPoint,
 };
 
 const BODY_FIELD_COST: Record<BodySpendField, number> = {
@@ -172,7 +173,7 @@ export function ruleMaxForBondField(field: BondSpendField, ctx: SpendClampContex
     case 'extraAttackPurchases':
       return SUMMON_CAPS.maxExtraAttackPurchases;
     case 'specialValuePurchases':
-      return SUMMON_CAPS.maxSpecialValue - 1;
+      return Math.max(0, maxSummonSpecialValue(ctx.ownerMasteryRank ?? 1) - 1);
     case 'attackPurchases':
     case 'damagePurchases':
     case 'skillDicePurchases':
@@ -190,6 +191,7 @@ function tokensRemainingFor(spend: SummonBondUpgradeSpend, ctx: SpendClampContex
     skillDiceTokenCredit: Math.max(0, Math.floor(Number(ctx.skillDiceTokenCredit) || 0)),
     movementMode: normalizeMovementMode(ctx.movementMode),
     spend: sanitizeSpendNumbers(spend),
+    ownerMasteryRank: ctx.ownerMasteryRank,
   }).tokensRemaining;
 }
 
@@ -309,8 +311,9 @@ export function inspectBondSpend(
   if (sanitized.specialValuePurchases > 0 && !sanitized.specialAccess) {
     reasons.push('Special Value requires Special Access.');
   }
-  if (sanitized.specialValuePurchases > SUMMON_CAPS.maxSpecialValue - 1) {
-    reasons.push(`Special Value purchases exceed max ${SUMMON_CAPS.maxSpecialValue - 1}.`);
+  const specialCap = maxSummonSpecialValue(ctx.ownerMasteryRank ?? 1);
+  if (sanitized.specialValuePurchases > specialCap - 1) {
+    reasons.push(`Special Value purchases exceed max ${specialCap - 1} (Special(${specialCap})).`);
   }
 
   const bonusMax = ctx.maxBonusTokens ?? MAX_ARTIFACT_BONUS_TOKENS;
@@ -332,6 +335,7 @@ export function inspectBondSpend(
     skillDiceTokenCredit: Math.max(0, Math.floor(Number(ctx.skillDiceTokenCredit) || 0)),
     movementMode: mode,
     spend: sanitized,
+    ownerMasteryRank: ctx.ownerMasteryRank,
   });
   const overBudget = computed.tokensRemaining < 0;
   if (overBudget) {

@@ -302,7 +302,7 @@
       <summary>Special Access</summary>
       <label class="sb-check {{#unless canAffordSpecialAccess}}is-disabled{{/unless}}">
         <input type="checkbox" class="js-sb-special-access" {{#if draft.spend.specialAccess}}checked{{/if}} {{#unless canAffordSpecialAccess}}disabled{{/unless}}  name="ms-js-sb-special-access" form="ms-ui-only"/>
-        Unlock Special Access (4 Tokens → Special(1))
+        Unlock Special Access (4 Tokens → Special(1); Special(X) costs 4×X)
         {{#unless canAffordSpecialAccess}}<span class="sb-meta"> — need 4, {{tokens.remaining}} left</span>{{/unless}}
       </label>
       {{#if draft.spend.specialAccess}}
@@ -321,7 +321,7 @@
           <span class="sb-stepper-count" aria-live="polite">{{steppers.specialValue.value}}</span>
           <button type="button" class="js-sb-step sb-step-btn" data-field="specialValuePurchases" data-delta="1" {{#unless steppers.specialValue.canPlus}}disabled{{/unless}} aria-label="Increase Special Value">+</button>
         </div>
-        <div class="sb-stepper-meta">{{steppers.specialValue.cost}} tok · {{steppers.specialValue.effect}} · max Special(4)</div>
+        <div class="sb-stepper-meta">{{steppers.specialValue.cost}} tok · {{steppers.specialValue.effect}} · max Special({{maxSpecialValue}})</div>
       </div>
       <p class="sb-meta">Current: {{specialDisplay}} · applies once per Round for the whole Bond</p>
       {{/if}}

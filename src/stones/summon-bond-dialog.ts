@@ -46,6 +46,7 @@ import {
   emptyBondSpend,
   maxMovementPurchases,
   maxSummonPowerLevel,
+  maxSummonSpecialValue,
   normalizeMovementMode,
   summonTokensFromStones,
   type SharedSenseGroup,
@@ -321,6 +322,7 @@ export class SummonBondDialog extends BaseDialog {
       ),
       movementMode: this.draft.movementMode,
       spend: sanitizeSpendNumbers(this.draft.spend),
+      ownerMasteryRank: mr,
     });
     const tokens = tokensSummary({
       ...this.draft,
@@ -482,6 +484,7 @@ export class SummonBondDialog extends BaseDialog {
       powerCatalog,
       specialOptions,
       specialDisplay,
+      maxSpecialValue: maxSummonSpecialValue(mr),
       maxPowerLevel: maxSummonPowerLevel(mr),
       powerLevels: Array.from({ length: maxSummonPowerLevel(mr) }, (_, i) => i + 1),
       onlyOneStone: this.draft.stoneAttributes.length <= 1,
@@ -520,6 +523,7 @@ export class SummonBondDialog extends BaseDialog {
       skillDiceTokenCredit: ctx.skillDiceTokenCredit,
       movementMode: this.draft.movementMode,
       spend: sanitizeSpendNumbers(this.draft.spend),
+      ownerMasteryRank: ctx.ownerMasteryRank,
     }).tokensRemaining;
   }
 

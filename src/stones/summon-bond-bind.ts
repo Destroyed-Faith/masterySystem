@@ -16,6 +16,7 @@ import {
   classifyBondStatus,
   computeSummonBond,
   emptyBondSpend,
+  isSummonEligibleSpecial,
   legacyMovementTypeToMode,
   normalizeMovementMode,
   summonTokensFromStones,
@@ -452,6 +453,7 @@ export function validateBondRitual(
     skillDiceTokenCredit: bond.skillDiceTokenCredit,
     movementMode: bond.movementMode,
     spend: sanitizeSpendNumbers(bond.spend),
+    ownerMasteryRank,
   });
   errors.push(...computed.errors);
   warnings.push(...computed.warnings);
@@ -463,6 +465,9 @@ export function validateBondRitual(
 
   if (bond.spend.specialAccess && !bond.specialKey) {
     errors.push('Special Access requires selecting an eligible Special.');
+  }
+  if (bond.spend.specialAccess && bond.specialKey && !isSummonEligibleSpecial(bond.specialKey)) {
+    errors.push(`Special "${bond.specialKey}" is not on the Summon Bond whitelist.`);
   }
   if (bond.spend.specialAccess && computed.summonAttacks < 1) {
     errors.push('Special Access requires at least 1 Bond Attack Action.');

@@ -66,6 +66,10 @@ export const SUMMON_CAPS = {
   maxSummonAttacks: 3,
   /** Extra Attack purchases (each +1 Attack). 1 + 2 = 3 total. */
   maxExtraAttackPurchases: 2,
+  /**
+   * Fallback Special(X) max when no owner MR is supplied.
+   * Prefer {@link maxSummonSpecialValue} (MR 2–3 → 4, MR 4+ → 8).
+   */
   maxSpecialValue: 4,
   /** Normal Bound Stone → Summon Tokens (Players Guide). */
   tokensPerStone: 8,
@@ -80,8 +84,15 @@ export const SUMMON_CAPS = {
   skillDiceTokenCost: 1,
   skillDicePerPurchase: 2,
   extraAttackTokenCost: 8,
+  /**
+   * Special(X) costs 4×X Tokens including the first point (Homebrewery SoT).
+   * Unlocking Special Access buys Special(1) for 4 Tokens; each +1 Value costs 4 more.
+   */
+  specialTokenCostPerPoint: 4,
+  /** @deprecated Alias for Special(1) unlock cost — equals specialTokenCostPerPoint. */
   specialAccessTokenCost: 4,
-  specialValueTokenCost: 2,
+  /** @deprecated Per-+1 cost under 4×X model — equals specialTokenCostPerPoint. */
+  specialValueTokenCost: 4,
   hpTokenCost: 1,
   hpGain: 20,
   armorTokenCost: 2,
@@ -96,29 +107,41 @@ export const SUMMON_CAPS = {
   movementGainM: 2,
 } as const;
 
+/**
+ * One Special max by owner Mastery Rank (Homebrewery SoT):
+ * MR 2–3 → Special(4); MR 4–5 → Special(8); MR 6+ → Special(8).
+ */
+export function maxSummonSpecialValue(ownerMasteryRank: number): number {
+  const mr = Math.max(1, Math.floor(Number(ownerMasteryRank) || 1));
+  if (mr <= 3) return 4;
+  return 8;
+}
+
 /** Bonus Tokens from N Artifact Summon Stones (not Bound Stones). */
 export function artifactSummonBonusTokens(artifactSummonStoneCount: number): number {
   const n = Math.max(0, Math.floor(Number(artifactSummonStoneCount) || 0));
   return n * SUMMON_CAPS.artifactSummonTokensPerStone;
 }
 
-/** Eligible numeric Specials for Summon Bond Special Access (attack Specials). */
+/**
+ * Eligible Specials for Summon Bond Special Access (Homebrewery SoT — seven only).
+ * Push / Pull is one Bond choice; Push vs Pull meter direction is resolved at Bond time.
+ */
 export const SUMMON_ELIGIBLE_SPECIALS: { id: string; label: string }[] = [
   { id: 'challenge', label: 'Challenge' },
-  { id: 'blight', label: 'Blight' },
-  { id: 'corrode', label: 'Corrode' },
-  { id: 'disoriented', label: 'Disoriented' },
-  { id: 'expose', label: 'Expose' },
-  { id: 'hex', label: 'Hex' },
   { id: 'lacerate', label: 'Lacerate' },
-  { id: 'mark', label: 'Mark' },
-  { id: 'ruin', label: 'Ruin' },
   { id: 'slow', label: 'Slow' },
-  { id: 'soulburn', label: 'Soulburn' },
-  { id: 'sundered', label: 'Sundered' },
-  { id: 'weaken', label: 'Weaken' },
-  { id: 'root', label: 'Root' },
+  { id: 'blight', label: 'Blight' },
+  { id: 'mark', label: 'Mark' },
+  { id: 'corrode', label: 'Corrode' },
+  { id: 'push-pull', label: 'Push / Pull' },
 ];
+
+export function isSummonEligibleSpecial(id: string | null | undefined): boolean {
+  const key = String(id || '').trim().toLowerCase();
+  if (!key) return false;
+  return SUMMON_ELIGIBLE_SPECIALS.some((s) => s.id === key);
+}
 
 export type SummonBodyUpgradeSpend = {
   hpPurchases: number;
@@ -282,6 +305,8 @@ export function computeSummonBond(opts: {
   skillDiceTokenCredit?: number;
   movementMode: SummonMovementMode;
   spend: SummonBondUpgradeSpend;
+  /** Owner Mastery Rank — drives Special(X) cap (4 / 8 / 8). */
+  ownerMasteryRank?: number;
 }): ComputedSummonBond {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -297,6 +322,7 @@ export function computeSummonBond(opts: {
   const available =
     summonTokensFromStones(stones, stones < 1 ? 0 : bonusInfo.bonus) + credit;
   const spend = opts.spend;
+  const specialCap = maxSummonSpecialValue(opts.ownerMasteryRank ?? 1);
 
   let tokensSpent = 0;
   const add = (n: number) => {
@@ -318,9 +344,9 @@ export function computeSummonBond(opts: {
     damagePurchases * SUMMON_CAPS.damageTokenCost +
     movementPurchases * SUMMON_CAPS.movementTokenCost +
     extraAttackPurchases * SUMMON_CAPS.extraAttackTokenCost;
-  const specialTokens =
-    (spend.specialAccess ? SUMMON_CAPS.specialAccessTokenCost : 0) +
-    specialValuePurchases * SUMMON_CAPS.specialValueTokenCost;
+  // Special(X) costs 4×X Tokens (Access unlocks Special(1); Value purchases add +1 each).
+  const specialValue = spend.specialAccess ? 1 + specialValuePurchases : 0;
+  const specialTokens = specialValue * SUMMON_CAPS.specialTokenCostPerPoint;
   const skillTokens = skillDicePurchases * SUMMON_CAPS.skillDiceTokenCost;
   const extraBodyTokens = additionalBodies * SUMMON_CAPS.extraBodyTokenCost;
   add(bondCore);
@@ -391,9 +417,8 @@ export function computeSummonBond(opts: {
   if (specialValuePurchases > 0 && !spend.specialAccess) {
     errors.push('Special Value requires Special Access.');
   }
-  const specialValue = spend.specialAccess ? 1 + specialValuePurchases : 0;
-  if (specialValue > SUMMON_CAPS.maxSpecialValue) {
-    errors.push(`Special value ${specialValue} exceeds Special(${SUMMON_CAPS.maxSpecialValue}).`);
+  if (specialValue > specialCap) {
+    errors.push(`Special value ${specialValue} exceeds Special(${specialCap}).`);
   }
 
   if (tokensSpent > available) {
@@ -413,7 +438,7 @@ export function computeSummonBond(opts: {
     damageDice: BASE_SUMMON.damageDice + displayDamage * SUMMON_CAPS.damageDiceGain,
     movementM: Math.min(SUMMON_CAPS.maxMovementM, movementM),
     summonAttacks: Math.min(SUMMON_CAPS.maxSummonAttacks, summonAttacks),
-    specialValue: Math.min(SUMMON_CAPS.maxSpecialValue, specialValue),
+    specialValue: Math.min(specialCap, specialValue),
     hasSpecialAccess: !!spend.specialAccess,
     skillDiceTotal: displaySkill * SUMMON_CAPS.skillDicePerPurchase,
     bodyCount,

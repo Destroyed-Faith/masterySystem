@@ -3,7 +3,10 @@ import {
   artifactSummonBonusTokens,
   computeSummonBond,
   emptyBondSpend,
+  isSummonEligibleSpecial,
+  maxSummonSpecialValue,
   SUMMON_CAPS,
+  SUMMON_ELIGIBLE_SPECIALS,
   summonTokensFromStones,
 } from '../src/stones/summon-bond-rules';
 import {
@@ -97,8 +100,69 @@ describe('Summon Bond Ritual validation', () => {
     expect(v.errors.some((e) => /Special Access requires selecting/.test(e))).toBe(true);
 
     bond.specialKey = 'challenge';
-    v = validateBondRitual(bond);
+    v = validateBondRitual(bond, 2);
     expect(v.computed.specialValue).toBe(2);
+    // Special(2) costs 4×2 = 8 Tokens under the 4×X model.
+    expect(v.computed.specialTokens).toBe(8);
+  });
+
+  it('whitelists seven Summon Specials and rejects retired keys', () => {
+    expect(SUMMON_ELIGIBLE_SPECIALS.map((s) => s.id).sort()).toEqual(
+      ['blight', 'challenge', 'corrode', 'lacerate', 'mark', 'push-pull', 'slow'].sort(),
+    );
+    expect(isSummonEligibleSpecial('challenge')).toBe(true);
+    expect(isSummonEligibleSpecial('hex')).toBe(false);
+    expect(isSummonEligibleSpecial('root')).toBe(false);
+
+    const bond = createEmptyBond({
+      name: 'Hexed',
+      ownerActorId: 'Actor.1',
+      movementMode: 'walking',
+      stoneAttributes: ['might', 'might', 'might', 'might'],
+    });
+    bond.spend.specialAccess = true;
+    bond.specialKey = 'hex';
+    const v = validateBondRitual(bond, 2);
+    expect(v.ok).toBe(false);
+    expect(v.errors.some((e) => /whitelist/i.test(e))).toBe(true);
+  });
+
+  it('Special(X) costs 4×X Tokens and caps by owner MR (4 / 8 / 8)', () => {
+    expect(maxSummonSpecialValue(2)).toBe(4);
+    expect(maxSummonSpecialValue(3)).toBe(4);
+    expect(maxSummonSpecialValue(4)).toBe(8);
+    expect(maxSummonSpecialValue(6)).toBe(8);
+
+    const spend = emptyBondSpend(1);
+    spend.specialAccess = true;
+    spend.specialValuePurchases = 2; // Special(3)
+    const c = computeSummonBond({
+      boundStoneCount: 4,
+      movementMode: 'walking',
+      spend,
+      ownerMasteryRank: 2,
+    });
+    expect(c.specialValue).toBe(3);
+    expect(c.specialTokens).toBe(12);
+
+    spend.specialValuePurchases = 4; // Special(5) — over MR2–3 cap of 4
+    const over = computeSummonBond({
+      boundStoneCount: 8,
+      movementMode: 'walking',
+      spend,
+      ownerMasteryRank: 2,
+    });
+    expect(over.errors.some((e) => /Special\(4\)/.test(e))).toBe(true);
+
+    const atMr4 = computeSummonBond({
+      boundStoneCount: 8,
+      movementMode: 'walking',
+      spend,
+      ownerMasteryRank: 4,
+    });
+    expect(atMr4.specialValue).toBe(5);
+    expect(atMr4.specialTokens).toBe(20);
+    expect(atMr4.errors.some((e) => /Special/.test(e))).toBe(false);
   });
 
   it('syncs additional bodies from spend without granting extra attacks', () => {
@@ -396,11 +460,16 @@ describe('Summon acceptance — rules, budget, action economy', () => {
     expect(cf.movementM).toBe(SUMMON_CAPS.maxMovementM);
   });
 
-  it('13. Special Value over Special(4) blocked', () => {
+  it('13. Special Value over Special(4) blocked at MR 2–3', () => {
     const spend = emptyBondSpend(1);
     spend.specialAccess = true;
-    spend.specialValuePurchases = 4;
-    const c = computeSummonBond({ boundStoneCount: 4, movementMode: 'walking', spend });
+    spend.specialValuePurchases = 4; // Special(5)
+    const c = computeSummonBond({
+      boundStoneCount: 8,
+      movementMode: 'walking',
+      spend,
+      ownerMasteryRank: 2,
+    });
     expect(c.errors.some((e) => /Special/.test(e))).toBe(true);
   });
 
