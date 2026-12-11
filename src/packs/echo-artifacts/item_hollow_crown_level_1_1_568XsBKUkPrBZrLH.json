@@ -11,6 +11,7 @@
     "gearSlot": "head",
     "slot": "head",
     "baseProfile": "headArmor",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "deathless",
     "baseValues": [],
@@ -378,7 +379,7 @@
       "isRoot": true,
       "echoBound": "deathless",
       "echoArtifactKey": "hollowCrown",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "568XsBKUkPrBZrLH",

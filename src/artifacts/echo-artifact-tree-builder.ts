@@ -62,7 +62,7 @@ import { getTemplate } from '../utils/powers/templates/index.js';
  * can detect stale library copies and refresh them in place.
  */
 /** Bumped 2026-11-04 Batch 9I: Moonlight Shadow → Sundered Aura; Special Aura ×1 tables. */
-export const ECHO_ARTIFACT_SEED_VERSION = 62;
+export const ECHO_ARTIFACT_SEED_VERSION = 63;
 
 const ARTIFACT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 const ALL_POWER_LEVEL_KEYS: PowerLevelKey[] = [
@@ -931,6 +931,7 @@ export function buildEchoArtifactTree(def: EchoArtifactDefinition): GeneratedArt
           : '',
       slot: def.slot,
       baseProfile: def.baseProfile,
+      artifactRank: def.artifactRank ?? 'artifact',
       binding: isGeneral ? 'bound' : 'echo',
       echoKey: def.echoKey,
       baseValues: baseValuesAtLevel(def.key, level),

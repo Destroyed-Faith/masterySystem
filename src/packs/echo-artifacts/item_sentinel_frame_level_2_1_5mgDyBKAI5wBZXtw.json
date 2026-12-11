@@ -11,6 +11,7 @@
     "gearSlot": "",
     "slot": "body",
     "baseProfile": "bodyArmor",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "sentinels",
     "baseValues": [
@@ -562,7 +563,7 @@
       ],
       "echoBound": "sentinels",
       "echoArtifactKey": "sentinelFrame",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "5mgDyBKAI5wBZXtw",

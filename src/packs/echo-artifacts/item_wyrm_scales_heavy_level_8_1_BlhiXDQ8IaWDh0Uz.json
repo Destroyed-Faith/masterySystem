@@ -11,6 +11,7 @@
     "gearSlot": "",
     "slot": "body",
     "baseProfile": "bodyArmor",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "dragonborn",
     "baseValues": [
@@ -755,7 +756,7 @@
       ],
       "echoBound": "dragonborn",
       "echoArtifactKey": "wyrmScalesHeavy",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "BlhiXDQ8IaWDh0Uz",

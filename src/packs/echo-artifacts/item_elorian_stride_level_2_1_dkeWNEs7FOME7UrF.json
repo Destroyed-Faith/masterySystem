@@ -11,6 +11,7 @@
     "gearSlot": "feet",
     "slot": "feet",
     "baseProfile": "feet",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "elorians",
     "baseValues": [
@@ -522,7 +523,7 @@
       ],
       "echoBound": "elorians",
       "echoArtifactKey": "elorianStride",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "dkeWNEs7FOME7UrF",

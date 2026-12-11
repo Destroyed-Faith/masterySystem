@@ -11,6 +11,7 @@
     "gearSlot": "head",
     "slot": "head",
     "baseProfile": "headArmor",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "unbound",
     "baseValues": [
@@ -988,7 +989,7 @@
       "childIds": [],
       "echoBound": "unbound",
       "echoArtifactKey": "predatorCrownWits",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "WZAEVBHCZMWB2oxU",

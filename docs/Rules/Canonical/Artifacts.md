@@ -396,7 +396,7 @@ If an Artifact grants a Power the character already learned, the existing paid P
 | Artifact Levels | 1-10 |
 | Power Stages | Basic, Improved, Greater, Ultimate |
 | Default Power Levels | Level 1-3 = PL 4, Level 4-6 = PL 10, Level 7-9 = PL 16 |
-| Stone Functions | One normally; additional functions require an explicit named Artifact exception |
+| Artifact rank budgets | **Artifact:** two Powers + one Stone Function, or three Powers (≤1 Stone Function). **Relic:** two Stone Functions + one Power. **Divinity:** up to three Stone Functions; at most one per character. Passive Reinforcement does not count toward Stone Function budgets. Echo Artifacts follow their printed entry. |
 
 ---
 }}
@@ -405,15 +405,7 @@ If an Artifact grants a Power the character already learned, the existing paid P
 {{wide
 ### Slot Power Access
 
-An Artifact's Slot determines **which functions it can grant**. Its wielder may still use the Artifact with **any Delivery they already possess**, under the normal rules of that Delivery.
-
-| Slot Group | Artifact Functions |
-|---|---|
-| **Main Hand / Off Hand** | Hand-based Actives; Shield, Counter or Guard Reactions |
-| **Body** | Armor, defensive Actives, defensive Active Buff Support and Stone Functions |
-| **Head** | Reactions, Sense Options, Head-based Actives, Ammo, Breath, Gaze and Roar |
-| **Feet** | Movement Powers, terrain movement, Minor Armor and minor Evade |
-| **Amulet / Ring** | Passive Reinforcement, Ward/Spell Resistance support, Actives, Reactions and Stone Functions |
+**Any Slot may grant any Power or Stone Function.** The Slot determines Base Values (see *Base Value Limits by Slot*), not which Powers or Stone Functions the Artifact may grant. Only **Passive Reinforcement** is reserved for Ring and Amulet Artifacts.
 
 ---
 }}

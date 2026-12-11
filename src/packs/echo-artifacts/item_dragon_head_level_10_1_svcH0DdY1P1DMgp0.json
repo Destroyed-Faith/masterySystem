@@ -11,6 +11,7 @@
     "gearSlot": "head",
     "slot": "head",
     "baseProfile": "headArmor",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "dragonborn",
     "baseValues": [
@@ -1021,7 +1022,7 @@
       "childIds": [],
       "echoBound": "dragonborn",
       "echoArtifactKey": "dragonHead",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "svcH0DdY1P1DMgp0",

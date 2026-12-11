@@ -10,7 +10,14 @@ import {
     ATTRIBUTE_ACCESS_BY_SLOT,
     BASE_PROFILES_BY_SLOT,
     BASE_VALUE_LIMIT_BY_SLOT,
-    SLOT_POWER_ACCESS,
+    ARTIFACT_RANK_KEYS,
+    countArtifactProgressionFunctions,
+    getSlotPowerAccessHint,
+    isPassiveReinforcementAllowedOnSlot,
+    isPassiveReinforcementProgressionPick,
+    isPowerProgressionPickAllowedOnSlot,
+    normalizeArtifactRank,
+    validateArtifactFunctionBudget,
     STONE_POWER_COST_CHAIN,
     getActiveBuffEmpowermentUsesPerRest,
     getArtifactStageForLevel,
@@ -134,14 +141,84 @@ describe('Artifact rules — head evade derive', () => {
     });
 });
 
-describe('Artifact rules — power access', () => {
-    it('exposes primary/secondary/notAllowed for every slot', () => {
-        for (const k of ARTIFACT_SLOT_KEYS) {
-            const access = SLOT_POWER_ACCESS[k];
-            expect(Array.isArray(access.primary)).toBe(true);
-            expect(Array.isArray(access.secondary)).toBe(true);
-            expect(Array.isArray(access.notAllowed)).toBe(true);
-        }
+describe('Artifact rules — slot power access (C2)', () => {
+    it('allows any power on any slot except Passive Reinforcement', () => {
+        expect(getSlotPowerAccessHint('mainHand')).toContain('Any Slot may grant any Power');
+        expect(isPassiveReinforcementAllowedOnSlot('ring')).toBe(true);
+        expect(isPassiveReinforcementAllowedOnSlot('amulet')).toBe(true);
+        expect(isPassiveReinforcementAllowedOnSlot('body')).toBe(false);
+        const prPick = {
+            kind: 'power' as const,
+            powerTemplateId: 'passive-reinforcement',
+            level: 1 as const,
+        };
+        expect(isPassiveReinforcementProgressionPick(prPick)).toBe(true);
+        expect(isPowerProgressionPickAllowedOnSlot(prPick, 'ring')).toBe(true);
+        expect(isPowerProgressionPickAllowedOnSlot(prPick, 'body')).toBe(false);
+        expect(
+            isPowerProgressionPickAllowedOnSlot(
+                { kind: 'power', powerTemplateId: 'reaction-armor', level: 1 },
+                'feet',
+            ),
+        ).toBe(true);
+    });
+});
+
+describe('Artifact rules — function budget (C1)', () => {
+    it('normalizes artifact rank', () => {
+        expect(normalizeArtifactRank('')).toBe('artifact');
+        expect(normalizeArtifactRank('relic')).toBe('relic');
+        expect(normalizeArtifactRank('pivinity')).toBe('artifact');
+        expect(ARTIFACT_RANK_KEYS).toContain('divinity');
+    });
+
+    it('Artifact budget: 2P+1SF or 3P; Passive Reinforcement excluded from counts', () => {
+        const twoOne = countArtifactProgressionFunctions([
+            { level: 1, kind: 'power', powerTemplateId: 'active-melee-instant' },
+            { level: 2, kind: 'power', powerTemplateId: 'reaction-armor' },
+            { level: 3, kind: 'stoneFunction', stoneFunction: { kind: 'stonePool', attribute: 'might' } },
+        ]);
+        expect(twoOne).toEqual({ powerFunctions: 2, stoneFunctions: 1 });
+        expect(validateArtifactFunctionBudget('artifact', twoOne).valid).toBe(true);
+
+        const threeP = countArtifactProgressionFunctions([
+            { level: 1, kind: 'power', powerTemplateId: 'a' },
+            { level: 2, kind: 'power', powerTemplateId: 'b' },
+            { level: 3, kind: 'power', powerTemplateId: 'c' },
+        ]);
+        expect(validateArtifactFunctionBudget('artifact', threeP).valid).toBe(true);
+
+        const prPlus2 = countArtifactProgressionFunctions([
+            { level: 1, kind: 'power', powerTemplateId: 'passive-reinforcement' },
+            { level: 2, kind: 'power', powerTemplateId: 'a' },
+            { level: 3, kind: 'power', powerTemplateId: 'b' },
+        ]);
+        expect(prPlus2.powerFunctions).toBe(2);
+        expect(validateArtifactFunctionBudget('artifact', prPlus2).valid).toBe(true);
+    });
+
+    it('Relic budget: 2SF+1P', () => {
+        const counts = countArtifactProgressionFunctions([
+            { level: 1, kind: 'stoneFunction', stoneFunction: { kind: 'stonePool', attribute: 'might' } },
+            { level: 2, kind: 'stoneFunction', stoneFunction: { kind: 'stoneRefresh', attribute: 'might' } },
+            { level: 3, kind: 'power', powerTemplateId: 'reaction-armor' },
+        ]);
+        expect(validateArtifactFunctionBudget('relic', counts).valid).toBe(true);
+        expect(
+            validateArtifactFunctionBudget('relic', { powerFunctions: 2, stoneFunctions: 1 }).valid,
+        ).toBe(false);
+    });
+
+    it('Divinity budget: up to 3 SF, no powers', () => {
+        const lantern = countArtifactProgressionFunctions([
+            { level: 1, kind: 'stoneFunction', stoneFunction: { kind: 'stoneBattery', attribute: 'resolve' } },
+            { level: 2, kind: 'stoneFunction', stoneFunction: { kind: 'stonePool', attribute: 'resolve' } },
+            { level: 3, kind: 'stoneFunction', stoneFunction: { kind: 'stoneRefresh', attribute: 'resolve' } },
+        ]);
+        expect(validateArtifactFunctionBudget('divinity', lantern).valid).toBe(true);
+        expect(
+            validateArtifactFunctionBudget('divinity', { powerFunctions: 1, stoneFunctions: 2 }).valid,
+        ).toBe(false);
     });
 });
 

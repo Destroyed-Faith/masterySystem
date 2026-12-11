@@ -11,6 +11,7 @@
     "gearSlot": "",
     "slot": "body",
     "baseProfile": "bodyArmor",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "titanborn",
     "baseValues": [
@@ -577,7 +578,7 @@
       ],
       "echoBound": "titanborn",
       "echoArtifactKey": "titanScars",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "OO52KD90TBMDs8Hm",

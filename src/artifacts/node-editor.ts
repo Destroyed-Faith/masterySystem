@@ -51,7 +51,16 @@ import {
   isBaseValueSlotUnlocked,
   isBaseValueTypeAllowedForSlot,
   weaponBasicsForProfile,
-  SLOT_POWER_ACCESS,
+  ARTIFACT_RANK_KEYS,
+  ARTIFACT_RANK_LABELS,
+  artifactSkipsFunctionBudgetFromSystem,
+  countArtifactProgressionFunctions,
+  describeArtifactFunctionBudget,
+  getSlotPowerAccessHint,
+  isPassiveReinforcementPowerTemplate,
+  isPowerProgressionPickAllowedOnSlot,
+  normalizeArtifactRank,
+  validateArtifactFunctionBudget,
   type ArtifactBaseValueType as SpecBaseValueType,
 } from '../utils/artifact-rules.js';
 import { syncArtifactInheritedFromParent } from '../utils/artifact-folder-sync.js';
@@ -611,6 +620,7 @@ export class NodeEditor extends BaseDialog {
     const specSlot = String(system.slot || '') as ArtifactSlotKey | '';
     const specBaseProfile = String(system.baseProfile || '') as ArtifactBaseProfileKey | '';
     const specBinding = String(system.binding || 'unbound');
+    const specArtifactRank = normalizeArtifactRank(system.artifactRank);
     const baseValues = Array.isArray(system.baseValues)
       ? (system.baseValues as ArtifactBaseValue[])
       : [];
@@ -619,6 +629,12 @@ export class NodeEditor extends BaseDialog {
     data.specSlot = specSlot;
     data.specBaseProfile = specBaseProfile;
     data.specBinding = specBinding;
+    data.specArtifactRank = specArtifactRank;
+    data.specArtifactRankOptions = ARTIFACT_RANK_KEYS.map((k) => ({
+      key: k,
+      label: ARTIFACT_RANK_LABELS[k],
+    }));
+    data.specFunctionBudgetHint = describeArtifactFunctionBudget(specArtifactRank);
     data.baseTypeKey = String(system.baseTypeKey || '');
     data.baseTypeGroups = getArtifactBaseTypeGroups();
     data.specStoneFnKind = stoneFn?.kind || '';
@@ -659,10 +675,7 @@ export class NodeEditor extends BaseDialog {
       label: STONE_FN_ATTR_LABELS[k] || k,
     }));
 
-    const slotAccess = specSlot ? SLOT_POWER_ACCESS[specSlot] : null;
-    data.specSlotAccessHint = slotAccess
-      ? `Slot "${ARTIFACT_SLOT_LABELS[specSlot as ArtifactSlotKey]}" — Primary: ${slotAccess.primary.join(', ')}. Secondary: ${slotAccess.secondary.join(', ') || '—'}. Not allowed: ${slotAccess.notAllowed.join(', ') || '—'}.`
-      : 'Pick a Slot to see allowed Powers / Base Values.';
+    data.specSlotAccessHint = getSlotPowerAccessHint(specSlot || null);
 
     // Auto-derive: Base Values scale from Base Profile + this node's level.
     // The GM picks the *type* (and, for Specials, *which* Special); the value
@@ -1180,16 +1193,7 @@ export class NodeEditor extends BaseDialog {
       const limit = slot ? BASE_VALUE_LIMIT_BY_SLOT[slot] : BASE_VALUE_HARD_CAP;
       $specBvLimitHint.text(`(this slot grants ${limit} Base Value slot${limit === 1 ? '' : 's'} — values auto-scale with the Artifact's level)`);
 
-      // Slot access hint
-      if (slot) {
-        const access = SLOT_POWER_ACCESS[slot];
-        const label = ARTIFACT_SLOT_LABELS[slot];
-        $specSlotHint.text(
-          `Slot "${label}" — Primary: ${access.primary.join(', ')}. Secondary: ${access.secondary.join(', ') || '—'}. Not allowed: ${access.notAllowed.join(', ') || '—'}.`,
-        );
-      } else {
-        $specSlotHint.text('Pick a Slot to see allowed Powers / Base Values.');
-      }
+      $specSlotHint.text(getSlotPowerAccessHint(slot || null));
 
       // Keep the derived Item Type + visible profile block in sync.
       syncKindUi();
@@ -1279,8 +1283,12 @@ export class NodeEditor extends BaseDialog {
         (this as any)._armorWeight = weight;
         for (const type of ['bodyArmor', 'evade']) {
           const derived = deriveBaseValueDisplay(type as ArtifactBaseValueType, lvl, weight);
-          typeDerivedMap[type] = derived.display;
-          typeDerivedLabelMap[type] = derived.label || derived.display;
+          const map = ((this as any)._typeDerivedMap as Record<string, string>) || {};
+          const labelMap = ((this as any)._typeDerivedLabelMap as Record<string, string>) || {};
+          map[type] = derived.display;
+          labelMap[type] = derived.label || derived.display;
+          (this as any)._typeDerivedMap = map;
+          (this as any)._typeDerivedLabelMap = labelMap;
         }
         $specBvContainer.find('.node-spec-bv-row').each((_i, el) => syncBvRow($(el)));
       } else if (res.kind === 'shield') {
@@ -1386,13 +1394,8 @@ export class NodeEditor extends BaseDialog {
       syncSpellPanel($row);
     };
 
-    const refreshStoneFnWarning = () => {
-      const count = html
-        .find('.node-progression-pick .node-pick-kind')
-        .toArray()
-        .filter((el) => String($(el).val() || '') === 'stoneFunction').length;
-      html.find('.node-progression-stonefn-warning').toggleClass('hidden', count <= 1);
-    };
+  const $specArtifactRank = html.find('#node-spec-artifact-rank');
+  const $functionBudgetWarning = html.find('.node-progression-budget-warning');
 
     // Authored picks aren't editable in the DOM; keep them around so the live
     // preview (and save) reflect them instead of dropping the bespoke lines.
@@ -1434,6 +1437,37 @@ export class NodeEditor extends BaseDialog {
         }
       });
       return picks;
+    };
+
+    const refreshFunctionBudgetWarning = () => {
+      const picks = readProgressionPicksFromDom();
+      const rank = normalizeArtifactRank($specArtifactRank.val());
+      const slot = String($specSlot.val() || '').trim();
+      const skipBudget = artifactSkipsFunctionBudgetFromSystem({
+        echoKey: String((this.item.system as any).echoKey || ''),
+        binding: String((this.item.system as any).binding || ''),
+      });
+      const messages: string[] = [];
+      if (!skipBudget) {
+        const counts = countArtifactProgressionFunctions(picks);
+        const check = validateArtifactFunctionBudget(rank, counts);
+        if (!check.valid) messages.push(...check.errors);
+      }
+      for (const pick of picks) {
+        if (pick.kind !== 'power' || !pick.powerTemplateId) continue;
+        if (
+          isPassiveReinforcementPowerTemplate(pick.powerTemplateId) &&
+          !isPowerProgressionPickAllowedOnSlot(pick, slot as ArtifactSlotKey | '')
+        ) {
+          messages.push('Passive Reinforcement is only allowed on Ring and Amulet Artifacts.');
+          break;
+        }
+      }
+      if (messages.length) {
+        $functionBudgetWarning.text(messages.join(' ')).removeClass('hidden');
+      } else {
+        $functionBudgetWarning.addClass('hidden').text('');
+      }
     };
 
     // Regenerate the read-only Level Progression table from the live picks so the
@@ -1478,12 +1512,14 @@ export class NodeEditor extends BaseDialog {
       populateStonePowerSelect($row, String($row.find('.node-pick-stone-power').attr('data-current') || ''));
       syncProgressionRow($row);
     });
-    refreshStoneFnWarning();
+    refreshFunctionBudgetWarning();
     rebuildLevelProgressionPreview();
+
+    $specArtifactRank.on('change', refreshFunctionBudgetWarning);
 
     html.on('change', '.node-pick-kind', (e: JQuery.ChangeEvent) => {
       syncProgressionRow($(e.currentTarget).closest('.node-progression-pick'));
-      refreshStoneFnWarning();
+      refreshFunctionBudgetWarning();
       rebuildLevelProgressionPreview();
     });
     html.on('change', '.node-pick-power-mode', (e: JQuery.ChangeEvent) => {
@@ -1500,6 +1536,7 @@ export class NodeEditor extends BaseDialog {
         populateCatalogSpecialSelect($row, String($(e.currentTarget).val() || ''), '');
       }
       syncProgressionRow($row);
+      refreshFunctionBudgetWarning();
       rebuildLevelProgressionPreview();
     });
     html.on('change', '.node-pick-is-spell', (e: JQuery.ChangeEvent) => {
@@ -1511,22 +1548,26 @@ export class NodeEditor extends BaseDialog {
     });
     html.on('change', '.node-pick-stone-kind', (e: JQuery.ChangeEvent) => {
       syncProgressionRow($(e.currentTarget).closest('.node-progression-pick'));
+      refreshFunctionBudgetWarning();
       rebuildLevelProgressionPreview();
     });
     html.on('change', '.node-pick-stone-attr', (e: JQuery.ChangeEvent) => {
       const $row = $(e.currentTarget).closest('.node-progression-pick');
       populateStonePowerSelect($row, String($row.find('.node-pick-stone-power').val() || ''));
+      refreshFunctionBudgetWarning();
       rebuildLevelProgressionPreview();
     });
     html.on('change', '.node-pick-stone-power', () => {
+      refreshFunctionBudgetWarning();
       rebuildLevelProgressionPreview();
     });
-    // When the Slot changes (attribute access changes), refresh per-pick Stone Power lists.
+    // When the Slot changes, refresh per-pick Stone Power lists and budget hints.
     $specSlot.on('change', () => {
       html.find('.node-progression-pick').each((_i, el) => {
         const $row = $(el);
         populateStonePowerSelect($row, String($row.find('.node-pick-stone-power').val() || ''));
       });
+      refreshFunctionBudgetWarning();
       rebuildLevelProgressionPreview();
     });
 
@@ -1555,8 +1596,12 @@ export class NodeEditor extends BaseDialog {
       (this as any)._armorWeight = weight;
       for (const type of ['bodyArmor', 'evade']) {
         const derived = deriveBaseValueDisplay(type as ArtifactBaseValueType, lvl, weight);
-        typeDerivedMap[type] = derived.display;
-        typeDerivedLabelMap[type] = derived.label || derived.display;
+        const map = ((this as any)._typeDerivedMap as Record<string, string>) || {};
+        const labelMap = ((this as any)._typeDerivedLabelMap as Record<string, string>) || {};
+        map[type] = derived.display;
+        labelMap[type] = derived.label || derived.display;
+        (this as any)._typeDerivedMap = map;
+        (this as any)._typeDerivedLabelMap = labelMap;
       }
       $specBvContainer.find('.node-spec-bv-row').each((_i, el) => syncBvRow($(el)));
     });
@@ -1954,6 +1999,7 @@ export class NodeEditor extends BaseDialog {
       'system.requirements': requirements,
       'system.inventorySize': inventorySize,
       'system.slot': specSlot,
+      'system.artifactRank': normalizeArtifactRank(html.find('#node-spec-artifact-rank').val()),
       'system.baseProfile': specBaseProfile,
       'system.baseTypeKey': String(html.find('#node-spec-base-type').val() || '').trim(),
       'system.freeTrait': freeTrait,

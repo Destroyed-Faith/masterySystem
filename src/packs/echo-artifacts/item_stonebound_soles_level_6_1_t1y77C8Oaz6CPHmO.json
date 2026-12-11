@@ -11,6 +11,7 @@
     "gearSlot": "feet",
     "slot": "feet",
     "baseProfile": "feet",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "dwarfs",
     "baseValues": [
@@ -753,7 +754,7 @@
       ],
       "echoBound": "dwarfs",
       "echoArtifactKey": "stoneboundSoles",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "t1y77C8Oaz6CPHmO",

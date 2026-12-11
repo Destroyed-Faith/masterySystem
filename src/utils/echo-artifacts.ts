@@ -170,6 +170,8 @@ export interface EchoArtifactDefinition {
   key: string;
   name: string;
   echoKey: string;
+  /** Function budget rank (default Artifact). Echo entries may exceed the standard budget. */
+  artifactRank?: 'artifact' | 'relic' | 'divinity';
   slot: ArtifactSlotKey;
   baseProfile: ArtifactBaseProfileKey;
   description: string;

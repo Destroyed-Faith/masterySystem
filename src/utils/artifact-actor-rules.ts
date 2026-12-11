@@ -27,6 +27,8 @@ import { getAttrStoneReadyView } from '../stones/stone-ready.js';
 import { getStoneGemStyle } from './stone-attribute-ui.js';
 import {
   ARTIFACT_MAX_LEVEL as SPEC_ARTIFACT_MAX_LEVEL,
+  normalizeArtifactRank,
+  type ArtifactRank,
   type ArtifactSlot,
 } from './artifact-rules.js';
 import { artifactLevelXpCost, totalArtifactXpToLevel } from './constants.js';
@@ -354,6 +356,31 @@ export function countBoundArtifacts(actor: any): number {
  */
 export function canBindMoreArtifacts(actor: any): boolean {
   return countBoundArtifacts(actor) < ARTIFACT_CAPACITY_DEFAULT;
+}
+
+export function getArtifactRank(item: any): ArtifactRank {
+  return normalizeArtifactRank((item?.system as any)?.artifactRank);
+}
+
+/**
+ * Bound or echo artifacts with rank Divinity on this actor (excluding one item id when rebinding).
+ */
+export function countBoundDivinityArtifacts(actor: any, excludeItemId?: string): number {
+  if (!actor?.items?.filter) return 0;
+  let count = 0;
+  for (const it of Array.from<any>(actor.items.filter((x: any) => x?.type === 'artifact'))) {
+    if (excludeItemId && it.id === excludeItemId) continue;
+    const kind = getArtifactBindingKind(it);
+    if (kind !== 'bound' && kind !== 'echo') continue;
+    if (getArtifactRank(it) === 'divinity') count++;
+  }
+  return count;
+}
+
+/** At most one Divinity may be bound per character (Artifacts.md C1). */
+export function canBindDivinityArtifact(actor: any, item: any): boolean {
+  if (getArtifactRank(item) !== 'divinity') return true;
+  return countBoundDivinityArtifacts(actor, item?.id) < 1;
 }
 
 /**

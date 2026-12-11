@@ -11,6 +11,7 @@
     "gearSlot": "",
     "slot": "bothHands",
     "baseProfile": "twoHandedWeapon",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "dragonborn",
     "baseValues": [
@@ -773,7 +774,7 @@
       ],
       "echoBound": "dragonborn",
       "echoArtifactKey": "dragonClaws",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "8z0TXtcPcYckDDVN",

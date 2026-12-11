@@ -11,6 +11,7 @@
     "gearSlot": "",
     "slot": "body",
     "baseProfile": "bodyArmor",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "unbound",
     "baseValues": [
@@ -966,7 +967,7 @@
       "childIds": [],
       "echoBound": "unbound",
       "echoArtifactKey": "greenWardenMantle",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "kvPlhCVYotiCEgcU",

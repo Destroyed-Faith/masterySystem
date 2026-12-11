@@ -8,7 +8,8 @@
  *   • The 7 canonical Equipment Slots.
  *   • Per-Slot Base Value limits (1–2 depending on slot).
  *   • Attributes allowed for Stone Functions (all 7, on every slot).
- *   • Per-Slot Power Access restrictions (what slot may grant).
+ *   • Slot Power Access (any Power/Stone Function; Passive Reinforcement → Ring/Amulet).
+ *   • Artifact rank function budgets (Artifact / Relic / Divinity).
  *   • Artifact Level Stage mapping (Basic / Improved / Greater / Ultimate).
  *   • Default Power Level per Stage (PL 4 / 10 / 16).
  *   • All baseline scaling tables: weapon damage, thrown range, weapon
@@ -26,6 +27,7 @@
  */
 
 import { deriveArtifactWeaponDamage } from './artifact-base-derive.js';
+import type { ArtifactProgressionPick, ArtifactSlotKey } from '../types/item.js';
 
 // ----------------------------------------------------------------------
 // Canonical Equipment Slots
@@ -507,57 +509,164 @@ export function isBaseValueSlotUnlocked(
 }
 
 // ----------------------------------------------------------------------
-// Slot Power Access (what kind of Powers each Slot may grant)
+// Artifact rank & function budget (C1)
 // ----------------------------------------------------------------------
 
-export interface SlotPowerAccess {
-  primary: string[];
-  secondary: string[];
-  notAllowed: string[];
+export const ARTIFACT_RANK_KEYS = ['artifact', 'relic', 'divinity'] as const;
+export type ArtifactRank = (typeof ARTIFACT_RANK_KEYS)[number];
+
+export const ARTIFACT_RANK_LABELS: Record<ArtifactRank, string> = {
+  artifact: 'Artifact',
+  relic: 'Relic',
+  divinity: 'Divinity',
+};
+
+/** General-artifact catalog keys for the eight world Divinities (extensible). */
+export const DIVINITY_ARTIFACT_CATALOG_KEYS = ['lanternOfTheHollowStar'] as const;
+
+export function normalizeArtifactRank(raw: unknown): ArtifactRank {
+  const s = String(raw || '').trim().toLowerCase();
+  if (s === 'relic' || s === 'divinity') return s;
+  return 'artifact';
 }
 
-export const SLOT_POWER_ACCESS: Record<ArtifactSlot, SlotPowerAccess> = {
-  mainHand: {
-    primary: ['Actives'],
-    secondary: ['Reactions (Shield/Counter/Guard)'],
-    notAllowed: ['Movement', 'Passives', 'Defensive Active Buffs'],
-  },
-  offHand: {
-    primary: ['Actives'],
-    secondary: ['Reactions (Shield/Counter/Guard)'],
-    notAllowed: ['Movement', 'Passives', 'Defensive Active Buffs'],
-  },
-  bothHands: {
-    primary: ['Actives'],
-    secondary: ['Reactions (Shield/Counter/Guard)'],
-    notAllowed: ['Movement', 'Passives', 'Defensive Active Buffs'],
-  },
-  body: {
-    primary: ['Armor', 'Active Buff Support', 'Defensive Systems'],
-    secondary: ['Defensive Actives', 'Defensive Stone Functions'],
-    notAllowed: ['Weapon Damage', 'Movement', 'Awareness', 'Offensive Actives'],
-  },
-  head: {
-    primary: ['Reactions', 'Awareness', 'Head Actives'],
-    secondary: ['Senses', 'Ammo', 'Breath', 'Gaze', 'Roar'],
-    notAllowed: ['Body Armor', 'Movement', 'Tremor Sense', 'Passive Reinforcement'],
-  },
-  feet: {
-    primary: ['Movement'],
-    secondary: ['Tremor Sense', 'Terrain Senses', 'Special Movement Modes'],
-    notAllowed: ['Damage', 'Special Effects', 'Armor', 'Active Buffs', 'Reactions'],
-  },
-  amulet: {
-    primary: ['Passive Reinforcement', 'Save/Ward Support'],
-    secondary: ['Actives', 'Reactions', 'Stone Functions'],
-    notAllowed: ['Weapon Damage', 'Body Armor', 'Movement', 'Extra Attacks'],
-  },
-  ring: {
-    primary: ['Passive Reinforcement', 'Save/Ward Support'],
-    secondary: ['Actives', 'Reactions', 'Stone Functions'],
-    notAllowed: ['Weapon Damage', 'Body Armor', 'Movement', 'Extra Attacks'],
-  },
-};
+export interface ArtifactFunctionCounts {
+  powerFunctions: number;
+  stoneFunctions: number;
+}
+
+/** Catalog / pick ids that grant Passive Reinforcement (Ring and Amulet only). */
+export const PASSIVE_REINFORCEMENT_POWER_TEMPLATE_IDS = new Set([
+  'passive-reinforcement',
+  'artifact-passive-reinforcement',
+]);
+
+export function isPassiveReinforcementPowerTemplate(templateId: string): boolean {
+  const id = String(templateId || '').trim().toLowerCase();
+  if (!id) return false;
+  if (PASSIVE_REINFORCEMENT_POWER_TEMPLATE_IDS.has(id)) return true;
+  return /passive[-_ ]?reinforcement/.test(id);
+}
+
+export function isPassiveReinforcementProgressionPick(
+  pick: Pick<
+    ArtifactProgressionPick,
+    'kind' | 'powerTemplateId' | 'artifactFunctionId' | 'displayName'
+  >,
+): boolean {
+  if (pick.kind !== 'power' && pick.kind !== 'authored') return false;
+  if (pick.artifactFunctionId === 'passive-reinforcement') return true;
+  if (isPassiveReinforcementPowerTemplate(String(pick.powerTemplateId || ''))) return true;
+  const name = String(pick.displayName || '').toLowerCase();
+  return name.includes('passive reinforcement');
+}
+
+/** Count budgeted Level 1–3 picks. Passive Reinforcement does not count toward the budget. */
+export function countArtifactProgressionFunctions(
+  picks: ArtifactProgressionPick[] | null | undefined,
+): ArtifactFunctionCounts {
+  let powerFunctions = 0;
+  let stoneFunctions = 0;
+  for (const pick of picks || []) {
+    if (!pick || pick.kind === 'none') continue;
+    if (pick.kind === 'stoneFunction') {
+      stoneFunctions += 1;
+      continue;
+    }
+    if (pick.kind === 'power' || pick.kind === 'authored') {
+      if (isPassiveReinforcementProgressionPick(pick)) continue;
+      powerFunctions += 1;
+    }
+  }
+  return { powerFunctions, stoneFunctions };
+}
+
+export function artifactSkipsFunctionBudgetFromSystem(sys: Record<string, unknown> | null | undefined): boolean {
+  if (!sys) return false;
+  if (String(sys.echoKey || '').trim()) return true;
+  const binding = String(sys.binding || '').trim();
+  return binding === 'echo';
+}
+
+export function validateArtifactFunctionBudget(
+  rank: ArtifactRank,
+  counts: ArtifactFunctionCounts,
+): { valid: boolean; errors: string[] } {
+  const p = counts.powerFunctions;
+  const sf = counts.stoneFunctions;
+  const errors: string[] = [];
+  switch (rank) {
+    case 'artifact':
+      if (sf > 1) errors.push('Artifact rank allows at most one Stone Function.');
+      if (p > 3) errors.push('Artifact rank allows at most three Power functions.');
+      if (p + sf > 3) {
+        errors.push('Artifact rank allows three functions (two Powers + one Stone Function, or three Powers).');
+      }
+      if (sf >= 1 && p > 2) {
+        errors.push('With a Stone Function, Artifact rank allows at most two Powers.');
+      }
+      break;
+    case 'relic':
+      if (p > 1) errors.push('Relic rank allows at most one Power.');
+      if (sf > 2) errors.push('Relic rank allows at most two Stone Functions.');
+      if (p + sf > 3) errors.push('Relic rank allows three functions (two Stone Functions + one Power).');
+      if (p + sf === 3 && (p !== 1 || sf !== 2)) {
+        errors.push('Relic rank requires exactly two Stone Functions and one Power.');
+      }
+      break;
+    case 'divinity':
+      if (p > 0) errors.push('Divinity rank grants Stone Functions only (no Power picks in the budget).');
+      if (sf > 3) errors.push('Divinity rank allows at most three Stone Functions.');
+      break;
+    default:
+      break;
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function describeArtifactFunctionBudget(rank: ArtifactRank): string {
+  switch (rank) {
+    case 'relic':
+      return 'Relic: two Stone Functions + one Power.';
+    case 'divinity':
+      return 'Divinity: up to three Stone Functions (no Power picks). At most one Divinity per character.';
+    default:
+      return 'Artifact: two Powers + one Stone Function, or three Powers (at most one Stone Function).';
+  }
+}
+
+// ----------------------------------------------------------------------
+// Slot Power Access (C2 — only Passive Reinforcement is slot-restricted)
+// ----------------------------------------------------------------------
+
+export function isPassiveReinforcementAllowedOnSlot(
+  slot: ArtifactSlot | ArtifactSlotKey | '' | null | undefined,
+): boolean {
+  return slot === 'ring' || slot === 'amulet';
+}
+
+/** True when this power pick may occupy the artifact's Equipment Slot. */
+export function isPowerProgressionPickAllowedOnSlot(
+  pick: Pick<
+    ArtifactProgressionPick,
+    'kind' | 'powerTemplateId' | 'artifactFunctionId' | 'displayName'
+  >,
+  slot: ArtifactSlot | ArtifactSlotKey | '' | null | undefined,
+): boolean {
+  if (pick.kind !== 'power' && pick.kind !== 'authored') return true;
+  if (!isPassiveReinforcementProgressionPick(pick)) return true;
+  return isPassiveReinforcementAllowedOnSlot(slot);
+}
+
+export function getSlotPowerAccessHint(
+  slot: ArtifactSlot | ArtifactSlotKey | '' | null | undefined,
+): string {
+  const rule =
+    'Any Slot may grant any Power or Stone Function. Only Passive Reinforcement is reserved for Ring and Amulet.';
+  if (!slot) return `${rule} Choose a Slot to check Passive Reinforcement.`;
+  const label = ARTIFACT_SLOT_LABELS[slot as ArtifactSlot] || String(slot);
+  return `${rule} Slot: ${label}.`;
+}
 
 // ----------------------------------------------------------------------
 // Baseline scaling tables (level 1..10)

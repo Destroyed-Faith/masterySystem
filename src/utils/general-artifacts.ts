@@ -430,6 +430,7 @@ const LANTERN_OF_THE_HOLLOW_STAR: GeneralArtifactDefinition = {
   key: 'lanternOfTheHollowStar',
   name: 'Lantern of the Hollow Star',
   echoKey: '',
+  artifactRank: 'divinity',
   slot: 'amulet',
   baseProfile: 'lantern',
   description:

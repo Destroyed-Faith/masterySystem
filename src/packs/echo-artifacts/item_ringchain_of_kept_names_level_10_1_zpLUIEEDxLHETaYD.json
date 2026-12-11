@@ -11,6 +11,7 @@
     "gearSlot": "amulet",
     "slot": "amulet",
     "baseProfile": "noArmorBody",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "halflings",
     "baseValues": [],
@@ -1063,7 +1064,7 @@
       "childIds": [],
       "echoBound": "halflings",
       "echoArtifactKey": "ringchainOfKeptNames",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "zpLUIEEDxLHETaYD",

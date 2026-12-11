@@ -11,6 +11,7 @@
     "gearSlot": "",
     "slot": "bothHands",
     "baseProfile": "twoHandedWeapon",
+    "artifactRank": "artifact",
     "binding": "echo",
     "echoKey": "unbound",
     "baseValues": [
@@ -814,7 +815,7 @@
       ],
       "echoBound": "unbound",
       "echoArtifactKey": "witchStaffBlight",
-      "seedVersion": 62
+      "seedVersion": 63
     }
   },
   "_id": "84ZDdBthyLeBeKNU",

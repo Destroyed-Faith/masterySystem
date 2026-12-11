@@ -1127,6 +1127,8 @@ export interface ArtifactData extends BaseItemData {
   artifactShield?: ArtifactShieldProfile;
 
   // ----- New Artifact spec (Artefacts.md) -----
+  /** Artifact rank — drives the Level 1–3 function budget (default Artifact). */
+  artifactRank?: 'artifact' | 'relic' | 'divinity';
   /** Canonical Equipment Slot the artifact occupies. */
   slot?: ArtifactSlotKey | '';
   /** Base Profile (physical kind) — drives which Base Values are allowed. */

@@ -15,6 +15,9 @@ import {
   artifactExceedsMasteryRankCap,
   getMaxArtifactSystemLevelForMasteryRank,
   getMaxArtifactSpecLevelForMasteryRank,
+  canBindDivinityArtifact,
+  countBoundDivinityArtifacts,
+  getArtifactRank,
   getArtifactBindingKind,
   isArtifactLinkedOnActor,
   isArtifactMechanicallyActive,
@@ -307,6 +310,42 @@ describe('artifactPowersUnlocked', () => {
 
   it('non-artifact items are never power sources', () => {
     expect(artifactPowersUnlocked(actor, { type: 'weapon', getFlag: () => true })).toBe(false);
+  });
+});
+
+describe('Divinity binding cap', () => {
+  const makeDivinity = (id: string, binding: 'bound' | 'echo' | 'unbound' = 'bound') => ({
+    id,
+    type: 'artifact',
+    system: { artifactRank: 'divinity', binding },
+    getFlag: (_ns: string, key: string) => (key === 'echoBound' && binding === 'echo' ? 'elf' : undefined),
+  });
+
+  it('counts bound Divinity artifacts', () => {
+    const actor = {
+      items: {
+        filter: (fn: (i: any) => boolean) => [
+          makeDivinity('a'),
+          makeDivinity('b', 'unbound'),
+          { id: 'c', type: 'artifact', system: { artifactRank: 'artifact', binding: 'bound' } },
+        ].filter(fn),
+      },
+    };
+    expect(getArtifactRank(makeDivinity('a'))).toBe('divinity');
+    expect(countBoundDivinityArtifacts(actor)).toBe(1);
+  });
+
+  it('allows at most one Divinity bind per actor', () => {
+    const actor = {
+      items: {
+        filter: (fn: (i: any) => boolean) => [makeDivinity('existing')].filter(fn),
+      },
+    };
+    expect(canBindDivinityArtifact(actor, makeDivinity('new'))).toBe(false);
+    expect(canBindDivinityArtifact(actor, makeDivinity('existing'))).toBe(true);
+    expect(canBindDivinityArtifact(actor, { id: 'x', type: 'artifact', system: { artifactRank: 'artifact' } })).toBe(
+      true,
+    );
   });
 });
 

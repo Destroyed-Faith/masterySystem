@@ -9,6 +9,7 @@ import {
   artifactLevelXpCost,
   canArtifactLink,
   canBindMoreArtifacts,
+  canBindDivinityArtifact,
   countBoundArtifacts,
   getArtifactBindingKind,
   getMaxArtifactSystemLevelForMasteryRank,
@@ -351,6 +352,12 @@ export async function linkArtifactForActor(
     if (currentKind === 'unbound' && !canBindMoreArtifacts(actor)) {
       ui.notifications?.warn(
         `Artifact Capacity full (${countBoundArtifacts(actor)}/${ARTIFACT_CAPACITY_DEFAULT}). Unbind another Artifact first.`,
+      );
+      return false;
+    }
+    if (currentKind === 'unbound' && !canBindDivinityArtifact(actor, emb)) {
+      ui.notifications?.warn(
+        'A character may bind at most one Divinity Artifact at a time.',
       );
       return false;
     }
