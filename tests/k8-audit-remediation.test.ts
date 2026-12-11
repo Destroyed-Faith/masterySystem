@@ -327,12 +327,12 @@ describe('K8 catalogue vs reconciled Player Guide', () => {
 
   it('matches every catalogue name and description against the Guide', () => {
     const guide = readFileSync(
-      resolve('docs/Rules/Canonical/Players_Handbook.md'),
+      resolve('Destroyed_Faith_Regelwerk_Homebrewery.txt'),
       'utf8',
     );
-    // Authorized Core v0.9.9.6 omits the former "Profession Respec and Removal" heading.
+    // Authorized Core v0.9.9.8: Profession Crit replaces Training Crit; no Profession Creation Points.
     expect(guide).toMatch(/May reroll initial \*\*1s-6s\*\*/);
-    expect(guide).toMatch(/Training Crit becomes available at \*\*Rank 7\*\*/);
+    expect(guide).toMatch(/Profession Crit becomes available at \*\*Rank 7\*\*/);
     expect(guide).not.toContain('Five Professions start at Rank 2 using **20 Profession Creation Points**');
 
     const mismatches: string[] = [];

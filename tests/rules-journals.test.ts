@@ -10,7 +10,7 @@ import { cleanHomebreweryMarkdown, isEffectivelyEmpty } from '../scripts/rules-j
 import { markdownToJournalHtml } from '../scripts/rules-journals/md-to-html.mjs';
 
 const ROOT = join(__dirname, '..');
-const SOURCE = join(ROOT, 'docs', 'Rules', 'Canonical', 'Players_Handbook.md');
+const SOURCE = join(ROOT, 'Destroyed_Faith_Regelwerk_Homebrewery.txt');
 
 describe('Rules Journals — source corrections', () => {
   it('Player\'s Guide includes Oct-21 Active Buff / Passive corrections', () => {
@@ -107,7 +107,7 @@ describe('Rules Journals — chapter extraction', () => {
     expect(grouped.has('rules-quickref')).toBe(true);
 
     const corePages = [...(grouped.get('rules-core')?.values() ?? [])].flat();
-    expect(corePages.some((p) => p.page === 'Combat Core')).toBe(true);
+    expect(corePages.some((p) => p.page === 'Dice and Rolls')).toBe(true);
     expect(corePages.some((p) => p.page === 'Stone Abilities')).toBe(true);
     expect(corePages.some((p) => p.page === 'Round Structure')).toBe(true);
     expect(corePages.some((p) => p.page === 'Challenge Rolls')).toBe(true);

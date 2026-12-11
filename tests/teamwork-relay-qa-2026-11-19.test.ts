@@ -366,7 +366,7 @@ describe('All-Out Attack — drawback and Armor minimum belong to the attacker',
 });
 
 describe('MR-2 character concepts use existing catalogue entries', () => {
-  const ph = readFileSync(join(__dirname, '..', 'docs', 'Rules', 'Canonical', 'Players_Handbook.md'), 'utf8');
+  const ph = readFileSync(join(__dirname, '..', 'Destroyed_Faith_Regelwerk_Homebrewery.txt'), 'utf8');
   const rows = [...ph.matchAll(/^\| (Passive \d|Reaction|Active Buff), \*\*PL \d+\*\* \| \*\*([^*]+)\*\* \|\r?$/gm)];
   const categoryOf: Record<string, string> = { Reaction: 'reaction', 'Active Buff': 'activeBuff' };
 

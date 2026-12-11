@@ -30,14 +30,14 @@ export const CHAPTER_SPECS = [
   { pack: 'rules-core', journal: 'Character Creation', page: 'Mastery System', start: /^## Mastery System\s*$/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'The Spirit of Mastery', start: /^## The Spirit of Mastery/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Attributes', start: /^## Attributes\s*$/ },
-  { pack: 'rules-core', journal: 'Character Creation', page: 'Starting Attributes', start: /^## Starting Attributes/ },
+  { pack: 'rules-core', journal: 'Character Creation', page: 'Starting Attributes', start: /^### Starting Attributes/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Example: Attributes', start: /^## Example: Alaris Chooses Her Attributes/ },
-  { pack: 'rules-core', journal: 'Character Creation', page: 'Professions', start: /^## Professions and Training\s*$/ },
+  { pack: 'rules-core', journal: 'Character Creation', page: 'Professions', start: /^## Professions\s*$/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Choosing Powers', start: /^## Choose your Powers/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Example: Powers', start: /^## Example: Alaris Chooses Her Powers/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Languages', start: /^## Choose a Language/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Schticks', start: /^## Schticks/ },
-  { pack: 'rules-core', journal: 'Character Creation', page: 'Example: Languages and Schticks', start: /^## Example: Alaris Chooses Languages and Schticks/ },
+  { pack: 'rules-core', journal: 'Character Creation', page: 'Example: Languages and Schticks', start: /^#{2,4}\s+Example: Alaris Chooses Languages and Schticks/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Challenge Rolls', start: /^## Challenge Rolls\s*$/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Challenge Rolls — Examples', start: /^## Challenge Rolls [—-] Examples/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Disadvantages', start: /^## Disadvantages/ },
@@ -53,8 +53,8 @@ export const CHAPTER_SPECS = [
   { pack: 'rules-world', journal: 'Halflings', page: 'Artifacts', start: /^#### Ringchain of Kept Names/ },
   { pack: 'rules-world', journal: 'Dwarves', page: 'Overview', start: /^### Dwarves\s*$/ },
   { pack: 'rules-world', journal: 'Dwarves', page: 'Artifacts', start: /^#### Stonebound Soles/ },
-  { pack: 'rules-world', journal: 'Elorians', page: 'Overview', start: /^### \*\*Elorians\*\*/ },
-  { pack: 'rules-world', journal: 'Elorians', page: 'Artifacts', start: /^#### Elorian Stride/ },
+  { pack: 'rules-world', journal: 'Lyrians', page: 'Overview', start: /^### \*\*Lyrians\*\*/ },
+  { pack: 'rules-world', journal: 'Lyrians', page: 'Artifacts', start: /^#### Lyrian Stride/ },
   { pack: 'rules-world', journal: 'Sentinels', page: 'Overview', start: /^### \*\*Sentinels\*\*/ },
   { pack: 'rules-world', journal: 'Sentinels', page: 'Echo Artifacts', start: /^## Sentinel Echo Artifacts/ },
   { pack: 'rules-world', journal: 'Titanborn', page: 'Overview', start: /^### \*\*Titanborn\*\*/ },
@@ -70,7 +70,7 @@ export const CHAPTER_SPECS = [
   { pack: 'rules-core', journal: 'Stones & Progression', page: 'Mastery Rank Progression', start: /^## Mastery Rank Progression/ },
 
   // ── Combat Core ─────────────────────────────────────────────────
-  { pack: 'rules-core', journal: 'Combat Core', page: 'Combat Core', start: /^## Combat Core\s*$/ },
+  { pack: 'rules-core', journal: 'Combat Core', page: 'Dice and Rolls', start: /^## Dice and Rolls\s*$/ },
   { pack: 'rules-core', journal: 'Combat Core', page: 'Raises', start: /^#{3,4} Raises\s*$/ },
   { pack: 'rules-core', journal: 'Combat Core', page: 'Combat Senses', start: /^## Combat Senses/ },
   { pack: 'rules-core', journal: 'Combat Core', page: 'Stealth, Hidden, and Invisibility', start: /^## Stealth, Hidden, and Invisibility/ },
@@ -90,7 +90,7 @@ export const CHAPTER_SPECS = [
   // ── Equipment, Magic & Powers (general only) ────────────────────
   { pack: 'rules-core', journal: 'Equipment, Magic & Powers', page: 'Equipment', start: /^## Equipment\s*$/ },
   { pack: 'rules-core', journal: 'Equipment, Magic & Powers', page: 'Weapons', start: /^## Weapons\s*$/ },
-  { pack: 'rules-core', journal: 'Equipment, Magic & Powers', page: 'Magic', start: /^## Magic\s*$/ },
+  { pack: 'rules-core', journal: 'Equipment, Magic & Powers', page: 'Magic', start: /^## Magic: Spell Delivery/ },
   // Powers overview lives under Stones & Progression (`## Types of Powers`).
 
   // ── Rituals, Summons, Artifacts ─────────────────────────────────

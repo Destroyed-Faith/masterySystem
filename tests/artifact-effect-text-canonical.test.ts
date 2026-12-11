@@ -21,7 +21,7 @@ import {
 import { aoeSpecialRadiusM, aoeSpecialRank } from '../src/utils/powers/instant-special-ranks.js';
 
 const norm = (s: string) => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').toLowerCase();
-const PH = norm(readFileSync('docs/Rules/Canonical/Players_Handbook.md', 'utf8'));
+const PH = norm(readFileSync('Destroyed_Faith_Regelwerk_Homebrewery.txt', 'utf8'));
 const LIMITED_DAMAGE_MULTIPLIER = 4;
 
 type Finding = { where: string; problem: string };

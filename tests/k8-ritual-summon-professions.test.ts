@@ -76,15 +76,15 @@ describe('K8 Rituals — optional Profession, Stones required', () => {
 
   it('Guide states Stones are the only character-resource prerequisite', () => {
     const guide = readFileSync(
-      resolve('docs/Rules/Canonical/Players_Handbook.md'),
+      resolve('Destroyed_Faith_Regelwerk_Homebrewery.txt'),
       'utf8',
     );
     expect(guide).toContain(
       'The required Stones are the only character-resource prerequisite',
     );
-    expect(guide).toContain('### Owner Professions for Summons');
+    expect(guide).toContain('### Professions and Detection');
     expect(guide).not.toContain('### Summon Skills');
-    // Authorized Core v0.9.9.6 omits "Profession Respec and Removal"; do not invent it.
+    // Authorized Core v0.9.9.8 omits "Profession Respec and Removal"; do not invent it.
   });
 });
 
@@ -164,12 +164,13 @@ describe('K8 Summon natural tasks — owner Profession checks', () => {
     expect(talk.rejected).toBe(true);
   });
 
-  it('independent Perception uses owner Perception; remote sight needs Shared Sense', () => {
+  it('independent Detection is untrained without a fitting Profession; remote sight needs Shared Sense', () => {
     const owner = mockOwner({
-      specs: [{ id: perceptionId, name: 'Perception', rank: 2 }],
+      specs: [{ id: trackerId, name: 'Tracker', rank: 2 }],
       attrs: { wits: 7 },
       mr: 2,
     });
+    // No separate Perception Profession: independent watch without a named Profession is untrained.
     const independent = planSummonNaturalTask(owner, {
       taskDescription: 'The owl watches the camp from a branch.',
       independentPerception: true,
@@ -177,7 +178,8 @@ describe('K8 Summon natural tasks — owner Profession checks', () => {
     });
     expect(independent.ok).toBe(true);
     expect(independent.usesPerception).toBe(true);
-    expect(independent.skillAdvantageRerollMax).toBe(skillAdvantageRerollMax(2));
+    expect(independent.profession).toBeNull();
+    expect(independent.skillAdvantageRerollMax).toBe(0);
 
     const remoteBlocked = planSummonNaturalTask(owner, {
       taskDescription: 'Owner looks through the owl\'s eyes.',
@@ -314,16 +316,14 @@ describe('K8 Summon natural tasks — owner Profession checks', () => {
 
   it('preserves Scout Owl / Shadow Panther freed Tokens as unspent in the Guide', () => {
     const guide = readFileSync(
-      resolve('docs/Rules/Canonical/Players_Handbook.md'),
+      resolve('Destroyed_Faith_Regelwerk_Homebrewery.txt'),
       'utf8',
     );
-    expect(guide).toContain('The Owl needs no purchased Skill Dice');
-    expect(guide).toContain('| **Spent** | **6 Tokens** |');
-    expect(guide).toContain('| **Unspent** | **2 Tokens** |');
-    expect(guide).toContain('The Panther does not purchase Skill Dice');
-    expect(guide).toContain('| **Spent** | **14 Tokens** |');
-    expect(guide).toMatch(/12 m Flying Movement/);
-    expect(guide).toMatch(/Passive: Damage at Power Level 2/);
+    expect(guide).toContain('| **Spent / Unspent** | **6 / 2** |');
+    expect(guide).toContain('| **Spent / Unspent** | **12 / 4** |');
+    expect(guide).toMatch(/Flying 12 m/);
+    expect(guide).toContain('Natural scouting uses a fitting owner Profession');
+    expect(guide).not.toContain('### Summon Skills');
   });
 
   it('skillDiceTokenCredit is real upgrade budget, not display-only', () => {

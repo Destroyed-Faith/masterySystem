@@ -448,7 +448,7 @@ describe('Grapple never carries an attack payload (source contract)', () => {
   });
 
   it('the rules text no longer grants Pressure damage', () => {
-    const guide = src('docs/Rules/Canonical/Players_Handbook.md');
+    const guide = src('Destroyed_Faith_Regelwerk_Homebrewery.txt');
     expect(guide).not.toMatch(/\*\*Pressure:\*\*/);
     expect(guide).toMatch(/## Opposed Attribute Contests/);
     expect(guide).toMatch(/Grapple itself never deals damage/);
