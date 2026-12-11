@@ -17,13 +17,16 @@ import {
   computeSummonBond,
   emptyBondSpend,
   isSummonEligibleSpecial,
+  isSummonPushPullSpecial,
   legacyMovementTypeToMode,
   normalizeMovementMode,
+  normalizeSummonPushPullMode,
   summonTokensFromStones,
   type BondValidityStatus,
   type SharedSenseGroup,
   type SummonBondUpgradeSpend,
   type SummonMovementMode,
+  type SummonPushPullMode,
 } from './summon-bond-rules.js';
 import {
   inspectBondSpend,
@@ -97,6 +100,11 @@ export type SummonBondRecord = {
   damageDice: number;
   summonAttacks: number;
   specialKey?: string | null;
+  /**
+   * Bond-time Push vs Pull direction when `specialKey` is `push-pull`.
+   * X on the Special is meters. Cleared for other Specials.
+   */
+  pushPullMode?: SummonPushPullMode | null;
   specialValue: number;
   /** @deprecated Retired Summon Skills; archived and removed by the legacy-cleanup migration. */
   selectedSkills?: string[];
@@ -127,7 +135,10 @@ export function getSummonBondsFromActor(actor: any): SummonBondRecord[] {
   if (!Array.isArray(raw)) return [];
   return (raw as SummonBondRecord[]).map((bond) => {
     const creatureType = normalizeCreatureTypeValue(bond.creatureType || bond.expression);
-    return { ...bond, creatureType, expression: creatureType };
+    const pushPullMode = isSummonPushPullSpecial(bond.specialKey)
+      ? normalizeSummonPushPullMode(bond.pushPullMode)
+      : null;
+    return { ...bond, creatureType, expression: creatureType, pushPullMode };
   });
 }
 
@@ -195,6 +206,7 @@ export function createEmptyBond(opts: {
     damageDice: computed.damageDice,
     summonAttacks: computed.summonAttacks,
     specialKey: null,
+    pushPullMode: null,
     specialValue: 0,
     spend,
     bodies: [body],
@@ -469,6 +481,11 @@ export function validateBondRitual(
   if (bond.spend.specialAccess && bond.specialKey && !isSummonEligibleSpecial(bond.specialKey)) {
     errors.push(`Special "${bond.specialKey}" is not on the Summon Bond whitelist.`);
   }
+  if (bond.spend.specialAccess && isSummonPushPullSpecial(bond.specialKey)) {
+    if (!normalizeSummonPushPullMode(bond.pushPullMode)) {
+      errors.push('Push / Pull requires choosing Push or Pull at Bond time (X = meters).');
+    }
+  }
   if (bond.spend.specialAccess && computed.summonAttacks < 1) {
     errors.push('Special Access requires at least 1 Bond Attack Action.');
   }
@@ -600,7 +617,12 @@ export async function applyBondRitual(
   }
   if (!draft.spend.specialAccess) {
     draft.specialKey = null;
+    draft.pushPullMode = null;
     draft.spend.specialValuePurchases = 0;
+  } else if (!isSummonPushPullSpecial(draft.specialKey)) {
+    draft.pushPullMode = null;
+  } else {
+    draft.pushPullMode = normalizeSummonPushPullMode(draft.pushPullMode);
   }
   const validation = validateBondRitual(draft, mr, { maxBonusTokens: maxBonus });
   const inspect = inspectBondSpend(draft.spend, {

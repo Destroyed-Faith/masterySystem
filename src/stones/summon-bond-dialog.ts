@@ -41,16 +41,21 @@ import {
   SUMMON_CAPS,
   SUMMON_ELIGIBLE_SPECIALS,
   SUMMON_MOVEMENT_MODES,
+  SUMMON_PUSH_PULL_MODES,
   baseMovementM,
   computeSummonBond,
   emptyBondSpend,
+  formatSummonSpecialDisplay,
+  isSummonPushPullSpecial,
   maxMovementPurchases,
   maxSummonPowerLevel,
   maxSummonSpecialValue,
   normalizeMovementMode,
+  normalizeSummonPushPullMode,
   summonTokensFromStones,
   type SharedSenseGroup,
   type SummonMovementMode,
+  type SummonPushPullMode,
 } from './summon-bond-rules.js';
 import {
   applyBondFieldDelta,
@@ -170,6 +175,7 @@ export class SummonBondDialog extends BaseDialog {
         damageDice: 1,
         summonAttacks: 1,
         specialKey: null,
+        pushPullMode: null,
         specialValue: 0,
         spend: emptyBondSpend(1),
         bodies: [],
@@ -414,8 +420,14 @@ export class SummonBondDialog extends BaseDialog {
     const sv = computed.specialValue;
     const specialDisplay =
       this.draft.spend.specialAccess && this.draft.specialKey
-        ? `${this.draft.specialKey}(${sv})`
+        ? formatSummonSpecialDisplay(this.draft.specialKey, sv, this.draft.pushPullMode)
         : 'None';
+    const showPushPullMode =
+      !!this.draft.spend.specialAccess && isSummonPushPullSpecial(this.draft.specialKey);
+    const pushPullModeOptions = SUMMON_PUSH_PULL_MODES.map((m) => ({
+      ...m,
+      selected: this.draft.pushPullMode === m.id,
+    }));
 
     const stoneChips = this.draft.stoneAttributes.map((attr) => ATTR_LABELS[attr as StonePoolAttr] ?? attr);
     const moveMaxPurchases = maxMovementPurchases(this.draft.movementMode);
@@ -484,6 +496,8 @@ export class SummonBondDialog extends BaseDialog {
       powerCatalog,
       specialOptions,
       specialDisplay,
+      showPushPullMode,
+      pushPullModeOptions,
       maxSpecialValue: maxSummonSpecialValue(mr),
       maxPowerLevel: maxSummonPowerLevel(mr),
       powerLevels: Array.from({ length: maxSummonPowerLevel(mr) }, (_, i) => i + 1),
@@ -757,6 +771,7 @@ export class SummonBondDialog extends BaseDialog {
       this.draft.spend.specialAccess = on;
       if (!this.draft.spend.specialAccess) {
         this.draft.specialKey = null;
+        this.draft.pushPullMode = null;
         this.draft.spend.specialValuePurchases = 0;
       }
       this.draft = recomputeBondDerived(this.draft);
@@ -765,6 +780,19 @@ export class SummonBondDialog extends BaseDialog {
 
     root.querySelector('.js-sb-special-key')?.addEventListener('change', (ev) => {
       this.draft.specialKey = (ev.target as HTMLSelectElement).value || null;
+      if (!isSummonPushPullSpecial(this.draft.specialKey)) {
+        this.draft.pushPullMode = null;
+      } else if (!normalizeSummonPushPullMode(this.draft.pushPullMode)) {
+        this.draft.pushPullMode = 'push';
+      }
+      void this.#refresh();
+    });
+
+    root.querySelector('.js-sb-push-pull-mode')?.addEventListener('change', (ev) => {
+      this.draft.pushPullMode = normalizeSummonPushPullMode(
+        (ev.target as HTMLSelectElement).value,
+      ) as SummonPushPullMode | null;
+      void this.#refresh();
     });
 
     root.querySelectorAll('.js-sb-body-sense').forEach((el) => {

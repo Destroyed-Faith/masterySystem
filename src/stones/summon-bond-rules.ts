@@ -137,10 +137,63 @@ export const SUMMON_ELIGIBLE_SPECIALS: { id: string; label: string }[] = [
   { id: 'push-pull', label: 'Push / Pull' },
 ];
 
+/** Bond-time direction for the Push / Pull Special (X = meters). */
+export type SummonPushPullMode = 'push' | 'pull';
+
+export const SUMMON_PUSH_PULL_MODES: { id: SummonPushPullMode; label: string }[] = [
+  { id: 'push', label: 'Push' },
+  { id: 'pull', label: 'Pull' },
+];
+
 export function isSummonEligibleSpecial(id: string | null | undefined): boolean {
   const key = String(id || '').trim().toLowerCase();
   if (!key) return false;
   return SUMMON_ELIGIBLE_SPECIALS.some((s) => s.id === key);
+}
+
+export function isSummonPushPullSpecial(id: string | null | undefined): boolean {
+  return String(id || '').trim().toLowerCase() === 'push-pull';
+}
+
+export function normalizeSummonPushPullMode(
+  mode: string | null | undefined,
+): SummonPushPullMode | null {
+  const m = String(mode || '').trim().toLowerCase();
+  if (m === 'push' || m === 'pull') return m;
+  return null;
+}
+
+/**
+ * Combat/NPC special id for a Bond Special.
+ * Push / Pull becomes `push` or `pull` from the Bond direction choice; X remains meters.
+ */
+export function resolveSummonCombatSpecialKey(
+  specialKey: string | null | undefined,
+  pushPullMode?: string | null,
+): string | null {
+  const key = String(specialKey || '').trim().toLowerCase();
+  if (!key) return null;
+  if (key === 'push-pull') {
+    return normalizeSummonPushPullMode(pushPullMode) ?? null;
+  }
+  return key;
+}
+
+/** Display label for Bond preview / sheets, e.g. Push(4) or Challenge(2). */
+export function formatSummonSpecialDisplay(
+  specialKey: string | null | undefined,
+  specialValue: number,
+  pushPullMode?: string | null,
+): string {
+  const combatKey = resolveSummonCombatSpecialKey(specialKey, pushPullMode);
+  if (!combatKey || specialValue <= 0) return 'None';
+  const label =
+    combatKey === 'push'
+      ? 'Push'
+      : combatKey === 'pull'
+        ? 'Pull'
+        : SUMMON_ELIGIBLE_SPECIALS.find((s) => s.id === combatKey)?.label ?? combatKey;
+  return `${label}(${specialValue})`;
 }
 
 export type SummonBodyUpgradeSpend = {

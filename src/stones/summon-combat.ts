@@ -8,6 +8,7 @@
 
 import { getRoundState, setRoundState, type RoundState } from '../combat/action-economy.js';
 import { getSummonBondsFromActor, type SummonBondRecord, type SummonBodyRecord } from './summon-bond-bind.js';
+import { resolveSummonCombatSpecialKey } from './summon-bond-rules.js';
 
 export type SummonBondRoundUsage = {
   bondId: string;
@@ -62,6 +63,10 @@ export async function tryApplySummonBondSpecial(
   if (!bond.specialKey || bond.specialValue <= 0) {
     return { ok: false, reason: 'Bond has no Special Access.' };
   }
+  const combatKey = resolveSummonCombatSpecialKey(bond.specialKey, bond.pushPullMode);
+  if (!combatKey) {
+    return { ok: false, reason: 'Push / Pull Bond requires a Push or Pull direction.' };
+  }
   const cur = getSummonBondUsage(ownerActor, combat, bond.id);
   if (cur.specialApplied) {
     return { ok: false, reason: 'Summon Bond Special already applied this Round.' };
@@ -71,7 +76,11 @@ export async function tryApplySummonBondSpecial(
   map[bond.id] = { ...cur, specialApplied: true };
   (rs as any).summonBondUsage = map;
   await setRoundState(ownerActor, rs);
-  return { ok: true, specialKey: bond.specialKey, specialValue: bond.specialValue };
+  return {
+    ok: true,
+    specialKey: combatKey,
+    specialValue: bond.specialValue,
+  };
 }
 
 export async function spendSummonBondReaction(

@@ -314,6 +314,17 @@
           {{/each}}
         </select>
       </label>
+      {{#if showPushPullMode}}
+      <label class="sb-field">Push / Pull Direction
+        <select class="js-sb-push-pull-mode" name="ms-js-sb-push-pull-mode" form="ms-ui-only">
+          <option value="">— choose —</option>
+          {{#each pushPullModeOptions}}
+          <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <p class="sb-meta">Chosen at Bond Ritual. Combat applies Push(X) or Pull(X) meters.</p>
+      {{/if}}
       <div class="sb-stepper">
         <div class="sb-stepper-name">Special Value</div>
         <div class="sb-stepper-row">

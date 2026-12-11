@@ -3,8 +3,10 @@ import {
   artifactSummonBonusTokens,
   computeSummonBond,
   emptyBondSpend,
+  formatSummonSpecialDisplay,
   isSummonEligibleSpecial,
   maxSummonSpecialValue,
+  resolveSummonCombatSpecialKey,
   SUMMON_CAPS,
   SUMMON_ELIGIBLE_SPECIALS,
   summonTokensFromStones,
@@ -125,6 +127,56 @@ describe('Summon Bond Ritual validation', () => {
     const v = validateBondRitual(bond, 2);
     expect(v.ok).toBe(false);
     expect(v.errors.some((e) => /whitelist/i.test(e))).toBe(true);
+  });
+
+  it('requires Push or Pull direction when Bond Special is Push / Pull', () => {
+    const bond = createEmptyBond({
+      name: 'Pusher',
+      ownerActorId: 'Actor.1',
+      movementMode: 'walking',
+      stoneAttributes: ['might', 'might', 'might', 'might'],
+    });
+    bond.spend.specialAccess = true;
+    bond.specialKey = 'push-pull';
+    bond.pushPullMode = null;
+    let v = validateBondRitual(bond, 2);
+    expect(v.ok).toBe(false);
+    expect(v.errors.some((e) => /Push \/ Pull requires choosing/i.test(e))).toBe(true);
+
+    bond.pushPullMode = 'push';
+    v = validateBondRitual(bond, 2);
+    expect(v.ok).toBe(true);
+    expect(v.computed.specialValue).toBe(1);
+    expect(resolveSummonCombatSpecialKey(bond.specialKey, bond.pushPullMode)).toBe('push');
+    expect(formatSummonSpecialDisplay(bond.specialKey, 4, 'pull')).toBe('Pull(4)');
+
+    bond.pushPullMode = 'pull';
+    expect(resolveSummonCombatSpecialKey('push-pull', bond.pushPullMode)).toBe('pull');
+    expect(resolveSummonCombatSpecialKey('challenge', null)).toBe('challenge');
+    expect(resolveSummonCombatSpecialKey('push-pull', null)).toBeNull();
+  });
+
+  it('writes combat Push/Pull special ids onto summon actor attack data', () => {
+    const bond = createEmptyBond({
+      name: 'Puller',
+      ownerActorId: 'Actor.1',
+      movementMode: 'walking',
+      stoneAttributes: ['might', 'might', 'might', 'might'],
+    });
+    bond.spend.specialAccess = true;
+    bond.specialKey = 'push-pull';
+    bond.pushPullMode = 'pull';
+    bond.specialValue = 3;
+    const derived = recomputeBondDerived(bond);
+    const body = derived.bodies[0];
+    const data = buildSummonActorDataFromBond(derived, body, {
+      id: 'Actor.1',
+      name: 'Owner',
+      system: { mastery: { rank: 2 } },
+    });
+    const specials = (data.system as any).npcBaseAttack.specials;
+    expect(specials).toEqual([{ special: 'pull', specialValue: derived.specialValue }]);
+    expect((data.system as any).summonBond.pushPullMode).toBe('pull');
   });
 
   it('Special(X) costs 4×X Tokens and caps by owner MR (4 / 8 / 8)', () => {

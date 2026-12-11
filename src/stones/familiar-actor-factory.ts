@@ -6,6 +6,7 @@ import type { BoundFamiliarRecord } from './familiar-bind.js';
 import { parseD8Count } from './familiar-bind.js';
 import { getSharedSenseLabel } from './familiar-bind.js';
 import type { SummonBondRecord, SummonBodyRecord } from './summon-bond-bind.js';
+import { resolveSummonCombatSpecialKey } from './summon-bond-rules.js';
 
 const DEFAULT_SUMMON_IMG = 'icons/creatures/mammals/wolf-shadow-black.webp';
 const SUMMON_BLOOD_COLOR = '#4a148c';
@@ -344,6 +345,7 @@ export function buildSummonActorDataFromBond(
         attackDice: bond.attackDice,
         damageDice: bond.damageDice,
         specialKey: bond.specialKey ?? null,
+        pushPullMode: bond.pushPullMode ?? null,
         specialValue: bond.specialValue,
         powers: body.powers ?? [],
       },
@@ -371,9 +373,12 @@ export function buildSummonActorDataFromBond(
         npcAttacksPerRound: attacks,
         npcSplitAttack: false,
         npcStressD8: 0,
-        specials: bond.specialValue > 0 && bond.specialKey
-          ? [{ special: bond.specialKey, specialValue: bond.specialValue }]
-          : [],
+        specials: (() => {
+          const combatKey = resolveSummonCombatSpecialKey(bond.specialKey, bond.pushPullMode);
+          return bond.specialValue > 0 && combatKey
+            ? [{ special: combatKey, specialValue: bond.specialValue }]
+            : [];
+        })(),
       },
       attackValues: [],
       attackSlots: attacks,
