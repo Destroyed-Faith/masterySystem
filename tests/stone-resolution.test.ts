@@ -90,7 +90,8 @@ describe('Stone resolution — confirm locks and fires automatic powers once', (
     expect(stoneResolutionKind('agility.invisibilityBoost')).toBe('automatic');
     expect(stoneResolutionKind('resolve.healing')).toBe('interactive');
     expect(stoneResolutionKind('influence.cleanse')).toBe('interactive');
-    expect(stoneResolutionKind('influence.colorlessRecovery')).toBe('automatic');
+    expect(stoneResolutionKind('influence.inspire')).toBe('interactive');
+    expect(stoneResolutionKind('influence.colorlessRecovery')).toBe('interactive');
   });
 
   it('confirm locks the assignment and runs Initiative Boost exactly once', () => {

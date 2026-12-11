@@ -88,13 +88,8 @@ import {
 import { getEquippedEquipmentInitiativeModifier } from '../utils/equipment-modifiers.js';
 import { getStoneGemStyle } from '../utils/stone-attribute-ui.js';
 import {
-  assignLaterColorlessRecovery,
-  colorlessRecoveryPreparationOpen,
-  colorlessRecoverySpec,
-  commitColorlessRecovery,
   exhaustedRecoverableColorlessIds,
   listColorlessStones,
-  readColorlessRecovery,
   syncColorlessStoneLedger,
 } from './colorless-recovery.js';
 import {
@@ -791,8 +786,6 @@ export class StonePowersDialog extends BaseDialog {
   /** Stone Recovery (round 2+): stones the player takes back, per pool. */
   private _recoveryAlloc: Record<string, number> = {};
   private _recoveryColorlessIds: string[] = [];
-  private _crRank = 1;
-  private _crPicked: string[] = [];
   /** Round the current recovery belongs to — a new round starts from scratch. */
   private _recoveryRound = 0;
   /** Recovery still open: the power matrix below stays locked. */
@@ -1998,52 +1991,6 @@ export class StonePowersDialog extends BaseDialog {
     await this.#renderKeepingScroll();
   }
   
-  #colorlessRecoveryPanel(combat: any, owner: any) {
-    const character = String(owner?.type || (this.actor as any)?.type || '') === 'character';
-    const record = readColorlessRecovery(owner, combat?.id ? String(combat.id) : undefined);
-    const open = colorlessRecoveryPreparationOpen(owner, combat);
-    const stones = listColorlessStones(owner).filter((row) => row.state === 'ready' || row.state === 'exhausted');
-    if (!character || !combat) return { show: false };
-    if (!record) {
-      const rank = Math.min(4, Math.max(1, this._crRank || 1));
-      const spec = colorlessRecoverySpec(rank);
-      const picked = this._crPicked.filter((id) => stones.some((row) => row.id === id));
-      return {
-        show: open,
-        mode: 'activate',
-        rank,
-        cost: spec?.cost ?? 0,
-        capacity: spec?.capacity ?? 0,
-        free: Math.max(0, (spec?.capacity ?? 0) - picked.length),
-        stones: stones.map((row) => ({
-          id: row.id,
-          label: `${row.source} · ${row.state}`,
-          checked: picked.includes(row.id),
-          disabled: !picked.includes(row.id) && picked.length >= (spec?.capacity ?? 0),
-        })),
-      };
-    }
-    const free = Math.max(0, record.capacity - record.selectedIds.length);
-    const fresh = this._crPicked.filter((id) => !record.selectedIds.includes(id) && stones.some((row) => row.id === id));
-    return {
-      show: true,
-      mode: 'assign',
-      rank: record.rank,
-      cost: 0,
-      capacity: record.capacity,
-      free,
-      stones: stones.map((row) => {
-        const held = record.selectedIds.includes(row.id);
-        return {
-          id: row.id,
-          label: `${row.source} · ${row.state}${held ? ' · designated' : ''}`,
-          checked: held || fresh.includes(row.id),
-          disabled: held || (!fresh.includes(row.id) && fresh.length >= free),
-        };
-      }),
-    };
-  }
-
   /** Stones Mastery Rank buys back at the start of a round (Lifetime-XP MR). */
   #stoneRecoveryPoints(): number {
     const owner = getActionEconomyActor(this.actor) ?? this.actor;
@@ -2405,67 +2352,6 @@ export class StonePowersDialog extends BaseDialog {
         await this.#renderKeepingScroll();
       };
     });
-
-    root.querySelectorAll('.js-cr-rank').forEach((el: Element) => {
-      (el as HTMLButtonElement).onclick = async (ev: MouseEvent) => {
-        ev.preventDefault();
-        this._crRank = Math.min(4, Math.max(1, Number((el as HTMLButtonElement).dataset.rank) || 1));
-        const spec = colorlessRecoverySpec(this._crRank);
-        this._crPicked = this._crPicked.slice(0, spec?.capacity ?? 0);
-        await this.#renderKeepingScroll();
-      };
-    });
-    root.querySelectorAll('.js-cr-stone').forEach((el: Element) => {
-      (el as HTMLInputElement).onchange = async () => {
-        const id = (el as HTMLInputElement).dataset.stoneId || '';
-        if (!id) return;
-        const on = (el as HTMLInputElement).checked;
-        this._crPicked = this._crPicked.filter((row) => row !== id);
-        if (on) this._crPicked.push(id);
-        await this.#renderKeepingScroll();
-      };
-    });
-    const crConfirm = root.querySelector('.js-cr-confirm') as HTMLButtonElement | null;
-    if (crConfirm) {
-      crConfirm.onclick = async (ev: MouseEvent) => {
-        ev.preventDefault();
-        const combat = game.combat;
-        const owner = getActionEconomyActor(this.actor) ?? this.actor;
-        const record = readColorlessRecovery(owner, combat?.id ? String(combat.id) : undefined);
-        if (!record) {
-          const result = await commitColorlessRecovery({
-            actor: this.actor,
-            combatant: this.combatant,
-            rank: this._crRank,
-            selectedIds: this._crPicked,
-            combat,
-          });
-          if (!result.ok) {
-            ui.notifications?.warn(
-              result.reason === 'preparation'
-                ? 'Colorless Recovery can only be activated during a Preparation Phase.'
-                : result.reason === 'once'
-                  ? 'Colorless Recovery was already used this combat.'
-                  : result.reason === 'cost'
-                    ? 'Not enough Stones. The cost is Exhausted, not Sealed.'
-                    : 'Colorless Recovery was not activated.',
-            );
-          } else {
-            this._crPicked = [];
-            ui.notifications?.info('Colorless Recovery designated the chosen Stones. None were regenerated.');
-          }
-        } else {
-          const fresh = this._crPicked.filter((id) => !record.selectedIds.includes(id));
-          const result = await assignLaterColorlessRecovery(owner, fresh);
-          if (!result.ok) ui.notifications?.warn('No free Colorless Recovery slot was filled.');
-          else {
-            this._crPicked = [];
-            ui.notifications?.info(`Designated ${result.added.length} more Colorless Stone(s).`);
-          }
-        }
-        await this.#renderKeepingScroll();
-      };
-    }
 
     const doneBtn = root.querySelector('.js-recovery-done') as HTMLButtonElement | null;
     if (doneBtn) {
@@ -3472,10 +3358,10 @@ export class StonePowersDialog extends BaseDialog {
 
     const combat = game.combat;
     if (!combat) return false;
-    if (powerId === 'influence.colorlessRecovery') {
-      const { colorlessRecoveryPreparationOpen } = await import('./colorless-recovery.js');
-      if (!colorlessRecoveryPreparationOpen(this.actor, combat)) {
-        ui.notifications?.warn('Colorless Recovery can only be activated during a Preparation Phase.');
+    if (powerId === 'influence.inspire') {
+      const { inspirePreparationOpen } = await import('./inspire.js');
+      if (!inspirePreparationOpen(this.actor, combat)) {
+        ui.notifications?.warn('Inspire can only be activated during a Preparation Phase.');
         return false;
       }
     }

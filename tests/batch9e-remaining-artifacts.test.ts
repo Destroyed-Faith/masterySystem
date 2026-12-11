@@ -59,7 +59,7 @@ describe('Batch 9E — Judicator Frame', () => {
       items: [activated('judicatorFrame', 6)],
     };
     expect(getArtifactStoneSupportPrefill(actor, 'resolve.healing', 'resolve')).toBe(3);
-    expect(getArtifactStoneSupportPrefill(actor, 'influence.colorlessRecovery', 'influence')).toBe(0);
+    expect(getArtifactStoneSupportPrefill(actor, 'influence.inspire', 'influence')).toBe(0);
   });
 });
 

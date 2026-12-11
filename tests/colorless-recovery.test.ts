@@ -1,16 +1,26 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { applyStoneRegenAllocation } from '../src/combat/action-economy.js';
 import {
-  assignLaterColorlessRecovery,
   clearColorlessRecovery,
-  colorlessRecoverySpec,
-  commitColorlessRecovery,
   expireTemporaryColorlessSource,
+  exhaustedRecoverableColorlessIds,
   listColorlessStones,
-  readColorlessRecovery,
   syncColorlessStoneLedger,
 } from '../src/stones/colorless-recovery.js';
-import { addInitiativeColorlessStones, spendTempColorlessStones } from '../src/stones/colorless-stones.js';
+import {
+  addInitiativeColorlessStones,
+  addInspiredColorlessStones,
+  clearInspiredColorlessStones,
+  getInspiredColorlessStones,
+  spendTempColorlessStones,
+} from '../src/stones/colorless-stones.js';
+import {
+  applyInspire,
+  inspirePreparationOpen,
+  inspireSpec,
+  listInspireAlliesInRange,
+} from '../src/stones/inspire.js';
+import { STONE_POWERS } from '../src/stones/stone-powers.js';
 
 const combat = { id: 'enc', round: 1, started: true, combatants: [] as any[] };
 
@@ -79,84 +89,86 @@ beforeEach(() => {
   (globalThis as any).ui = { notifications: { info: () => undefined, warn: () => undefined, error: () => undefined } };
 });
 
-describe('Colorless Recovery selection', () => {
-  it('uses Rank costs 1/3/7/15 and capacities 2/4/8/16', () => {
-    expect([1, 2, 3, 4].map((rank) => colorlessRecoverySpec(rank))).toEqual([
-      { cost: 1, capacity: 2 },
-      { cost: 3, capacity: 4 },
-      { cost: 7, capacity: 8 },
-      { cost: 15, capacity: 16 },
+describe('Inspire Stone Ability', () => {
+  it('publishes tiers 1/2/4/8 stones at 8/16/24/32 m', () => {
+    expect([1, 2, 3, 4].map((tier) => inspireSpec(tier))).toEqual([
+      { amount: 1, rangeM: 8 },
+      { amount: 2, rangeM: 16 },
+      { amount: 4, rangeM: 24 },
+      { amount: 8, rangeM: 32 },
     ]);
+    const power = STONE_POWERS['influence.inspire'];
+    expect(power.name).toBe('Inspire');
+    expect(power.oncePerCombat).toBeFalsy();
+    expect(power.tiers.map((t) => t.value)).toEqual([1, 2, 4, 8]);
   });
 
-  it('refuses activation outside Preparation and a second activation', async () => {
-    const actor = makeActor('ada');
-    actor.flags.preparationPhase.assignment = 'confirmed';
-    const closed = await commitColorlessRecovery({
-      actor,
-      combatant: {},
-      rank: 1,
-      selectedIds: [],
-      combat,
-    });
+  it('refuses activation outside Preparation', async () => {
+    const donor = makeActor('donor');
+    const ally = makeActor('ally');
+    donor.flags.preparationPhase.assignment = 'confirmed';
+    (globalThis as any).game.actors = {
+      get: (id: string) => (id === 'ally' ? ally : id === 'donor' ? donor : undefined),
+      [Symbol.iterator]: function* () {
+        yield donor;
+        yield ally;
+      },
+    };
+    expect(inspirePreparationOpen(donor, combat)).toBe(false);
+    const closed = await applyInspire({ actor: donor, tier: 1, combat });
     expect(closed.ok).toBe(false);
     expect(closed.reason).toBe('preparation');
-    expect(actor.system.stonePools.influence.current).toBe(20);
+    expect(getInspiredColorlessStones(ally)).toBe(0);
+  });
 
-    actor.flags.preparationPhase.assignment = 'open';
-    const first = await commitColorlessRecovery({ actor, combatant: {}, rank: 1, selectedIds: [], combat });
+  it('grants Ready Inspired Colorless to an in-range ally once per Round', async () => {
+    const donor = makeActor('donor');
+    const ally = makeActor('ally');
+    (globalThis as any).game.actors = {
+      get: (id: string) => (id === 'ally' ? ally : id === 'donor' ? donor : undefined),
+      [Symbol.iterator]: function* () {
+        yield donor;
+        yield ally;
+      },
+    };
+    expect(listInspireAlliesInRange(donor, 8).map((a) => a.id)).toContain('ally');
+
+    const first = await applyInspire({ actor: donor, tier: 2, combat });
     expect(first.ok).toBe(true);
-    const second = await commitColorlessRecovery({ actor, combatant: {}, rank: 2, selectedIds: [], combat });
-    expect(second.ok).toBe(false);
-    expect(second.reason).toBe('once');
-    expect(readColorlessRecovery(actor, 'enc')?.capacity).toBe(2);
-    expect(actor.system.stonePools.influence.current).toBe(19);
-    expect(actor.system.stonePools.influence.sealed).toBe(0);
+    expect(first.granted).toBe(2);
+    expect(getInspiredColorlessStones(ally)).toBe(2);
+
+    const againSameTier = await applyInspire({ actor: donor, tier: 2, combat });
+    expect(againSameTier.ok).toBe(true);
+    expect(againSameTier.granted).toBe(0);
+    expect(getInspiredColorlessStones(ally)).toBe(2);
+
+    const raised = await applyInspire({ actor: donor, tier: 3, combat });
+    expect(raised.ok).toBe(true);
+    expect(raised.granted).toBe(2);
+    expect(getInspiredColorlessStones(ally)).toBe(4);
   });
 
-  it('exhausts the activation cost for every rank and does not Seal', async () => {
-    for (const rank of [1, 2, 3, 4]) {
-      const actor = makeActor(`rank-${rank}`);
-      const before = actor.system.stonePools.influence.current;
-      const result = await commitColorlessRecovery({ actor, combatant: {}, rank, selectedIds: [], combat });
-      expect(result.ok).toBe(true);
-      expect(actor.system.stonePools.influence.current).toBe(before - colorlessRecoverySpec(rank)!.cost);
-      expect(actor.system.stonePools.influence.sealed).toBe(0);
-      expect(readColorlessRecovery(actor, 'enc')?.capacity).toBe(colorlessRecoverySpec(rank)!.capacity);
-    }
+  it('clears Inspired stones and Inspire round state at combat end', async () => {
+    const donor = makeActor('donor-clear');
+    const ally = makeActor('ally-clear');
+    (globalThis as any).game.actors = {
+      get: (id: string) => (id === ally.id ? ally : id === donor.id ? donor : undefined),
+      [Symbol.iterator]: function* () {
+        yield donor;
+        yield ally;
+      },
+    };
+    await applyInspire({ actor: donor, tier: 1, combat });
+    expect(getInspiredColorlessStones(ally)).toBe(1);
+    await clearInspiredColorlessStones(ally);
+    await clearColorlessRecovery(donor);
+    expect(getInspiredColorlessStones(ally)).toBe(0);
+    expect(donor.getFlag('mastery-system', 'inspireGrantedThisRound')).toBeUndefined();
   });
+});
 
-  it('selects Ready and Exhausted stones for Colorless Recovery; Round-End Recovery needs no designation', async () => {
-    const actor = makeActor('select');
-    actor.system.stonePools.colorless.current = 1;
-    actor.system.stonePools.colorless.max = 3;
-    const stones = await syncColorlessStoneLedger(actor);
-    const ready = stones.find((row) => row.state === 'ready')!;
-    const exhausted = stones.filter((row) => row.state === 'exhausted');
-    expect(exhausted).toHaveLength(2);
-    const chosen = exhausted[0]!;
-    const ignored = exhausted[1]!;
-    const result = await commitColorlessRecovery({
-      actor,
-      combatant: {},
-      rank: 2,
-      selectedIds: [ready.id, chosen.id],
-      combat,
-    });
-    expect(result.ok).toBe(true);
-    expect(readColorlessRecovery(actor, 'enc')?.selectedIds).toEqual([ready.id, chosen.id]);
-    expect(actor.system.stonePools.colorless.current).toBe(1);
-
-    // A1: undesignated Exhausted Colorless still recover for 2 points.
-    await applyStoneRegenAllocation(actor, { colorlessIds: [ignored.id], recoveryLimit: 2 });
-    expect(actor.system.stonePools.colorless.current).toBe(2);
-    expect(listColorlessStones(actor).find((row) => row.id === ignored.id)?.state).toBe('ready');
-
-    await applyStoneRegenAllocation(actor, { colorlessIds: [chosen.id], recoveryLimit: 2 });
-    expect(actor.system.stonePools.colorless.current).toBe(3);
-    expect(listColorlessStones(actor).find((row) => row.id === chosen.id)?.state).toBe('ready');
-  });
-
+describe('Round-End Colorless Recovery (A1)', () => {
   it('shares Recovery points: Attribute = 1, Colorless = 2', async () => {
     const actor = makeActor('shared');
     actor.system.stonePools.colorless.max = 2;
@@ -168,7 +180,6 @@ describe('Colorless Recovery selection', () => {
       recoveryLimit: 3,
     });
     expect(actor.system.stonePools.might.current).toBe(1);
-    // 1 Attribute + 1 Colorless (2 pts) = 3; second Colorless has no points left.
     expect(actor.system.stonePools.colorless.current).toBe(1);
 
     const over = makeActor('over');
@@ -184,36 +195,43 @@ describe('Colorless Recovery selection', () => {
     expect(over.system.stonePools.colorless.current).toBe(0);
   });
 
-  it('fills a later Stone into a free slot and does not count a slot twice', async () => {
-    const actor = makeActor('later');
-    actor.system.stonePools.colorless.max = 1;
+  it('recovers Exhausted permanent Colorless without designation', async () => {
+    const actor = makeActor('nodesig');
+    actor.system.stonePools.colorless.max = 2;
     actor.system.stonePools.colorless.current = 0;
-    const first = await syncColorlessStoneLedger(actor);
-    await commitColorlessRecovery({
-      actor,
-      combatant: {},
-      rank: 1,
-      selectedIds: [first[0]!.id],
-      combat,
+    const stones = await syncColorlessStoneLedger(actor);
+    expect(exhaustedRecoverableColorlessIds(actor)).toEqual(stones.map((row) => row.id));
+    await applyStoneRegenAllocation(actor, {
+      colorlessIds: [stones[0]!.id],
+      recoveryLimit: 2,
     });
-    await addInitiativeColorlessStones(actor, 1);
-    await spendTempColorlessStones(actor, 1);
-    const after = await syncColorlessStoneLedger(actor);
-    const newbie = after.find((row) => row.source === 'initiative');
-    expect(newbie).toBeTruthy();
-    const filled = await assignLaterColorlessRecovery(actor, [newbie!.id, newbie!.id, first[0]!.id]);
-    expect(filled.added).toEqual([newbie!.id]);
-    expect(readColorlessRecovery(actor, 'enc')?.selectedIds).toEqual([first[0]!.id, newbie!.id]);
-    await addInitiativeColorlessStones(actor, 1);
-    const third = (await syncColorlessStoneLedger(actor)).find(
-      (row) => row.source === 'initiative' && row.id !== newbie!.id,
-    );
-    const blocked = await assignLaterColorlessRecovery(actor, [third!.id]);
-    expect(blocked.ok).toBe(false);
-    expect(readColorlessRecovery(actor, 'enc')?.selectedIds).toHaveLength(2);
+    expect(actor.system.stonePools.colorless.current).toBe(1);
+    expect(listColorlessStones(actor).find((row) => row.id === stones[0]!.id)?.state).toBe('ready');
   });
 
-  it('drops a temporary Stone when its source ends and keeps the slot occupied', async () => {
+  it('does not recover Inspired or Bound Colorless Stones', async () => {
+    const inspired = makeActor('inspired');
+    inspired.system.stonePools.colorless = { current: 0, max: 0, sealed: 0, bound: 0, sustained: 0, burned: 0 };
+    await addInspiredColorlessStones(inspired, 2);
+    await syncColorlessStoneLedger(inspired);
+    expect(listColorlessStones(inspired).filter((row) => row.source === 'inspired')).toHaveLength(2);
+    expect(exhaustedRecoverableColorlessIds(inspired)).toEqual([]);
+    await applyStoneRegenAllocation(inspired, {
+      colorlessIds: listColorlessStones(inspired).map((row) => row.id),
+      recoveryLimit: 4,
+    });
+    expect(getInspiredColorlessStones(inspired)).toBe(2);
+
+    const bound = makeActor('bound');
+    bound.system.stonePools.colorless = { current: 0, max: 1, sealed: 0, bound: 1, sustained: 0, burned: 0 };
+    const boundRows = await syncColorlessStoneLedger(bound);
+    expect(boundRows[0]?.state).toBe('bound');
+    await applyStoneRegenAllocation(bound, { colorlessIds: [boundRows[0]!.id], recoveryLimit: 3 });
+    expect(bound.system.stonePools.colorless.current).toBe(0);
+    expect(listColorlessStones(bound)[0]?.state).toBe('bound');
+  });
+
+  it('drops temporary Absorption when its source ends', async () => {
     const actor = makeActor('temp');
     actor.system.stonePools.colorless.max = 0;
     await actor.setFlag('mastery-system', 'tempColorlessStones', 1);
@@ -221,73 +239,22 @@ describe('Colorless Recovery selection', () => {
     const stones = await syncColorlessStoneLedger(actor);
     const absorption = stones.find((row) => row.source === 'absorption');
     expect(absorption?.state).toBe('ready');
-    await commitColorlessRecovery({
-      actor,
-      combatant: {},
-      rank: 1,
-      selectedIds: [absorption!.id],
-      combat,
-    });
     await expireTemporaryColorlessSource(actor, 'absorption');
     expect(listColorlessStones(actor).some((row) => row.id === absorption!.id)).toBe(false);
-    expect(readColorlessRecovery(actor, 'enc')?.selectedIds).toContain(absorption!.id);
-    expect(readColorlessRecovery(actor, 'enc')?.selectedIds).toHaveLength(1);
-    await applyStoneRegenAllocation(actor, { colorlessIds: [absorption!.id], recoveryLimit: 3 });
-    expect(listColorlessStones(actor).some((row) => row.id === absorption!.id)).toBe(false);
   });
 
-  it('does not regenerate Sealed or Bound Stones', async () => {
-    const sealed = makeActor('sealed');
-    sealed.system.stonePools.colorless = { current: 0, max: 1, sealed: 1, bound: 0, sustained: 0, burned: 0 };
-    const sealedRows = await syncColorlessStoneLedger(sealed);
-    expect(sealedRows[0]?.state).toBe('sealed');
-    const refused = await commitColorlessRecovery({
-      actor: sealed,
-      combatant: {},
-      rank: 1,
-      selectedIds: [sealedRows[0]!.id],
-      combat,
+  it('recovers Exhausted Initiative Colorless for 2 points', async () => {
+    const actor = makeActor('init');
+    actor.system.stonePools.colorless.max = 0;
+    await addInitiativeColorlessStones(actor, 1);
+    await spendTempColorlessStones(actor, 1);
+    const after = await syncColorlessStoneLedger(actor);
+    const initiative = after.find((row) => row.source === 'initiative');
+    expect(initiative?.state).toBe('exhausted');
+    await applyStoneRegenAllocation(actor, {
+      colorlessIds: [initiative!.id],
+      recoveryLimit: 2,
     });
-    expect(refused.reason).toBe('stone');
-
-    const bound = makeActor('bound');
-    bound.system.stonePools.colorless = { current: 0, max: 1, sealed: 0, bound: 1, sustained: 0, burned: 0 };
-    const boundRows = await syncColorlessStoneLedger(bound);
-    expect(boundRows[0]?.state).toBe('bound');
-    await commitColorlessRecovery({ actor: bound, combatant: {}, rank: 1, selectedIds: [], combat });
-    bound.flags.colorlessRecovery.selectedIds = [boundRows[0]!.id];
-    await applyStoneRegenAllocation(bound, { colorlessIds: [boundRows[0]!.id], recoveryLimit: 3 });
-    expect(bound.system.stonePools.colorless.current).toBe(0);
-    expect(listColorlessStones(bound)[0]?.state).toBe('bound');
-  });
-
-  it('clears the designation at combat end and allows a new combat to activate', async () => {
-    const actor = makeActor('reset');
-    await commitColorlessRecovery({ actor, combatant: {}, rank: 1, selectedIds: [], combat });
-    expect(readColorlessRecovery(actor, 'enc')?.used).toBe(true);
-    await clearColorlessRecovery(actor);
-    expect(actor.getFlag('mastery-system', 'colorlessRecovery')).toBeUndefined();
-    const next = { ...combat, id: 'enc-2' };
-    actor.flags.preparationPhase = { ...actor.flags.preparationPhase, combatId: 'enc-2' };
-    actor.flags.roundState = { ...actor.flags.roundState, combatId: 'enc-2' };
-    (globalThis as any).game.combat = next;
-    const again = await commitColorlessRecovery({ actor, combatant: {}, rank: 2, selectedIds: [], combat: next });
-    expect(again.ok).toBe(true);
-    expect(readColorlessRecovery(actor, 'enc-2')?.capacity).toBe(4);
-    expect(readColorlessRecovery(actor, 'enc')).toBeNull();
-  });
-
-  it('keeps two characters independent', async () => {
-    const ada = makeActor('ada-2');
-    const bob = makeActor('bob');
-    const adaStones = await syncColorlessStoneLedger(ada);
-    ada.system.stonePools.colorless.max = 1;
-    ada.system.stonePools.colorless.current = 0;
-    const picked = (await syncColorlessStoneLedger(ada))[0]!;
-    await commitColorlessRecovery({ actor: ada, combatant: {}, rank: 1, selectedIds: [picked.id], combat });
-    expect(readColorlessRecovery(bob, 'enc')).toBeNull();
-    expect(bob.system.stonePools.influence.current).toBe(20);
-    expect(readColorlessRecovery(ada, 'enc')?.selectedIds).toEqual([picked.id]);
-    void adaStones;
+    expect(listColorlessStones(actor).find((row) => row.id === initiative!.id)?.state).toBe('ready');
   });
 });

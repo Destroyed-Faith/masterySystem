@@ -92,10 +92,9 @@ describe('character print table sheet', () => {
     expect(ctx.battle?.showBasicAttack).toBe(false);
   });
 
-  it('prints Professions with Perception elevated and no legacy Skill grid', () => {
+  it('prints Professions without Perception and no legacy Skill grid', () => {
     const ctx = buildCharacterPrintContext(mockCharacter(2)) as any;
-    expect(ctx.perceptionSpecialization?.name).toBe('Perception');
-    expect(ctx.perceptionSpecialization?.rank).toBe(2);
+    expect(ctx.perceptionSpecialization).toBeFalsy();
     for (const key of ['learnedSkills', 'skillCategories', 'perceptionSkill', 'skillsByGroup', 'showSpecializations']) {
       expect(ctx[key]).toBeUndefined();
     }
@@ -229,7 +228,6 @@ describe('character print table sheet', () => {
     expect(onceNames).toEqual(
       [
         'Active Buff Empowerment',
-        'Colorless Recovery',
         'Maximization',
         'Initiative Boost',
         'Phasing',
@@ -317,7 +315,7 @@ describe('character print table sheet', () => {
     expect(ctx.lifetimeProgression.rows[0][21].label).toBe('400');
   });
 
-  it('prints Perception elevated first with Spec-style Advantage + pips', () => {
+  it('prints Professions without a Perception specialization', () => {
     const ctx = buildCharacterPrintContext(
       mockCharacter(2, {
         progression: { rulesSchemaVersion: 'df-2026' },
@@ -326,14 +324,12 @@ describe('character print table sheet', () => {
         ],
       }),
     ) as any;
-    expect(ctx.perceptionSpecialization).toBeTruthy();
-    expect(ctx.perceptionSpecialization.name).toBe('Perception');
-    expect(ctx.perceptionSpecialization.rank).toBe(2);
-    // Rank 2 Training Advantage (Free Raises / "N paid" retired).
-    expect(ctx.perceptionSpecialization.raises).toBe('Reroll initial dice showing 1–2');
-    expect(ctx.perceptionSpecialization.pips.filter((p: any) => p.filled)).toHaveLength(2);
+    expect(ctx.perceptionSpecialization).toBeFalsy();
     const all = (ctx.specializationGroups ?? []).flatMap((g: any) => g.specs);
     expect(all.find((s: any) => s.name === 'Perception')).toBeUndefined();
+    const acro = all.find((s: any) => s.name === 'Acrobatics');
+    expect(acro?.rank).toBe(2);
+    expect(acro?.raises).toBe('Reroll initial dice showing 1–2');
   });
 
   it('prints all eight Stone Power attribute rows (never truncates empty pools)', () => {

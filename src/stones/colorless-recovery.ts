@@ -1,33 +1,36 @@
 /**
- * Colorless Recovery ability (v0.9.9.5) still designates stones for the
- * Influence Stone Ability UI until A3 replaces it with Inspire.
+ * Colorless Stone ledger + Round-End Recovery helpers.
  *
- * Round-End Stone Recovery no longer needs that designation: Exhausted
- * permanent and Initiative Colorless Stones cost 2 Recovery points each and
- * may return without Colorless Recovery. Bound, Sealed, and Inspired stones
- * never recover this way. Absorption/granted stones still vanish when spent.
+ * Exhausted permanent and Initiative Colorless Stones cost 2 Recovery points
+ * each and may return without designation. Bound, Sealed, and Inspired stones
+ * never recover this way. Absorption/granted/Inspired stones vanish when spent.
+ * Influence: Inspire lives in `inspire.ts`.
  */
 
-import { getActionEconomyActor, spendStoneAbility } from '../combat/action-economy.js';
+import { getActionEconomyActor } from '../combat/action-economy.js';
+import { readPreparationPhase } from './preparation-phase.js';
 import {
-  COLORLESS_RECOVERY_FLAG,
   dropItemColorlessStones,
   getExhaustedInitiativeColorlessStones,
   getInitiativeColorlessStones,
+  getInspiredColorlessStones,
   getItemColorlessStones,
   getPermanentColorlessStones,
   restoreInitiativeColorlessStones,
 } from './colorless-stones.js';
-import { readPreparationPhase } from './preparation-phase.js';
-
-export const COLORLESS_RECOVERY_COSTS = [1, 3, 7, 15] as const;
-export const COLORLESS_RECOVERY_CAPACITIES = [2, 4, 8, 16] as const;
 
 const LEDGER_FLAG = 'colorlessStoneLedger';
-const DRAFT_FLAG = 'colorlessRecoveryDraft';
 const ABSORPTION_READY = 'absorptionReadyStones';
+/** Legacy Colorless Recovery flags — cleared on combat end. */
+const LEGACY_RECOVERY_FLAG = 'colorlessRecovery';
+const LEGACY_DRAFT_FLAG = 'colorlessRecoveryDraft';
 
-export type ColorlessStoneSource = 'permanent' | 'initiative' | 'absorption' | 'granted';
+export type ColorlessStoneSource =
+  | 'permanent'
+  | 'initiative'
+  | 'absorption'
+  | 'granted'
+  | 'inspired';
 export type ColorlessStoneState = 'ready' | 'exhausted' | 'sealed' | 'bound';
 
 export interface ColorlessStoneRow {
@@ -42,82 +45,14 @@ interface Ledger {
   stones: ColorlessStoneRow[];
 }
 
-export interface ColorlessRecoveryRecord {
-  combatId: string;
-  rank: number;
-  eligible: number;
-  capacity: number;
-  used: true;
-  selectedIds: string[];
-}
-
-export function colorlessRecoverySpec(rank: number): { cost: number; capacity: number } | null {
-  const tier = Math.floor(Number(rank) || 0);
-  if (tier < 1 || tier > 4) return null;
-  return {
-    cost: COLORLESS_RECOVERY_COSTS[tier - 1]!,
-    capacity: COLORLESS_RECOVERY_CAPACITIES[tier - 1]!,
-  };
-}
-
-export function readColorlessRecovery(actor: any, combatId?: string): ColorlessRecoveryRecord | null {
-  const raw = actor?.getFlag?.('mastery-system', COLORLESS_RECOVERY_FLAG);
-  if (!raw || typeof raw !== 'object' || raw.used !== true) return null;
-  const stored = String(raw.combatId || '');
-  const live = combatId ?? String((globalThis as any).game?.combat?.id || '');
-  if (stored && live && stored !== live) return null;
-  const capacity = Math.max(0, Math.floor(Number(raw.capacity ?? raw.eligible) || 0));
-  const selectedIds: string[] = [];
-  if (Array.isArray(raw.selectedIds)) {
-    for (const id of raw.selectedIds) {
-      const key = String(id || '');
-      if (key && !selectedIds.includes(key)) selectedIds.push(key);
-    }
-  }
-  return {
-    combatId: stored,
-    rank: Math.max(1, Math.floor(Number(raw.rank) || 1)),
-    eligible: capacity,
-    capacity,
-    used: true,
-    selectedIds: selectedIds.slice(0, capacity || selectedIds.length),
-  };
-}
-
-/** Designated stones that are Exhausted right now. Not a lifetime regen budget. */
-export function designatedExhaustedColorlessIds(actor: any): string[] {
-  const record = readColorlessRecovery(actor);
-  if (!record) return [];
-  const rows = readLedger(actor).stones;
-  const chosen = new Set(record.selectedIds);
-  return rows
-    .filter((row) => chosen.has(row.id) && row.state === 'exhausted')
-    .map((row) => row.id);
-}
-
-/** Sources that can return through Round-End Recovery (2 points each). */
-export function isRecoverableColorlessSource(source: string): boolean {
-  return source === 'permanent' || source === 'initiative';
-}
-
 /**
- * Exhausted Colorless Stones eligible for Round-End Recovery.
- * Skips Bound, Sealed, Inspired, and spent Absorption/granted stones.
+ * Preparation is still open for Stone Ability activation (Inspire, etc.).
+ * Kept under the historical name for existing call sites.
  */
-export function exhaustedRecoverableColorlessIds(actor: any): string[] {
-  return readLedger(actor).stones
-    .filter(
-      (row) =>
-        row.state === 'exhausted' &&
-        isRecoverableColorlessSource(row.source) &&
-        // Inspired is reserved for A3; never recover if present on a row.
-        String((row as { inspired?: unknown }).inspired || '') !== 'true' &&
-        !String(row.id).startsWith('inspired:'),
-    )
-    .map((row) => row.id);
-}
-
-export function colorlessRecoveryPreparationOpen(actor: any, combat: { id?: string; round?: number; started?: boolean } | null): boolean {
+export function colorlessRecoveryPreparationOpen(
+  actor: any,
+  combat: { id?: string; round?: number; started?: boolean } | null,
+): boolean {
   if (!combat?.id) return false;
   const raw = actor?.getFlag?.('mastery-system', 'preparationPhase');
   if (!raw || typeof raw !== 'object') return combat.started !== true;
@@ -225,11 +160,13 @@ export async function syncColorlessStoneLedger(actor: any): Promise<ColorlessSto
   const permReady = Math.min(perm.ready, permFree);
   const initReady = getInitiativeColorlessStones(actor);
   const initExhausted = getExhaustedInitiativeColorlessStones(actor);
+  const inspired = getInspiredColorlessStones(actor);
   const absorption = Math.max(0, Math.floor(Number(actor?.getFlag?.('mastery-system', ABSORPTION_READY)) || 0));
   const granted = Math.max(0, getItemColorlessStones(actor) - absorption);
   const stones = [
     ...fitRows(ledger.stones, 'permanent', perm.max, permReady, perm.sealed, perm.bound, mint),
     ...fitRows(ledger.stones, 'initiative', initReady + initExhausted, initReady, 0, 0, () => `initiative:${mint()}`),
+    ...fitRows(ledger.stones, 'inspired', inspired, inspired, 0, 0, () => `inspired:${mint()}`),
     ...fitRows(ledger.stones, 'absorption', absorption, absorption, 0, 0, () => `absorption:${mint()}`),
     ...fitRows(ledger.stones, 'granted', granted, granted, 0, 0, () => `granted:${mint()}`),
   ];
@@ -237,135 +174,30 @@ export async function syncColorlessStoneLedger(actor: any): Promise<ColorlessSto
   return stones;
 }
 
-export function colorlessRecoveryFreeSlots(actor: any): number {
-  const record = readColorlessRecovery(actor);
-  if (!record) return 0;
-  return Math.max(0, record.capacity - record.selectedIds.length);
+/** Sources that can return through Round-End Recovery (2 points each). */
+export function isRecoverableColorlessSource(source: string): boolean {
+  return source === 'permanent' || source === 'initiative';
 }
 
-async function writeRecovery(actor: any, record: ColorlessRecoveryRecord): Promise<void> {
-  await actor?.setFlag?.('mastery-system', COLORLESS_RECOVERY_FLAG, record);
-}
-
-/** Called by the Stone Ability apply(). Does not spend Stones and does not regenerate any. */
-export async function recordColorlessRecoveryActivation(actor: any, tier: number): Promise<void> {
-  const spec = colorlessRecoverySpec(tier);
-  if (!spec) return;
-  const combatId = String((globalThis as any).game?.combat?.id || '');
-  const prior = readColorlessRecovery(actor, combatId);
-  if (prior && (!combatId || prior.combatId === combatId)) {
-    (globalThis as any).ui?.notifications?.warn?.(
-      `${actor?.name ?? 'Character'}: Colorless Recovery was already used this combat.`,
-    );
-    return;
-  }
-  const draft = actor?.getFlag?.('mastery-system', DRAFT_FLAG) as { ids?: string[] } | undefined;
-  const stones = await syncColorlessStoneLedger(actor);
-  const eligible = stones.filter((row) => row.state === 'ready' || row.state === 'exhausted');
-  const legal = new Set(eligible.map((row) => row.id));
-  const selectedIds: string[] = [];
-  const hadExplicitDraft = Array.isArray(draft?.ids);
-  for (const id of draft?.ids ?? []) {
-    const key = String(id || '');
-    if (!key || selectedIds.includes(key) || !legal.has(key)) continue;
-    selectedIds.push(key);
-    if (selectedIds.length >= spec.capacity) break;
-  }
-  // Stone-card activation has no picker — fill capacity from held Colorless Stones.
-  // An explicit draft (including empty) keeps free slots for later assignment.
-  if (!hadExplicitDraft) {
-    for (const row of eligible) {
-      if (selectedIds.length >= spec.capacity) break;
-      if (selectedIds.includes(row.id)) continue;
-      selectedIds.push(row.id);
-    }
-  }
-  await writeRecovery(actor, {
-    combatId,
-    rank: Math.floor(Number(tier) || 1),
-    eligible: spec.capacity,
-    capacity: spec.capacity,
-    used: true,
-    selectedIds,
-  });
-  await actor?.unsetFlag?.('mastery-system', DRAFT_FLAG);
-}
-
-export async function commitColorlessRecovery(args: {
-  actor: any;
-  combatant: any;
-  rank: number;
-  selectedIds: string[];
-  combat?: { id?: string; round?: number; started?: boolean } | null;
-}): Promise<{ ok: boolean; reason?: string }> {
-  const actor = getActionEconomyActor(args.actor) ?? args.actor;
-  const combat = args.combat ?? (globalThis as any).game?.combat ?? null;
-  const spec = colorlessRecoverySpec(args.rank);
-  if (!spec) return { ok: false, reason: 'rank' };
-  if (!colorlessRecoveryPreparationOpen(actor, combat)) return { ok: false, reason: 'preparation' };
-  const combatId = String(combat?.id || '');
-  if (readColorlessRecovery(actor, combatId)) return { ok: false, reason: 'once' };
-  const unique = [...new Set((args.selectedIds || []).map((id) => String(id || '')).filter(Boolean))];
-  if (unique.length > spec.capacity) return { ok: false, reason: 'capacity' };
-  const stones = await syncColorlessStoneLedger(actor);
-  const legal = new Set(
-    stones.filter((row) => row.state === 'ready' || row.state === 'exhausted').map((row) => row.id),
-  );
-  if (unique.some((id) => !legal.has(id))) return { ok: false, reason: 'stone' };
-  const pool = actor?.system?.stonePools?.influence ?? {};
-  const sealedBefore = Math.floor(Number(pool.sealed) || 0);
-  await actor?.setFlag?.('mastery-system', DRAFT_FLAG, { ids: unique });
-  const paid = await spendStoneAbility(
-    actor,
-    args.combatant,
-    'influence',
-    'influence.colorlessRecovery',
-    async () => {
-      const { STONE_POWERS } = await import('./stone-powers.js');
-      await STONE_POWERS['influence.colorlessRecovery']?.apply({
-        actor,
-        combatant: args.combatant,
-        tier: Math.floor(Number(args.rank) || 1),
-        cost: spec.cost,
-      });
-    },
-    spec.cost,
-    0,
-  );
-  if (!paid) {
-    await actor?.unsetFlag?.('mastery-system', DRAFT_FLAG);
-    return { ok: false, reason: 'cost' };
-  }
-  const sealedAfter = Math.floor(Number(actor?.system?.stonePools?.influence?.sealed) || 0);
-  if (sealedAfter !== sealedBefore) return { ok: false, reason: 'sealed' };
-  return { ok: true };
-}
-
-export async function assignLaterColorlessRecovery(actor: any, ids: string[]): Promise<{ ok: boolean; added: string[]; reason?: string }> {
-  const owner = getActionEconomyActor(actor) ?? actor;
-  const record = readColorlessRecovery(owner);
-  if (!record) return { ok: false, added: [], reason: 'inactive' };
-  const stones = await syncColorlessStoneLedger(owner);
-  const legal = new Set(
-    stones.filter((row) => row.state === 'ready' || row.state === 'exhausted').map((row) => row.id),
-  );
-  const added: string[] = [];
-  const selected = [...record.selectedIds];
-  for (const id of ids) {
-    const key = String(id || '');
-    if (!key || selected.includes(key) || !legal.has(key)) continue;
-    if (selected.length >= record.capacity) break;
-    selected.push(key);
-    added.push(key);
-  }
-  if (!added.length) return { ok: false, added, reason: 'none' };
-  await writeRecovery(owner, { ...record, selectedIds: selected });
-  return { ok: true, added };
+/**
+ * Exhausted Colorless Stones eligible for Round-End Recovery.
+ * Skips Bound, Sealed, Inspired, and spent Absorption/granted stones.
+ */
+export function exhaustedRecoverableColorlessIds(actor: any): string[] {
+  return readLedger(actor)
+    .stones.filter(
+      (row) =>
+        row.state === 'exhausted' &&
+        isRecoverableColorlessSource(row.source) &&
+        row.source !== 'inspired' &&
+        !String(row.id).startsWith('inspired:'),
+    )
+    .map((row) => row.id);
 }
 
 /**
  * Restore Exhausted Colorless Stones by id for Round-End Recovery.
- * No Colorless Recovery designation required. Permanent and Initiative only.
+ * Permanent and Initiative only.
  */
 export async function restoreExhaustedColorlessStones(actor: any, ids: string[]): Promise<string[]> {
   const owner = getActionEconomyActor(actor) ?? actor;
@@ -375,7 +207,7 @@ export async function restoreExhaustedColorlessStones(actor: any, ids: string[])
     const stones = await syncColorlessStoneLedger(owner);
     const row = stones.find((stone) => stone.id === id);
     if (!row || row.state !== 'exhausted' || !isRecoverableColorlessSource(row.source)) continue;
-    if (String(row.id).startsWith('inspired:')) continue;
+    if (row.source === 'inspired' || String(row.id).startsWith('inspired:')) continue;
     row.state = 'ready';
     const ledger = readLedger(owner);
     ledger.stones = ledger.stones.map((stone) => (stone.id === row.id ? row : stone));
@@ -412,24 +244,18 @@ export async function restoreExhaustedColorlessStones(actor: any, ids: string[])
   return restored;
 }
 
-/** @deprecated Prefer {@link restoreExhaustedColorlessStones}; designation is no longer required. */
-export async function restoreDesignatedColorlessStones(actor: any, ids: string[]): Promise<string[]> {
-  const owner = getActionEconomyActor(actor) ?? actor;
-  const record = readColorlessRecovery(owner);
-  if (!record) return [];
-  const allowed = ids.filter((id) => record.selectedIds.includes(id));
-  return restoreExhaustedColorlessStones(owner, allowed);
-}
-
-/** Remove a temporary source. Designated slots stay occupied; the Stones are gone. */
+/** Remove a temporary source. */
 export async function expireTemporaryColorlessSource(
   actor: any,
-  source: 'absorption' | 'granted' | 'initiative',
+  source: 'absorption' | 'granted' | 'initiative' | 'inspired',
 ): Promise<void> {
   const owner = getActionEconomyActor(actor) ?? actor;
   if (source === 'initiative') {
     const { clearInitiativeColorlessStones } = await import('./colorless-stones.js');
     await clearInitiativeColorlessStones(owner);
+  } else if (source === 'inspired') {
+    const { clearInspiredColorlessStones } = await import('./colorless-stones.js');
+    await clearInspiredColorlessStones(owner);
   } else if (source === 'absorption') {
     const n = Math.max(0, Math.floor(Number(owner?.getFlag?.('mastery-system', ABSORPTION_READY)) || 0));
     if (n > 0) await dropItemColorlessStones(owner, n);
@@ -442,8 +268,15 @@ export async function expireTemporaryColorlessSource(
   await syncColorlessStoneLedger(owner);
 }
 
+/** Combat end: drop ledger + legacy Colorless Recovery flags. */
 export async function clearColorlessRecovery(actor: any): Promise<void> {
-  await actor?.unsetFlag?.('mastery-system', COLORLESS_RECOVERY_FLAG);
-  await actor?.unsetFlag?.('mastery-system', DRAFT_FLAG);
+  await actor?.unsetFlag?.('mastery-system', LEGACY_RECOVERY_FLAG);
+  await actor?.unsetFlag?.('mastery-system', LEGACY_DRAFT_FLAG);
   await actor?.unsetFlag?.('mastery-system', LEDGER_FLAG);
+  try {
+    const { clearInspireRoundState } = await import('./inspire.js');
+    await clearInspireRoundState(actor);
+  } catch {
+    /* inspire module optional during partial loads */
+  }
 }

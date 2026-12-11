@@ -104,7 +104,8 @@ export const STONE_POWER_ID_ALIASES: Record<string, string> = {
   'intellect.spellRaises': 'intellect.raises',
   'resolve.stressHealing': 'resolve.activeBuffEmpowerment',
   'influence.aidRoll': 'influence.cleanse',
-  'influence.regeneration': 'influence.colorlessRecovery',
+  'influence.regeneration': 'influence.inspire',
+  'influence.colorlessRecovery': 'influence.inspire',
   'influence.passiveSwap': 'influence.enemyEvadeReduction',
   'wits.readIntent': 'wits.reactionDenial',
   'wits.reactionRange': 'wits.movementReduction',
@@ -1031,22 +1032,21 @@ const INFLUENCE_POWERS_RAW: StonePowerDraft[] = [
     },
   },
   {
-    id: 'influence.colorlessRecovery',
-    name: 'Colorless Recovery',
+    id: 'influence.inspire',
+    name: 'Inspire',
     attribute: 'influence',
     category: 'action',
-    oncePerCombat: true,
     description:
-      'Once per combat, make 2/4/8/16 Colorless Stones eligible for the existing Mastery Rank recovery until combat ends. Activation stones are Exhausted, not Sealed. Does not recover them immediately and cannot be raised or used again.',
+      'Share your Stones with allies. During Preparation, give 1/2/4/8 Ready Inspired Colorless Stones to allies within 8/16/24/32 m. Inspired Stones cannot be recovered and expire at combat end. Resolve Inspire first in Preparation after Absorption, before Confirm. Once per Round.',
     tiers: [
-      { label: '2 Colorless Stones', description: '2 Colorless Stones may be recovered with Stone Recovery until combat ends.', value: 2 },
-      { label: '4 Colorless Stones', description: '4 Colorless Stones may be recovered with Stone Recovery until combat ends.', value: 4 },
-      { label: '8 Colorless Stones', description: '8 Colorless Stones may be recovered with Stone Recovery until combat ends.', value: 8 },
-      { label: '16 Colorless Stones', description: '16 Colorless Stones may be recovered with Stone Recovery until combat ends.', value: 16 },
+      { label: '1 Stone · 8 m', description: 'Give 1 Inspired Colorless Stone to allies within 8 m.', value: 1 },
+      { label: '2 Stones · 16 m', description: 'Give 2 Inspired Colorless Stones to allies within 16 m.', value: 2 },
+      { label: '4 Stones · 24 m', description: 'Give 4 Inspired Colorless Stones to allies within 24 m.', value: 4 },
+      { label: '8 Stones · 32 m', description: 'Give 8 Inspired Colorless Stones to allies within 32 m.', value: 8 },
     ],
     apply: async ({ actor, tier }) => {
-      const { recordColorlessRecoveryActivation } = await import('./colorless-recovery.js');
-      await recordColorlessRecoveryActivation(actor, tier);
+      const { applyInspire } = await import('./inspire.js');
+      await applyInspire({ actor, tier });
     },
   },
   {

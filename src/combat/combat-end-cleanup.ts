@@ -18,6 +18,7 @@ import { getCombatActors } from './passive-triggers.js';
 import { deleteAllMasteryActiveBuffEffects } from '../utils/active-buffs.js';
 import {
   clearInitiativeColorlessStones,
+  clearInspiredColorlessStones,
   getInitiativeColorlessTotal,
   getTempColorlessStones,
 } from '../stones/colorless-stones.js';
@@ -159,24 +160,26 @@ export async function resetTempHpAfterCombat(combat: any): Promise<void> {
   }
 }
 
-/** Initiative Colorless Stones (Ready or Exhausted) vanish when the encounter ends. */
+/** Initiative + Inspired Colorless Stones vanish when the encounter ends. */
 export async function clearColorlessStonesAfterCombat(combat: any): Promise<void> {
   for (const actor of collectColorlessCleanupActors(combat)) {
     try {
       await clearInitiativeColorlessStones(actor);
+      await clearInspiredColorlessStones(actor);
     } catch (err) {
       console.warn('Mastery System | Colorless stone cleanup after combat failed', err);
     }
   }
 }
 
-/** No-GM / player client: drop leftover Initiative stones on owned actors only. */
+/** No-GM / player client: drop leftover Initiative/Inspired stones on owned actors only. */
 export async function clearOwnedInitiativeColorlessAfterCombat(combat: any): Promise<void> {
   const { canCurrentUserUpdateDocument } = await import('./combat-permissions.js');
   for (const actor of collectColorlessCleanupActors(combat)) {
     if (!canCurrentUserUpdateDocument(actor)) continue;
     try {
       await clearInitiativeColorlessStones(actor);
+      await clearInspiredColorlessStones(actor);
     } catch (err) {
       console.warn('Mastery System | Owned colorless leftover cleanup failed', err);
     }
@@ -221,6 +224,7 @@ export async function clearStaleStoneStateBeforeEncounter(combat: any): Promise<
   for (const actor of collectColorlessCleanupActors(combat)) {
     try {
       await clearInitiativeColorlessStones(actor);
+      await clearInspiredColorlessStones(actor);
     } catch (err) {
       console.warn('Mastery System | Colorless stone reset before encounter failed', err);
     }

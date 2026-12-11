@@ -281,8 +281,8 @@ describe('Stone Powers — pool layout (new spec)', () => {
     expect(STONE_POWERS_BY_ATTRIBUTE.influence.map((p) => p.id)).toEqual([
       'influence.notATarget',
       'influence.cleanse',
+      'influence.inspire',
       'influence.enemyEvadeReduction',
-      'influence.colorlessRecovery',
     ]);
     // Registry still parks Once-a-Combat on the right. The dialog reorders Wits itself.
     expect(STONE_POWERS_BY_ATTRIBUTE.wits.map((p) => p.id)).toEqual([
@@ -427,6 +427,36 @@ describe('apply() — runs cleanly across every power and Rank', () => {
           const actor = makeMockActor();
           if (id === 'resolve.activeBuffEmpowerment') {
             attachMaintainedActiveBuff(actor);
+          }
+          if (id === 'influence.inspire') {
+            (actor as any).id = 'inspire-donor';
+            actor._flags.preparationPhase = {
+              combatId: 'combat-1',
+              round: 1,
+              boost: 'applied',
+              boostTier: 0,
+              exchange: 'done',
+              exchangeStones: 0,
+              assignment: 'open',
+            };
+            const ally: any = makeMockActor();
+            ally.id = 'inspire-ally';
+            ally.name = 'Ally';
+            (globalThis as any).game.actors = {
+              get: (aid: string) =>
+                aid === 'inspire-ally' ? ally : aid === 'inspire-donor' ? actor : undefined,
+              [Symbol.iterator]: function* () {
+                yield actor;
+                yield ally;
+              },
+            };
+            (globalThis as any).game.combat = {
+              id: 'combat-1',
+              round: 1,
+              turn: 0,
+              started: true,
+              combatants: [],
+            };
           }
           const combatant = makeMockCombatant();
           const cost = stonePowerRankCost(id, tier);
@@ -1007,10 +1037,40 @@ describe('Agility — Crit (Premium, four Ranks)', () => {
 });
 
 describe('Influence powers are GM-manual (flag-driven)', () => {
-  it.each(['influence.cleanse', 'influence.colorlessRecovery', 'influence.notATarget'])(
+  it.each(['influence.cleanse', 'influence.inspire', 'influence.notATarget'])(
     '%s sets a pending flag with tier-scaled payload',
     async (id) => {
       const actor = makeMockActor();
+      if (id === 'influence.inspire') {
+        (actor as any).id = 'inspire-donor';
+        actor._flags.preparationPhase = {
+          combatId: 'combat-1',
+          round: 1,
+          boost: 'applied',
+          boostTier: 0,
+          exchange: 'done',
+          exchangeStones: 0,
+          assignment: 'open',
+        };
+        const ally: any = makeMockActor();
+        ally.id = 'inspire-ally';
+        ally.name = 'Ally';
+        (globalThis as any).game.actors = {
+          get: (aid: string) =>
+            aid === 'inspire-ally' ? ally : aid === 'inspire-donor' ? actor : undefined,
+          [Symbol.iterator]: function* () {
+            yield actor;
+            yield ally;
+          },
+        };
+        (globalThis as any).game.combat = {
+          id: 'combat-1',
+          round: 1,
+          turn: 0,
+          started: true,
+          combatants: [],
+        };
+      }
       await STONE_POWERS[id].apply({
         actor: actor as any,
         combatant: makeMockCombatant() as any,
@@ -1023,7 +1083,7 @@ describe('Influence powers are GM-manual (flag-driven)', () => {
   );
 });
 
-describe('Resolve Special Negation and Colorless Recovery', () => {
+describe('Resolve Special Negation and Inspire', () => {
   it('names Special Negation with what it actually does', () => {
     const power = STONE_POWERS['resolve.ward'];
     expect(power.name).toMatch(/Special Negation/i);
@@ -1031,26 +1091,48 @@ describe('Resolve Special Negation and Colorless Recovery', () => {
     expect(power.tiers[0]?.description).toMatch(/reduced by 2/i);
   });
 
-  it('designates 2/4/8/16 Colorless Stones for recovery once per combat', async () => {
-    const power = STONE_POWERS['influence.colorlessRecovery'];
-    expect(power.name).toBe('Colorless Recovery');
-    expect(power.tiers.map((t) => t.value)).toEqual([2, 4, 8, 16]);
+  it('grants Inspired Colorless Stones to allies in Preparation', async () => {
+    const power = STONE_POWERS['influence.inspire'];
+    expect(power.name).toBe('Inspire');
+    expect(power.oncePerCombat).toBeFalsy();
+    expect(power.tiers.map((t) => t.value)).toEqual([1, 2, 4, 8]);
     const actor = makeMockActor();
+    (actor as any).id = 'inspire-donor';
+    actor._flags.preparationPhase = {
+      combatId: 'combat-1',
+      round: 1,
+      boost: 'applied',
+      boostTier: 0,
+      exchange: 'done',
+      exchangeStones: 0,
+      assignment: 'open',
+    };
+    const ally: any = makeMockActor();
+    ally.id = 'inspire-ally';
+    ally.name = 'Ally';
+    (globalThis as any).game.actors = {
+      get: (aid: string) =>
+        aid === 'inspire-ally' ? ally : aid === 'inspire-donor' ? actor : undefined,
+      [Symbol.iterator]: function* () {
+        yield actor;
+        yield ally;
+      },
+    };
+    (globalThis as any).game.combat = {
+      id: 'combat-1',
+      round: 1,
+      turn: 0,
+      started: true,
+      combatants: [],
+    };
     await power.apply({
       actor: actor as any,
       combatant: makeMockCombatant() as any,
       tier: 1,
       cost: 1,
     });
-    expect(actor._flags.colorlessRecovery.eligible).toBe(2);
-    const actorT4 = makeMockActor();
-    await power.apply({
-      actor: actorT4 as any,
-      combatant: makeMockCombatant() as any,
-      tier: 4,
-      cost: 8,
-    });
-    expect(actorT4._flags.colorlessRecovery.eligible).toBe(16);
+    expect(actor._flags.inspireGrantedThisRound?.amount).toBe(1);
+    expect(ally._flags.inspiredColorlessStones ?? ally._flags.tempColorlessStones).toBeTruthy();
   });
 });
 

@@ -2499,9 +2499,9 @@ export async function applyAutomaticStoneRegen(actor: Actor): Promise<void> {
  * Apply a player-chosen regen allocation.
  *
  * Recovery points = Mastery Rank (`recoveryLimit`). Attribute Stones cost 1
- * point each; Colorless Stones cost 2 each (permanent or Initiative). No
- * Colorless Recovery designation is required. Bound/Sealed stones stay out of
- * the recoverable pool via reserved capacity / ledger state.
+ * point each; Colorless Stones cost 2 each (permanent or Initiative). Inspired
+ * Stones cannot recover. Bound/Sealed stones stay out of the recoverable pool
+ * via reserved capacity / ledger state.
  */
 export async function applyStoneRegenAllocation(
   actor: Actor,
