@@ -33,6 +33,8 @@ import {
     ARTIFACT_THROWN_RANGE_BY_LEVEL,
     getWeaponDamageBaseline,
     getWeaponSpecialBaseline,
+    baselineLevelForSlot,
+    isBaseValueSlotUnlocked,
     isAttributeAllowedForStoneFunctionInSlot,
     isBaseProfileAllowedForSlot,
     isBaseValueTypeAllowedForSlot,
@@ -234,6 +236,39 @@ describe('Artifact rules — baseline tables', () => {
     it('weapon special baseline returns a usable record', () => {
         const w = getWeaponSpecialBaseline(5);
         expect(w).toBeTruthy();
+    });
+});
+
+describe('Artifact rules — Base Value B/C table shift (C5)', () => {
+    it('baselineLevelForSlot maps unlock thresholds to table levels 1..7 / 1..4', () => {
+        expect(baselineLevelForSlot('a', 4)).toBe(4);
+        expect(baselineLevelForSlot('b', 3)).toBe(0);
+        expect(baselineLevelForSlot('b', 4)).toBe(1);
+        expect(baselineLevelForSlot('b', 10)).toBe(7);
+        expect(baselineLevelForSlot('c', 6)).toBe(0);
+        expect(baselineLevelForSlot('c', 7)).toBe(1);
+        expect(baselineLevelForSlot('c', 10)).toBe(4);
+        expect(isBaseValueSlotUnlocked('b', 3)).toBe(false);
+        expect(isBaseValueSlotUnlocked('b', 4)).toBe(true);
+    });
+
+    it('Minor Movement B at Artifact L4 equals feet-movement table L1', () => {
+        expect(getMinorMovementBaselineB(4)).toBe(getFeetMovementBaseline(1));
+        expect(getMinorMovementBaselineB(10)).toBe(getFeetMovementBaseline(7));
+    });
+
+    it('deriveBaseValueDisplay on slot B uses shifted minor armor at Artifact L4', async () => {
+        const { deriveBaseValueDisplay } = await import('../src/utils/artifact-base-derive.js');
+        expect(deriveBaseValueDisplay('headArmor', 4, undefined, 'a').display).toBe('+2 Armor');
+        expect(deriveBaseValueDisplay('headArmor', 4, undefined, 'b').display).toBe('+1 Armor');
+    });
+
+    it('Weapon Special Slow on slot B at Artifact L4 uses table L1 rank', async () => {
+        const { scaleWeaponSpecialForBaseValueSlot } = await import(
+            '../src/utils/artifact-base-derive.js'
+        );
+        expect(scaleWeaponSpecialForBaseValueSlot('slow', 4, 'b')).toBe(2);
+        expect(scaleWeaponSpecialForBaseValueSlot('slow', 7, 'c')).toBe(2);
     });
 });
 

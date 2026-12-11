@@ -47,6 +47,8 @@ import {
   BASE_VALUE_LIMIT_BY_SLOT,
   BASE_VALUE_TYPE_LABELS,
   bodyArtifactArmorEvadeXorError,
+  BASE_VALUE_SLOT_UNLOCK_LEVEL,
+  isBaseValueSlotUnlocked,
   isBaseValueTypeAllowedForSlot,
   weaponBasicsForProfile,
   SLOT_POWER_ACCESS,
@@ -83,7 +85,7 @@ import {
   artifactArmorEvadeForLevel,
   deriveBaseValueDisplay,
   normalizeArtifactArmorWeight,
-  scaleWeaponSpecial,
+  scaleWeaponSpecialForBaseValueSlot,
   isScalingWeaponSpecial,
   type ArtifactArmorWeightClass,
 } from '../utils/artifact-base-derive.js';
@@ -295,15 +297,11 @@ const BV_LETTER_LABELS: Record<'a' | 'b' | 'c', string> = {
   b: 'B · Level 4',
   c: 'C · Level 7',
 };
-const BV_UNLOCK_LEVEL: Record<'a' | 'b' | 'c', number> = { a: 1, b: 4, c: 7 };
+const BV_UNLOCK_LEVEL = BASE_VALUE_SLOT_UNLOCK_LEVEL;
 const BV_LETTERS: readonly ('a' | 'b' | 'c')[] = ['a', 'b', 'c'];
 
 function lettersForSpecSlot(slot: string, limit: number): Array<'a' | 'b' | 'c'> {
   return BV_LETTERS.slice(0, Math.max(1, limit));
-}
-
-function isBaseValueSlotUnlocked(slot: 'a' | 'b' | 'c', artifactLevel: number): boolean {
-  return artifactLevel >= (BV_UNLOCK_LEVEL[slot] ?? 1);
 }
 
 function readArmorWeightForEditor(
@@ -674,45 +672,63 @@ export class NodeEditor extends BaseDialog {
     const armorWeight = readArmorWeightForEditor(system, armor);
     const bodyDeriveProfile = armorWeight; // light|medium|heavy for Armor/Evade tables
 
-    // Map: base-value type → derived display at this level/profile (for JS recompute).
+    const profileForBvType = (type: string): string | undefined =>
+      type === 'bodyArmor' || type === 'evade'
+        ? specSlot === 'body'
+          ? bodyDeriveProfile
+          : specBaseProfile || undefined
+        : specBaseProfile || undefined;
+
+    /** Slot A maps kept for body-armor weight refresh handlers (slot A only). */
     const typeDerivedMap: Record<string, string> = {};
     const typeDerivedLabelMap: Record<string, string> = {};
     for (const type of Object.keys(BASE_VALUE_TYPE_LABELS)) {
-      const profileForType =
-        type === 'bodyArmor' || type === 'evade'
-          ? specSlot === 'body'
-            ? bodyDeriveProfile
-            : specBaseProfile || undefined
-          : specBaseProfile || undefined;
       const derived = deriveBaseValueDisplay(
         type as ArtifactBaseValueType,
         nodeLevel,
-        profileForType,
+        profileForBvType(type),
+        'a',
       );
       typeDerivedMap[type] = derived.display;
       typeDerivedLabelMap[type] = derived.label || derived.display;
     }
-    // Map: special option id → derived numeric value at this level ('' if qualitative).
-    const specialValueMap: Record<string, string> = {};
-    for (const opt of specialOptions) {
-      const v = scaleWeaponSpecial(opt.label, nodeLevel);
-      specialValueMap[opt.id] = v == null ? '' : String(v);
-    }
     (this as any)._typeDerivedMap = typeDerivedMap;
     (this as any)._typeDerivedLabelMap = typeDerivedLabelMap;
-    (this as any)._specialValueMap = specialValueMap;
+    (this as any)._specialSelectOptions = specialOptions;
+    (this as any)._specSlot = specSlot;
+    (this as any)._specBaseProfile = specBaseProfile;
+    (this as any)._bodyDeriveProfile = bodyDeriveProfile;
     (this as any)._nodeLevel = nodeLevel;
     (this as any)._armorWeight = armorWeight;
 
     const deriveRowDisplay = (slot: 'a' | 'b' | 'c', type: string, specialId: string): string => {
       if (!isBaseValueSlotUnlocked(slot, nodeLevel)) return '';
-      if (type === 'weaponSpecial') return specialValueMap[specialId] || '';
-      return typeDerivedMap[type] || '';
+      if (type === 'weaponSpecial') {
+        const opt = specialOptions.find((o) => o.id === specialId);
+        const v = scaleWeaponSpecialForBaseValueSlot(opt?.label || '', nodeLevel, slot);
+        return v == null ? '' : String(v);
+      }
+      return deriveBaseValueDisplay(
+        type as ArtifactBaseValueType,
+        nodeLevel,
+        profileForBvType(type),
+        slot,
+      ).display;
     };
     const deriveRowLabel = (slot: 'a' | 'b' | 'c', type: string, specialId: string): string => {
       if (!isBaseValueSlotUnlocked(slot, nodeLevel)) return '';
-      if (type === 'weaponSpecial') return specialValueMap[specialId] || '';
-      return typeDerivedLabelMap[type] || typeDerivedMap[type] || '';
+      if (type === 'weaponSpecial') {
+        const opt = specialOptions.find((o) => o.id === specialId);
+        const v = scaleWeaponSpecialForBaseValueSlot(opt?.label || '', nodeLevel, slot);
+        return v == null ? '' : String(v);
+      }
+      const derived = deriveBaseValueDisplay(
+        type as ArtifactBaseValueType,
+        nodeLevel,
+        profileForBvType(type),
+        slot,
+      );
+      return derived.label || derived.display;
     };
 
     // The Slot fixes how many Base Value slots exist (A=Level 1, B=Level 4,
@@ -979,12 +995,18 @@ export class NodeEditor extends BaseDialog {
     const $specSlotHint = html.find('#node-spec-slot-power-hint');
 
     // --- Base Values: auto-derived value + Special picker (no free-text math) ---
-    const typeDerivedMap = ((this as any)._typeDerivedMap || {}) as Record<string, string>;
-    const typeDerivedLabelMap = ((this as any)._typeDerivedLabelMap || {}) as Record<string, string>;
-    const specialValueMap = ((this as any)._specialValueMap || {}) as Record<string, string>;
     const syncBvRow = ($row: JQuery) => {
       const slotLetter = (String($row.attr('data-bv-slot') || 'a').toLowerCase() || 'a') as 'a' | 'b' | 'c';
       const nodeLevel = Math.max(1, Math.min(10, Number((this as any)._nodeLevel) || 1));
+      const specSlot = String((this as any)._specSlot || '');
+      const specBaseProfile = String((this as any)._specBaseProfile || '');
+      const bodyDeriveProfile = String((this as any)._bodyDeriveProfile || '');
+      const profileForBvType = (t: string): string | undefined =>
+        t === 'bodyArmor' || t === 'evade'
+          ? specSlot === 'body'
+            ? bodyDeriveProfile
+            : specBaseProfile || undefined
+          : specBaseProfile || undefined;
       const unlocked = isBaseValueSlotUnlocked(slotLetter, nodeLevel);
       const type = String($row.find('.node-spec-bv-type').val() || '');
       const isSpecial = type === 'weaponSpecial';
@@ -1004,11 +1026,20 @@ export class NodeEditor extends BaseDialog {
       let derivedLabel = '';
       if (isSpecial) {
         const sid = String($row.find('.node-spec-bv-special').val() || '');
-        derived = specialValueMap[sid] || '';
+        const opts = ((this as any)._specialSelectOptions || []) as { id: string; label: string }[];
+        const opt = opts.find((o) => o.id === sid);
+        const v = scaleWeaponSpecialForBaseValueSlot(opt?.label || '', nodeLevel, slotLetter);
+        derived = v == null ? '' : String(v);
         derivedLabel = derived;
       } else if (!isNone) {
-        derived = typeDerivedMap[type] || '';
-        derivedLabel = typeDerivedLabelMap[type] || derived;
+        const slotDerived = deriveBaseValueDisplay(
+          type as ArtifactBaseValueType,
+          nodeLevel,
+          profileForBvType(type),
+          slotLetter,
+        );
+        derived = slotDerived.display;
+        derivedLabel = slotDerived.label || slotDerived.display;
       }
       $row
         .find('.node-spec-bv-derived')

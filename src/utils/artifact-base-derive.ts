@@ -11,7 +11,12 @@
  * Pure data + pure helpers. No Foundry, no DOM.
  */
 
-import { artifactThrownRangeForLevel, type ArtifactBaseValueType } from './artifact-rules.js';
+import {
+  artifactThrownRangeForLevel,
+  baselineLevelForSlot,
+  type ArtifactBaseValueType,
+  type BaseValueSlotLetter,
+} from './artifact-rules.js';
 
 /** Clamp an artifact level into the legal 1..10 range. */
 function clampLevel(level: number): number {
@@ -73,6 +78,18 @@ export function scaleWeaponSpecial(idOrLabel: string, level: number): number | n
   const table = WEAPON_SPECIAL_BASELINE[key];
   if (!table) return null;
   return table[stageIndex(level)];
+}
+
+/** Weapon Special rank for a Base Value row, with B/C table shift applied. */
+export function scaleWeaponSpecialForBaseValueSlot(
+  idOrLabel: string,
+  artifactLevel: number,
+  slot: BaseValueSlotLetter = 'a',
+): number | null {
+  const tableLevel =
+    slot === 'a' ? clampLevel(artifactLevel) : baselineLevelForSlot(slot, artifactLevel);
+  if (tableLevel === 0) return null;
+  return scaleWeaponSpecial(idOrLabel, tableLevel);
 }
 
 /** Is this Special value-based (scales) vs qualitative (no number)? */
@@ -274,14 +291,22 @@ export function deriveBaseValueDisplay(
   type: ArtifactBaseValueType,
   level: number,
   profile?: string,
+  slot: BaseValueSlotLetter = 'a',
 ): DerivedBaseValue {
+  const tableLevel = baselineLevelForSlot(slot, level);
+  if (tableLevel === 0) {
+    return { display: '', derivable: true };
+  }
   switch (type) {
     case 'weaponDamage':
-      return { display: weaponDamageForLevel(level, profile), derivable: true };
+      return { display: weaponDamageForLevel(tableLevel, profile), derivable: true };
     case 'spellFocus':
-      return { display: `${spellFocusForLevel(level, profile)} to Spells`, derivable: true };
+      return {
+        display: `${spellFocusForLevel(tableLevel, profile)} to Spells`,
+        derivable: true,
+      };
     case 'thrownRange':
-      return { display: `${thrownRangeForLevel(level)} m`, derivable: true };
+      return { display: `${thrownRangeForLevel(tableLevel)} m`, derivable: true };
     case 'bodyArmor': {
       const weight =
         normalizeArtifactArmorWeight(profile) ||
@@ -289,8 +314,8 @@ export function deriveBaseValueDisplay(
           ? 'light'
           : null);
       if (weight) {
-        const total = artifactArmorTotalForLevel(weight, level);
-        const bonus = artifactArmorBonusForLevel(weight, level);
+        const total = artifactArmorTotalForLevel(weight, tableLevel);
+        const bonus = artifactArmorBonusForLevel(weight, tableLevel);
         const weightLabel =
           weight === 'veil' ? 'Veil' : `${weight[0]!.toUpperCase()}${weight.slice(1)}`;
         return {
@@ -299,20 +324,20 @@ export function deriveBaseValueDisplay(
           derivable: true,
         };
       }
-      return { display: String(artifactArmorBonusForLevel('light', level)), derivable: true };
+      return { display: String(artifactArmorBonusForLevel('light', tableLevel)), derivable: true };
     }
     case 'headArmor':
-      return { display: `+${minorArmorForLevel(level)} Armor`, derivable: true };
+      return { display: `+${minorArmorForLevel(tableLevel)} Armor`, derivable: true };
     case 'shieldValue':
       // Shield Value is per shield type (Parry +1 / Medium +4 / Tower +8); no
       // generic level scaling in the spec. Default to Medium; override allowed.
       return { display: '+4 Armor', derivable: true };
     case 'evade': {
       if (profile === 'feet') {
-        return { display: `+${feetEvadeForLevel(level)} Evade`, derivable: true };
+        return { display: `+${feetEvadeForLevel(tableLevel)} Evade`, derivable: true };
       }
       if (profile === 'headArmor') {
-        return { display: `+${minorArmorForLevel(level)} Evade`, derivable: true };
+        return { display: `+${minorArmorForLevel(tableLevel)} Evade`, derivable: true };
       }
       const weight =
         normalizeArtifactArmorWeight(profile) ||
@@ -320,18 +345,18 @@ export function deriveBaseValueDisplay(
           ? 'light'
           : null);
       if (weight) {
-        const val = artifactArmorEvadeForLevel(weight, level);
+        const val = artifactArmorEvadeForLevel(weight, tableLevel);
         const signed = val > 0 ? `+${val}` : String(val);
         return { display: String(val), label: `${signed} Evade`, derivable: true };
       }
-      const val = artifactArmorEvadeForLevel('light', level);
+      const val = artifactArmorEvadeForLevel('light', tableLevel);
       const signed = val > 0 ? `+${val}` : String(val);
       return { display: signed + ' Evade', derivable: true };
     }
     case 'movement':
-      return { display: `+${feetMovementForLevel(level)} m`, derivable: true };
+      return { display: `+${feetMovementForLevel(tableLevel)} m`, derivable: true };
     case 'sense':
-      return { display: senseTierForLevel(level), derivable: true };
+      return { display: senseTierForLevel(tableLevel), derivable: true };
     case 'weaponSpecial':
       return { display: '', derivable: false };
     case 'minorFeature':

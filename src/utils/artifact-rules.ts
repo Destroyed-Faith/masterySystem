@@ -473,6 +473,39 @@ export function getDefaultPowerLevelForArtifactLevel(level: number): number {
 /** Spec maximum artifact level (Ultimate). */
 export const ARTIFACT_MAX_LEVEL = 10;
 
+/** Base Value slot letters (A / B / C on a single artifact). */
+export type BaseValueSlotLetter = 'a' | 'b' | 'c';
+
+/** Artifact level at which each Base Value slot unlocks (A@1, B@4, C@7). */
+export const BASE_VALUE_SLOT_UNLOCK_LEVEL: Record<BaseValueSlotLetter, number> = {
+  a: 1,
+  b: 4,
+  c: 7,
+};
+
+/**
+ * Level index into generic per-level baseline tables for a Base Value slot.
+ * Slot A uses the artifact level; B and C shift so the first unlocked
+ * artifact level maps to table level 1. Returns 0 when the slot is locked.
+ */
+export function baselineLevelForSlot(
+  slot: BaseValueSlotLetter,
+  artifactLevel: number,
+): number {
+  const al = clampLevel(artifactLevel);
+  if (slot === 'a') return al;
+  if (al < BASE_VALUE_SLOT_UNLOCK_LEVEL[slot]) return 0;
+  return slot === 'b' ? al - 3 : al - 6;
+}
+
+/** True when `artifactLevel` has unlocked the given Base Value slot. */
+export function isBaseValueSlotUnlocked(
+  slot: BaseValueSlotLetter,
+  artifactLevel: number,
+): boolean {
+  return clampLevel(artifactLevel) >= BASE_VALUE_SLOT_UNLOCK_LEVEL[slot];
+}
+
 // ----------------------------------------------------------------------
 // Slot Power Access (what kind of Powers each Slot may grant)
 // ----------------------------------------------------------------------
@@ -598,14 +631,10 @@ export function getFeetMovementBaseline(level: number): number {
 }
 
 /** Base Value B Minor Movement (additive; starts at L4). */
-export function getMinorMovementBaselineB(level: number): number {
-  const l = clampLevel(level);
-  if (l < 4) return 0;
-  if (l === 10) return 4;
-  // L4–L9: 1,1,2,2,3,3
-  if (l <= 5) return 1;
-  if (l <= 7) return 2;
-  return 3;
+export function getMinorMovementBaselineB(artifactLevel: number): number {
+  const tableLevel = baselineLevelForSlot('b', artifactLevel);
+  if (tableLevel === 0) return 0;
+  return getFeetMovementBaseline(tableLevel);
 }
 
 /** Base Value B Minor Flight / Safe Movement (reduced scaling). */

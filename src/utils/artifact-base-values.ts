@@ -32,7 +32,12 @@
 
 import { listSpellDeliveryDamageSources } from '../combat/artifact-delivery-damage.js';
 import { getArtifactBindingKind } from './artifact-actor-rules.js';
-import { baseValueIsSpellFocus, parseSpellFocusDice } from './artifact-rules.js';
+import {
+  baseValueIsSpellFocus,
+  isBaseValueSlotUnlocked,
+  parseSpellFocusDice,
+  type BaseValueSlotLetter,
+} from './artifact-rules.js';
 import {
   resolveArtifactBodyArmor,
   type ArtifactBodyArmorClassPenalty,
@@ -170,11 +175,12 @@ function rowLabel(bv: ArtifactBaseValue): string {
   return `${slot}${label}`;
 }
 
+function baseValueSlotLetter(bv: ArtifactBaseValue): BaseValueSlotLetter {
+  return bv.slot === 'b' || bv.slot === 'c' ? bv.slot : 'a';
+}
+
 function unlockedBaseValues(baseValues: ArtifactBaseValue[], currentLevel: number): ArtifactBaseValue[] {
-  return baseValues.filter((bv) => {
-    const unlockLevel = bv.slot === 'b' ? 4 : bv.slot === 'c' ? 7 : 1;
-    return currentLevel >= unlockLevel;
-  });
+  return baseValues.filter((bv) => isBaseValueSlotUnlocked(baseValueSlotLetter(bv), currentLevel));
 }
 
 function bodyArtifactWeightClass(
@@ -265,9 +271,7 @@ export function buildArtifactBaseValueBreakdown(actor: any): ArtifactBaseValueBr
     const bodyWeight = slot === 'body' ? bodyArtifactWeightClass(sys, baseValues) : null;
 
     for (const bv of baseValues) {
-      // A Base Value at slot "a" unlocks at level 1, "b" at level 4, "c" at level 7.
-      const unlockLevel = bv.slot === 'b' ? 4 : bv.slot === 'c' ? 7 : 1;
-      if (currentLevel < unlockLevel) continue;
+      if (!isBaseValueSlotUnlocked(baseValueSlotLetter(bv), currentLevel)) continue;
 
       const type = (bv.type || 'minorFeature') as ArtifactBaseValueType;
       const value = numericValueOf(bv);
