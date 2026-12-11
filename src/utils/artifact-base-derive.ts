@@ -11,7 +11,7 @@
  * Pure data + pure helpers. No Foundry, no DOM.
  */
 
-import type { ArtifactBaseValueType } from './artifact-rules.js';
+import { artifactThrownRangeForLevel, type ArtifactBaseValueType } from './artifact-rules.js';
 
 /** Clamp an artifact level into the legal 1..10 range. */
 function clampLevel(level: number): number {
@@ -258,9 +258,9 @@ export function deriveArtifactWeaponDamage(profile: string | null | undefined, l
   return weaponDamageForLevel(level, profile);
 }
 
-/** Thrown Range baseline. L1=6 m … L10=15 m. */
+/** Thrown Range baseline (Artifact Thrown property). L1=4 m … L10=24 m. */
 export function thrownRangeForLevel(level: number): number {
-  return clampLevel(level) + 5;
+  return artifactThrownRangeForLevel(level);
 }
 
 /** Sense depth tier word. L1-3 Detect, L4-6 Locate, L7-9 Identify, L10 Target. */

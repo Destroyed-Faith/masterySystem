@@ -28,6 +28,9 @@ import {
     getStonePowerSupportPrefillTier,
     getStoneRefreshAmount,
     getThrownRangeBaseline,
+    artifactThrownRangeForLevel,
+    effectiveArtifactThrownRange,
+    ARTIFACT_THROWN_RANGE_BY_LEVEL,
     getWeaponDamageBaseline,
     getWeaponSpecialBaseline,
     isAttributeAllowedForStoneFunctionInSlot,
@@ -92,8 +95,21 @@ describe('Artifact rules — attribute & profile access by slot', () => {
     it('isBaseValueTypeAllowedForSlot rejects irrelevant types', () => {
         // Bodies cannot mount thrown range
         expect(isBaseValueTypeAllowedForSlot('body', 'thrownRange')).toBe(false);
-        // Main hand allows weapon damage
+        // Main hand allows weapon damage, not legacy thrownRange / minorFeature picks
         expect(isBaseValueTypeAllowedForSlot('mainHand', 'weaponDamage')).toBe(true);
+        expect(isBaseValueTypeAllowedForSlot('mainHand', 'thrownRange')).toBe(false);
+        expect(isBaseValueTypeAllowedForSlot('mainHand', 'minorFeature')).toBe(false);
+    });
+
+    it('ring and amulet allow C8-remapped base value types (not only minorFeature)', () => {
+        for (const slot of ['ring', 'amulet'] as const) {
+            expect(isBaseValueTypeAllowedForSlot(slot, 'weaponDamage')).toBe(true);
+            expect(isBaseValueTypeAllowedForSlot(slot, 'headArmor')).toBe(true);
+            expect(isBaseValueTypeAllowedForSlot(slot, 'evade')).toBe(true);
+            expect(isBaseValueTypeAllowedForSlot(slot, 'movement')).toBe(true);
+            expect(isBaseValueTypeAllowedForSlot(slot, 'weaponSpecial')).toBe(true);
+            expect(isBaseValueTypeAllowedForSlot(slot, 'minorFeature')).toBe(false);
+        }
     });
 
     it('head slot allows evade, armor, and sense — not minorFeature', () => {
@@ -168,6 +184,22 @@ describe('Artifact rules — baseline tables', () => {
         const e1 = getNoArmorBodyEvadeBaseline(1);
         const e10 = getNoArmorBodyEvadeBaseline(10);
         expect(e10).toBeGreaterThan(e1);
+    });
+
+    it('artifact Thrown property range table is 4 m at L1 and 24 m at L10', () => {
+        expect(ARTIFACT_THROWN_RANGE_BY_LEVEL).toEqual([4, 6, 8, 10, 12, 14, 16, 18, 20, 24]);
+        expect(getThrownRangeBaseline(1)).toBe(4);
+        expect(artifactThrownRangeForLevel(7)).toBe(16);
+        expect(getThrownRangeBaseline(10)).toBe(24);
+    });
+
+    it('effectiveArtifactThrownRange uses max(handaxe base, artifact table)', () => {
+        expect(effectiveArtifactThrownRange(16, 1)).toBe(16);
+        expect(effectiveArtifactThrownRange(16, 7)).toBe(16);
+        expect(effectiveArtifactThrownRange(16, 8)).toBe(18);
+        expect(effectiveArtifactThrownRange(16, 9)).toBe(20);
+        expect(effectiveArtifactThrownRange(16, 10)).toBe(24);
+        expect(effectiveArtifactThrownRange(0, 3)).toBe(8);
     });
 
     it('feet movement / evade / minor armor / thrown range / minor movement / minor flight tables are monotonic non-decreasing', () => {

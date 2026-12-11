@@ -920,9 +920,10 @@ export interface ArtifactBaseValue {
    * Resolved scalar — meaning depends on `type`:
    *   weaponDamage → dice string ("4d8")
    *   spellFocus → bonus dice string ("+4d8") added to Spell damage, not weapon
-   *   thrownRange / movement / armor / evade / shieldValue → numeric meters/points
+   *   thrownRange (legacy) → metres; prefer Thrown innate on artifactWeapon
+   *   movement / armor / evade / shieldValue → numeric meters/points
    *   weaponSpecial → numeric rank
-   *   sense / minorFeature → free-form note (kept in `note` field)
+   *   sense / minorFeature (legacy) → free-form note (kept in `note` field)
    */
   value?: number | string;
   /** Optional descriptive note. */

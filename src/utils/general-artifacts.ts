@@ -195,7 +195,11 @@ const FROSTBOUND_RETURNING_AXE: GeneralArtifactDefinition = {
   },
   baseValues: [
     { slot: 'a', label: 'Weapon Damage', note: '3d8 to 12d8 across levels (2d8 one-handed base + 1d8/level).' },
-    { slot: 'b', label: 'Thrown Return', note: 'Thrown 9\u201315 m, Returning, from L4.' },
+    {
+      slot: 'b',
+      label: 'Slow',
+      note: 'Weapon Special Slow from L4 (2/2/2, 4/4/4, 6 at L10). Innate Thrown (16 m through L7, then 18/20/24) and Returning on every level.',
+    },
   ],
   // Compatibility catalogue:
   //   L1 Stormpower → Might Armor Reduction Support

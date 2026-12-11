@@ -537,10 +537,32 @@ export function getWeaponDamageBaseline(level: number): string {
   return `${l}d8`;
 }
 
-/** Thrown Range Baseline — m. */
+/**
+ * Artifact Weapon **Thrown** property range by Artifact Level (metres).
+ * Every thrown Artifact Weapon also has **Returning** automatically (paired innate).
+ * When the base mundane weapon already has Thrown, use `effectiveArtifactThrownRange`.
+ */
+export const ARTIFACT_THROWN_RANGE_BY_LEVEL: readonly number[] = [
+  4, 6, 8, 10, 12, 14, 16, 18, 20, 24,
+] as const;
+
+/** Thrown range (m) granted by the Artifact Thrown property at this Artifact Level. */
+export function artifactThrownRangeForLevel(level: number): number {
+  return ARTIFACT_THROWN_RANGE_BY_LEVEL[clampLevel(level) - 1]!;
+}
+
+/**
+ * Effective thrown range for an Artifact Weapon: max(base mundane Thrown metres,
+ * Artifact table at level). Returning is always present with Thrown on artifacts.
+ */
+export function effectiveArtifactThrownRange(baseThrownM: number, artifactLevel: number): number {
+  const base = Math.max(0, Math.floor(Number(baseThrownM) || 0));
+  return Math.max(base, artifactThrownRangeForLevel(artifactLevel));
+}
+
+/** Thrown Range Baseline — m (alias of the Artifact Thrown property table). */
 export function getThrownRangeBaseline(level: number): number {
-  const l = clampLevel(level);
-  return 5 + l; // 6 m at L1, 15 m at L10
+  return artifactThrownRangeForLevel(level);
 }
 
 /** Body Armor Bonus from Artifact (+Armor on top of base mundane armor type). */
@@ -705,8 +727,7 @@ export function isBaseValueTypeAllowedForSlot(
     case 'mainHand':
     case 'offHand':
     case 'bothHands':
-      return ['weaponDamage', 'spellFocus', 'thrownRange', 'weaponSpecial', 'shieldValue', 'minorFeature']
-        .includes(type);
+      return ['weaponDamage', 'spellFocus', 'weaponSpecial', 'shieldValue'].includes(type);
     case 'body':
       return ['bodyArmor', 'evade'].includes(type);
     case 'head':
@@ -715,7 +736,7 @@ export function isBaseValueTypeAllowedForSlot(
       return ['evade', 'movement', 'headArmor', 'sense'].includes(type);
     case 'amulet':
     case 'ring':
-      return ['minorFeature'].includes(type);
+      return ['weaponDamage', 'headArmor', 'evade', 'movement', 'weaponSpecial'].includes(type);
     default:
       return false;
   }

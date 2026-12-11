@@ -44,6 +44,7 @@ import {
   type ArtifactArmorWeightClass,
 } from '../utils/artifact-base-derive.js';
 import { getArmorDefinitionForType } from '../utils/equipment.js';
+import { effectiveArtifactThrownRange } from '../utils/artifact-rules.js';
 import {
   resolveFullLevelProgression,
   visibleAbilityRows,
@@ -151,9 +152,18 @@ function falconWideBrimEvadeForLevel(level: number): number {
 function falconPredatorSenseForLevel(level: number): string {
   return clampLevel(level) >= 4 ? 'Predator Sense' : '';
 }
-/** Frostbound Returning Axe thrown range — 9 m (L4) … 15 m (L10). */
-function frostboundThrownRangeForLevel(level: number): number {
-  return clampLevel(level) + 5;
+/** Frostbound Returning Axe — Handaxe innate Thrown 16 m; Slow from BV B at L4+. */
+const FROSTBOUND_HANDAXE_THROWN_M = 16;
+const FROSTBOUND_SLOW_BY_LEVEL = [2, 2, 2, 4, 4, 4, 6] as const; // L4 … L10
+
+function frostboundThrownMetersForLevel(level: number): number {
+  return effectiveArtifactThrownRange(FROSTBOUND_HANDAXE_THROWN_M, level);
+}
+
+function frostboundSlowForLevel(level: number): number {
+  const l = clampLevel(level);
+  if (l < 4) return 0;
+  return FROSTBOUND_SLOW_BY_LEVEL[l - 4] ?? 0;
 }
 /** Lor-Keth's Staff Base — 4d8 L1 … 12d8 L9, 14d8 L10 (Artifacts.md "Staff Base"). */
 function lorKethStaffDamageForLevel(level: number): string {
@@ -392,11 +402,11 @@ export const BASE_VALUE_TABLES: Record<string, BaseValueSpec[]> = {
     { slot: 'a', type: 'weaponDamage', label: 'Weapon Damage', unlock: 1, valueAt: (l) => oneHandedGeneralDamageForLevel(l) },
     {
       slot: 'b',
-      type: 'thrownRange',
-      label: 'Thrown Return',
+      type: 'weaponSpecial',
+      label: 'Slow',
       unlock: 4,
-      valueAt: (l) => `${frostboundThrownRangeForLevel(l)} m`,
-      note: 'Returning: the Axe returns to the wielder after the attack resolves.',
+      valueAt: (l) => frostboundSlowForLevel(l),
+      note: 'Weapon Special Slow — L4–6 Slow(2), L7–9 Slow(4), L10 Slow(6). Thrown + Returning are innate weapon properties.',
     },
   ],
   shadowgraveArmor: bodyArmorBaseValueSpecs('light', {
@@ -752,6 +762,19 @@ function weaponProfileAtLevel(def: EchoArtifactDefinition, level: number): Recor
         { specialId: 'penetration', value: 4 },
         { specialId: 'precision', value: 4 + artifactPrec },
       ],
+    };
+  }
+  if (def.key === 'frostboundReturningAxe') {
+    const thrownM = frostboundThrownMetersForLevel(level);
+    const slowVal = frostboundSlowForLevel(level);
+    const specials: Array<{ specialId: string; value?: number }> = [];
+    if (slowVal > 0) specials.push({ specialId: 'slow', value: slowVal });
+    return {
+      ...base,
+      weaponType: 'melee',
+      hands: 1,
+      innateAbilities: [`Thrown (${thrownM} m)`, 'Returning'],
+      specials,
     };
   }
   return {

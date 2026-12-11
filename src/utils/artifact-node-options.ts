@@ -148,6 +148,8 @@ export function getArtifactPowerCatalogOptions(): ArtifactPowerCatalogGroup[] {
  * properties for free, on top of the base type's innate abilities. The list is
  * rules-vetted: Spell Focus is excluded (too strong), pure drawbacks (Heavy,
  * Load) and delivery modes (Ranged, Thrown, Set) are not pickable here.
+ * Artifact **Thrown (X m)** + **Returning** are authored on `artifactWeapon.innateAbilities`
+ * (see `effectiveArtifactThrownRange` in `artifact-rules.ts`), not via Free Trait.
  */
 export const ARTIFACT_FREE_TRAIT_OPTIONS: readonly string[] = [
   'Finesse',

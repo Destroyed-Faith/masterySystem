@@ -306,11 +306,25 @@ describe('Frostbound Returning Axe', () => {
     }
   });
 
-  it('thrown range unlocks at L4 with 9 m and scales +1 m per level to 15 m', () => {
-    expect(baseValue(tree, 3, 'Thrown Return')).toBeUndefined();
-    expect(baseValue(tree, 4, 'Thrown Return').value).toBe('9 m');
-    expect(baseValue(tree, 5, 'Thrown Return').value).toBe('10 m');
-    expect(baseValue(tree, 10, 'Thrown Return').value).toBe('15 m');
+  it('Slow weapon special unlocks at L4 (2/2/2, 4/4/4, 6 at L10)', () => {
+    expect(baseValue(tree, 3, 'Slow')).toBeUndefined();
+    expect(baseValue(tree, 4, 'Slow').value).toBe(2);
+    expect(baseValue(tree, 6, 'Slow').value).toBe(2);
+    expect(baseValue(tree, 7, 'Slow').value).toBe(4);
+    expect(baseValue(tree, 10, 'Slow').value).toBe(6);
+  });
+
+  it('innate Thrown uses handaxe 16 m through L7 then artifact table; always Returning', () => {
+    for (const lvl of [1, 4, 7]) {
+      expect(sysAt(tree, lvl).artifactWeapon.innateAbilities).toEqual([
+        'Thrown (16 m)',
+        'Returning',
+      ]);
+    }
+    expect(sysAt(tree, 8).artifactWeapon.innateAbilities).toEqual(['Thrown (18 m)', 'Returning']);
+    expect(sysAt(tree, 9).artifactWeapon.innateAbilities).toEqual(['Thrown (20 m)', 'Returning']);
+    expect(sysAt(tree, 10).artifactWeapon.innateAbilities).toEqual(['Thrown (24 m)', 'Returning']);
+    expect(sysAt(tree, 10).artifactWeapon.specials).toEqual([{ specialId: 'slow', value: 6 }]);
   });
 
   it('uses the Frostbite icon from general-artifacts', () => {

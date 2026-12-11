@@ -766,7 +766,27 @@ export class NodeEditor extends BaseDialog {
           overrideStr: '',
         };
       }
-      const type = bv.type || 'minorFeature';
+      const type =
+        bv.type ||
+        preferredType ||
+        (['mainHand', 'offHand', 'bothHands'].includes(specSlot || '') && letter === 'a'
+          ? 'weaponDamage'
+          : '');
+      if (!type) {
+        return {
+          slot: letter,
+          slotLabel,
+          unlocked,
+          unlockLevel: BV_UNLOCK_LEVEL[letter],
+          type: 'none',
+          isNone: true,
+          isSpecial: false,
+          specialId: '',
+          derivedDisplay: '',
+          derivedValue: '',
+          overrideStr: '',
+        };
+      }
       const isSpecial = type === 'weaponSpecial';
       // For Specials the stored label holds the chosen Special; match it back to an option id.
       const storedLabel = String(bv.label || '');
