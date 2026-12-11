@@ -202,7 +202,7 @@ Use the Core's full Attack and Defense Sequence instead of a shortcut that accid
 1. Resolve legal targets, Paid/Free Raise declarations and any Parry/Attack-Trigger defenses.
 2. Resolve the Attack or Casting Roll against Evade/Final Spell TN where required.
 3. Calculate the incoming Special value, including legal boosts and Vulnerability, then **Special Negation**, before applying it. Immediate Ruin damage resolves here.
-4. For damaging hits, resolve eligible **Damage Negation before the Damage Roll**, then roll the remaining dice. **Large Damage Pools:** with 40 or more remaining Damage Dice, each die may count as 5 instead of rolling; Maximization still counts 8; a damage floor above 5 (Mark, Brutal Impact) counts its floor value.
+4. For damaging hits, resolve eligible **Damage Negation before the Damage Roll**, then roll the remaining dice. **Large Damage Pools:** with 40 or more remaining Damage Dice, each die may count as 5 instead of rolling; Maximization still counts 8; a damage floor above 5 (Mark, Penetration) counts its floor value.
 5. Apply Corrode/Armor Reduction/Penetration and Armor, then percentage **Damage Reduction** (maximum 100%; current sources reach at most 90%), then Temporary HP and Health.
 6. Resolve Damage Transfer and later Scar/Absorption triggers by their exact timing.
 

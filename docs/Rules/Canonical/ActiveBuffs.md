@@ -544,7 +544,7 @@ When a direct attack, Spell or Power deals **final HP damage** to you, its sourc
 
 <h3 id="active-buff-absorption-stone-increase">Active Buff: Absorption Stone Increase</h3>
 
-**Requirement: slotted Passive: Absorption.** On the Passive's **first eligible Scarred-Bar trigger each Round**, earn the printed number of **additional Temporary Colorless Stones**, within the Passive's **four triggers per Combat**. These Stones become Ready in the next Preparation Phase and last until Combat End. **Influence: Colorless Recovery** can make spent Colorless Stones eligible for normal recovery.
+**Requirement: slotted Passive: Absorption.** On the Passive's **first eligible Scarred-Bar trigger each Round**, earn the printed number of **additional Temporary Colorless Stones**, within the Passive's **four triggers per Combat**. These Stones become Ready in the next Preparation Phase and last until Combat End. Spent Absorption Colorless Stones follow the normal Colorless Stone Recovery rules (**2 Recovery points each**); **Inspired Stones** are never recoverable.
 
 | **Level** | **Type**                | **Range** | **AoE** |     **Duration**    | **Effect**                                                                           |
 | :-------: | :---------------------- | :-------: | :-----: | :-----------------: | :----------------------------------------------------------------------------------- |

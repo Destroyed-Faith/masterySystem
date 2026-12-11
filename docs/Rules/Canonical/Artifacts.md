@@ -294,7 +294,7 @@ The Artifact's occupied Slot determines how many Base Values its Base Item may h
 ---
 **The combined maximum number of Base Values printed on an equipped Ring and Amulet is 4.**
 
-A one-handed Artifact uses up to **two Base Values**; a two-handed Artifact uses up to **three**. A Body Artifact uses one linked Base Value, which may include both **Armor and Evade** as defined by its Body Armor progression. Head and Feet Artifacts use up to two values; a Ring or Amulet uses up to three.
+A one-handed Artifact uses up to **two Base Values**; a two-handed Artifact uses up to **three**. A Body Artifact uses **one** Base Value, either **Armor** or **Evade**, chosen when the Artifact is created (see *Building Body Armor Artifacts*). Head and Feet Artifacts use up to two values; a Ring or Amulet uses up to three.
 
 A character's equipped **Ring and Amulet together may have up to four printed Base Values**, including values that unlock at higher Artifact Levels.
 
@@ -314,12 +314,10 @@ Each Ring or Amulet is also individually capped at three Base Values. Echo Artif
 | Base Value Type | Examples |
 |---|---|
 | **Damage** | Weapon Damage, Bite Damage, Claw Damage, Tail Damage |
-| **Armor** | Body Armor defensive profile, Head Armor, Feet Minor Armor, Shield Value |
-| **Evade** | linked Body Armor Evade progression, minor Head or Feet Evade |
+| **Armor** | Body Armor or Shield (+1 per Level); Head, Feet, Ring or Amulet (+1 every two Levels) |
+| **Evade** | Body Armor or Shield (+1 per Level); Head, Feet, Ring or Amulet (+1 every two Levels) |
 | **Movement** | walking, climbing, swimming, tunneling, flying; **Immovable on Feet Base Value B only** (declare during Stone allocation; lasts 1 Round) |
-| **Thrown Range** | thrown weapon range |
-| **Weapon Special** | Penetration, Challenge, Corrode, Disoriented, Expose, Hex, Lacerate, Mark, Ruin, Slow, Soulburn, Sundered, Weaken, Push, Brutal Impact, Finesse |
-| **Minor Slot Feature** | Returning, Shadow Stealth, Breath Interaction |
+| **Weapon Special** | Penetration, Precision, Blight, Challenge, Corrode, Disoriented, Expose, Hex, Lacerate, Mark, Ruin, Slow, Soulburn, Sundered, Weaken, Push, Pull |
 
 A Base Value must fit the Artifact's Slot.
 
@@ -405,7 +403,7 @@ If an Artifact grants a Power the character already learned, the existing paid P
 {{wide
 ### Slot Power Access
 
-**Any Slot may grant any Power or Stone Function.** The Slot determines Base Values (see *Base Value Limits by Slot*), not which Powers or Stone Functions the Artifact may grant. Only **Passive Reinforcement** is reserved for Ring and Amulet Artifacts.
+**Any Slot may grant any Power or Stone Function.** The Slot decides the Base Values (see *Base Value Limits by Slot*), not the Powers. Only **Passive Reinforcement** is reserved for Ring and Amulet.
 
 ---
 }}
@@ -468,33 +466,33 @@ An **equipped and usable Artifact** with a printed direct Damage value may add i
 \page
 {{pageNumber,auto}}
 {{wide
-## Thrown Weapon Baseline
+#### Thrown Weapon Baseline
 
-If an Artifact Weapon is written as **Thrown**, use the following default thrown range scaling unless the Artifact writes a custom range.
+**Thrown** is an **Artifact Weapon Property**, not a Base Value. The Architect may give it to any Artifact Weapon where it fits. Its range grows with the Artifact Level. If the base weapon already has Thrown, use the higher range.
 
 | Artifact Level | Thrown Range |
 |---:|---:|
-| Level 1 | 6 m |
-| Level 2 | 7 m |
+| Level 1 | 4 m |
+| Level 2 | 6 m |
 | Level 3 | 8 m |
-| Level 4 | 9 m |
-| Level 5 | 10 m |
-| Level 6 | 11 m |
-| Level 7 | 12 m |
-| Level 8 | 13 m |
-| Level 9 | 14 m |
-| Level 10 | 15 m |
+| Level 4 | 10 m |
+| Level 5 | 12 m |
+| Level 6 | 14 m |
+| Level 7 | 16 m |
+| Level 8 | 18 m |
+| Level 9 | 20 m |
+| Level 10 | 24 m |
 
-**Thrown** uses the Artifact's printed Range and normal Attack Action. An Artifact with **Returning** also returns after the attack resolves. A Power with its own Range uses that Power's Range.
+**Thrown** uses the Artifact's printed Range and normal Attack Action. Every thrown Artifact Weapon has **Returning** and returns after the attack resolves. A Power with its own Range uses that Power's Range.
 
 ---
 }}
 \page
 {{pageNumber,auto}}
 {{wide
-## Returning Weapon Baseline
+#### Returning Weapon Baseline
 
-If an Artifact Weapon is written as **Returning**, it returns to the wielder after a thrown attack or thrown Active granted by that Artifact is resolved.
+Every Artifact Weapon that can be thrown has **Returning** automatically; it costs no Base Value. It returns to the wielder after a thrown attack or thrown Active granted by that Artifact is resolved.
 
 Returning applies to attacks and Actives made **with that Artifact**, following their normal Action cost, targeting, Range and line-of-sight requirements.
 
@@ -518,9 +516,8 @@ Use these separate baselines for Instant Specials:
 | Penetration | 2 | 4 | 6 | 8 |
 | Push / Pull | 2 m | 4 m | 6 m | 8 m |
 | Precision | 1 | 2 | 3 | 4 |
-| Brutal Impact | 3 | 5 | 7 | 9 |
 
-**Finesse, Light, Reach, Thrown, and Returning** are fixed traits. For legal Spell Damage Attacks, use the Artifact's existing applicable damage value. An Artifact Weapon typically has **one full-value scaling Special**; additional Specials use reduced or staggered values. **Special-only Attacks** apply their Special and skip Attack Damage.
+**Finesse, Light and Reach** are fixed traits; **Thrown** scales as above and always includes **Returning**. For legal Spell Damage Attacks, use the Artifact's existing applicable damage value. Every Weapon Special gained as a Base Value uses its full progression, and matching Specials **stack**. **Special-only Attacks** apply their Special and skip Attack Damage.
 
 ---
 }}
@@ -607,16 +604,17 @@ An explicitly **offensive Shield Artifact** may also have a printed Weapon Damag
 
 Magical Body Armor is built from a normal Armor chassis.
 
-Choose **Light Armor**, **Medium Armor**, or **Heavy Armor** when the Artifact is created. A Robe is handled separately under **Robe Artifacts**.
+Choose **Veil**, **Light Armor**, **Medium Armor**, or **Heavy Armor** when the Artifact is created. A Robe is handled separately under **Robe Artifacts**.
 
-The chosen Armor type determines the Artifact's starting Armor, its normal Evade modifier, and any Initiative or Training penalties.
+The chosen Armor type determines the Artifact's starting Armor, its normal Evade modifier, and any Initiative or Profession penalties.
 
-| Body Base | Starting Armor | Base Evade Modifier | Initiative | Training Penalty |
+| Body Base | Starting Armor | Base Evade Modifier | Initiative | Profession Penalty |
 |---|---:|---:|---:|---|
 | Robe / No Armor | 0 | +0 | - | - |
+| Veil | 0 | +4 | - | - |
 | Light Armor | 4 | +0 | - | - |
-| Medium Armor | 8 | -2 | -4 | -1d8 Physical Training checks |
-| Heavy Armor | 12 | -4 | -8 | -2d8 Physical Training checks |
+| Medium Armor | 8 | -2 | -4 | -1d8 Physical Profession Checks |
+| Heavy Armor | 12 | -4 | -8 | -2d8 Physical Profession Checks |
 
 Apply the chosen Armor type's printed benefits and drawbacks to every Body Armor Artifact, whatever its appearance. An individual Artifact may specify an exception.
 
@@ -624,19 +622,25 @@ Apply the chosen Armor type's printed benefits and drawbacks to every Body Armor
 
 #### Building Body Armor Artifacts
 
-Each Body Armor Artifact uses the **complete Level progression** of its chosen Armor type below.
+A Body Armor Artifact **keeps its Armor type**: its starting Armor, Evade modifier, Initiative and Profession penalties stay as listed above. Its single Base Value is either **Armor** or **Evade**, chosen when the Artifact is created:
 
-- **Light Armor** uses linked Armor and Evade progression. Armor begins at **4** and reaches **8**. Evade begins at **+2** and increases by **+1 every Artifact Level**, reaching **+11** at Level 10.
-- **Medium Armor** uses linked Armor and Evade progression. Armor begins at **8** and reaches **12**. Its Artifact Evade Bonus begins at **+1** and increases by **+1 every two Artifact Levels**, reaching **+5**. The normal Medium Armor **-2 Evade** modifier still applies.
-- **Heavy Armor** is primarily Armor. Armor begins at **12** and reaches **16**. It keeps its normal **-4 Evade** modifier, but from Artifact Level 6 onward it gains a fixed **+2 Artifact Evade Bonus**, reducing the final Armor-based modifier to **-2 Evade**.
+- **Armor:** +1 Armor per Artifact Level, from **+1 at Level 1 to +10 at Level 10**.
+- **Evade:** +1 Evade per Artifact Level, from **+1 at Level 1 to +10 at Level 10**.
 
-For all three Armor types, Armor increases by **+1 every two Artifact Levels** after Level 2.
+The bonus adds to the Armor type's starting values; the other value stays at its base. **Shields** follow the same rule. **Head, Feet, Ring and Amulet** grow more slowly, +1 every two Artifact Levels, so they never replace Body Armor.
 
-The printed **Armor total and Evade modifier** together form **one Body Armor Base Value** at each Artifact Level.
-
-For Medium and Heavy Armor, calculate the final Evade modifier by combining the Armor type's normal Base Evade Modifier with the Artifact Evade Bonus shown in its progression table.
-
-Apply the Armor type's Initiative and Physical Training penalties at every Level, with any explicitly printed Artifact-specific adjustments. Use the listed Armor and Evade progression as written.
+| Artifact Level | Armor or Evade bonus |
+|---:|---:|
+| Level 1 | +1 |
+| Level 2 | +2 |
+| Level 3 | +3 |
+| Level 4 | +4 |
+| Level 5 | +5 |
+| Level 6 | +6 |
+| Level 7 | +7 |
+| Level 8 | +8 |
+| Level 9 | +9 |
+| Level 10 | +10 |
 
 ---
 }}
@@ -647,45 +651,39 @@ Apply the Armor type's Initiative and Physical Training penalties at every Level
 
 ### Light Armor Artifact
 
-Light Armor is the mobile defensive Artifact path. It gains the strongest Evade progression while retaining a modest Armor layer.
+Light Armor starts at **4 Armor** and **+0 Evade**. Initiative and Physical Profession Checks are unmodified.
 
-| Artifact Level | Armor | Evade Bonus |
+| Artifact Level | Armor path: Armor | Evade path: Evade modifier |
 |---:|---:|---:|
-| Level 1 | 4 | +2 Evade |
-| Level 2 | 4 | +3 Evade |
-| Level 3 | 5 | +4 Evade |
-| Level 4 | 5 | +5 Evade |
-| Level 5 | 6 | +6 Evade |
-| Level 6 | 6 | +7 Evade |
-| Level 7 | 7 | +8 Evade |
-| Level 8 | 7 | +9 Evade |
-| Level 9 | 8 | +10 Evade |
-| Level 10 | 8 | +11 Evade |
-
-The listed Evade Bonus is the **final Armor-based Evade modifier** for Light Armor. Initiative and Physical Training are unmodified.
+| Level 1 | 5 | +1 Evade |
+| Level 2 | 6 | +2 Evade |
+| Level 3 | 7 | +3 Evade |
+| Level 4 | 8 | +4 Evade |
+| Level 5 | 9 | +5 Evade |
+| Level 6 | 10 | +6 Evade |
+| Level 7 | 11 | +7 Evade |
+| Level 8 | 12 | +8 Evade |
+| Level 9 | 13 | +9 Evade |
+| Level 10 | 14 | +10 Evade |
 
 ---
 
 ### Medium Armor Artifact
 
-Medium Armor balances Armor with a slower Evade progression.
+Medium Armor starts at **8 Armor** and **-2 Evade**. It applies **-4 Initiative** and **-1d8 Physical Profession Checks** at every Artifact Level, subject to printed Artifact exceptions.
 
-| Artifact Level | Armor | Artifact Evade Bonus | Final Evade Modifier |
-|---:|---:|---:|---:|
-| Level 1 | 8 | +1 Evade | -1 Evade |
-| Level 2 | 8 | +1 Evade | -1 Evade |
-| Level 3 | 9 | +2 Evade | +0 Evade |
-| Level 4 | 9 | +2 Evade | +0 Evade |
-| Level 5 | 10 | +3 Evade | +1 Evade |
-| Level 6 | 10 | +3 Evade | +1 Evade |
-| Level 7 | 11 | +4 Evade | +2 Evade |
-| Level 8 | 11 | +4 Evade | +2 Evade |
-| Level 9 | 12 | +5 Evade | +3 Evade |
-| Level 10 | 12 | +5 Evade | +3 Evade |
-
-The **Final Evade Modifier** already includes Medium Armor's normal **-2 Evade** modifier.
-
-Medium Armor applies **-4 Initiative** and **-1d8 Physical Training** at every Artifact Level, subject to printed Artifact exceptions.
+| Artifact Level | Armor path: Armor | Evade path: Evade modifier |
+|---:|---:|---:|
+| Level 1 | 9 | -1 Evade |
+| Level 2 | 10 | +0 Evade |
+| Level 3 | 11 | +1 Evade |
+| Level 4 | 12 | +2 Evade |
+| Level 5 | 13 | +3 Evade |
+| Level 6 | 14 | +4 Evade |
+| Level 7 | 15 | +5 Evade |
+| Level 8 | 16 | +6 Evade |
+| Level 9 | 17 | +7 Evade |
+| Level 10 | 18 | +8 Evade |
 
 ---
 }}
@@ -694,24 +692,26 @@ Medium Armor applies **-4 Initiative** and **-1d8 Physical Training** at every A
 {{wide
 ### Heavy Armor Artifact
 
-Heavy Armor remains the strongest Armor-focused path. Its Evade drawback remains meaningful, but a developed Heavy Armor Artifact recovers part of that penalty.
+Heavy Armor starts at **12 Armor** and **-4 Evade**. It applies **-8 Initiative** and **-2d8 Physical Profession Checks** at every Artifact Level, subject to printed Artifact exceptions.
 
-| Artifact Level | Armor | Artifact Evade Bonus | Final Evade Modifier |
-|---:|---:|---:|---:|
-| Level 1 | 12 | +0 Evade | -4 Evade |
-| Level 2 | 12 | +0 Evade | -4 Evade |
-| Level 3 | 13 | +0 Evade | -4 Evade |
-| Level 4 | 13 | +0 Evade | -4 Evade |
-| Level 5 | 14 | +0 Evade | -4 Evade |
-| Level 6 | 14 | +2 Evade | -2 Evade |
-| Level 7 | 15 | +2 Evade | -2 Evade |
-| Level 8 | 15 | +2 Evade | -2 Evade |
-| Level 9 | 16 | +2 Evade | -2 Evade |
-| Level 10 | 16 | +2 Evade | -2 Evade |
+| Artifact Level | Armor path: Armor | Evade path: Evade modifier |
+|---:|---:|---:|
+| Level 1 | 13 | -3 Evade |
+| Level 2 | 14 | -2 Evade |
+| Level 3 | 15 | -1 Evade |
+| Level 4 | 16 | +0 Evade |
+| Level 5 | 17 | +1 Evade |
+| Level 6 | 18 | +2 Evade |
+| Level 7 | 19 | +3 Evade |
+| Level 8 | 20 | +4 Evade |
+| Level 9 | 21 | +5 Evade |
+| Level 10 | 22 | +6 Evade |
 
-The **Final Evade Modifier** already includes Heavy Armor's normal **-4 Evade** modifier.
+---
 
-Heavy Armor applies **-8 Initiative** and **-2d8 Physical Training** at every Artifact Level, subject to printed Artifact exceptions. Use the Heavy Armor table for its progression.
+#### Veil Artifact
+
+A **Veil** is protection without weight: wards, soul-shells, shadow or woven light. It starts at **0 Armor** and **+4 Evade** and has no penalties. With **Evade** as its Base Value it reaches **+5 Evade at Level 1 and +14 at Level 10**; with **Armor**, it gains 1 to 10 Armor and keeps +4 Evade.
 
 ---
 
@@ -784,7 +784,7 @@ Head Artifacts represent helmets, crowns, masks, horns, eyes, jaws, breath sourc
 
 A Head Artifact may grant:
 
-- Minor Armor
+- Armor (Head / Feet baseline)
 - separate Sense Options
 - Ammo support
 - Reactions
@@ -804,7 +804,7 @@ A printed **Bite or Horns attack** may include its own damage progression.
 | Closed Helm | 3 | -1d8 to sight- or hearing-based Perception when relevant |
 | Full War Mask | 4 | -2d8 to sight- or hearing-based Perception when relevant |
 
-Head Armor uses the **Minor Armor Baseline**, like Feet Armor. Shields use their own Shield Armor profile.
+Head Armor and Head Evade use the **Head / Feet Armor Baseline** and **Head / Feet Evade Baseline** (+1 every two Artifact Levels). Shields use their own Shield Armor profile.
 
 ---
 
@@ -933,7 +933,7 @@ Feet Artifacts may grant Movement Powers or movement qualities.
 
 Feet Artifacts may grant Tremor Sense as a separate Sense Option.
 
-Feet Artifacts may grant **Minor Armor** through the Minor Armor Baseline below and **minor Evade** through the Feet Evade Baseline.
+Feet Artifacts may grant **Armor** through the Head / Feet Armor Baseline below and **Evade** through the Feet Evade Baseline.
 
 ---
 #### Feet Evade Baseline
@@ -954,7 +954,7 @@ Feet Evade is a minor Artifact value. It increases by +1 Evade every two Artifac
 | Level 10 | +5 Evade  |
 
 
-#### Minor Armor Baseline: Head / Feet
+#### Head / Feet Armor Baseline
 
 | Artifact Level | Base Value A: Armor |
 |---:|---:|
@@ -1171,7 +1171,7 @@ Stonebound Soles occupy the **Feet Slot exclusively** and remain Echo-bound to t
 | Level 9 | +5 Armor | +3 m Tunneling |
 | Level 10 | +5 Armor | +4 m Tunneling |
 
-The Armor from Stonebound Soles is minor Armor from the Feet Slot. It stacks with Body Armor and Shield Armor as normal Armor resolution.
+The Armor from Stonebound Soles is Feet-slot Armor from the Head / Feet baseline. It stacks with Body Armor and Shield Armor as normal Armor resolution.
 
 Tunneling improves digging, mining, rubble clearing and movement through workable tunnel material. **Burrow** uses its separate Movement Power.
 
@@ -1412,31 +1412,6 @@ Battery Stones power the **Artifact's own Slot functions**, subject to any print
 {{pageNumber,auto}}
 {{wide
 
-## Artifact Summon Token Generator
-
-Some Artifacts grant **Summon Tokens** for upgrades to a Summon the character already controls through a **Bound Stone**. These are Artifact-generated upgrade resources; the character's real Stones and Stone Ability costs follow their normal rules.
-
----
-
-### Artifact Token Conversion
-
-An **Artifact Token Unit** converts to Summon Tokens at the rate below. A **real Stone bound through Summon Bond grants 8 Tokens** under the Player Guide's separate rule.
-
-| **Artifact Token Units** | **Summon Tokens Generated** |
-|:--:|:--:|
-| 1 Artifact Token Unit | 4 Tokens |
-| 2 Artifact Token Units | 8 Tokens |
-| 4 Artifact Token Units | 16 Tokens |
-| 8 Artifact Token Units | 32 Tokens |
-
-These Tokens may be assigned to any Summon controlled by the character.
-
-The assignment is chosen when the Artifact is prepared.
-
-The assignment can be changed during a Bond Ritual.
-
-
-
 }}
 \page
 {{pageNumber,auto}}
@@ -1612,20 +1587,20 @@ When thrown, it cuts through the air and returns to the wielder's hand after the
 
 #### Weapon Base
 
-| Artifact Level | Base Value A: Handaxe Damage | Innate Thrown Range | Base Value B: Returning |
+| Artifact Level | Base Value A: Handaxe Damage | Innate Thrown Range | Base Value B: Weapon Special |
 |---:|---:|---|---|
 | Level 1 | 2d8 | 16 m | — |
 | Level 2 | 3d8 | 16 m | — |
 | Level 3 | 4d8 | 16 m | — |
-| Level 4 | 5d8 | 16 m | Returning |
-| Level 5 | 6d8 | 16 m | Returning |
-| Level 6 | 7d8 | 16 m | Returning |
-| Level 7 | 8d8 | 16 m | Returning |
-| Level 8 | 9d8 | 16 m | Returning |
-| Level 9 | 10d8 | 16 m | Returning |
-| Level 10 | 11d8 | 16 m | Returning |
+| Level 4 | 5d8 | 16 m | Slow |
+| Level 5 | 6d8 | 16 m | Slow |
+| Level 6 | 7d8 | 16 m | Slow |
+| Level 7 | 8d8 | 16 m | Slow |
+| Level 8 | 9d8 | 18 m | Slow |
+| Level 9 | 10d8 | 20 m | Slow |
+| Level 10 | 11d8 | 24 m | Slow |
 
-As a **Handaxe**, this Artifact has **Thrown (16 m)** at every Level. **Frost Throw** uses its own printed Power Range and returns the Axe after that Active resolves. At Level 4, **Returning** also applies to ordinary thrown attacks. All attacks use their normal Action costs.
+As a **Handaxe**, this Artifact has **Thrown (16 m)**, rising with the Artifact Thrown scaling from Level 8. Like every thrown Artifact Weapon it has **Returning** at every Level. **Frost Throw** uses its own printed Power Range. From Level 4, its attacks carry **Slow** as Weapon Special. All attacks use their normal Action costs.
 
 ---
 }}

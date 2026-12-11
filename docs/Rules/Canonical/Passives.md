@@ -1042,13 +1042,11 @@ A Temporary Colorless Stone may pay the normal cost of any eligible unlocked Sto
 Temporary Colorless Stones follow these rules:
 
 * **Unspent** Absorption Stones remain Ready until used or until combat ends, even if you take no further damage.
-* **When spent**, Absorption Colorless Stones become **Exhausted** and remain in the Colorless Pool until combat ends. Like all Colorless Stones, they are **not recoverable by default**.
-* **Influence Stone Ability: Colorless Recovery** may be activated **once per combat** at one Rank to make up to **2 / 4 / 8 / 16** Colorless Stones of **any source**, including Absorption Stones, eligible for normal Stone Recovery **until combat ends**. Its activation Stones become **Exhausted, not Sealed**.
-* Eligible Absorption Stones remain in the Colorless Pool whether Ready or Exhausted; they return Ready **only through the normal shared MR Stones per Round recovery**, never automatically.
+* **When spent**, Absorption Colorless Stones become **Exhausted** and remain in the Colorless Pool until combat ends. Like other Colorless Stones, they return through normal **Stone Recovery** at **2 Recovery points each** (see Core rules).
+* **Inspired Stones** from **Influence: Inspire** cannot be recovered through Stone Recovery.
+* Eligible Absorption Stones remain in the Colorless Pool whether Ready or Exhausted; they return Ready **only through the normal shared Stone Recovery** budget, never automatically.
 * At combat end, **all** Absorption Stones disappear, including unspent Ready Stones, reusable Exhausted Stones, and Stones earned but not yet received. No damage remainder is tracked.
 * Absorption Stones cannot be Sealed, Bound, Burned, transferred, or invested. They do not satisfy permanent Stone requirements, and they cannot be used outside combat.
-
-**Colorless Recovery** changes only which existing Colorless Stones are **eligible for normal recovery**. It creates no extra Stones and provides no additional Stone Recovery.
 
 Absorption uses only the four-trigger counter per combat. It never tracks accumulated HP loss or partial progress toward the next Stone.
 

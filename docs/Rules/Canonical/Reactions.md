@@ -1,7 +1,7 @@
 <!--
   Power Compendium authority for Reaction catalogue progressions.
   Core/PH combat economy and Reaction timing: Destroyed_Faith_Regelwerk_Homebrewery.txt
-  (project root). Attack Reflection MR-table alignment is tracked under Foundry step D1.
+  (project root). Attack Reflection starts at MR 2 (no MR 1 row).
 -->
 {{wide
 ---
