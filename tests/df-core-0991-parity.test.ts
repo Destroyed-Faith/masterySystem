@@ -477,13 +477,13 @@ describe('Parry Recovery and reflection', () => {
       spellFullyCountered: true,
     }).shown).toBe(false);
     expect(reactionMayRepeatThisRound(weapon)).toBe(true);
-    expect(reactionMayRepeatThisRound(reflection)).toBe(false);
+    expect(reactionMayRepeatThisRound(reflection)).toBe(true);
   });
 
   it('reflects Spell Power damage and not weapon damage', () => {
     const attacker = { items: [{ type: 'weapon', system: { equipped: true, damage: '9d8' } }] };
-    expect(buildReflectionFormula(0, attacker, '+2d8', { spell: true, powerDamageDice: 4 })).toBe('4d8+2d8');
-    expect(buildReflectionFormula(0, attacker, '+2d8')).toBe('9d8+2d8');
+    expect(buildReflectionFormula(0, attacker, '+2d8', { spell: true, powerDamageDice: 4 })).toBe('4d8');
+    expect(buildReflectionFormula(0, attacker, '+2d8')).toBe('9d8');
   });
 });
 

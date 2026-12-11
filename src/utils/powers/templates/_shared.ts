@@ -39,6 +39,8 @@ export interface PowerTemplate extends EmbeddedPowerData {
      * `Melee Single Target Special` → "Melee Single Target Special: Ruin".
      */
     catalogTitle?: string;
+    /** Minimum Mastery Rank to purchase / slot (catalog gate; Foundry step D1). */
+    minMasteryRank?: number;
 }
 
 /** Build a fully-populated 16-level levels record from a factory callback. */

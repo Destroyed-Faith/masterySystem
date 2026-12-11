@@ -396,14 +396,13 @@ export function buildReflectionFormula(
   opts?: { spell?: boolean; powerDamageDice?: number },
 ): string {
   const raw = Math.max(0, Math.floor(Number(triggerDamage) || 0));
-  const rider = String(riderFlat || '').trim().replace(/^\+/, '');
+  void riderFlat;
   if (opts?.spell) {
     const dice = Math.max(0, Math.floor(Number(opts.powerDamageDice) || 0));
     const base = raw > 0 ? String(raw) : dice > 0 ? `${dice}d8` : '0';
-    if (base === '0') return rider || '0';
-    return rider ? `${base}+${rider}` : base;
+    return base === '0' ? '0' : base;
   }
-  if (raw > 0) return rider ? `${raw}+${rider}` : String(raw);
-  return buildDamageFormula(resolveEquippedWeaponDamageFormula(attacker), riderFlat);
+  if (raw > 0) return String(raw);
+  return buildDamageFormula(resolveEquippedWeaponDamageFormula(attacker), '');
 }
 

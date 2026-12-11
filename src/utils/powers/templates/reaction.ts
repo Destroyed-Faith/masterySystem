@@ -502,17 +502,22 @@ export const REACTION_TEMPLATES: PowerTemplate[] = [
         subfamily: 'parry',
         category: 'reaction',
         tags: [],
-        fluff: 'After a Fully Parried direct Martial Attack or a Fully Countered direct Spell, return that payload. Matching Parry delivery only. No new roll.',
+        minMasteryRank: 2,
+        fluff:
+            'After a Fully Parried direct Martial Attack or a Fully Countered direct Spell, redirect that effect to its source. ' +
+            'Matching Parry delivery only. Uses per Combat scale with Mastery Rank (not Power Level). No new Attack or Casting Roll.',
         trigger: 'When you Fully Parry a direct single-target Martial Attack or Fully Counter a direct single-target Spell',
         cost: { action: 'reaction' },
         roll: { kind: 'none' },
-        levels: buildLevels((lvl) =>
+        levels: buildLevels(() =>
             reactionRow({
-                type: 'Reaction, Reflection',
-                range: { kind: 'distance', m: 0, note: 'source of triggering Attack' },
+                type: 'Reaction, Parry',
+                range: { kind: 'distance', m: 0, note: 'source of triggering effect' },
                 effectText:
-                    `Prevent the triggering damage and deal that damage **+${lvl}d8** to its source. No new attack roll.`,
-                mechanics: { damageRider: { flat: `+${lvl}d8` } },
+                    'Spend **1 Reaction** to redirect the triggering effect back upon its source. The source receives the triggering ' +
+                    "effect's legal Damage Dice, Specials, and direct success effects and applies its own defenses. " +
+                    '**No new Attack Roll or Casting Roll.** Cannot combine with Parry + Weapon Damage on the same Martial Attack.',
+                mechanics: { attackReflection: true },
             }),
         ),
     },

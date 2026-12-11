@@ -19,6 +19,7 @@ import {
 import { getPrimaryTokenForActor } from '../utils/mechanics-adjacency.js';
 import { distanceBetweenTokensMeters } from './threatened-ranged.js';
 import { currentMeleeReachMeters } from './threat-zone.js';
+import { attackReflectionUsesRemaining, canSpendAttackReflectionUse } from './attack-reflection.js';
 
 export { reactionMayRepeatThisRound } from './reaction-kind.js';
 
@@ -61,6 +62,9 @@ export interface ReactionTriggerContext {
    * (distance/tokens missing) — Counterattack stays available.
    */
   canReachAttackerWithBasicAttack?: boolean | null;
+  /** Reactor for per-Combat caps (Attack Reflection). */
+  reactor?: Actor | null;
+  combat?: Combat | null;
 }
 
 export interface ReactionEligibility {
@@ -351,6 +355,15 @@ export function evaluateReactionEligibility(power: any, ctx: ReactionTriggerCont
           reason: 'Attack Reflection requires a matching Fully Parried or Fully Countered delivery',
         };
       }
+      const reactor = ctx.reactor ?? null;
+      const combat = ctx.combat ?? (((globalThis as any).game?.combat ?? null) as Combat | null);
+      if (reactor && !canSpendAttackReflectionUse(reactor, combat)) {
+        return {
+          shown: false,
+          enabled: false,
+          reason: 'No Attack Reflection uses remaining this Combat',
+        };
+      }
     } else if (!martialFull && !spellFull) {
       return { shown: false, enabled: false, reason: 'Requires a Full Parry on this attack' };
     }
@@ -531,6 +544,8 @@ export function buildReactionTriggerContext(params: {
   allowDiveForCover?: boolean;
   attackType?: 'melee' | 'ranged' | null;
   movementThreat?: 'entry' | 'exit' | null;
+  reactor?: Actor | null;
+  combat?: Combat | null;
 }): ReactionTriggerContext {
   const defender = params.defender ?? null;
   const attacker = params.attacker ?? null;
@@ -558,5 +573,7 @@ export function buildReactionTriggerContext(params: {
     canReachAttackerWithBasicAttack: defender
       ? actorCanReachWithBasicAttack(defender, rangeToAttackerM)
       : null,
+    reactor: params.reactor ?? defender,
+    combat: params.combat ?? (((globalThis as any).game?.combat ?? null) as Combat | null),
   };
 }

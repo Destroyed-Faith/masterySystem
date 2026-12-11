@@ -219,8 +219,8 @@ describe('reaction flow — Full Parry → Riposte / Reflection', () => {
       items: [{ type: 'weapon', system: { equipped: true, damage: '4d8' } }],
     };
     expect(buildRiposteFormula(defender, '+2d8')).toBe('2d8+2d8');
-    expect(buildReflectionFormula(0, attacker, '+1d8')).toBe('4d8+1d8');
-    expect(buildReflectionFormula(9, attacker, '+1d8')).toBe('9+1d8');
+    expect(buildReflectionFormula(0, attacker, '+1d8')).toBe('4d8');
+    expect(buildReflectionFormula(9, attacker, '+1d8')).toBe('9');
     expect(buildDamageFormula('2d8', '+3d8')).toBe('2d8+3d8');
   });
 

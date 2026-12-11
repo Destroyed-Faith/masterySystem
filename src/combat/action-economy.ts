@@ -30,6 +30,7 @@ import {
   minLivePoolCurrent,
 } from '../stones/stone-combat-ledger.js';
 import { seedNpcMaximizationRoundState } from './npc-maximization.js';
+import { preserveAttackReflectionLedger } from './attack-reflection.js';
 
 /**
  * Attributes with per-pool combat stones (must match `MasteryActor.prepareBaseData`).
@@ -372,6 +373,11 @@ export interface RoundState {
     remaining: number;
     spent?: number;
   };
+  /** Parry + Attack Reflection uses spent this combat (persists across rounds). */
+  attackReflectionCombat?: {
+    combatKey: string;
+    spent: number;
+  };
   /**
    * Prep-scoped Active Buff resource ledger (Temp HP / DN).
    * Keys: `${combatId}:${prepRound}:${templateId}` — prevents A→B→A farm in one Prep.
@@ -709,6 +715,13 @@ export function getRoundState(actor: Actor, combat: Combat | null): RoundState {
     return reconcileNpcReactionActions(owner, reconcileNpcAttackActions(owner, stored));
   }
 
+  const carryReflection =
+    stored &&
+    combatId &&
+    (storedCombatId === combatId || stored.attackReflectionCombat?.combatKey === combatId)
+      ? stored
+      : null;
+
   // Create default state
   const isPC = owner.type === 'character';
   const npcAttackSlots = owner.type === 'npc' ? npcAttackSlotsForEconomy(owner) : 1;
@@ -742,6 +755,7 @@ export function getRoundState(actor: Actor, combat: Combat | null): RoundState {
   if (owner.type === 'npc' || owner.type === 'summon') {
     seedNpcMaximizationRoundState(owner, combat, next, stored ?? null);
   }
+  preserveAttackReflectionLedger(next, carryReflection, combat);
   return next;
 }
 
@@ -2912,6 +2926,7 @@ export async function resetRoundState(actor: Actor, combatant: Combatant, combat
     roundState.fleeLock = true;
     roundState.fleeCommitted = true;
   }
+  preserveAttackReflectionLedger(roundState, previous ?? null, combat);
 
   await setRoundState(actor, roundState);
 }

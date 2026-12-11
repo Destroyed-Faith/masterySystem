@@ -1525,11 +1525,10 @@ The source receives the triggering effect's legal Damage Dice, Specials, and dir
 
 Attack Reflection and Reaction: Parry + Weapon Damage cannot both be used against the same triggering Martial Attack.
 
-Attack Reflection may be used a number of times per Combat equal to **half your Mastery Rank, rounded down, minimum 1**. This grants **1 use at MR 1–3**, **2 uses at MR 4–5**, **3 uses at MR 6–7**, and **4 uses at MR 8**.
+Attack Reflection may be used a number of times per Combat equal to **half your Mastery Rank, rounded down, minimum 1**. This grants **1 use at MR 2–3**, **2 uses at MR 4–5**, **3 uses at MR 6–7**, and **4 uses at MR 8**.
 
 | **Mastery Rank** | **Type**        | **Trigger**                    |  **Cost**  | **Uses per Combat** | **Effect**                                           |
 | :--------------: | :-------------- | :----------------------------- | :--------: | :-----------------: | :--------------------------------------------------- |
-|       **1**      | Reaction, Parry | Fully Parry or Fully Counter an eligible effect | 1 Reaction |        **1**        | Redirect the triggering effect back upon its source. |
 |       **2**      | Reaction, Parry | Fully Parry or Fully Counter an eligible effect | 1 Reaction |        **1**        | Redirect the triggering effect back upon its source. |
 |       **3**      | Reaction, Parry | Fully Parry or Fully Counter an eligible effect | 1 Reaction |        **1**        | Redirect the triggering effect back upon its source. |
 |       **4**      | Reaction, Parry | Fully Parry or Fully Counter an eligible effect | 1 Reaction |        **2**        | Redirect the triggering effect back upon its source. |

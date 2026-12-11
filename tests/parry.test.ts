@@ -179,8 +179,8 @@ describe('parry enter + strip persistence', () => {
         { items: [{ type: 'weapon', system: { equipped: true, damage: '4d8' } }] },
         '+1d8',
       ),
-    ).toBe('4d8+1d8');
-    expect(buildReflectionFormula(12, null, '+2d8')).toBe('12+2d8');
+    ).toBe('4d8');
+    expect(buildReflectionFormula(12, null, '+2d8')).toBe('12');
     expect(isRiposteReaction({ system: { templateId: 'reaction-riposte' } })).toBe(true);
     expect(isReflectionReaction({ system: { templateId: 'reaction-parry-reflection' } })).toBe(
       true,

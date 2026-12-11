@@ -112,7 +112,7 @@ describe('R3 unified reaction predicates', () => {
 
     expect(isReflectionReaction(reflection)).toBe(true);
     expect(isRiposteReaction(reflection)).toBe(false);
-    expect(reactionMayRepeatThisRound(reflection)).toBe(false);
+    expect(reactionMayRepeatThisRound(reflection)).toBe(true);
 
     expect(isRiposteReaction(other)).toBe(false);
     expect(isReflectionReaction(other)).toBe(false);

@@ -315,6 +315,8 @@ export interface PowerMechanics {
   parryRecoveryPerRound?: number;
   /** Reaction may be used again this Round. Each use still costs 1 Reaction. */
   repeatable?: boolean;
+  /** Parry + Attack Reflection — redirect original payload; per-Combat cap is MR-based. */
+  attackReflection?: boolean;
 
   /**
    * Recurring self-Cleanse at the start of each turn. The value may be

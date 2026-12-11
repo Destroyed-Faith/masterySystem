@@ -1453,9 +1453,7 @@
       "mechanics": {
         "applyWhen": "reaction-once-per-round",
         "duration": "instant",
-        "damageRider": {
-          "flat": "+1d8"
-        }
+        "attackReflection": true
       },
       "legacyAgrees": true
     },
@@ -1466,9 +1464,7 @@
       "mechanics": {
         "applyWhen": "reaction-once-per-round",
         "duration": "instant",
-        "damageRider": {
-          "flat": "+4d8"
-        }
+        "attackReflection": true
       },
       "legacyAgrees": true
     },
@@ -1479,9 +1475,7 @@
       "mechanics": {
         "applyWhen": "reaction-once-per-round",
         "duration": "instant",
-        "damageRider": {
-          "flat": "+10d8"
-        }
+        "attackReflection": true
       },
       "legacyAgrees": true
     },
@@ -1492,9 +1486,7 @@
       "mechanics": {
         "applyWhen": "reaction-once-per-round",
         "duration": "instant",
-        "damageRider": {
-          "flat": "+16d8"
-        }
+        "attackReflection": true
       },
       "legacyAgrees": true
     },
