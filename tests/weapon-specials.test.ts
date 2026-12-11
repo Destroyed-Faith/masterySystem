@@ -17,21 +17,25 @@ describe('weapon specials', () => {
           specials: [
             { specialId: 'penetration', value: 4 },
             { specialId: 'precision', value: 2 },
+            { specialId: 'precision', value: 3 },
             { specialId: 'finesse' },
           ],
         },
-      }).map((s) => s.key),
-    ).toEqual(['penetration', 'precision']);
+      }),
+    ).toEqual([
+      { key: 'penetration', rank: 4 },
+      { key: 'precision', rank: 5 },
+    ]);
     expect(weaponSpecialEntries({ system: { specials: ['Penetration(3)', '—'] } })).toEqual([
       { key: 'penetration', rank: 3 },
     ]);
   });
 
-  it('adds missing weapon specials to the raise snapshot without doubling an existing rank', () => {
+  it('stacks matching weapon specials onto power snapshot ranks (Heartseeker-style Precision)', () => {
     const merged = mergeWeaponSpecialsIntoSnapshot(
       {
         damageDice: 4,
-        specials: [{ key: 'penetration', rank: 2 }],
+        specials: [{ key: 'penetration', rank: 2 }, { key: 'precision', rank: 2 }],
         rangeM: null,
         aoeRadiusM: null,
         durationSteps: 0,
@@ -41,12 +45,12 @@ describe('weapon specials', () => {
       },
       [
         { key: 'penetration', rank: 4 },
-        { key: 'precision', rank: 2 },
+        { key: 'precision', rank: 4 },
       ],
     );
     expect(merged.specials).toEqual([
-      { key: 'penetration', rank: 2 },
-      { key: 'precision', rank: 2 },
+      { key: 'penetration', rank: 6 },
+      { key: 'precision', rank: 6 },
     ]);
     const labels = buildAvailableRaiseOptions(merged, false).map((o) => o.id);
     expect(labels).toContain('damage');

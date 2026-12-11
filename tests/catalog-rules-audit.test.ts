@@ -99,10 +99,7 @@ describe('catalog-rules-audit report', () => {
         expect(crit?.notes).toMatch(/Critical\(X\).*per combat/i);
         expect(report.summary['requires-rule-decision']).toBe(0);
 
-        // Artifact Summon Token Generator is correct (4 tokens — not a conflict)
-        const tokens = report.entries.find((e) => e.id === 'artifact-summon-token-generator');
-        expect(tokens?.status).toBe('correct');
-        expect(tokens?.notes).toMatch(/4 Tokens/i);
+        expect(report.entries.find((e) => e.id === 'artifact-summon-token-generator')).toBeUndefined();
 
         // Evade corrections recorded
         for (const id of ['ab-evade', 'ab-evade-temp-hp', 'ab-armor-evade']) {
@@ -132,6 +129,5 @@ describe('catalog-rules-audit report', () => {
         expect(categories.has('movement')).toBe(true);
         expect(categories.has('active')).toBe(true);
         expect(categories.has('artifact')).toBe(true);
-        expect(categories.has('artifact-rule')).toBe(true);
     });
 });

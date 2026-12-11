@@ -360,13 +360,12 @@ function senseText(info: { count: number; presence: boolean }): string {
     return `Choose **${info.count} Combat Sense${plural}**.${presence}`;
 }
 
-// ─── Buff Empowerment (artifact lineage meta-passives) ───────────────────
+// ─── Buff Empowerment (Stone Power Support passives) ─────────────────────
 /**
- * Empower amount per Power Level. Banded so an artifact's Stage I / II / III
- * (which read PL 4 / 10 / 16) resolve to +1 / +2 / +3 — matching the authored
- * Elven Stride lineage lines (Ember Surge / Stoneweave Guard / Tidal Slip /
- * Wind-First). These are artifact-only meta-passives with no stat delta of
- * their own; they raise the Power Level + duration of a matching Active Buff.
+ * Empower amount per Power Level when granted via Stone Power Support on Echo
+ * artifacts (empower-buff-* template ids). Banded so artifact Stage I / II / III
+ * (PL 4 / 10 / 16) resolve to +1 / +2 / +3. Not a separate Artifact Empowerment
+ * resource — only delivered through Stone Power Support picks.
  */
 const BUFF_EMPOWER = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3];
 

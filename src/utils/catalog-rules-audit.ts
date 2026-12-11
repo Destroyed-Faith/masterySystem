@@ -1067,21 +1067,6 @@ export function runCatalogRulesAudit(options: CatalogAuditOptions = {}): Catalog
         });
     }
 
-    // Artifact Summon Token Generator — 4 tokens per Artifact Summon Stone (NOT a conflict)
-    const tokenRatio = parseArtifactSummonTokenRatio(mdArtefacts);
-    pushEntry(entries, summary, {
-        category: 'artifact-rule',
-        id: 'artifact-summon-token-generator',
-        name: 'Artifact Summon Token Generator',
-        status: 'correct',
-        notes:
-            tokenRatio === 4
-                ? 'Rules: 1 Artifact Summon Stone → 4 Tokens (bonus tokens, not Bound Stones). Marked correct — not a conflict with Summon Bound Stone ×8.'
-                : tokenRatio == null
-                  ? 'Rules section present or assumed; 4 tokens per Artifact Summon Stone is the documented conversion (not a conflict).'
-                  : `Unexpected token ratio ${tokenRatio}; expected 4 per docs/Rules/Canonical/Artifacts.md`,
-    });
-
     // Sort for stable output
     entries.sort((a, b) => {
         if (a.category !== b.category) return a.category.localeCompare(b.category);

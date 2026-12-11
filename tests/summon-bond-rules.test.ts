@@ -18,9 +18,6 @@ describe('Summons V2 token formula', () => {
     expect(summonTokensFromStones(10)).toBe(80);
   });
 
-  it('adds bonus tokens after the stone formula', () => {
-    expect(summonTokensFromStones(1, 4)).toBe(12);
-  });
 });
 
 describe('Summons V2 power costs', () => {

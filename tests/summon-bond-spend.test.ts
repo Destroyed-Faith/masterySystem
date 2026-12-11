@@ -8,23 +8,18 @@ import {
 import {
   applyBondFieldDelta,
   applyBodyFieldDelta,
-  applyBonusTokenDelta,
-  countArtifactSummonStones,
   inspectBondSpend,
   isAbsurdPurchaseRaw,
   resetIllegalPurchases,
   safePurchaseInt,
-  sanitizeBonusTokens,
   type SpendClampContext,
 } from '../src/stones/summon-bond-spend';
 import { createEmptyBond, validateBondRitual } from '../src/stones/summon-bond-bind';
 
 const ctx = (over: Partial<SpendClampContext> = {}): SpendClampContext => ({
   boundStoneCount: 1,
-  bonusTokens: 0,
   movementMode: 'walking',
   selectedSkills: [],
-  maxBonusTokens: 0,
   ...over,
 });
 
@@ -135,29 +130,6 @@ describe('Bond upgrade steppers', () => {
   });
 });
 
-describe('Artifact bonus Tokens', () => {
-  it('is always a multiple of 4 and cannot create a Bond', () => {
-    expect(sanitizeBonusTokens(7, 16)).toBe(4);
-    expect(sanitizeBonusTokens(999999, 8)).toBe(8);
-    expect(applyBonusTokenDelta(0, 1, 8, 0)).toBeNull();
-    expect(applyBonusTokenDelta(0, 1, 8, 1)).toBe(4);
-    expect(applyBonusTokenDelta(8, 1, 8, 1)).toBeNull();
-    expect(applyBonusTokenDelta(4, -1, 8, 1)).toBe(0);
-  });
-
-  it('counts Artifact Summon Stones from actor items and flags', () => {
-    const actor = {
-      system: {},
-      items: [
-        { type: 'artifact', name: 'Crystal Summon Stone', system: { quantity: 1 } },
-        { type: 'artifact', name: 'Sword', system: { artifactSummonStones: 2 } },
-        { type: 'weapon', name: 'Summon Stone Fake', system: {} },
-      ],
-    };
-    expect(countArtifactSummonStones(actor)).toBe(3);
-  });
-});
-
 describe('legacy illegal purchases', () => {
   it('detects absurd values and does not preview million-dice attacks', () => {
     const spend = emptyBondSpend(1);
@@ -202,7 +174,7 @@ describe('legacy illegal purchases', () => {
     expect(v.overBudget || v.errors.length > 0).toBe(true);
   });
 
-  it('rejects NaN / Infinity bonus and non-multiples of 4', () => {
+  it('clears legacy Artifact bonus Tokens with a warning instead of failing ritual', () => {
     const bond = createEmptyBond({
       name: 'Owl',
       ownerActorId: 'Actor.1',
@@ -210,8 +182,10 @@ describe('legacy illegal purchases', () => {
       stoneAttributes: ['wits'],
     });
     bond.bonusTokens = 7;
-    const v = validateBondRitual(bond, 1, { maxBonusTokens: 4 });
-    expect(v.ok).toBe(false);
+    const v = validateBondRitual(bond, 2);
+    expect(v.ok).toBe(true);
+    expect(bond.bonusTokens).toBe(0);
+    expect(v.warnings.some((w) => /Legacy Artifact bonus/i.test(w))).toBe(true);
   });
 });
 

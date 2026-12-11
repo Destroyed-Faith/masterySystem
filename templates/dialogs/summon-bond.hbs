@@ -1,7 +1,7 @@
 <div class="summon-bond-dialog">
   <header class="sb-header">
     <h3 class="sb-title">{{#if isCreate}}Create Summon Bond{{else}}Bond Ritual — {{draft.name}}{{/if}}</h3>
-    <p class="sb-subtitle">Bound Stones × 8 = Summon Tokens. Artifact Summon Stones add +4 Tokens each (bonus only). Bond Ritual takes 1 hour.</p>
+    <p class="sb-subtitle">Bound Stones × 8 = Summon Tokens. Bond Ritual takes 1 hour.</p>
   </header>
 
   {{#if isCreate}}
@@ -82,7 +82,6 @@
         </div>
         <div class="sb-budget-breakdown">
           <div>Bound Stones {{draft.boundStoneCount}} × 8 = <strong>{{tokens.boundTotal}}</strong></div>
-          <div>Artifact bonus = <strong>+{{tokens.artifactBonus}}</strong></div>
           {{#if tokens.skillDiceTokenCredit}}
           <div>Skill Dice credit = <strong>+{{tokens.skillDiceTokenCredit}}</strong> (unspent Bond upgrade budget)</div>
           {{/if}}
@@ -181,20 +180,6 @@
     </div>
     {{else}}
     <p class="sb-meta">No additional free stones in your pool.</p>
-    {{/if}}
-    {{#if artifactBonus.detected}}
-    <div class="sb-stepper sb-stepper-artifact">
-      <div class="sb-stepper-name">Assign Artifact bonus to this Bond</div>
-      <p class="sb-hint">Some artifacts generate extra Summon Tokens (+4 each). Assign them here. They raise <strong>Tokens left</strong> at the top. They are not a Bond Upgrade and cannot create a Bond.</p>
-      <div class="sb-stepper-row">
-        <button type="button" class="js-sb-step sb-step-btn" data-field="bonusTokens" data-delta="-1" {{#unless artifactBonus.canMinus}}disabled{{/unless}} aria-label="Decrease Artifact bonus">−</button>
-        <span class="sb-stepper-count" aria-live="polite">{{artifactBonus.value}}</span>
-        <button type="button" class="js-sb-step sb-step-btn" data-field="bonusTokens" data-delta="1" {{#unless artifactBonus.canPlus}}disabled{{/unless}} aria-label="Increase Artifact bonus">+</button>
-      </div>
-      <div class="sb-stepper-meta">{{artifactBonus.stones}} / {{artifactBonus.maxStones}} Artifact Summon Stones assigned</div>
-    </div>
-    {{else}}
-    <p class="sb-meta">No Artifact Summon Stones on this character. If an artifact grants them, +4 Tokens per stone appear in the pool at the top.</p>
     {{/if}}
   </details>
 

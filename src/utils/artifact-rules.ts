@@ -780,10 +780,18 @@ export function getPassiveReinforcementBaseline(level: number): number {
   return 1;
 }
 
-/** Active Buff Empowerment uses per Safe Haven Rest based on MR (ceil(MR/2)). */
-export function getActiveBuffEmpowermentUsesPerRest(masteryRank: number): number {
+/**
+ * Stone Power Support (empower-buff-* passives): Empowerment uses per Safe Haven Rest.
+ * Not a separate Artifact Empowerment resource — only applies to SPS-granted empowerment passives.
+ */
+export function stonePowerSupportBuffEmpowermentUsesPerRest(masteryRank: number): number {
   const mr = Math.max(1, Math.floor(Number(masteryRank) || 1));
   return Math.max(1, Math.ceil(mr / 2));
+}
+
+/** @deprecated Use {@link stonePowerSupportBuffEmpowermentUsesPerRest}. */
+export function getActiveBuffEmpowermentUsesPerRest(masteryRank: number): number {
+  return stonePowerSupportBuffEmpowermentUsesPerRest(masteryRank);
 }
 
 // ----------------------------------------------------------------------

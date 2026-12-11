@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  artifactSummonBonusTokens,
   computeSummonBond,
   emptyBondSpend,
   formatSummonSpecialDisplay,
@@ -36,27 +35,6 @@ import {
   syncCriticalRoundQuota,
   consumeCriticalQuota,
 } from '../src/combat/critical-resolution';
-
-describe('Artifact Summon Token Generator', () => {
-  it('grants 4 bonus tokens per Artifact Summon Stone (not Bound Stones)', () => {
-    expect(SUMMON_CAPS.artifactSummonTokensPerStone).toBe(4);
-    expect(artifactSummonBonusTokens(1)).toBe(4);
-    expect(artifactSummonBonusTokens(2)).toBe(8);
-    expect(artifactSummonBonusTokens(8)).toBe(32);
-  });
-
-  it('adds artifact bonus tokens on top of Bound Stone ×8 without adding skill slots', () => {
-    expect(summonTokensFromStones(2, artifactSummonBonusTokens(1))).toBe(20);
-    const spend = emptyBondSpend(1);
-    const c = computeSummonBond({
-      boundStoneCount: 2,
-      bonusTokens: artifactSummonBonusTokens(1),
-      movementMode: 'walking',
-      spend,
-    });
-    expect(c.tokensAvailable).toBe(20);
-  });
-});
 
 describe('Summon Bond Ritual validation', () => {
   it('creates empty bonds that need redistribution until ritual applied', () => {
@@ -425,22 +403,17 @@ describe('Summon acceptance — rules, budget, action economy', () => {
     expect(c.tokensSpent).toBe(2 * 2 + 8);
   });
 
-  it('4. Artifact bonus is +4 on an existing Bond and cannot create one', () => {
-    expect(artifactSummonBonusTokens(1)).toBe(4);
-    expect(summonTokensFromStones(0, 4)).toBe(4);
-    const v = validateBondRitual({
-      ...createEmptyBond({
-        name: 'Nope',
-        ownerActorId: 'A',
-        movementMode: 'walking',
-        stoneAttributes: ['might'],
-      }),
-      boundStoneCount: 0,
-      stoneAttributes: [],
-      bonusTokens: 4,
+  it('4. Token budget ignores legacy Artifact bonus fields (Bound Stones only)', () => {
+    expect(summonTokensFromStones(2)).toBe(16);
+    const bond = createEmptyBond({
+      name: 'Owl',
+      ownerActorId: 'A',
+      movementMode: 'walking',
+      stoneAttributes: ['wits', 'agility'],
     });
-    expect(v.ok).toBe(false);
-    expect(v.errors.some((e) => /at least 1 Bound Stone/.test(e))).toBe(true);
+    bond.boundStoneCount = 2;
+    bond.bonusTokens = 8;
+    expect(tokensSummary(bond).available).toBe(16);
   });
 
   it('5–6. Ritual redistribute + adding a stone raises tokens', () => {
@@ -453,10 +426,9 @@ describe('Summon acceptance — rules, budget, action economy', () => {
     expect(tokensSummary(bond).available).toBe(8);
     bond.stoneAttributes = ['wits', 'agility'];
     bond.boundStoneCount = 2;
-    bond.bonusTokens = 4;
     bond.needsRedistribution = true;
     const tok = tokensSummary(bond);
-    expect(tok.available).toBe(20);
+    expect(tok.available).toBe(16);
     expect((tok as any).skillSlots).toBeUndefined();
     const v = validateBondRitual(bond);
     expect(v.status).toBe('needsRitual');

@@ -102,6 +102,19 @@ describe('Echo Artifact tree builder — exact Base Values', () => {
     expect(armor(10).value).toBe(10);
   });
 
+  it('Stonebound Tunneling rounds halved level bands up (C9)', () => {
+    const tree = buildEchoArtifactTree(getEchoArtifact('stoneboundSoles')!);
+    const tunnelAt = (lvl: number) => {
+      const rows = (tree.nodes[lvl - 1].itemData.system as any).baseValues as any[];
+      return rows.find((b) => b.label === 'Tunneling')?.value as string | undefined;
+    };
+    expect(tunnelAt(4)).toBe('+1 m');
+    expect(tunnelAt(5)).toBe('+2 m');
+    expect(tunnelAt(7)).toBe('+3 m');
+    expect(tunnelAt(9)).toBe('+4 m');
+    expect(tunnelAt(10)).toBe('+4 m');
+  });
+
   it('Dragon Claws unlock weapon specials at L4 / L7', () => {
     const tree = buildEchoArtifactTree(getEchoArtifact('dragonClaws')!);
     const types = (lvl: number) =>

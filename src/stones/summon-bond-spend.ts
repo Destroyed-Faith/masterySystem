@@ -4,7 +4,6 @@
  */
 
 import {
-  MAX_ARTIFACT_BONUS_TOKENS,
   MAX_PURCHASE_HARD_CAP,
   SUMMON_CAPS,
   computeSummonBond,
@@ -31,15 +30,12 @@ export type BodySpendField = 'hpPurchases' | 'armorPurchases' | 'evadePurchases'
 
 export type SpendClampContext = {
   boundStoneCount: number;
-  bonusTokens: number;
   /** Retired Skill Dice Token credit — counts toward remaining upgrade budget. */
   skillDiceTokenCredit?: number;
   movementMode: SummonMovementMode | string;
   /** Retired Summon Skill fields; any content makes the spend illegal until migrated. */
   selectedSkills?: string[];
   ownerMasteryRank?: number;
-  /** Detected Artifact Summon Stone bonus cap (multiple of 4). */
-  maxBonusTokens?: number;
   skillDiceAlloc?: Record<string, number>;
 };
 
@@ -90,28 +86,6 @@ export function isAbsurdPurchaseRaw(raw: unknown, max = MAX_PURCHASE_HARD_CAP): 
   }
   const n = Number(raw);
   return !Number.isFinite(n) || n < 0 || n > max;
-}
-
-/** Artifact bonus is always a non-negative multiple of 4, capped. */
-export function sanitizeBonusTokens(raw: unknown, maxBonus = MAX_ARTIFACT_BONUS_TOKENS): number {
-  const cap = Math.max(0, Math.floor(Number(maxBonus) || 0));
-  const n = safePurchaseInt(raw, cap);
-  const step = SUMMON_CAPS.artifactSummonTokensPerStone;
-  return Math.floor(n / step) * step;
-}
-
-export function isIllegalBonusTokens(
-  raw: unknown,
-  maxBonus: number,
-  boundStoneCount: number,
-): boolean {
-  if (isAbsurdPurchaseRaw(raw, MAX_ARTIFACT_BONUS_TOKENS)) return true;
-  const n = typeof raw === 'number' ? raw : parseInt(String(raw ?? '0'), 10);
-  if (!Number.isFinite(n) || n < 0) return true;
-  if (n % SUMMON_CAPS.artifactSummonTokensPerStone !== 0) return true;
-  if (n > maxBonus) return true;
-  if (n > 0 && boundStoneCount < 1) return true;
-  return false;
 }
 
 export function cloneSpend(spend: SummonBondUpgradeSpend): SummonBondUpgradeSpend {
@@ -187,7 +161,6 @@ export function ruleMaxForBondField(field: BondSpendField, ctx: SpendClampContex
 function tokensRemainingFor(spend: SummonBondUpgradeSpend, ctx: SpendClampContext): number {
   return computeSummonBond({
     boundStoneCount: ctx.boundStoneCount,
-    bonusTokens: sanitizeBonusTokens(ctx.bonusTokens, ctx.maxBonusTokens ?? MAX_ARTIFACT_BONUS_TOKENS),
     skillDiceTokenCredit: Math.max(0, Math.floor(Number(ctx.skillDiceTokenCredit) || 0)),
     movementMode: normalizeMovementMode(ctx.movementMode),
     spend: sanitizeSpendNumbers(spend),
@@ -237,22 +210,6 @@ export function applyBodyFieldDelta(
   if (nextVal < 0) return null;
   body[field] = nextVal;
   if (tokensRemainingFor(next, ctx) < 0) return null;
-  return next;
-}
-
-export function applyBonusTokenDelta(
-  currentBonus: number,
-  deltaStones: number,
-  maxBonus: number,
-  boundStoneCount: number,
-): number | null {
-  if (deltaStones !== 1 && deltaStones !== -1) return null;
-  if (boundStoneCount < 1 && deltaStones > 0) return null;
-  const step = SUMMON_CAPS.artifactSummonTokensPerStone;
-  const cur = sanitizeBonusTokens(currentBonus, MAX_ARTIFACT_BONUS_TOKENS);
-  const next = cur + deltaStones * step;
-  if (next < 0) return null;
-  if (next > sanitizeBonusTokens(maxBonus, MAX_ARTIFACT_BONUS_TOKENS)) return null;
   return next;
 }
 
@@ -316,11 +273,6 @@ export function inspectBondSpend(
     reasons.push(`Special Value purchases exceed max ${specialCap - 1} (Special(${specialCap})).`);
   }
 
-  const bonusMax = ctx.maxBonusTokens ?? MAX_ARTIFACT_BONUS_TOKENS;
-  if (isIllegalBonusTokens(ctx.bonusTokens, bonusMax, ctx.boundStoneCount)) {
-    reasons.push('Artifact bonus Tokens are illegal (must be a multiple of 4 from Artifact Summon Stones, and cannot create a Bond).');
-  }
-
   if (
     sanitized.skillDicePurchases > 0 ||
     (ctx.selectedSkills ?? []).length > 0 ||
@@ -331,7 +283,6 @@ export function inspectBondSpend(
 
   const computed = computeSummonBond({
     boundStoneCount: ctx.boundStoneCount,
-    bonusTokens: sanitizeBonusTokens(ctx.bonusTokens, bonusMax),
     skillDiceTokenCredit: Math.max(0, Math.floor(Number(ctx.skillDiceTokenCredit) || 0)),
     movementMode: mode,
     spend: sanitized,
@@ -415,51 +366,3 @@ export function bodyStepperView(
   };
 }
 
-/**
- * Count Artifact Summon Stones on the owner (equipped/owned artifact items).
- * Looks at explicit numeric fields and names matching "Summon Stone".
- */
-export function countArtifactSummonStones(actor: any): number {
-  let n = 0;
-  const actorExplicit = Number(
-    actor?.system?.artifactSummonStones ?? actor?.flags?.['mastery-system']?.artifactSummonStones ?? 0,
-  );
-  if (Number.isFinite(actorExplicit) && actorExplicit > 0) {
-    n += Math.floor(actorExplicit);
-  }
-
-  const items = actor?.items ?? [];
-  const list: any[] = typeof items.filter === 'function' ? items.filter(() => true) : Object.values(items);
-  for (const item of list) {
-    if (!item || item.type !== 'artifact') continue;
-    const sys = item.system ?? {};
-    const explicit = Number(
-      sys.artifactSummonStones ?? sys.summonStones ?? sys.summonTokenGeneratorStones ?? 0,
-    );
-    const flag = Number(item.flags?.['mastery-system']?.artifactSummonStones ?? 0);
-    let added = 0;
-    if (Number.isFinite(explicit) && explicit > 0) added += Math.floor(explicit);
-    if (Number.isFinite(flag) && flag > 0) added += Math.floor(flag);
-    const name = String(item.name ?? '');
-    if (added <= 0 && /summon\s*stone/i.test(name)) {
-      added += Math.max(1, safePurchaseInt(sys.quantity ?? 1, 16));
-    }
-    n += added;
-  }
-  return Math.min(n, Math.floor(MAX_ARTIFACT_BONUS_TOKENS / SUMMON_CAPS.artifactSummonTokensPerStone));
-}
-
-export function maxAssignableArtifactBonusTokens(
-  actor: any,
-  bondId: string,
-  otherBonds: Array<{ id: string; bonusTokens?: number }>,
-): number {
-  const detected = countArtifactSummonStones(actor);
-  const total = detected * SUMMON_CAPS.artifactSummonTokensPerStone;
-  let usedElsewhere = 0;
-  for (const b of otherBonds || []) {
-    if (!b || b.id === bondId) continue;
-    usedElsewhere += sanitizeBonusTokens(b.bonusTokens, total);
-  }
-  return Math.max(0, total - usedElsewhere);
-}

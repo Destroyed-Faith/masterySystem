@@ -73,12 +73,6 @@ export const SUMMON_CAPS = {
   maxSpecialValue: 4,
   /** Normal Bound Stone → Summon Tokens (Players Guide). */
   tokensPerStone: 8,
-  /**
-   * Artifact Summon Token Generator (`Rules/Canonical/Artifacts.md`):
-   * each Artifact Summon Stone → 4 bonus Tokens for an existing Bond.
-   * These are not Bound Stones and cannot create a Bond.
-   */
-  artifactSummonTokensPerStone: 4,
   extraBodyTokenCost: 2,
   sharedSenseTokenCost: 2,
   skillDiceTokenCost: 1,
@@ -115,12 +109,6 @@ export function maxSummonSpecialValue(ownerMasteryRank: number): number {
   const mr = Math.max(1, Math.floor(Number(ownerMasteryRank) || 1));
   if (mr <= 3) return 4;
   return 8;
-}
-
-/** Bonus Tokens from N Artifact Summon Stones (not Bound Stones). */
-export function artifactSummonBonusTokens(artifactSummonStoneCount: number): number {
-  const n = Math.max(0, Math.floor(Number(artifactSummonStoneCount) || 0));
-  return n * SUMMON_CAPS.artifactSummonTokensPerStone;
 }
 
 /**
@@ -218,10 +206,10 @@ export type SummonBondUpgradeSpend = {
   bodies: SummonBodyUpgradeSpend[];
 };
 
-export function summonTokensFromStones(boundStoneCount: number, bonusTokens = 0): number {
+/** Summon Tokens from Bound Stones only (×8 per stone). */
+export function summonTokensFromStones(boundStoneCount: number): number {
   const stones = Math.max(0, Math.floor(Number(boundStoneCount) || 0));
-  const bonus = Math.max(0, Math.floor(Number(bonusTokens) || 0));
-  return stones * SUMMON_CAPS.tokensPerStone + bonus;
+  return stones * SUMMON_CAPS.tokensPerStone;
 }
 
 /** Max Power Level by owner Mastery Rank. */
@@ -329,31 +317,16 @@ export function emptyBodySpend(): SummonBodyUpgradeSpend {
 /** Hard sanity cap — no purchase field may exceed this even with huge token pools. */
 export const MAX_PURCHASE_HARD_CAP = 99;
 
-/** Artifact bonus Tokens hard cap (16 Artifact Summon Stones × 4). */
-export const MAX_ARTIFACT_BONUS_TOKENS = 64;
-
 function floorPurchase(raw: unknown): number {
   const n = typeof raw === 'number' ? raw : parseInt(String(raw ?? ''), 10);
   if (!Number.isFinite(n) || n < 0) return 0;
   return Math.min(MAX_PURCHASE_HARD_CAP, Math.floor(n));
 }
 
-function sanitizeBonusForCompute(raw: unknown): { bonus: number; illegal: boolean } {
-  if (raw == null || raw === '') return { bonus: 0, illegal: false };
-  const n = typeof raw === 'number' ? raw : parseInt(String(raw), 10);
-  if (!Number.isFinite(n) || n < 0 || n > MAX_ARTIFACT_BONUS_TOKENS) {
-    return { bonus: 0, illegal: true };
-  }
-  const stepped = Math.floor(Math.floor(n) / SUMMON_CAPS.artifactSummonTokensPerStone) * SUMMON_CAPS.artifactSummonTokensPerStone;
-  return { bonus: stepped, illegal: n % SUMMON_CAPS.artifactSummonTokensPerStone !== 0 };
-}
-
 export function computeSummonBond(opts: {
   boundStoneCount: number;
-  bonusTokens?: number;
   /**
    * Unspent Token credit from retired Summon Skill Dice purchases.
-   * Not Artifact bonus — not subject to the ×4 Artifact Summon Stone step.
    */
   skillDiceTokenCredit?: number;
   movementMode: SummonMovementMode;
@@ -364,16 +337,8 @@ export function computeSummonBond(opts: {
   const errors: string[] = [];
   const warnings: string[] = [];
   const stones = Math.max(0, Math.floor(Number(opts.boundStoneCount) || 0));
-  const bonusInfo = sanitizeBonusForCompute(opts.bonusTokens);
-  if (bonusInfo.illegal) {
-    errors.push('Artifact bonus Tokens must be a non-negative multiple of 4 and cannot be an arbitrary value.');
-  }
-  if (bonusInfo.bonus > 0 && stones < 1) {
-    errors.push('Artifact bonus Tokens cannot create a Bond. Bind at least one Bound Stone.');
-  }
   const credit = Math.max(0, Math.floor(Number(opts.skillDiceTokenCredit) || 0));
-  const available =
-    summonTokensFromStones(stones, stones < 1 ? 0 : bonusInfo.bonus) + credit;
+  const available = summonTokensFromStones(stones) + credit;
   const spend = opts.spend;
   const specialCap = maxSummonSpecialValue(opts.ownerMasteryRank ?? 1);
 

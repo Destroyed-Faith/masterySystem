@@ -12,7 +12,6 @@ import {
 import {
   BASE_SUMMON,
   BOND_STATUS_LABEL,
-  MAX_ARTIFACT_BONUS_TOKENS,
   classifyBondStatus,
   computeSummonBond,
   emptyBondSpend,
@@ -30,10 +29,7 @@ import {
 } from './summon-bond-rules.js';
 import {
   inspectBondSpend,
-  isIllegalBonusTokens,
-  maxAssignableArtifactBonusTokens,
   safePurchaseInt,
-  sanitizeBonusTokens,
   sanitizeSpendNumbers,
 } from './summon-bond-spend.js';
 import { evaluateSummonPower } from './summon-power-allowlist.js';
@@ -185,7 +181,6 @@ export function createEmptyBond(opts: {
   const spend = emptyBondSpend(1);
   const computed = computeSummonBond({
     boundStoneCount: stones,
-    bonusTokens: 0,
     movementMode: opts.movementMode,
     spend,
   });
@@ -250,7 +245,6 @@ export function migrateFamiliarToBond(familiar: BoundFamiliarRecord, ownerActorI
 export function recomputeBondDerived(bond: SummonBondRecord): SummonBondRecord {
   const computed = computeSummonBond({
     boundStoneCount: bond.boundStoneCount,
-    bonusTokens: bond.bonusTokens,
     skillDiceTokenCredit: bond.skillDiceTokenCredit,
     movementMode: bond.movementMode,
     spend: bond.spend,
@@ -314,7 +308,6 @@ export function tokensSummary(bond: SummonBondRecord): {
   const credit = Math.max(0, Math.floor(Number(bond.skillDiceTokenCredit) || 0));
   const computed = computeSummonBond({
     boundStoneCount: bond.boundStoneCount,
-    bonusTokens: bond.bonusTokens,
     skillDiceTokenCredit: credit,
     movementMode: bond.movementMode,
     spend: bond.spend,
@@ -342,7 +335,6 @@ export function bondStoneAssignments(bond: SummonBondRecord): Record<string, num
 export function syncBodiesFromSpend(bond: SummonBondRecord): SummonBondRecord {
   const computed = computeSummonBond({
     boundStoneCount: bond.boundStoneCount,
-    bonusTokens: bond.bonusTokens,
     skillDiceTokenCredit: bond.skillDiceTokenCredit,
     movementMode: bond.movementMode,
     spend: bond.spend,
@@ -412,15 +404,16 @@ export function validateBondPowers(
 export function validateBondRitual(
   bond: SummonBondRecord,
   ownerMasteryRank = 1,
-  extras?: {
-    maxBonusTokens?: number;
-  },
 ): BondRitualValidation {
   const errors: string[] = [];
   const warnings: string[] = [];
   if (!bond.name?.trim()) errors.push('Name is required.');
   if (bond.boundStoneCount < 1 || bond.stoneAttributes.length < 1) {
-    errors.push('A Summon Bond requires at least 1 Bound Stone. Artifact bonus Tokens cannot create a Bond.');
+    errors.push('A Summon Bond requires at least 1 Bound Stone.');
+  }
+  if (Math.max(0, Math.floor(Number(bond.bonusTokens) || 0)) > 0) {
+    warnings.push('Legacy Artifact bonus Tokens are ignored (Summon Tokens come from Bound Stones only).');
+    bond.bonusTokens = 0;
   }
   if (bond.stoneAttributes.length !== bond.boundStoneCount) {
     errors.push('stoneAttributes length must equal boundStoneCount.');
@@ -444,24 +437,17 @@ export function validateBondRitual(
     bond.spend.bodies[i] = { ...bond.spend.bodies[i], powerTokenCosts: costs };
   }
 
-  const maxBonus = extras?.maxBonusTokens ?? MAX_ARTIFACT_BONUS_TOKENS;
   const inspect = inspectBondSpend(bond.spend, {
     boundStoneCount: bond.boundStoneCount,
-    bonusTokens: bond.bonusTokens,
     skillDiceTokenCredit: bond.skillDiceTokenCredit,
     movementMode: bond.movementMode,
     selectedSkills: bond.selectedSkills,
     ownerMasteryRank,
-    maxBonusTokens: maxBonus,
     skillDiceAlloc: bond.skillDiceAlloc,
   });
-  if (isIllegalBonusTokens(bond.bonusTokens, maxBonus, bond.boundStoneCount)) {
-    errors.push('Artifact bonus Tokens are illegal (must be a multiple of 4 from Artifact Summon Stones, and cannot create a Bond).');
-  }
 
   const computed = computeSummonBond({
     boundStoneCount: bond.boundStoneCount,
-    bonusTokens: sanitizeBonusTokens(bond.bonusTokens, maxBonus),
     skillDiceTokenCredit: bond.skillDiceTokenCredit,
     movementMode: bond.movementMode,
     spend: sanitizeSpendNumbers(bond.spend),
@@ -527,7 +513,6 @@ export async function createSummonBondWithStones(
     creatureType?: string;
     movementMode: SummonMovementMode;
     stoneAttributes: StonePoolAttr[];
-    bonusTokens?: number;
     activationTiming?: 'before' | 'after';
   },
 ): Promise<{ bond: SummonBondRecord | null; errors: string[] }> {
@@ -553,7 +538,6 @@ export async function createSummonBondWithStones(
     expression: opts.creatureType || opts.expression,
     creatureType: opts.creatureType || opts.expression,
   });
-  // Artifact bonus Tokens cannot create a Bond and are ignored at create.
   bond.bonusTokens = 0;
   bond.activationTiming = opts.activationTiming ?? 'after';
   bond.needsRedistribution = true;
@@ -598,11 +582,8 @@ export async function applyBondRitual(
   const mr = Math.max(1, Math.floor(Number(actor?.system?.mastery?.rank) || 1));
   // Sync power token costs into spend before validate
   const draft = foundryDuplicate(bondDraft);
-  const otherBonds = getSummonBondsFromActor(actor);
-  const maxBonus = maxAssignableArtifactBonusTokens(actor, draft.id, otherBonds);
-  draft.bonusTokens = sanitizeBonusTokens(draft.bonusTokens, maxBonus);
+  draft.bonusTokens = 0;
   draft.spend = sanitizeSpendNumbers(draft.spend);
-  if (draft.boundStoneCount < 1) draft.bonusTokens = 0;
   for (let i = 0; i < draft.spend.bodies.length; i++) {
     const body = draft.bodies[i];
     if (!body) continue;
@@ -624,15 +605,13 @@ export async function applyBondRitual(
   } else {
     draft.pushPullMode = normalizeSummonPushPullMode(draft.pushPullMode);
   }
-  const validation = validateBondRitual(draft, mr, { maxBonusTokens: maxBonus });
+  const validation = validateBondRitual(draft, mr);
   const inspect = inspectBondSpend(draft.spend, {
     boundStoneCount: draft.boundStoneCount,
-    bonusTokens: draft.bonusTokens,
     skillDiceTokenCredit: draft.skillDiceTokenCredit,
     movementMode: draft.movementMode,
     selectedSkills: draft.selectedSkills,
     ownerMasteryRank: mr,
-    maxBonusTokens: maxBonus,
     skillDiceAlloc: draft.skillDiceAlloc,
   });
   if (!validation.ok || inspect.illegal) {
@@ -646,7 +625,6 @@ export async function applyBondRitual(
   let bond = syncBodiesFromSpend(draft);
   const computed = computeSummonBond({
     boundStoneCount: bond.boundStoneCount,
-    bonusTokens: bond.bonusTokens,
     skillDiceTokenCredit: bond.skillDiceTokenCredit,
     movementMode: bond.movementMode,
     spend: bond.spend,
@@ -748,21 +726,18 @@ export async function removeBoundStonesFromBond(
   return { bond: bonds[idx], errors: [] };
 }
 
-/** Set Artifact-generated bonus Tokens on a Bond (not Bound Stones). */
+/** @deprecated Artifact Summon Token Generator removed — clears legacy bonus Tokens. */
 export async function setBondBonusTokens(
   actor: any,
   bondId: string,
-  bonusTokens: number,
+  _bonusTokens: number,
 ): Promise<SummonBondRecord | null> {
   const bonds = getSummonBondsFromActor(actor);
   const idx = bonds.findIndex((b) => b.id === bondId);
   if (idx < 0) return null;
-  const maxBonus = maxAssignableArtifactBonusTokens(actor, bondId, bonds);
-  let nextBonus = sanitizeBonusTokens(bonusTokens, maxBonus);
-  if (bonds[idx].boundStoneCount < 1) nextBonus = 0;
   bonds[idx] = recomputeBondDerived({
     ...bonds[idx],
-    bonusTokens: nextBonus,
+    bonusTokens: 0,
     needsRedistribution: true,
   });
   await persistSummonBonds(actor, bonds);

@@ -2,8 +2,8 @@
  * Weapon Specials shared by artifacts, raise options, and the damage pipeline.
  *
  * Catalog Specials (Penetration, Precision, …) ride the wielded weapon as a
- * printed rank. They are off until a Raise turns that rank on. The same
- * Special must not be applied twice.
+ * printed rank. They are off until a Raise turns that rank on. Matching
+ * Weapon Specials from weapon, power, and artifact sources stack (add ranks).
  */
 
 import type { PowerSnapshot, PowerSpecialEntry } from '../combat/raise-resolution.js';
@@ -13,6 +13,20 @@ import { getEffectById, parseEffectString } from './special-effects.js';
 export interface WeaponSpecialEntry {
   key: string;
   rank: number;
+}
+
+/** Sum ranks when the same catalog special appears from multiple sources. */
+export function addCatalogSpecialRank(
+  specials: Array<{ key: string; rank: number }>,
+  key: string,
+  rank: number,
+): void {
+  const k = String(key || '').trim().toLowerCase();
+  const r = Math.floor(Number(rank) || 0);
+  if (!k || r <= 0) return;
+  const existing = specials.find((sp) => sp.key === k);
+  if (existing) existing.rank += r;
+  else specials.push({ key: k, rank: r });
 }
 
 export function specialKeyFromLabel(label: string): string {
@@ -61,20 +75,14 @@ export function weaponSpecialEntries(weapon: any): WeaponSpecialEntry[] {
   const raw = weapon?.system?.specials;
   if (!Array.isArray(raw)) return [];
   const out: WeaponSpecialEntry[] = [];
-  const seen = new Set<string>();
   for (const row of raw) {
     const entry = parseWeaponSpecialRaw(row);
-    if (!entry || seen.has(entry.key)) continue;
-    seen.add(entry.key);
-    out.push(entry);
+    if (!entry) continue;
+    addCatalogSpecialRank(out, entry.key, entry.rank);
   }
   return out;
 }
 
-/**
- * Add weapon Specials that the power snapshot does not already list.
- * Existing power ranks are left alone so a chosen Special is not doubled.
- */
 /**
  * Power Specials stay on the hit. Weapon Specials stay off until a Raise.
  */
@@ -98,11 +106,8 @@ export function mergeWeaponSpecialsIntoSnapshot(
   entries: WeaponSpecialEntry[],
 ): PowerSnapshot {
   const specials: PowerSpecialEntry[] = snapshot.specials.map((sp) => ({ ...sp }));
-  const seen = new Set(specials.map((sp) => sp.key));
   for (const entry of entries) {
-    if (seen.has(entry.key)) continue;
-    specials.push({ key: entry.key, rank: entry.rank });
-    seen.add(entry.key);
+    addCatalogSpecialRank(specials, entry.key, entry.rank);
   }
   return { ...snapshot, specials };
 }

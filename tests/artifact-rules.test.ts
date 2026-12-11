@@ -20,6 +20,7 @@ import {
     validateArtifactFunctionBudget,
     STONE_POWER_COST_CHAIN,
     getActiveBuffEmpowermentUsesPerRest,
+    stonePowerSupportBuffEmpowermentUsesPerRest,
     getArtifactStageForLevel,
     getBodyArmorBaselineBonus,
     getDefaultPowerLevelForArtifactLevel,
@@ -281,6 +282,13 @@ describe('Artifact rules — baseline tables', () => {
         expect(effectiveArtifactThrownRange(0, 3)).toBe(8);
     });
 
+    it('feet movement baseline rounds half levels up (flight/tunnel conversion table)', () => {
+        expect(getFeetMovementBaseline(1)).toBe(1);
+        expect(getFeetMovementBaseline(2)).toBe(1);
+        expect(getFeetMovementBaseline(3)).toBe(2);
+        expect(getFeetMovementBaseline(4)).toBe(2);
+    });
+
     it('feet movement / evade / minor armor / thrown range / minor movement / minor flight tables are monotonic non-decreasing', () => {
         const helpers = [
             getFeetMovementBaseline,
@@ -303,11 +311,11 @@ describe('Artifact rules — baseline tables', () => {
         );
     });
 
-    it('active buff empowerment uses follow ceil(MR/2)', () => {
-        expect(getActiveBuffEmpowermentUsesPerRest(1)).toBe(1);
-        expect(getActiveBuffEmpowermentUsesPerRest(2)).toBe(1);
+    it('Stone Power Support empowerment uses follow ceil(MR/2)', () => {
+        expect(stonePowerSupportBuffEmpowermentUsesPerRest(2)).toBe(1);
+        expect(stonePowerSupportBuffEmpowermentUsesPerRest(3)).toBe(2);
+        expect(stonePowerSupportBuffEmpowermentUsesPerRest(8)).toBe(4);
         expect(getActiveBuffEmpowermentUsesPerRest(3)).toBe(2);
-        expect(getActiveBuffEmpowermentUsesPerRest(8)).toBe(4);
     });
 
     it('weapon special baseline returns a usable record', () => {

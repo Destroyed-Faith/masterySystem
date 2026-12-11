@@ -97,7 +97,7 @@ function tunnelingMetersForLevel(level: number): number {
   const l = clampLevel(level);
   if (l < 4) return 0;
   if (l >= 10) return 4;
-  return Math.floor((l - 2) / 2);
+  return Math.ceil((l - 2) / 2);
 }
 /** Value-based Weapon Special rank by Artifact level breakpoints (L1/L4/L7/L10). */
 function weaponSpecialRankForLevel(table: [number, number, number, number], level: number): number {
