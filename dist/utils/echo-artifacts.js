@@ -686,12 +686,12 @@ const DRAGON_CLAWS = {
         {
             slot: 'b',
             label: 'Weapon Special',
-            note: 'Penetration(2) at L4 up to Penetration(5) at L9–10.',
+            note: 'Penetration(2) at L4–6, Penetration(4) at L7–9, Penetration(6) at L10.',
         },
         {
             slot: 'c',
             label: 'Weapon Special',
-            note: 'Brutal Impact(4) at L7–8, Brutal Impact(5) at L9–10.',
+            note: 'Precision(1) at L7–9, Precision(2) at L10.',
         },
     ],
     levelProgression: [
@@ -1633,29 +1633,30 @@ export const ECHO_ARTIFACTS = {
     ringchainOfKeptNames: RINGCHAIN_OF_KEPT_NAMES,
     ...UNBOUND_ECHO_ARTIFACTS,
 };
+/** Echo Artifacts are optional for every Echo (Core v0.9.9.8). requiredAtCreation is always 0. */
 export const ECHO_ARTIFACT_RULES = {
     humans: { echoKey: 'humans', requiredAtCreation: 0, maxAtCreation: 0, availableKeys: [] },
     dwarfs: {
         echoKey: 'dwarfs',
-        requiredAtCreation: 1,
+        requiredAtCreation: 0,
         maxAtCreation: 1,
         availableKeys: ['stoneboundSoles'],
     },
     elorians: {
         echoKey: 'elorians',
-        requiredAtCreation: 1,
+        requiredAtCreation: 0,
         maxAtCreation: 1,
         availableKeys: ['elorianStride'],
     },
     sentinels: {
         echoKey: 'sentinels',
-        requiredAtCreation: 1,
+        requiredAtCreation: 0,
         maxAtCreation: 1,
         availableKeys: ['sentinelFrame', 'judicatorFrame', 'oracleFrame'],
     },
     titanborn: {
         echoKey: 'titanborn',
-        requiredAtCreation: 1,
+        requiredAtCreation: 0,
         maxAtCreation: 1,
         availableKeys: ['titanScars'],
     },
@@ -1667,7 +1668,7 @@ export const ECHO_ARTIFACT_RULES = {
     },
     dragonborn: {
         echoKey: 'dragonborn',
-        requiredAtCreation: 1,
+        requiredAtCreation: 0,
         maxAtCreation: 3,
         // Claws (both hands), Head (head) and one Body armor. Wyrm Scales and
         // Serpent Scales both occupy the Body slot, so they are mutually exclusive.
@@ -1676,7 +1677,7 @@ export const ECHO_ARTIFACT_RULES = {
     },
     unbound: {
         echoKey: 'unbound',
-        requiredAtCreation: 1,
+        requiredAtCreation: 0,
         maxAtCreation: 1,
         availableKeys: UNBOUND_ECHO_ARTIFACT_KEYS,
         // Predator Crown attribute variants + Primal Vestment are mutually exclusive.
@@ -1684,7 +1685,7 @@ export const ECHO_ARTIFACT_RULES = {
     },
     deathless: {
         echoKey: 'deathless',
-        requiredAtCreation: 1,
+        requiredAtCreation: 0,
         maxAtCreation: 1,
         availableKeys: ['hollowCrown'],
     },

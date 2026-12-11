@@ -80,7 +80,7 @@ describe('Autofire shared dice — omit per hit', () => {
     expect(t.total).toBe(16);
   });
 
-  it('die floors (Brutal Impact / Mark) are given back for omitted dice', () => {
+  it('die floors (Mark) are given back for omitted dice', () => {
     // floor 4: faces count as 4,8,4,7 = 23 in the full total.
     const t = damageFromSharedDice([3, 8, 2, 7], 2, { dieFloor: 4 });
     expect(t.omittedTotal).toBe(12); // 4 + 8

@@ -257,7 +257,7 @@ const MAX_MASTERY_DAMAGE_DICE = 99;
 /**
  * Mastery damage uses d8 only: a lone positive integer N (number or digit-only string)
  * means Nd8 (NOT exploding), never N flat. Players Guide ~5854: damage dice
- * do not explode unless a rule (Crit, Brutal, …) explicitly says so.
+ * do not explode unless a rule (Crit, …) explicitly says so.
  * Formulas that already contain dice notation are returned unchanged.
  */
 function masteryCoercePlainNumberToNd8(sanitizedFormula) {
@@ -833,7 +833,9 @@ export async function showDamageDialog(attacker, target, weaponId, selectedPower
         }
     }
     if (shownSpecials) {
-        shownSpecials = applySpecialDeliveryBonuses(shownSpecials, actorToUse);
+        shownSpecials = applySpecialDeliveryBonuses(shownSpecials, actorToUse, {
+            maximize: activeDamageMaximized,
+        });
     }
     let npcAutoDamageDice = 0;
     let npcStressD8 = 0;
@@ -1110,8 +1112,6 @@ export function formatDamageSpecialsLabel(specialsUsed) {
         if (/^penetration\s*\(/i.test(s))
             continue;
         if (/^precision\s*\(/i.test(s))
-            continue;
-        if (/^brutal\s*impact\s*\(/i.test(s))
             continue;
         if (/removed by Damage Negation/i.test(s))
             continue;
@@ -1658,7 +1658,7 @@ async function calculatePassiveDamage(actor) {
 async function collectAvailableSpecials(actor, weapon, selectedPower) {
     const specials = [];
     const items = actor.items || [];
-    const boosted = (label) => applySpecialDeliveryBonuses(label, actor);
+    const boosted = (label) => applySpecialDeliveryBonuses(label, actor, { maximize: activeDamageMaximized });
     // Get power specials from selected power (e.g., "Lacerate(3)")
     if (selectedPower && selectedPower.specials && selectedPower.specials.length > 0) {
         for (const specialName of selectedPower.specials) {
@@ -2086,16 +2086,29 @@ export async function applyDamageToTarget(target, damage, attacker, attackContex
             catch (pendingErr) {
                 console.warn('Mastery System | pending Resolve Healing offer failed', pendingErr);
             }
+            const barsBeforeDeath = liveBars.map((b) => ({ ...b }));
             const bars = [...liveBars];
             let barIndex = applyDamageToBars(bars, 0, remaining);
+            let deathMovesHandled = false;
             try {
-                const { maybeApplyLastBreath } = await import('../stones/last-breath.js');
-                const lastBreathBar = await maybeApplyLastBreath(target, bars);
-                if (lastBreathBar != null)
-                    barIndex = lastBreathBar;
+                const { maybeOfferDeathMoves, isPlayerCharacterActor } = await import('../combat/death-moves.js');
+                if (isPlayerCharacterActor(target)) {
+                    deathMovesHandled = await maybeOfferDeathMoves(target, barsBeforeDeath, bars);
+                }
             }
-            catch (lastBreathErr) {
-                console.warn('Mastery System | Last Breath failed', lastBreathErr);
+            catch (deathMoveErr) {
+                console.warn('Mastery System | Death Moves failed', deathMoveErr);
+            }
+            if (!deathMovesHandled) {
+                try {
+                    const { maybeApplyLastBreath } = await import('../stones/last-breath.js');
+                    const lastBreathBar = await maybeApplyLastBreath(target, bars);
+                    if (lastBreathBar != null)
+                        barIndex = lastBreathBar;
+                }
+                catch (lastBreathErr) {
+                    console.warn('Mastery System | Last Breath failed', lastBreathErr);
+                }
             }
             // Clamp barIndex to valid range
             if (barIndex >= bars.length) {
@@ -2103,27 +2116,38 @@ export async function applyDamageToTarget(target, damage, attacker, attackContex
             }
             newBarIndex = barIndex;
             barsAfter = bars.map((b) => ({ current: Number(b?.current) || 0 }));
-            // Merge tempHP pool updates with bar updates for a single write.
-            try {
-                await (await import('../combat/gm-relay.js')).updateActorViaGm(target, {
-                    ...tempHPConsumption.patch,
-                    'system.health.currentBar': barIndex,
-                    'system.health.bars': bars,
-                }, { masteryBloodHandled: true });
-            }
-            catch (e) {
-                if (mitigated > 0) {
-                    console.warn('Mastery System | [APPLY DAMAGE] actor.update (bars) failed with mitigation > 0', {
-                        err: e,
-                        targetId: target.id,
-                        targetName: target.name,
-                        mitigated,
-                        remaining,
-                        barDamage,
-                    });
+            // Death Moves already wrote bars when handled; still merge tempHP if needed.
+            if (deathMovesHandled) {
+                try {
+                    if (tempHPConsumption.patch && Object.keys(tempHPConsumption.patch).length) {
+                        await (await import('../combat/gm-relay.js')).updateActorViaGm(target, { ...tempHPConsumption.patch }, { masteryBloodHandled: true });
+                    }
                 }
-                throw e;
+                catch (e) {
+                    console.warn('Mastery System | Death Moves tempHP patch failed', e);
+                }
             }
+            else
+                try {
+                    await (await import('../combat/gm-relay.js')).updateActorViaGm(target, {
+                        ...tempHPConsumption.patch,
+                        'system.health.currentBar': barIndex,
+                        'system.health.bars': bars,
+                    }, { masteryBloodHandled: true });
+                }
+                catch (e) {
+                    if (mitigated > 0) {
+                        console.warn('Mastery System | [APPLY DAMAGE] actor.update (bars) failed with mitigation > 0', {
+                            err: e,
+                            targetId: target.id,
+                            targetName: target.name,
+                            mitigated,
+                            remaining,
+                            barDamage,
+                        });
+                    }
+                    throw e;
+                }
             // Boss phases: empty Health pool → next phase with a fresh pool.
             try {
                 const { maybeAdvanceNpcBossPhase } = await import('../combat/npc-phase-advance.js');
@@ -3026,15 +3050,18 @@ damageRollOpts) {
         remainingRaiseBonus +
         Math.max(0, Math.floor(npcAutoDamageDice));
     // Maximization AFTER Damage Negation, BEFORE any dice are revealed.
-    // Skip entirely when Negation removed the whole pool (no charge for a 0-dice roll).
+    // Skip when Negation emptied a normal damage pool. Special-only attacks may still
+    // spend one use to double numeric Specials (Core v0.9.9.8).
     // Autofire: pool is not stripped here (per-hit omit later); Maximization applies to
     // the full shared pool when that pool still has dice.
     if (damageRollOpts?.spendMaximizationAfterNegation && !skipPhasingPrompt) {
         const { shouldSpendMaximizationAfterNegation } = await import('../combat/maximization-order.js');
+        const specialOnlyAttack = isSpecialOnlyAttack(damageRollOpts);
         if (shouldSpendMaximizationAfterNegation({
             wantMaximization: true,
             remainingDice,
-            specialOnly: isSpecialOnlyAttack(damageRollOpts) || remainingDice <= 0,
+            allowSpecialOnlySpend: specialOnlyAttack,
+            specialOnly: specialOnlyAttack,
         })) {
             activeDamageMaximized = await damageRollOpts.spendMaximizationAfterNegation();
             if (!activeDamageMaximized) {
@@ -3373,13 +3400,10 @@ damageRollOpts) {
         }
     }
     // Instant Specials that resolve on the damage roll itself:
-    //   Precision(X)      → on hit, +Xd8 bonus damage.
-    //   Brutal Impact(X)  → each damage die counts as at least X.
-    // Both are Instant (no stacking — highest value applies) and are filtered
-    // out of the persisted status list further below.
+    //   Precision(X) → on hit, +Xd8 bonus damage.
+    // Instant (no stacking — highest value applies) and filtered out of the
+    // persisted status list further below.
     let precisionBonusRolled = 0;
-    let brutalImpactBonus = 0;
-    let brutalImpactFloor = 0;
     try {
         let precisionDice = 0;
         for (const s of specialsUsed) {
@@ -3387,9 +3411,6 @@ damageRollOpts) {
             const p = /^precision\s*\(\s*(\d+)\s*\)/i.exec(text);
             if (p)
                 precisionDice = Math.max(precisionDice, parseInt(p[1], 10) || 0);
-            const b = /^brutal\s*impact\s*\(\s*(\d+)\s*\)/i.exec(text);
-            if (b)
-                brutalImpactFloor = Math.max(brutalImpactFloor, parseInt(b[1], 10) || 0);
         }
         if (precisionDice > 0) {
             const r = await rollDiceWithDetail(`${precisionDice}d8`, `Precision(${precisionDice})`);
@@ -3398,12 +3419,6 @@ damageRollOpts) {
                 rollDetails.push(r.line);
             if (r.roll)
                 damageChatRolls.push(r.roll);
-        }
-        if (brutalImpactFloor > 0) {
-            brutalImpactBonus = computeMarkFloorBonus([...damageChatRolls, ...activeCountedFloorSources], brutalImpactFloor);
-            rollDetails.push(brutalImpactBonus > 0
-                ? `Brutal Impact(${brutalImpactFloor}): damage dice floored at ${brutalImpactFloor} (+${brutalImpactBonus})`
-                : `Brutal Impact(${brutalImpactFloor}): all damage dice already ≥ ${brutalImpactFloor}`);
         }
     }
     catch (e) {
@@ -3427,8 +3442,7 @@ damageRollOpts) {
         + manualDamageRolled
         + manualDamageFlat
         + vulnerabilityBonusRolled
-        + precisionBonusRolled
-        + brutalImpactBonus;
+        + precisionBonusRolled;
     // Faith Fracture damage reroll — offered once on the damage chat card itself
     // (Keep / Reroll), AFTER seeing the dice but BEFORE Mark / status / HP apply.
     let prePostedChatMessageId;
@@ -3467,17 +3481,17 @@ damageRollOpts) {
             const mark = Math.max(0, getActiveSpecialValue(target, 'mark'));
             if (mark > 0) {
                 const floorRolls = [...damageChatRolls, ...activeCountedFloorSources];
-                const useful = listUsefulMarkSpends(floorRolls, mark, brutalImpactFloor);
+                const useful = listUsefulMarkSpends(floorRolls, mark);
                 if (useful.length === 0) {
                     rollDetails.push(`Mark(${mark}) available — all damage dice already ≥ ${mark}, nothing to gain`);
                 }
                 else {
-                    const markChoice = await promptMarkSpend(attacker, target, mark, totalDamage, rollDetails, damageChatRolls, brutalImpactFloor, prePostedChatMessageId, activeCountedFloorSources);
+                    const markChoice = await promptMarkSpend(attacker, target, mark, totalDamage, rollDetails, damageChatRolls, 0, prePostedChatMessageId, activeCountedFloorSources);
                     if (markChoice.messageId)
                         prePostedChatMessageId = markChoice.messageId;
                     const spend = markChoice.spend;
                     if (spend > 0) {
-                        const markFloorBonus = computeMarkFloorBonus(floorRolls, spend, brutalImpactFloor);
+                        const markFloorBonus = computeMarkFloorBonus(floorRolls, spend);
                         totalDamage += markFloorBonus;
                         rollDetails.push(`Mark(${mark}) spend ${spend} → floor ${spend} (+${markFloorBonus})`);
                         specialsUsed.push(`Mark spent ${spend} (floor ${spend})`);
@@ -3570,8 +3584,6 @@ damageRollOpts) {
             return false; // instant — consumed by the Armor step
         if (/^precision\s*\(/i.test(s.trim()))
             return false; // instant — rolled into this hit's damage
-        if (/^brutal\s*impact\s*\(/i.test(s.trim()))
-            return false; // instant — damage-die floor for this hit
         return true;
     });
     let applicationLimitNotes = [];
@@ -3630,9 +3642,9 @@ damageRollOpts) {
         result.sharedDice = {
             orderedDieFaces: poolFaces.map((f) => f.face),
             artificial: maximizedPool,
-            // Brutal Impact / Mark floors were added to the full total per die: omitted dice
-            // must give back max(face, floor), not just the raw face.
-            dieFloor: Math.max(brutalImpactFloor, markSpendToConsume),
+            // Mark floors were added to the full total per die: omitted dice must
+            // give back max(face, floor), not just the raw face.
+            dieFloor: markSpendToConsume,
         };
     }
     return result;
@@ -3687,13 +3699,13 @@ function summarizeRollDiceFaces(roll) {
 let activeDamageMaximized = false;
 /** Large Damage Pool: every d8 of this Damage Roll counts as 5 instead of rolling. */
 let activeDamageCounted = false;
-/** Counted dice as roll-shaped results, so Mark / Brutal Impact floors can raise them. */
+/** Counted dice as roll-shaped results, so Mark floors can raise them. */
 let activeCountedFloorSources = [];
 async function promptCountLargeDamagePool(remainingDice) {
     const title = 'Large Damage Pool';
     const content = `<p><strong>${remainingDice}</strong> Damage Dice remain after Damage Negation.</p>` +
         `<p>Count each die as <strong>${LARGE_DAMAGE_POOL_DIE_VALUE}</strong> instead of rolling? ` +
-        `A Mark or Brutal Impact floor above ${LARGE_DAMAGE_POOL_DIE_VALUE} still raises each die to that floor.</p>`;
+        `A Mark floor above ${LARGE_DAMAGE_POOL_DIE_VALUE} still raises each die to that floor.</p>`;
     try {
         const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
         if (typeof DialogV2?.confirm === 'function') {

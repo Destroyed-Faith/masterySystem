@@ -107,7 +107,7 @@ describe('Echo Artifact tree builder — exact Base Values', () => {
     const tree = buildEchoArtifactTree(getEchoArtifact('dragonClaws')!);
     const types = (lvl: number) =>
       (tree.nodes[lvl - 1].itemData.system as any).baseValues.map((b: any) => b.type);
-    // L1: only weapon damage. L4: +penetration. L7: +brutal impact.
+    // L1: only weapon damage. L4: +penetration. L7: +precision.
     expect(types(1)).toEqual(['weaponDamage']);
     expect(types(4)).toContain('weaponSpecial');
     expect(types(3)).not.toContain('weaponSpecial');

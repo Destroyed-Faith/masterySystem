@@ -25,14 +25,14 @@
         "slot": "b",
         "type": "weaponSpecial",
         "label": "Penetration",
-        "value": 5,
+        "value": 4,
         "isBaseline": true
       },
       {
         "slot": "c",
         "type": "weaponSpecial",
-        "label": "Brutal Impact",
-        "value": 5,
+        "label": "Precision",
+        "value": 1,
         "isBaseline": true
       }
     ],
@@ -772,11 +772,11 @@
       "specials": [
         {
           "specialId": "penetration",
-          "value": 5
+          "value": 4
         },
         {
-          "specialId": "brutal-impact",
-          "value": 5
+          "specialId": "precision",
+          "value": 1
         }
       ]
     },
@@ -796,7 +796,7 @@
       ],
       "echoBound": "dragonborn",
       "echoArtifactKey": "dragonClaws",
-      "seedVersion": 60
+      "seedVersion": 61
     }
   },
   "_id": "M2jKTB7e8SUBsHXb",

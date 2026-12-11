@@ -183,8 +183,6 @@ export interface WeaponSpecialBaseline {
     standard: number;
     /** Precision / Prone. */
     precision: number;
-    /** Brutal Impact. */
-    brutal: number;
 }
 export declare function getWeaponSpecialBaseline(level: number): WeaponSpecialBaseline;
 /** Passive Reinforcement levels added by an Amulet/Ring at this artifact level. */

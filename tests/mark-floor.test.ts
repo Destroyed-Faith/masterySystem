@@ -77,7 +77,7 @@ describe('listUsefulMarkSpends', () => {
     expect(listUsefulMarkSpends([fakeRoll([1, 2])], 0)).toEqual([]);
   });
 
-  it('respects an existing Brutal Impact floor', () => {
+  it('respects an existing die floor when combining with Mark', () => {
     // Faces 1,2,8 already floored at 4 → only spends above 4 help
     const useful = listUsefulMarkSpends([fakeRoll([1, 2, 8])], 6, 4);
     expect(useful).toEqual([

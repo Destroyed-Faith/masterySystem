@@ -29,8 +29,8 @@ export function computeMarkFloorBonus(
         if (res?.active === false) continue;
         const face = Number(res?.result);
         if (!Number.isFinite(face)) continue;
-        // A previously applied floor (e.g. Brutal Impact) already raised this
-        // die — only the remaining gap counts.
+        // A previously applied floor already raised this die — only the
+        // remaining gap counts.
         const effective = Math.max(face, prior);
         if (effective < floor) bonus += floor - effective;
       }

@@ -52,7 +52,7 @@ export const WEAPONS = [
         weaponDamage: '2d8',
         hands: 1,
         innateAbilities: ['Versatile'],
-        special: 'Brutal Impact(3), Corrode(2)',
+        special: 'Penetration(3), Corrode(2)',
         description: 'A heavy axe that rewards two-handed use.'
     },
     {
@@ -84,7 +84,7 @@ export const WEAPONS = [
         weaponDamage: '4d8',
         hands: 2,
         innateAbilities: ['Reach (+2 m)', 'Heavy'],
-        special: 'Brutal Impact(4)',
+        special: 'Penetration(4)',
         description: 'A long polearm with a curved blade.'
     },
     {
@@ -92,7 +92,7 @@ export const WEAPONS = [
         weaponDamage: '4d8',
         hands: 2,
         innateAbilities: ['Heavy'],
-        special: 'Brutal Impact(4), Corrode(2)',
+        special: 'Penetration(4), Corrode(2)',
         description: 'A massive two-handed axe.'
     },
     {
@@ -108,7 +108,7 @@ export const WEAPONS = [
         weaponDamage: '4d8',
         hands: 2,
         innateAbilities: ['Heavy'],
-        special: 'Brutal Impact(3), Push(2)',
+        special: 'Penetration(3), Push(2)',
         description: 'A crushing two-handed hammer.'
     },
     {

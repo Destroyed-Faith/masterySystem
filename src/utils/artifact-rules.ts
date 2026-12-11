@@ -321,7 +321,7 @@ export const BASE_VALUE_LIMIT_BY_SLOT: Record<ArtifactSlot, number> = {
   mainHand: 2,
   offHand: 2,
   // Two-handed weapons may carry Weapon Damage + two Weapon Specials
-  // (e.g. Dragon Claws: Damage A, Penetration B, Brutal Impact C).
+  // (e.g. Dragon Claws: Damage A, Penetration B, Precision C).
   bothHands: 3,
   body: 2,
   head: 2,
@@ -603,16 +603,14 @@ export interface WeaponSpecialBaseline {
   standard: number;
   /** Precision / Prone. */
   precision: number;
-  /** Brutal Impact. */
-  brutal: number;
 }
 
 export function getWeaponSpecialBaseline(level: number): WeaponSpecialBaseline {
   const l = clampLevel(level);
-  if (l >= 10) return { standard: 8, precision: 4, brutal: 9 };
-  if (l >= 7) return { standard: 6, precision: 3, brutal: 7 };
-  if (l >= 4) return { standard: 4, precision: 2, brutal: 5 };
-  return { standard: 2, precision: 1, brutal: 3 };
+  if (l >= 10) return { standard: 8, precision: 4 };
+  if (l >= 7) return { standard: 6, precision: 3 };
+  if (l >= 4) return { standard: 4, precision: 2 };
+  return { standard: 2, precision: 1 };
 }
 
 /** Passive Reinforcement levels added by an Amulet/Ring at this artifact level. */

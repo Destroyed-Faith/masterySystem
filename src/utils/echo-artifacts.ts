@@ -940,12 +940,12 @@ const DRAGON_CLAWS: EchoArtifactDefinition = {
     {
       slot: 'b',
       label: 'Weapon Special',
-      note: 'Penetration(2) at L4 up to Penetration(5) at L9–10.',
+      note: 'Penetration(2) at L4–6, Penetration(4) at L7–9, Penetration(6) at L10.',
     },
     {
       slot: 'c',
       label: 'Weapon Special',
-      note: 'Brutal Impact(4) at L7–8, Brutal Impact(5) at L9–10.',
+      note: 'Precision(1) at L7–9, Precision(2) at L10.',
     },
   ],
   levelProgression: [

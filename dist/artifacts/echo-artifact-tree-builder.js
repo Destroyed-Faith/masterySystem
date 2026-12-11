@@ -29,7 +29,7 @@ import { getTemplate } from '../utils/powers/templates/index.js';
  * can detect stale library copies and refresh them in place.
  */
 /** Bumped 2026-11-04 Batch 9I: Moonlight Shadow → Sundered Aura; Special Aura ×1 tables. */
-export const ECHO_ARTIFACT_SEED_VERSION = 60;
+export const ECHO_ARTIFACT_SEED_VERSION = 61;
 const ARTIFACT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const ALL_POWER_LEVEL_KEYS = [
     '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16',
@@ -46,15 +46,15 @@ const DRAGON_CLAWS_DAMAGE_TABLE = [4, 5, 6, 8, 9, 10, 12, 14, 15, 16];
 function dragonClawsDamageForLevel(level) {
     return `${DRAGON_CLAWS_DAMAGE_TABLE[clampLevel(level) - 1]}d8`;
 }
-/** Dragon Claws Penetration — (2) L4, (3) L5-6, (4) L7-8, (5) L9-10. */
-const DRAGON_CLAWS_PENETRATION_TABLE = [0, 0, 0, 2, 3, 3, 4, 4, 5, 5];
+/** Dragon Claws Penetration — (2) L4–6, (4) L7–9, (6) L10. */
+const DRAGON_CLAWS_PENETRATION_TABLE = [0, 0, 0, 2, 2, 2, 4, 4, 4, 6];
 function dragonClawsPenetrationForLevel(level) {
     return DRAGON_CLAWS_PENETRATION_TABLE[clampLevel(level) - 1];
 }
-/** Dragon Claws Brutal Impact — (4) L7-8, (5) L9-10. */
-const DRAGON_CLAWS_BRUTAL_TABLE = [0, 0, 0, 0, 0, 0, 4, 4, 5, 5];
-function dragonClawsBrutalForLevel(level) {
-    return DRAGON_CLAWS_BRUTAL_TABLE[clampLevel(level) - 1];
+/** Dragon Claws Precision — (1) L7–9, (2) L10. */
+const DRAGON_CLAWS_PRECISION_TABLE = [0, 0, 0, 0, 0, 0, 1, 1, 1, 2];
+function dragonClawsPrecisionForLevel(level) {
+    return DRAGON_CLAWS_PRECISION_TABLE[clampLevel(level) - 1];
 }
 /** Stonebound Soles Tunneling — +1 m L4-5, +2 m L6-7, +3 m L8-9, +4 m L10. */
 function tunnelingMetersForLevel(level) {
@@ -229,11 +229,11 @@ export const BASE_VALUE_TABLES = {
     wyrmScalesHeavy: bodyArmorBaseValueSpecs('heavy', { armorLabel: 'Heavy Echo Armor' }),
     wyrmScalesLight: bodyArmorBaseValueSpecs('light', { armorLabel: 'Light Echo Armor' }),
     // PG "Claw / Tail Base": printed per-level table (4d8 L1 … 16d8 L10;
-    // Penetration 2→5 from L4; Brutal Impact 4→5 from L7).
+    // Penetration 2→6 from L4; Precision 1→2 from L7).
     dragonClaws: [
         { slot: 'a', type: 'weaponDamage', label: 'Claw / Tail Damage', unlock: 1, valueAt: (l) => dragonClawsDamageForLevel(l) },
         { slot: 'b', type: 'weaponSpecial', label: 'Penetration', unlock: 4, valueAt: (l) => dragonClawsPenetrationForLevel(l) },
-        { slot: 'c', type: 'weaponSpecial', label: 'Brutal Impact', unlock: 7, valueAt: (l) => dragonClawsBrutalForLevel(l) },
+        { slot: 'c', type: 'weaponSpecial', label: 'Precision', unlock: 7, valueAt: (l) => dragonClawsPrecisionForLevel(l) },
     ],
     sentinelFrame: bodyArmorBaseValueSpecs('light', { armorLabel: 'Light Echo Armor' }),
     judicatorFrame: bodyArmorBaseValueSpecs('light', { armorLabel: 'Light Echo Armor' }),

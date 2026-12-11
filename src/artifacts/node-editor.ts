@@ -1760,7 +1760,7 @@ export class NodeEditor extends BaseDialog {
     const usedLetters = new Set<string>();
     // A Base Value type may appear only once per artifact — except "Weapon
     // Special", where two *different* specials are allowed (e.g. Dragon Claws:
-    // Penetration + Brutal Impact). Duplicates are dropped on save.
+    // Penetration + Precision). Duplicates are dropped on save.
     const usedTypes = new Set<string>();
     const usedSpecialIds = new Set<string>();
     for (const row of baseValueRows) {

@@ -309,7 +309,7 @@ export const UNTIL_USED_EFFECTS = [
         id: 'crit',
         name: 'Crit(X)',
         category: 'untilUsed',
-        description: 'For your next X attack rolls, all dice explode on 7–8.',
+        description: 'For your next X attack rolls, all dice explode on 4 and 8.',
         duration: 'Until used',
         stacking: 'No',
         removal: 'Consumed as the affected attacks are made.',
@@ -348,18 +348,6 @@ export const UNTIL_USED_EFFECTS = [
  * Instant Effects — resolve immediately, no ongoing tracking.
  */
 export const INSTANT_EFFECTS = [
-    {
-        id: 'brutal-impact',
-        name: 'Brutal Impact(X)',
-        category: 'instant',
-        description: 'Each damage die rolled counts as at least X.',
-        duration: 'Instant',
-        stacking: 'No',
-        removal: 'Resolves with the attack.',
-        hasValue: true,
-        dispellable: false,
-        pricing: '10 × X'
-    },
     {
         id: 'knockback',
         name: 'Knockback(X)',

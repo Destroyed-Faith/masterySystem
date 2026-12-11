@@ -312,8 +312,6 @@ function filterStatusSpecialLines(specialsUsed) {
             return false;
         if (/^precision\s*\(/i.test(s.trim()))
             return false;
-        if (/^brutal\s*impact\s*\(/i.test(s.trim()))
-            return false;
         return true;
     });
 }

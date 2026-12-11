@@ -22,8 +22,8 @@ describe('weapon specials', () => {
         },
       }).map((s) => s.key),
     ).toEqual(['penetration', 'precision']);
-    expect(weaponSpecialEntries({ system: { specials: ['Brutal Impact(3)', '—'] } })).toEqual([
-      { key: 'brutal-impact', rank: 3 },
+    expect(weaponSpecialEntries({ system: { specials: ['Penetration(3)', '—'] } })).toEqual([
+      { key: 'penetration', rank: 3 },
     ]);
   });
 

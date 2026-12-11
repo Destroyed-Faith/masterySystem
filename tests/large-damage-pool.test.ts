@@ -30,12 +30,12 @@ describe('Large Damage Pools (Core v0.9.9.6)', () => {
     expect(countLargeDamagePoolFormula('d8')).toBe('5');
   });
 
-  it('a floor above 5 (Mark / Brutal Impact) counts each die at the floor', () => {
+  it('a floor above 5 (Mark) counts each die at the floor', () => {
     const counted = [countedPoolFloorSource(40)];
     expect(computeMarkFloorBonus(counted, 7)).toBe(40 * 2);
     expect(computeMarkFloorBonus(counted, 5)).toBe(0);
     expect(computeMarkFloorBonus(counted, 3)).toBe(0);
-    // Mark above an existing Brutal Impact floor only adds the remaining gap.
+    // Mark above an existing floor only adds the remaining gap.
     expect(computeMarkFloorBonus(counted, 8, 6)).toBe(40 * 2);
     expect(largeDamagePoolDieValue({ floor: 7 })).toBe(7);
     expect(largeDamagePoolDieValue({ floor: 3 })).toBe(5);

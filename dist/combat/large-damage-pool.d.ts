@@ -3,7 +3,7 @@
  *
  * If 40 or more Damage Dice remain after Damage Negation, the roller may count
  * each die as 5 instead of rolling. Maximization still counts each die as 8.
- * A damage floor above 5 (Mark, Brutal Impact) counts each die at that floor.
+ * A damage floor above 5 (Mark) counts each die at that floor.
  */
 export declare const LARGE_DAMAGE_POOL_MIN_DICE = 40;
 export declare const LARGE_DAMAGE_POOL_DIE_VALUE = 5;
@@ -14,7 +14,7 @@ export declare function isLargeDamagePool(remainingDice: number, opts?: {
 /** Replace every d8 term with its counted value (5 per die); flat parts stay. */
 export declare function countLargeDamagePoolFormula(formula: string): string;
 /**
- * Roll-shaped stand-in for `n` counted dice, so Mark / Brutal Impact floors
+ * Roll-shaped stand-in for `n` counted dice, so Mark floors
  * (which read die results) raise each counted 5 to the floor value.
  */
 export declare function countedPoolFloorSource(n: number): {

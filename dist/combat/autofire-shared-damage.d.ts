@@ -28,7 +28,7 @@ export type SharedDicePool = {
     orderedDieFaces: number[];
     /** Maximization: every face is an artificial 8 (not a natural 8). */
     artificial: boolean;
-    /** Per-die floor already applied to the full total (Brutal Impact / Mark spend). */
+    /** Per-die floor already applied to the full total (Mark spend). */
     dieFloor: number;
 };
 export type SharedDiceTotals = {

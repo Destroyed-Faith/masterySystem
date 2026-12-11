@@ -110,7 +110,7 @@ export type SharedAoeDamagePayload = {
     orderedDieFaces?: number[];
     /** Maximization: every die is an artificial 8 (never a natural 8). */
     artificialDice?: boolean;
-    /** Per-die floor (Brutal Impact / Mark spend) already included in `totalDamage`. */
+    /** Per-die floor (Mark spend) already included in `totalDamage`. */
     dieFloor?: number;
     /** Dice omitted for this hit (set on per-hit copies only). */
     omitCount?: number;

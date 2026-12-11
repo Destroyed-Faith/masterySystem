@@ -31,8 +31,8 @@
       {
         "slot": "c",
         "type": "weaponSpecial",
-        "label": "Brutal Impact",
-        "value": 4,
+        "label": "Precision",
+        "value": 1,
         "isBaseline": true
       }
     ],
@@ -775,8 +775,8 @@
           "value": 4
         },
         {
-          "specialId": "brutal-impact",
-          "value": 4
+          "specialId": "precision",
+          "value": 1
         }
       ]
     },
@@ -796,7 +796,7 @@
       ],
       "echoBound": "dragonborn",
       "echoArtifactKey": "dragonClaws",
-      "seedVersion": 60
+      "seedVersion": 61
     }
   },
   "_id": "oPq8mBZ2EHoBIA3r",

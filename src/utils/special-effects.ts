@@ -414,18 +414,6 @@ export const UNTIL_USED_EFFECTS: SpecialEffect[] = [
  */
 export const INSTANT_EFFECTS: SpecialEffect[] = [
   {
-    id: 'brutal-impact',
-    name: 'Brutal Impact(X)',
-    category: 'instant',
-    description: 'Each damage die rolled counts as at least X.',
-    duration: 'Instant',
-    stacking: 'No',
-    removal: 'Resolves with the attack.',
-    hasValue: true,
-    dispellable: false,
-    pricing: '10 × X'
-  },
-  {
     id: 'knockback',
     name: 'Knockback(X)',
     category: 'instant',

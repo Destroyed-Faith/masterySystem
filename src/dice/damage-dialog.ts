@@ -401,7 +401,7 @@ const MAX_MASTERY_DAMAGE_DICE = 99;
 /**
  * Mastery damage uses d8 only: a lone positive integer N (number or digit-only string)
  * means Nd8 (NOT exploding), never N flat. Players Guide ~5854: damage dice
- * do not explode unless a rule (Crit, Brutal, …) explicitly says so.
+ * do not explode unless a rule (Crit, …) explicitly says so.
  * Formulas that already contain dice notation are returned unchanged.
  */
 function masteryCoercePlainNumberToNd8(sanitizedFormula: string): string {
@@ -1313,7 +1313,6 @@ export function formatDamageSpecialsLabel(specialsUsed: readonly string[] | null
     if (/^active buff\b/i.test(s)) continue;
     if (/^penetration\s*\(/i.test(s)) continue;
     if (/^precision\s*\(/i.test(s)) continue;
-    if (/^brutal\s*impact\s*\(/i.test(s)) continue;
     if (/removed by Damage Negation/i.test(s)) continue;
     if (/^Maximization:/i.test(s)) continue;
     if (/^Phased/i.test(s)) continue;
@@ -3969,38 +3968,22 @@ export async function calculateDamageResult(
   }
 
   // Instant Specials that resolve on the damage roll itself:
-  //   Precision(X)      → on hit, +Xd8 bonus damage.
-  //   Brutal Impact(X)  → each damage die counts as at least X.
-  // Both are Instant (no stacking — highest value applies) and are filtered
-  // out of the persisted status list further below.
+  //   Precision(X) → on hit, +Xd8 bonus damage.
+  // Instant (no stacking — highest value applies) and filtered out of the
+  // persisted status list further below.
   let precisionBonusRolled = 0;
-  let brutalImpactBonus = 0;
-  let brutalImpactFloor = 0;
   try {
     let precisionDice = 0;
     for (const s of specialsUsed) {
       const text = String(s).trim();
       const p = /^precision\s*\(\s*(\d+)\s*\)/i.exec(text);
       if (p) precisionDice = Math.max(precisionDice, parseInt(p[1], 10) || 0);
-      const b = /^brutal\s*impact\s*\(\s*(\d+)\s*\)/i.exec(text);
-      if (b) brutalImpactFloor = Math.max(brutalImpactFloor, parseInt(b[1], 10) || 0);
     }
     if (precisionDice > 0) {
       const r = await rollDiceWithDetail(`${precisionDice}d8`, `Precision(${precisionDice})`);
       precisionBonusRolled = r.total;
       if (r.line) rollDetails.push(r.line);
       if (r.roll) damageChatRolls.push(r.roll);
-    }
-    if (brutalImpactFloor > 0) {
-      brutalImpactBonus = computeMarkFloorBonus(
-        [...damageChatRolls, ...activeCountedFloorSources],
-        brutalImpactFloor,
-      );
-      rollDetails.push(
-        brutalImpactBonus > 0
-          ? `Brutal Impact(${brutalImpactFloor}): damage dice floored at ${brutalImpactFloor} (+${brutalImpactBonus})`
-          : `Brutal Impact(${brutalImpactFloor}): all damage dice already ≥ ${brutalImpactFloor}`,
-      );
     }
   } catch (e) {
     console.warn('Mastery System | [CALCULATE DAMAGE] instant special riders failed', e);
@@ -4025,8 +4008,7 @@ export async function calculateDamageResult(
     + manualDamageRolled
     + manualDamageFlat
     + vulnerabilityBonusRolled
-    + precisionBonusRolled
-    + brutalImpactBonus;
+    + precisionBonusRolled;
   // Faith Fracture damage reroll — offered once on the damage chat card itself
   // (Keep / Reroll), AFTER seeing the dice but BEFORE Mark / status / HP apply.
   let prePostedChatMessageId: string | undefined;
@@ -4095,7 +4077,7 @@ export async function calculateDamageResult(
       const mark = Math.max(0, getActiveSpecialValue(target, 'mark'));
       if (mark > 0) {
         const floorRolls = [...damageChatRolls, ...activeCountedFloorSources];
-        const useful = listUsefulMarkSpends(floorRolls, mark, brutalImpactFloor);
+        const useful = listUsefulMarkSpends(floorRolls, mark);
         if (useful.length === 0) {
           rollDetails.push(`Mark(${mark}) available — all damage dice already ≥ ${mark}, nothing to gain`);
         } else {
@@ -4106,14 +4088,14 @@ export async function calculateDamageResult(
             totalDamage,
             rollDetails,
             damageChatRolls,
-            brutalImpactFloor,
+            0,
             prePostedChatMessageId,
             activeCountedFloorSources,
           );
           if (markChoice.messageId) prePostedChatMessageId = markChoice.messageId;
           const spend = markChoice.spend;
           if (spend > 0) {
-            const markFloorBonus = computeMarkFloorBonus(floorRolls, spend, brutalImpactFloor);
+            const markFloorBonus = computeMarkFloorBonus(floorRolls, spend);
             totalDamage += markFloorBonus;
             rollDetails.push(`Mark(${mark}) spend ${spend} → floor ${spend} (+${markFloorBonus})`);
             specialsUsed.push(`Mark spent ${spend} (floor ${spend})`);
@@ -4206,7 +4188,6 @@ export async function calculateDamageResult(
     if (/\(buff damage\)/i.test(s)) return false;
     if (/^penetration\s*\(/i.test(s.trim())) return false; // instant — consumed by the Armor step
     if (/^precision\s*\(/i.test(s.trim())) return false; // instant — rolled into this hit's damage
-    if (/^brutal\s*impact\s*\(/i.test(s.trim())) return false; // instant — damage-die floor for this hit
     return true;
   });
   let applicationLimitNotes: string[] = [];
@@ -4268,9 +4249,9 @@ export async function calculateDamageResult(
     result.sharedDice = {
       orderedDieFaces: poolFaces.map((f) => f.face),
       artificial: maximizedPool,
-      // Brutal Impact / Mark floors were added to the full total per die: omitted dice
-      // must give back max(face, floor), not just the raw face.
-      dieFloor: Math.max(brutalImpactFloor, markSpendToConsume),
+      // Mark floors were added to the full total per die: omitted dice must
+      // give back max(face, floor), not just the raw face.
+      dieFloor: markSpendToConsume,
     };
   }
   return result;
@@ -4328,7 +4309,7 @@ function summarizeRollDiceFaces(roll: any): string {
 let activeDamageMaximized = false;
 /** Large Damage Pool: every d8 of this Damage Roll counts as 5 instead of rolling. */
 let activeDamageCounted = false;
-/** Counted dice as roll-shaped results, so Mark / Brutal Impact floors can raise them. */
+/** Counted dice as roll-shaped results, so Mark floors can raise them. */
 let activeCountedFloorSources: Array<ReturnType<typeof countedPoolFloorSource>> = [];
 
 async function promptCountLargeDamagePool(remainingDice: number): Promise<boolean> {
@@ -4336,7 +4317,7 @@ async function promptCountLargeDamagePool(remainingDice: number): Promise<boolea
   const content =
     `<p><strong>${remainingDice}</strong> Damage Dice remain after Damage Negation.</p>` +
     `<p>Count each die as <strong>${LARGE_DAMAGE_POOL_DIE_VALUE}</strong> instead of rolling? ` +
-    `A Mark or Brutal Impact floor above ${LARGE_DAMAGE_POOL_DIE_VALUE} still raises each die to that floor.</p>`;
+    `A Mark floor above ${LARGE_DAMAGE_POOL_DIE_VALUE} still raises each die to that floor.</p>`;
   try {
     const DialogV2 = (globalThis as any).foundry?.applications?.api?.DialogV2;
     if (typeof DialogV2?.confirm === 'function') {

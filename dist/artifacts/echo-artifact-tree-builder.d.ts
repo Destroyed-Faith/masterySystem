@@ -22,7 +22,7 @@ import type { EchoArtifactDefinition } from '../utils/echo-artifacts.js';
  * can detect stale library copies and refresh them in place.
  */
 /** Bumped 2026-11-04 Batch 9I: Moonlight Shadow → Sundered Aura; Special Aura ×1 tables. */
-export declare const ECHO_ARTIFACT_SEED_VERSION = 60;
+export declare const ECHO_ARTIFACT_SEED_VERSION = 61;
 /** A single Base Value slot on an echo artifact, with an exact per-level value. */
 interface BaseValueSpec {
     slot: 'a' | 'b' | 'c';

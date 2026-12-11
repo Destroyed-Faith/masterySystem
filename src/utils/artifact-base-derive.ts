@@ -39,7 +39,6 @@ const WEAPON_SPECIAL_BASELINE: Record<string, [number, number, number, number]> 
   push: [2, 4, 6, 8],
   precision: [1, 2, 3, 4],
   prone: [1, 2, 3, 4],
-  brutalimpact: [3, 5, 7, 9],
   // Start PP 4
   lacerate: [2, 4, 6, 8],
   mark: [2, 4, 6, 8],
@@ -58,7 +57,7 @@ const WEAPON_SPECIAL_BASELINE: Record<string, [number, number, number, number]> 
   blight: [2, 4, 7, 9],
 };
 
-/** Normalize a Special label/id so "Brutal Impact" / "brutal-impact" all match. */
+/** Normalize a Special label/id so "Penetration" / "penetration" all match. */
 function normalizeSpecialKey(idOrLabel: string): string {
   return String(idOrLabel || '')
     .toLowerCase()
