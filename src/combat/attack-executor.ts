@@ -1286,9 +1286,22 @@ export async function createAttackCard(
   // Non-spell attack powers are weapon-carried: the wielded weapon's dice roll
   // on top of the power's bonus dice, so the preview can show the real total.
   if (raiseContext && !raiseContext.isSpell) {
-    raiseContext.weaponDamageDice = option.ignoreWeaponDamage
+    let weaponDice = option.ignoreWeaponDamage
       ? 0
       : parseD8Count((weapon?.system as any)?.damage);
+    if (weapon && !option.ignoreWeaponDamage && weaponDice > 0) {
+      try {
+        const { twoWeaponFightingBonusDice } = await import('../utils/two-weapon-fighting.js');
+        weaponDice += twoWeaponFightingBonusDice(attacker, weapon, {
+          attackType: String((option as any).attackType || 'melee'),
+          ignoreWeaponDamage: !!option.ignoreWeaponDamage,
+          isSpell: false,
+        });
+      } catch {
+        /* preview-only; damage dialog remains authoritative */
+      }
+    }
+    raiseContext.weaponDamageDice = weaponDice;
     if (weapon && !option.ignoreWeaponDamage) {
       raiseContext.weaponName = String(weapon.name || '').trim() || undefined;
     }

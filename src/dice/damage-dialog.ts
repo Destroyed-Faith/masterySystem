@@ -710,13 +710,21 @@ export async function showDamageDialog(
   // Weapon properties (PG "Weapon Properties"):
   //   Versatile — +2d8 weapon damage while wielded two-handed.
   //   Set — +1d8 weapon damage when the wielder did not move this round.
+  // Fighting with Two Weapons — half the other one-handed weapon's dice (ceil).
   if (weaponDelivery && weaponForDamage) {
     try {
       const { versatileBonusDice, setBonusDice } = await import('../utils/weapon-properties.js');
+      const { twoWeaponFightingBonusDice } = await import('../utils/two-weapon-fighting.js');
       const versatile = versatileBonusDice(weaponForDamage);
       const setBonus = setBonusDice(actorToUse, weaponForDamage);
+      const twf = twoWeaponFightingBonusDice(actorToUse, weaponForDamage, {
+        attackType: attackTypeForWeapon,
+        ignoreWeaponDamage: flags?.ignoreWeaponDamage === true,
+        isSpell: !!flags?.powerIsSpell || String(flags?.attackType || '').toLowerCase() === 'spell',
+      });
       if (versatile > 0) baseDamage = addD8DiceToFormula(baseDamage, versatile);
       if (setBonus > 0) baseDamage = addD8DiceToFormula(baseDamage, setBonus);
+      if (twf > 0) baseDamage = addD8DiceToFormula(baseDamage, twf);
     } catch (err) {
       console.warn('Mastery System | weapon property bonus failed', err);
     }
