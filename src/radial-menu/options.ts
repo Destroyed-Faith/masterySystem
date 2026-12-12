@@ -1290,8 +1290,20 @@ export async function getAllCombatOptionsForActor(actor: any): Promise<RadialCom
     allManeuvers.push(maneuverOption);
   }
 
-  // Actives v0.9.9.6: there is no automatic Basic Attack — damage attacks come
-  // from learned or granted Attack Powers (or NPC attack rows).
+  // Universal Standard Attack (SoT p. 186): free Attack Action, no Power item,
+  // no Power Damage Dice. NPCs keep printed attack rows instead.
+  try {
+    const { buildStandardAttackRadialOptions } = await import(
+      '../power-weaving/weave-radial-option.js'
+    );
+    const stdOpts = buildStandardAttackRadialOptions(actor);
+    if (stdOpts.length) {
+      // Prefer Standard Attack near the front of the attack segment.
+      nonMovementOptions.unshift(...stdOpts);
+    }
+  } catch (err) {
+    console.warn('Mastery System | Could not build Standard Attack radial options:', err);
+  }
 
   // --- BUILD MOVEMENT SEGMENT WITH PROPER ORDERING ---
   const movementOptions: RadialCombatOption[] = [];

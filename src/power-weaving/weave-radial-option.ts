@@ -3,8 +3,12 @@
  */
 
 import type { RadialCombatOption } from '../radial-menu/types.js';
+import { getStoneAreaBonusMeters } from '../combat/action-economy.js';
 import {
+  actorHasEquippedSpellFocus,
   collectWeaveSpecials,
+  describeMartialStandardAttackPart,
+  describeSpellStandardAttackPart,
   describeStandardAttackPart,
   pickPrimaryWeavePart,
   STANDARD_ATTACK_PART_ID,
@@ -42,16 +46,18 @@ function rangeMetersFromPart(part: WeavePartDescriptor): number {
 function buildSyntheticStandardAttackOption(
   actor: any,
   std: WeavePartDescriptor,
+  opts?: { idSuffix?: string; tags?: string[] },
 ): RadialCombatOption {
   const range = rangeMetersFromPart(std);
   const isMelee = std.rangeKey === 'melee' || std.rangeKey === 'touch';
-  return {
-    id: `standard-attack:${actor?.id || 'actor'}`,
-    name: 'Standard Attack',
-    description:
-      std.delivery === 'spell'
-        ? 'Standard Spell Attack (Base TN 4, Spell Focus Damage).'
-        : 'Standard Attack (Weapon / Unarmed Damage).',
+  const isSpell = std.delivery === 'spell';
+  const suffix = opts?.idSuffix || (isSpell ? 'spell' : 'martial');
+  const option: RadialCombatOption = {
+    id: `standard-attack:${suffix}:${actor?.id || 'actor'}`,
+    name: isSpell ? 'Standard Spell Attack' : 'Standard Attack',
+    description: isSpell
+      ? 'Standard Spell Attack — Base TN 4, Spell Focus Damage, no Power Damage Dice. Costs 1 Attack Action.'
+      : 'Standard Attack — equipped weapon, Artifact weapon, or Unarmed. No Power Damage Dice. Costs 1 Attack Action.',
     slot: 'attack',
     source: 'power',
     range,
@@ -60,8 +66,77 @@ function buildSyntheticStandardAttackOption(
     costsAction: true,
     specialOnly: false,
     ignoreWeaponDamage: false,
-    tags: ['standard-attack', 'weave-carrier'],
+    tags: ['standard-attack', ...(opts?.tags || [])],
   };
+  // Same damage path as the Weave Standard Attack part (no Power Dice).
+  const meta: WeaveRadialMeta = {
+    weavePresetId: '',
+    weavePresetName: option.name,
+    weaveParts: [std],
+    weaveStoneCost: 0,
+    weaveStatusSpecials: [],
+    weaveInstantSpecials: [],
+    weavePowerItemIds: [STANDARD_ATTACK_PART_ID],
+    weaveMaxParts: 1,
+    weaveTier: 0,
+    weaveUsesStandardAttackDamage: true,
+    weaveDelivery: std.delivery,
+    weaveNeedsAttackRoll: true,
+  };
+  (option as any).weave = meta;
+  return option;
+}
+
+/**
+ * Free universal Standard Attack options (SoT p. 186) — no learned Power required.
+ * Always Martial (weapon / Unarmed). Standard Spell Attack when a Spell Focus is equipped.
+ * Same damage / Raise path as {@link STANDARD_ATTACK_PART_ID} in Power Weaving.
+ */
+export function buildStandardAttackRadialOptions(actor: any): RadialCombatOption[] {
+  if (!actor || String(actor.type || '') === 'npc') return [];
+  const martial = buildSyntheticStandardAttackOption(
+    actor,
+    describeMartialStandardAttackPart(actor),
+    { idSuffix: 'martial' },
+  );
+  // Apply Reach / stone reach so melee Standard Attack matches Power attacks.
+  if (martial.meleeReachMeters != null) {
+    const stoneReach = getStoneAreaBonusMeters(actor, 'reach');
+    const innate = readWeaponReachBonusMeters(actor);
+    martial.meleeReachMeters = Math.max(2, 2 + innate + stoneReach);
+    martial.range = martial.meleeReachMeters;
+    martial.rangeMeters = martial.meleeReachMeters;
+  }
+  const out: RadialCombatOption[] = [martial];
+  if (actorHasEquippedSpellFocus(actor)) {
+    out.push(
+      buildSyntheticStandardAttackOption(actor, describeSpellStandardAttackPart(), {
+        idSuffix: 'spell',
+      }),
+    );
+  }
+  return out;
+}
+
+/** Reach(+X m) on the equipped martial weapon, if any. */
+function readWeaponReachBonusMeters(actor: any): number {
+  const items: any[] = actor?.items ? Array.from(actor.items) : [];
+  const weapon =
+    items.find(
+      (it) =>
+        it?.type === 'weapon' &&
+        it?.system?.equipped === true &&
+        String(it?.system?.weaponType || '') !== 'spellFocus',
+    ) ?? null;
+  if (!weapon) return 0;
+  const innate: unknown[] = Array.isArray(weapon.system?.innateAbilities)
+    ? weapon.system.innateAbilities
+    : [];
+  for (const a of innate) {
+    const m = String(a).match(/reach\s*\(\s*\+?\s*(\d+)\s*m?\s*\)/i);
+    if (m) return Math.max(0, Math.floor(Number(m[1]) || 0));
+  }
+  return 0;
 }
 
 /**
@@ -105,11 +180,13 @@ export function buildWeaveRadialOptions(
       }
     }
     if (!base && usesStd) {
-      base = buildSyntheticStandardAttackOption(
-        actor,
+      const stdPart =
         validation.parts.find((p) => p.kind === 'standardAttack') ??
-          describeStandardAttackPart(actor),
-      );
+        describeStandardAttackPart(actor);
+      base = buildSyntheticStandardAttackOption(actor, stdPart, {
+        idSuffix: 'weave-carrier',
+        tags: ['weave-carrier'],
+      });
     }
     if (!base) continue;
 
@@ -192,7 +269,18 @@ export function buildWeaveRadialOptions(
 export function weaveMetaFromOption(option: RadialCombatOption | null | undefined): WeaveRadialMeta | null {
   const w = (option as any)?.weave;
   if (!w || !Array.isArray(w.weavePowerItemIds)) return null;
+  // Free Standard Attack attaches a slim damage hint under `.weave` but is not a Power Weave.
+  const tags = option?.tags || [];
+  if (tags.includes('standard-attack') && !tags.includes('weave')) return null;
   return w as WeaveRadialMeta;
+}
+
+/** Equipment-damage Standard Attack (martial or spell) — no Power Dice, no Weave required. */
+export function isStandaloneStandardAttackOption(
+  option: RadialCombatOption | null | undefined,
+): boolean {
+  const tags = option?.tags || [];
+  return tags.includes('standard-attack') && !tags.includes('weave');
 }
 
 export function weaveFlagsFromMeta(meta: WeaveRadialMeta): WeaveAttackFlags {

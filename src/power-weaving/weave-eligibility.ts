@@ -156,9 +156,14 @@ export function describeStandardAttackPart(actor?: any): WeavePartDescriptor {
     } else {
       rangeKey = 'melee';
     }
-  } else if (focus || !weapon) {
+  } else if (focus) {
+    // Spell Focus without a martial weapon → Standard Spell Attack.
     delivery = 'spell';
     rangeKey = '8';
+  } else {
+    // No weapon, no focus → Unarmed Martial Standard Attack (1d8 at 2 m).
+    delivery = 'martial';
+    rangeKey = 'melee';
   }
 
   return {
@@ -175,6 +180,71 @@ export function describeStandardAttackPart(actor?: any): WeavePartDescriptor {
     damageDice: 0,
     needsAttackRoll: true,
   };
+}
+
+/** Explicit Martial Standard Attack (weapon or Unarmed), ignoring Spell Focus alone. */
+export function describeMartialStandardAttackPart(actor?: any): WeavePartDescriptor {
+  const items: any[] = actor?.items ? Array.from(actor.items) : [];
+  const weapon =
+    items.find(
+      (it) =>
+        it?.type === 'weapon' &&
+        it?.system?.equipped === true &&
+        String(it?.system?.weaponType || '') !== 'spellFocus',
+    ) ?? null;
+  let rangeKey = 'melee';
+  if (weapon) {
+    const wt = String(weapon.system?.weaponType || '').toLowerCase();
+    if (wt === 'ranged' || /ranged|thrown/i.test(String(weapon.system?.range || ''))) {
+      const m = String(weapon.system?.range || '16 m').match(/(\d+)/);
+      rangeKey = m ? String(Math.floor(Number(m[1]))) : '16';
+    }
+  }
+  return {
+    itemId: STANDARD_ATTACK_PART_ID,
+    name: 'Standard Attack',
+    kind: 'standardAttack',
+    delivery: 'martial',
+    rangeKey,
+    areaKey: 'single',
+    effectKeys: ['damage'],
+    hasDamage: true,
+    specialOnly: false,
+    specials: [],
+    damageDice: 0,
+    needsAttackRoll: true,
+  };
+}
+
+/** Standard Spell Attack (Base TN 4, Spell Focus Damage) when a focus is usable. */
+export function describeSpellStandardAttackPart(): WeavePartDescriptor {
+  return {
+    itemId: STANDARD_ATTACK_PART_ID,
+    name: 'Standard Spell Attack',
+    kind: 'standardAttack',
+    delivery: 'spell',
+    rangeKey: '8',
+    areaKey: 'single',
+    effectKeys: ['damage'],
+    hasDamage: true,
+    specialOnly: false,
+    specials: [],
+    damageDice: 0,
+    needsAttackRoll: true,
+  };
+}
+
+/** True when the actor has an equipped Spell Focus (or equivalent). */
+export function actorHasEquippedSpellFocus(actor?: any): boolean {
+  const items: any[] = actor?.items ? Array.from(actor.items) : [];
+  return items.some(
+    (it) =>
+      (it?.type === 'weapon' || it?.type === 'gear') &&
+      it?.system?.equipped === true &&
+      (/spell\s*focus/i.test(String(it?.name || '')) ||
+        String(it?.system?.weaponType || '') === 'spellFocus' ||
+        it?.system?.isSpellFocus === true),
+  );
 }
 
 /**
@@ -381,17 +451,20 @@ export function validateWeavePowerItems(
 
 /**
  * Resolve preset part ids (power item ids + optional Standard Attack) against an actor.
+ * Standard Attack delivery follows peer Power parts (Spell weave → Spell Standard Attack).
  */
 export function resolveWeavePartsFromIds(
   actor: any,
   partIds: string[],
 ): { parts: WeavePartDescriptor[]; error?: string } {
-  const parts: WeavePartDescriptor[] = [];
+  const parts: Array<WeavePartDescriptor | null> = [];
+  const stdSlots: number[] = [];
   for (const raw of partIds) {
     const id = String(raw || '').trim();
     if (!id) continue;
     if (id === STANDARD_ATTACK_PART_ID) {
-      parts.push(describeStandardAttackPart(actor));
+      stdSlots.push(parts.length);
+      parts.push(null);
       continue;
     }
     const item =
@@ -399,11 +472,19 @@ export function resolveWeavePartsFromIds(
       Array.from(actor?.items || []).find((i: any) => String(i.id) === id);
     const d = describeWeavePartFromPowerItem(item);
     if (!d) {
-      return { parts, error: `Missing or ineligible weave part “${id}”.` };
+      return { parts: parts.filter(Boolean) as WeavePartDescriptor[], error: `Missing or ineligible weave part “${id}”.` };
     }
     parts.push(d);
   }
-  return { parts };
+  for (const idx of stdSlots) {
+    const peers = parts.filter((p, i): p is WeavePartDescriptor => !!p && i !== idx);
+    const onlySpell = peers.length > 0 && peers.every((p) => p.delivery === 'spell');
+    const onlyMartial = peers.length > 0 && peers.every((p) => p.delivery === 'martial');
+    if (onlySpell) parts[idx] = describeSpellStandardAttackPart();
+    else if (onlyMartial) parts[idx] = describeMartialStandardAttackPart(actor);
+    else parts[idx] = describeStandardAttackPart(actor);
+  }
+  return { parts: parts.filter(Boolean) as WeavePartDescriptor[] };
 }
 
 export function validateWeavePartIds(

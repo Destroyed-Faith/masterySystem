@@ -931,11 +931,15 @@ export async function createAttackCard(
   // target; secondaries are checked independently after the roll.
 
   // Power Weaving: require paid Stone Ability tier; merge specials from all parts.
+  // Standalone Standard Attack (SoT p. 186) reuses the same equipment-damage path
+  // without requiring Power Weaving.
   let weaveFlags: Record<string, unknown> | null = null;
   try {
-    const { weaveMetaFromOption, weaveFlagsFromMeta } = await import(
-      '../power-weaving/weave-radial-option.js'
-    );
+    const {
+      weaveMetaFromOption,
+      weaveFlagsFromMeta,
+      isStandaloneStandardAttackOption,
+    } = await import('../power-weaving/weave-radial-option.js');
     const { readPowerWeavingRound } = await import('../power-weaving/weave-round-state.js');
     const { hasPowerBeenUsedThisRound } = await import('./action-economy.js');
     const meta = weaveMetaFromOption(option);
@@ -967,6 +971,14 @@ export async function createAttackCard(
         ...meta.weaveStatusSpecials,
         ...meta.weaveInstantSpecials,
       ];
+    } else if (isStandaloneStandardAttackOption(option)) {
+      const hint = (option as any).weave || {};
+      weaveFlags = {
+        weaveUsesStandardAttackDamage: true,
+        weaveDelivery: hint.weaveDelivery || 'martial',
+        weaveStatusSpecials: [],
+        weaveInstantSpecials: [],
+      };
     }
   } catch (err) {
     console.warn('Mastery System | weave declaration check failed', err);

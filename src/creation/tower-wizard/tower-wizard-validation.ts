@@ -299,7 +299,7 @@ export function validateManualWizardSelection(selection: Partial<TowerWizardSele
 }
 
 const NO_ATTACK_POWER_MESSAGE =
-    'Choose at least one Attack Power (Single Target, AoE, Split, Autofire, Single Target Special or AoE Special). There is no automatic Basic Attack.';
+    'Choose at least one Attack Power (Single Target, AoE, Split, Autofire, Single Target Special or AoE Special). Standard Attack is always available in combat without a Power, but Starter packages still require one Attack Power.';
 
 export function validateTowerWizardSelection(
     selection: Partial<TowerWizardSelection>,

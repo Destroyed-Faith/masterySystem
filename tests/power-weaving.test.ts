@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  actorHasEquippedSpellFocus,
   collectWeaveSpecials,
+  describeMartialStandardAttackPart,
   describeStandardAttackPart,
   describeWeavePartFromPowerItem,
   pickPrimaryWeavePart,
@@ -10,6 +12,11 @@ import {
   validateWeavePowerItems,
   weaveNeedsAttackRoll,
 } from '../src/power-weaving/weave-eligibility.js';
+import {
+  buildStandardAttackRadialOptions,
+  isStandaloneStandardAttackOption,
+  weaveMetaFromOption,
+} from '../src/power-weaving/weave-radial-option.js';
 import {
   normalizeWeavePreset,
   readWeavePresets,
@@ -175,6 +182,43 @@ describe('Power Weaving eligibility', () => {
     expect(d.rangeKey).toBe('melee');
     expect(d.areaKey).toBe('single');
     expect(d.hasDamage).toBe(true);
+  });
+
+  it('treats no weapon / no focus as Unarmed Martial Standard Attack', () => {
+    const d = describeStandardAttackPart({ items: [] });
+    expect(d.delivery).toBe('martial');
+    expect(d.rangeKey).toBe('melee');
+    expect(describeMartialStandardAttackPart({ items: [] }).delivery).toBe('martial');
+  });
+
+  it('builds free Standard Attack radial options without a learned Power', () => {
+    const actor = {
+      type: 'character',
+      id: 'c1',
+      items: [
+        {
+          type: 'weapon',
+          name: 'Wand',
+          system: { equipped: true, weaponType: 'spellFocus', isSpellFocus: true },
+        },
+      ],
+    };
+    expect(actorHasEquippedSpellFocus(actor)).toBe(true);
+    const opts = buildStandardAttackRadialOptions(actor);
+    expect(opts.length).toBe(2);
+    expect(opts[0]!.name).toBe('Standard Attack');
+    expect(opts[1]!.name).toBe('Standard Spell Attack');
+    expect(opts.every((o) => o.costsAction === true)).toBe(true);
+    expect(opts.every((o) => isStandaloneStandardAttackOption(o))).toBe(true);
+    // Standalone must not be treated as a Power Weave (no Stone Ability required).
+    expect(opts.every((o) => weaveMetaFromOption(o) === null)).toBe(true);
+    expect(opts.every((o) => (o as any).weave?.weaveUsesStandardAttackDamage === true)).toBe(
+      true,
+    );
+  });
+
+  it('does not offer Standard Attack on NPC radial build helper', () => {
+    expect(buildStandardAttackRadialOptions({ type: 'npc', id: 'n1', items: [] })).toEqual([]);
   });
 
   it('rejects Split Attack and Autofire parts', () => {
