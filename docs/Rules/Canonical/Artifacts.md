@@ -164,7 +164,6 @@ Artifacts have **10 Levels**. Advancement improves their Base Profile and unlock
 
 | **Mastery Rank** | **Maximum Artifact Level** |
 |:--:|:--:|
-| **MR 1** | **Level 1** |
 | **MR 2** | **Level 2** |
 | **MR 3** | **Level 4** |
 | **MR 4** | **Level 6** |
@@ -747,7 +746,6 @@ The Buff uses its normal activation, maintenance, targeting and resources. **One
 
 | Mastery Rank | Uses per Safe Haven Rest |
 |---:|---:|
-| MR 1 | 1 |
 | MR 2 | 1 |
 | MR 3 | 2 |
 | MR 4 | 2 |
@@ -1402,19 +1400,7 @@ Battery Stones power the **Artifact's own Slot functions**, subject to any print
 {{wide
 #### Attribute Access by Slot
 
-When an Artifact grants Attribute Stones, choose one of the Attributes allowed by its Slot.
-
-The chosen Attribute is fixed when the Artifact is created.
-
-| Slot Group | Allowed Attributes |
-|---|---|
-| Main Hand / Off Hand | Might or Agility |
-| Body | Vitality or Might |
-| Head | Wits or Intellect |
-| Feet | Agility or Vitality |
-| Amulet / Ring | Resolve or Intellect |
-
-The GM may change the allowed Attribute if the Artifact has a strong concept, but this should be rare.
+When an Artifact grants Attribute Stones, **any of the seven Attributes** may be chosen (no Slot whitelist). The chosen Attribute is fixed when the Artifact is created.
 
 ---
 

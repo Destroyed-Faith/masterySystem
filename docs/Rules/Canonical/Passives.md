@@ -118,7 +118,6 @@ Characters gain Passive Slots according to their Mastery Rank.
 
 | **Mastery Rank** | **Passive Slots** |
 | :--------------: | :---------------: |
-|     **MR 1**     |         1         |
 |     **MR 2**     |         2         |
 |     **MR 3**     |         3         |
 |     **MR 4**     |         3         |

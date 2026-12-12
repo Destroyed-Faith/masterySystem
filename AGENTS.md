@@ -4,17 +4,14 @@
 
 The authoritative game rules for Destroyed Faith are:
 
-- **Core / Player's Handbook (Single Source of Truth):** `Destroyed_Faith_Regelwerk_Homebrewery.txt` (project root; DF Core Version v0.9.9.8, 2026-12-06)
-- `docs/Rules/Canonical/Actives.md`
-- `docs/Rules/Canonical/ActiveBuffs.md`
-- `docs/Rules/Canonical/Passives.md`
-- `docs/Rules/Canonical/Reactions.md`
-- `docs/Rules/Canonical/Movement.md`
-- `docs/Rules/Canonical/Artifacts.md`
+- **Core / Player's Handbook (Single Source of Truth):** `Destroyed_Faith_Regelwerk_Homebrewery.txt` (project root)
+- **Power catalogues / progression tables (Single Source of Truth):** `Destroyed_Faith_Power_Compendium_Homebrewery.txt` (project root)
 
-`docs/Rules/Canonical/Players_Handbook.md` is a **pointer only**; it must not be treated as a second rulebook. The Homebrewery file above is the sole Core/PH authority.
+`docs/Rules/Canonical/*` are **derived tooling copies** only (parity tests, generators, legacy comments). They must never override the two Homebrewery files. When they disagree with the Power Compendium or Regelwerk, fix or regenerate the Canonical copy — do not invent rules from it.
 
-The Power catalogues in `docs/Rules/Canonical/` remain the authority for catalogue progression tables (Actives, Active Buffs, Passives, Reactions, Movement Powers). `docs/Rules/agent.md` is the derivative balance framework; it explains and audits the rulebooks but never overrides them.
+`docs/Rules/Canonical/Players_Handbook.md` is a pointer only; it must not be treated as a second rulebook.
+
+`docs/Rules/agent.md` is the derivative balance framework; it explains and audits the rulebooks but never overrides them.
 
 Before implementing or changing any game mechanic, locate and verify its definition in the authoritative rulebooks.
 
@@ -22,7 +19,7 @@ Do not invent powers, power levels, stone abilities, artifact abilities, costs, 
 
 If the rulebooks contain conflicting or incomplete definitions, report the conflict instead of creating a new rule.
 
-Explicitly approved subsequent rule changes must be incorporated into the corresponding authoritative rulebook (Homebrewery for Core/PH; the matching catalogue file for Power Compendium entries).
+Explicitly approved subsequent rule changes must be incorporated into the corresponding authoritative rulebook (Homebrewery for Core/PH; the Power Compendium Homebrewery for catalogue progression tables). Keep Canonical copies in sync afterward if tooling still reads them.
 
 ### Visual Effects and Shaders
 
