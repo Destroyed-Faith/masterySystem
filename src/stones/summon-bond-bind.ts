@@ -387,15 +387,14 @@ export type BondRitualValidation = {
 
 export function validateBondPowers(
   bond: SummonBondRecord,
-  ownerMasteryRank = 1,
+  _ownerMasteryRank = 1,
 ): string[] {
   const errors: string[] = [];
   for (const body of bond.bodies || []) {
-    for (const p of body.powers || []) {
-      const ev = evaluateSummonPower(p.templateId, p.level, ownerMasteryRank);
-      if (!ev.legal) {
-        errors.push(`${body.id}: ${ev.name} L${p.level} — ${ev.reason}`);
-      }
+    if ((body.powers || []).length > 0) {
+      errors.push(
+        `${body.id}: Summons cannot acquire catalogue Powers; remove ${(body.powers || []).length} purchased Power(s).`,
+      );
     }
   }
   return errors;
@@ -424,17 +423,11 @@ export function validateBondRitual(
   }
   bond.movementMode = normalizeMovementMode(bond.movementMode);
 
-  // Sync power token costs from allowlist evaluation (source of truth).
+  // Catalogue Powers are retired — clear any legacy purchases before validate.
   for (let i = 0; i < bond.spend.bodies.length; i++) {
     const body = bond.bodies[i];
-    if (!body) continue;
-    const costs = (body.powers || []).map((p) => {
-      const ev = evaluateSummonPower(p.templateId, p.level, ownerMasteryRank);
-      p.tokenCost = ev.tokenCost;
-      p.category = ev.category;
-      return ev.tokenCost;
-    });
-    bond.spend.bodies[i] = { ...bond.spend.bodies[i], powerTokenCosts: costs };
+    if (body) body.powers = [];
+    bond.spend.bodies[i] = { ...bond.spend.bodies[i], powerTokenCosts: [] };
   }
 
   const inspect = inspectBondSpend(bond.spend, {
@@ -580,20 +573,20 @@ export async function applyBondRitual(
     return { bond: null, errors: ['Progression locked on unlinked token.'], warnings: [] };
   }
   const mr = Math.max(1, Math.floor(Number(actor?.system?.mastery?.rank) || 1));
-  // Sync power token costs into spend before validate
+  // Clear retired catalogue Powers before validate
   const draft = foundryDuplicate(bondDraft);
   draft.bonusTokens = 0;
   draft.spend = sanitizeSpendNumbers(draft.spend);
   for (let i = 0; i < draft.spend.bodies.length; i++) {
     const body = draft.bodies[i];
-    if (!body) continue;
+    if (body) body.powers = [];
     draft.spend.bodies[i] = {
       ...draft.spend.bodies[i],
-      powerTokenCosts: (body.powers || []).map((p) => safePurchaseInt(p.tokenCost)),
-      sharedSenses: (body.sharedSenses || []) as SharedSenseGroup[],
-      hpPurchases: safePurchaseInt(body.hpPurchases ?? draft.spend.bodies[i].hpPurchases),
-      armorPurchases: safePurchaseInt(body.armorPurchases ?? draft.spend.bodies[i].armorPurchases),
-      evadePurchases: safePurchaseInt(body.evadePurchases ?? draft.spend.bodies[i].evadePurchases),
+      powerTokenCosts: [],
+      sharedSenses: (body?.sharedSenses || []) as SharedSenseGroup[],
+      hpPurchases: safePurchaseInt(body?.hpPurchases ?? draft.spend.bodies[i].hpPurchases),
+      armorPurchases: safePurchaseInt(body?.armorPurchases ?? draft.spend.bodies[i].armorPurchases),
+      evadePurchases: safePurchaseInt(body?.evadePurchases ?? draft.spend.bodies[i].evadePurchases),
     };
   }
   if (!draft.spend.specialAccess) {
