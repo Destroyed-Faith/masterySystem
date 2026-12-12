@@ -183,6 +183,14 @@ export function artifactBodyChassisEvadeForWeight(weight: ArtifactArmorWeightCla
 }
 
 /**
+ * Only Light Armor and Veil may grow Evade as their Body Base Value.
+ * Medium and Heavy always grow Armor; their Evade penalty stays fixed.
+ */
+export function artifactBodyArmorMayGrowEvade(weight: ArtifactArmorWeightClass): boolean {
+  return weight === 'light' || weight === 'veil';
+}
+
+/**
  * @deprecated Body Armor bonus — now `artifactArmorBonusForLevel(weight, level)`.
  */
 export function bodyArmorBonusForLevel(level: number): number {
@@ -209,7 +217,7 @@ export function feetEvadeForLevel(level: number): number {
   return Math.ceil(clampLevel(level) / 2);
 }
 
-/** Head / Feet Armor baseline. L1-2=+1, L3-4=+2 … L9-10=+5. */
+/** Head / Feet Armor and Evade Baseline. L1-2=+1, L3-4=+2 … L9-10=+5. */
 export function minorArmorForLevel(level: number): number {
   return Math.min(5, Math.ceil(clampLevel(level) / 2));
 }

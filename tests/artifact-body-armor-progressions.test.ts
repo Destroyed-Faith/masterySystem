@@ -5,13 +5,18 @@ import {
   artifactArmorBonusForLevel,
   artifactArmorEvadeForLevel,
   artifactArmorTotalForLevel,
+  artifactBodyArmorMayGrowEvade,
   artifactBodyChassisEvadeForWeight,
   deriveBaseValueDisplay,
   type ArtifactArmorWeightClass,
 } from '../src/utils/artifact-base-derive';
 import { resolveArtifactBodyArmor } from '../src/utils/artifact-armor-weight';
 import { buildArtifactBaseValueBreakdown } from '../src/utils/artifact-base-values';
-import { BASE_VALUE_LIMIT_BY_SLOT, bodyArtifactArmorEvadeXorError } from '../src/utils/artifact-rules';
+import {
+  BASE_VALUE_LIMIT_BY_SLOT,
+  bodyArtifactArmorEvadeXorError,
+  bodyArtifactEvadePathAllowedError,
+} from '../src/utils/artifact-rules';
 import { buildEchoArtifactTree } from '../src/artifacts/echo-artifact-tree-builder';
 import { getEchoArtifact } from '../src/utils/echo-artifacts';
 import { getGeneralArtifact } from '../src/utils/general-artifacts';
@@ -257,11 +262,15 @@ describe('Runtime breakdown — chassis + chosen path', () => {
     expect(bd.bodyArmorClassPenalty).toBeNull();
   });
 
-  it('Medium evade path L10 → Armor 8, Evade +8', () => {
-    const bd = buildArtifactBaseValueBreakdown(equippedBody('medium', 10, 'Green Warden', 'evade'));
-    expect(bd.armorBonus).toBe(8);
-    expect(bd.evadeBonus).toBe(8);
-    expect(bd.bodyArmorClassPenalty?.evade ?? 0).toBe(0);
+  it('Medium and Heavy may not grow Evade (F1)', () => {
+    expect(artifactBodyArmorMayGrowEvade('light')).toBe(true);
+    expect(artifactBodyArmorMayGrowEvade('veil')).toBe(true);
+    expect(artifactBodyArmorMayGrowEvade('medium')).toBe(false);
+    expect(artifactBodyArmorMayGrowEvade('heavy')).toBe(false);
+    expect(bodyArtifactEvadePathAllowedError('medium', [{ type: 'evade' }])).toMatch(
+      /Medium and Heavy/i,
+    );
+    expect(bodyArtifactEvadePathAllowedError('light', [{ type: 'evade' }])).toBeNull();
   });
 });
 

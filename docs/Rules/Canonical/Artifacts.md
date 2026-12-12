@@ -622,12 +622,12 @@ Apply the chosen Armor type's printed benefits and drawbacks to every Body Armor
 
 #### Building Body Armor Artifacts
 
-A Body Armor Artifact **keeps its Armor type**: its starting Armor, Evade modifier, Initiative and Profession penalties stay as listed above. Its single Base Value is either **Armor** or **Evade**, chosen when the Artifact is created:
+A Body Armor Artifact **keeps its Armor type**: its starting Armor, Evade modifier, Initiative and Profession penalties stay as listed above. Its single Base Value grows **Armor**; **Light Armor** and **Veil** may grow **Evade** instead, chosen when the Artifact is created:
 
 - **Armor:** +1 Armor per Artifact Level, from **+1 at Level 1 to +10 at Level 10**.
-- **Evade:** +1 Evade per Artifact Level, from **+1 at Level 1 to +10 at Level 10**.
+- **Evade** (Light Armor and Veil only): +1 Evade per Artifact Level, from **+1 at Level 1 to +10 at Level 10**.
 
-The bonus adds to the Armor type's starting values; the other value stays at its base. **Shields** follow the same rule. **Head, Feet, Ring and Amulet** grow more slowly, +1 every two Artifact Levels, so they never replace Body Armor.
+The bonus adds to the Armor type's starting values; the other value stays at its base. **Medium** and **Heavy** always grow Armor (Evade penalty stays fixed). **Shields** follow the same rule. **Head, Feet, Ring and Amulet** grow more slowly, +1 every two Artifact Levels, so they never replace Body Armor.
 
 | Artifact Level | Armor or Evade bonus |
 |---:|---:|
@@ -670,20 +670,20 @@ Light Armor starts at **4 Armor** and **+0 Evade**. Initiative and Physical Prof
 
 ### Medium Armor Artifact
 
-Medium Armor starts at **8 Armor** and **-2 Evade**. It applies **-4 Initiative** and **-1d8 Physical Profession Checks** at every Artifact Level, subject to printed Artifact exceptions.
+Medium Armor starts at **8 Armor** and **-2 Evade**. Its Base Value is always **Armor**; the Evade penalty stays. It applies **-4 Initiative** and **-1d8 Physical Profession Checks** at every Artifact Level, subject to printed Artifact exceptions.
 
-| Artifact Level | Armor path: Armor | Evade path: Evade modifier |
-|---:|---:|---:|
-| Level 1 | 9 | -1 Evade |
-| Level 2 | 10 | +0 Evade |
-| Level 3 | 11 | +1 Evade |
-| Level 4 | 12 | +2 Evade |
-| Level 5 | 13 | +3 Evade |
-| Level 6 | 14 | +4 Evade |
-| Level 7 | 15 | +5 Evade |
-| Level 8 | 16 | +6 Evade |
-| Level 9 | 17 | +7 Evade |
-| Level 10 | 18 | +8 Evade |
+| Artifact Level | Armor |
+|---:|---:|
+| Level 1 | 9 |
+| Level 2 | 10 |
+| Level 3 | 11 |
+| Level 4 | 12 |
+| Level 5 | 13 |
+| Level 6 | 14 |
+| Level 7 | 15 |
+| Level 8 | 16 |
+| Level 9 | 17 |
+| Level 10 | 18 |
 
 ---
 }}
@@ -692,20 +692,20 @@ Medium Armor starts at **8 Armor** and **-2 Evade**. It applies **-4 Initiative*
 {{wide
 ### Heavy Armor Artifact
 
-Heavy Armor starts at **12 Armor** and **-4 Evade**. It applies **-8 Initiative** and **-2d8 Physical Profession Checks** at every Artifact Level, subject to printed Artifact exceptions.
+Heavy Armor starts at **12 Armor** and **-4 Evade**. Its Base Value is always **Armor**; the Evade penalty stays. It applies **-8 Initiative** and **-2d8 Physical Profession Checks** at every Artifact Level, subject to printed Artifact exceptions.
 
-| Artifact Level | Armor path: Armor | Evade path: Evade modifier |
-|---:|---:|---:|
-| Level 1 | 13 | -3 Evade |
-| Level 2 | 14 | -2 Evade |
-| Level 3 | 15 | -1 Evade |
-| Level 4 | 16 | +0 Evade |
-| Level 5 | 17 | +1 Evade |
-| Level 6 | 18 | +2 Evade |
-| Level 7 | 19 | +3 Evade |
-| Level 8 | 20 | +4 Evade |
-| Level 9 | 21 | +5 Evade |
-| Level 10 | 22 | +6 Evade |
+| Artifact Level | Armor |
+|---:|---:|
+| Level 1 | 13 |
+| Level 2 | 14 |
+| Level 3 | 15 |
+| Level 4 | 16 |
+| Level 5 | 17 |
+| Level 6 | 18 |
+| Level 7 | 19 |
+| Level 8 | 20 |
+| Level 9 | 21 |
+| Level 10 | 22 |
 
 ---
 
@@ -804,7 +804,7 @@ A printed **Bite or Horns attack** may include its own damage progression.
 | Closed Helm | 3 | -1d8 to sight- or hearing-based Perception when relevant |
 | Full War Mask | 4 | -2d8 to sight- or hearing-based Perception when relevant |
 
-Head Armor and Head Evade use the **Head / Feet Armor Baseline** and **Head / Feet Evade Baseline** (+1 every two Artifact Levels). Shields use their own Shield Armor profile.
+Head Armor and Head Evade use the **Head / Feet Armor and Evade Baseline** (+1 every two Artifact Levels). Shields use their own Shield Armor profile.
 
 ---
 
@@ -933,41 +933,25 @@ Feet Artifacts may grant Movement Powers or movement qualities.
 
 Feet Artifacts may grant Tremor Sense as a separate Sense Option.
 
-Feet Artifacts may grant **Armor** through the Head / Feet Armor Baseline below and **Evade** through the Feet Evade Baseline.
+Feet Artifacts may grant **Armor** and **Evade** through the **Head / Feet Armor and Evade Baseline** below.
 
 ---
-#### Feet Evade Baseline
+#### Head / Feet Armor and Evade Baseline
 
-Feet Evade is a minor Artifact value. It increases by +1 Evade every two Artifact Levels and caps at +5 Evade.
+Armor and Evade on **Head, Feet, Ring and Amulet** increase by +1 every two Artifact Levels and cap at +5. Both use the same table.
 
-| Artifact Level | Base Value A: Evade |
+| Artifact Level | Armor or Evade (as Base Value A) |
 |---:|---:|
-| Level 1 | +1 Evade |
-| Level 2 | +1 Evade |
-| Level 3 | +2 Evade |
-| Level 4 | +2 Evade |
-| Level 5 | +3 Evade |
-| Level 6 | +3 Evade |
-| Level 7 | +4 Evade |
-| Level 8 | +4 Evade |
-| Level 9 | +5 Evade |
-| Level 10 | +5 Evade  |
-
-
-#### Head / Feet Armor Baseline
-
-| Artifact Level | Base Value A: Armor |
-|---:|---:|
-| Level 1 | +1 Armor |
-| Level 2 | +1 Armor |
-| Level 3 | +2 Armor |
-| Level 4 | +2 Armor |
-| Level 5 | +3 Armor |
-| Level 6 | +3 Armor |
-| Level 7 | +4 Armor |
-| Level 8 | +4 Armor |
-| Level 9 | +5 Armor |
-| Level 10 | +5 Armor |
+| Level 1 | +1 |
+| Level 2 | +1 |
+| Level 3 | +2 |
+| Level 4 | +2 |
+| Level 5 | +3 |
+| Level 6 | +3 |
+| Level 7 | +4 |
+| Level 8 | +4 |
+| Level 9 | +5 |
+| Level 10 | +5 |
 
 #### Feet Movement Scaling
 

@@ -719,14 +719,14 @@ export function getNoArmorBodyEvadeBaseline(level: number): number {
   return 4 + clampLevel(level);
 }
 
-/** Feet Evade Baseline (Base Value A). */
+/** Head / Feet Armor and Evade Baseline — Feet Evade (Base Value A). */
 export function getFeetEvadeBaseline(level: number): number {
   const l = clampLevel(level);
   if (l === 10) return 12;
   return 1 + l; // L1=+2, L9=+10
 }
 
-/** Head / Feet Armor baseline (+1 every two Artifact Levels). */
+/** Head / Feet Armor and Evade Baseline (+1 every two Artifact Levels). */
 export function getMinorArmorBaseline(level: number): number {
   const l = clampLevel(level);
   // Pattern: 1,1,2,2,3,3,4,4,5,5
@@ -872,6 +872,25 @@ export function bodyArtifactArmorEvadeXorError(
   const hasEvade = baseValues.some((b) => b?.type === 'evade');
   if (hasArmor && hasEvade) {
     return 'Body Artifacts may have either an Armor or an Evade Base Value on slot A, not both.';
+  }
+  return null;
+}
+
+/**
+ * Medium / Heavy Body Armor may not use the Evade Base Value path
+ * (only Light Armor and Veil may grow Evade).
+ */
+export function bodyArtifactEvadePathAllowedError(
+  weight: string | null | undefined,
+  baseValues: Array<{ type?: string }> | null | undefined,
+): string | null {
+  const hasEvade = !!baseValues?.some((b) => b?.type === 'evade');
+  if (!hasEvade) return null;
+  const w = String(weight || '')
+    .toLowerCase()
+    .trim();
+  if (w === 'medium' || w === 'heavy' || w.includes('medium') || w.includes('heavy')) {
+    return 'Medium and Heavy Body Armor always grow Armor; only Light Armor and Veil may grow Evade.';
   }
   return null;
 }

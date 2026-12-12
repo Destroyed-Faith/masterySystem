@@ -216,9 +216,9 @@ const BODY_ARMOR_CLASS_NOTE: Record<ArtifactArmorWeightClass, string> = {
   light:
     'Light Armor Artifact: one slot-A Base Value — Armor or Evade (+1/level). No Initiative or Physical Skill penalty.',
   medium:
-    'Medium Armor Artifact: one slot-A Base Value — Armor or Evade (+1/level). Keeps −4 Initiative and −1d8 Physical Skills.',
+    'Medium Armor Artifact: slot-A Base Value is always Armor (+1/level). Keeps −2 Evade, −4 Initiative and −1d8 Physical Skills.',
   heavy:
-    'Heavy Armor Artifact: one slot-A Base Value — Armor or Evade (+1/level). Keeps −8 Initiative and −2d8 Physical Skills.',
+    'Heavy Armor Artifact: slot-A Base Value is always Armor (+1/level). Keeps −4 Evade, −8 Initiative and −2d8 Physical Skills.',
   veil:
     'Veil Artifact: one slot-A Base Value — Armor or Evade (+1/level). 0 Armor / +4 Evade chassis, no penalties.',
 };

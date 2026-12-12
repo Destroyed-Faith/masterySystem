@@ -47,6 +47,7 @@ import {
   BASE_VALUE_LIMIT_BY_SLOT,
   BASE_VALUE_TYPE_LABELS,
   bodyArtifactArmorEvadeXorError,
+  bodyArtifactEvadePathAllowedError,
   BASE_VALUE_SLOT_UNLOCK_LEVEL,
   isBaseValueSlotUnlocked,
   isBaseValueTypeAllowedForSlot,
@@ -92,6 +93,7 @@ import { STONE_POWERS_BY_ATTRIBUTE } from '../stones/stone-powers.js';
 import {
   artifactArmorBonusForLevel,
   artifactArmorEvadeForLevel,
+  artifactBodyArmorMayGrowEvade,
   deriveBaseValueDisplay,
   normalizeArtifactArmorWeight,
   scaleWeaponSpecialForBaseValueSlot,
@@ -844,7 +846,7 @@ export class NodeEditor extends BaseDialog {
       autoFromTables: true,
     };
     data.bodyArmorHint =
-      'Body Armor keeps its weight class (Light / Medium / Heavy / Veil). Slot A grants either Armor or Evade (+1 per Artifact Level on the chassis). The other value stays at its class base.';
+      'Body Armor keeps its weight class (Light / Medium / Heavy / Veil). Light and Veil may grow Armor or Evade on slot A (+1/level); Medium and Heavy always grow Armor (Evade penalty stays fixed).';
 
     data.specSpecialOptions = specialOptions.map((o) => ({
       id: o.id,
@@ -1126,18 +1128,40 @@ export class NodeEditor extends BaseDialog {
       const $rows = $specBvContainer.find('.node-spec-bv-row');
       const chosenTypes = new Set<string>();
       const chosenSpecials = new Set<string>();
+      const weightNow =
+        normalizeArtifactArmorWeight(String(html.find('#node-armor-type').val() || '')) ||
+        ((this as any)._armorWeight as ArtifactArmorWeightClass | undefined) ||
+        'light';
+      const evadeAllowed =
+        String($specSlot.val() || '') !== 'body' || artifactBodyArmorMayGrowEvade(weightNow);
       $rows.each((_i, el) => {
         const t = String($(el).find('.node-spec-bv-type').val() || '');
         if (t && t !== 'none' && t !== 'weaponSpecial') chosenTypes.add(t);
         const sid = String($(el).find('.node-spec-bv-special').val() || '');
         if (sid) chosenSpecials.add(sid);
       });
+      // Medium/Heavy Body: force Armor Base Value (hide Evade growth).
+      if (!evadeAllowed) {
+        $rows.each((_i, el) => {
+          const $row = $(el);
+          if (String($row.find('.node-spec-bv-type').val() || '') === 'evade') {
+            $row.find('.node-spec-bv-type').val('bodyArmor');
+            syncBvRow($row);
+          }
+        });
+      }
       $rows.each((_i, el) => {
         const $row = $(el);
         const own = String($row.find('.node-spec-bv-type').val() || '');
         $row.find('.node-spec-bv-type option').each((_j, opt) => {
           const $opt = $(opt);
           const val = String($opt.attr('value') || '');
+          if (val === 'evade' && !evadeAllowed) {
+            $opt.prop('disabled', true);
+            $opt.toggle(false);
+            return;
+          }
+          if (val === 'evade') $opt.toggle(true);
           if (val === 'none' || val === 'weaponSpecial' || val === own) {
             $opt.prop('disabled', false);
             return;
@@ -1291,6 +1315,7 @@ export class NodeEditor extends BaseDialog {
           (this as any)._typeDerivedLabelMap = labelMap;
         }
         $specBvContainer.find('.node-spec-bv-row').each((_i, el) => syncBvRow($(el)));
+        syncBaseValueExclusivity();
       } else if (res.kind === 'shield') {
         html.find('#node-shield-type').val(res.shieldType);
         html.find('#node-shield-value').val(String(res.shieldValue));
@@ -1604,6 +1629,7 @@ export class NodeEditor extends BaseDialog {
         (this as any)._typeDerivedLabelMap = labelMap;
       }
       $specBvContainer.find('.node-spec-bv-row').each((_i, el) => syncBvRow($(el)));
+      syncBaseValueExclusivity();
     });
 
     // No "+ Add" for innates/specials anymore: the Base Type prefill is the
@@ -1886,6 +1912,11 @@ export class NodeEditor extends BaseDialog {
       const xorErr = bodyArtifactArmorEvadeXorError(baseValues);
       if (xorErr) {
         ui.notifications?.error(xorErr);
+        return;
+      }
+      const evadePathErr = bodyArtifactEvadePathAllowedError(armorWeight, baseValues);
+      if (evadePathErr) {
+        ui.notifications?.error(evadePathErr);
         return;
       }
     }
