@@ -3,8 +3,10 @@
  */
 
 import {
+  describeStandardAttackPart,
   describeWeavePartFromPowerItem,
-  validateWeavePowerItems,
+  STANDARD_ATTACK_PART_ID,
+  validateWeavePartIds,
 } from './weave-eligibility.js';
 import { readWeavePresets } from './weave-preset-storage.js';
 import { isPowerWeavingEnabled } from './weave-settings.js';
@@ -44,29 +46,45 @@ export function buildWeavePresetsPanel(actor: any): WeavePresetsPanelContext {
 
   const powerItems = (Array.from(actor?.items ?? []) as any[]).filter((i: any) => i?.type === 'power');
   const eligibleActives: WeavePresetsPanelContext['eligibleActives'] = [];
+
+  const std = describeStandardAttackPart(actor);
+  eligibleActives.push({
+    id: STANDARD_ATTACK_PART_ID,
+    name: 'Standard Attack',
+    summary: `${std.delivery} · ${std.rangeKey} · ${std.areaKey} · dmg (weapon / focus)`,
+  });
+
   for (const item of powerItems as any[]) {
     const d = describeWeavePartFromPowerItem(item);
     if (!d) continue;
     eligibleActives.push({
       id: String(item.id),
       name: String(item.name || 'Power'),
-      summary: `${d.delivery} · ${d.rangeKey} · ${d.areaKey}${d.hasDamage ? ' · dmg' : ''}`,
+      summary: `${d.delivery} · ${d.rangeKey} · ${d.areaKey}${d.hasDamage ? ' · dmg' : ''}${
+        d.multiRollBlocked ? ' · blocked (Split/Autofire)' : ''
+      }`,
     });
   }
-  eligibleActives.sort((a, b) => a.name.localeCompare(b.name));
+  eligibleActives.sort((a, b) => {
+    if (a.id === STANDARD_ATTACK_PART_ID) return -1;
+    if (b.id === STANDARD_ATTACK_PART_ID) return 1;
+    return a.name.localeCompare(b.name);
+  });
+
+  const nameForId = (id: string): string => {
+    if (id === STANDARD_ATTACK_PART_ID) return 'Standard Attack';
+    const item = powerItems.find((i: any) => String(i.id) === id);
+    return String(item?.name || id);
+  };
 
   const rows: WeavePresetRow[] = [];
   for (const preset of readWeavePresets(actor)) {
-    const items = preset.powerItemIds
-      .map((id) => powerItems.find((i: any) => String(i.id) === id))
-      .filter(Boolean);
-    // Presets may be saved up to Tier-4 size; combat checks the paid tier.
-    const validation = validateWeavePowerItems(items, maxParts);
-    const names = items.map((i: any) => String(i?.name || '?')).join(' + ');
+    const validation = validateWeavePartIds(actor, preset.powerItemIds, maxParts);
+    const names = preset.powerItemIds.map(nameForId).join(' + ');
     rows.push({
       id: preset.id,
       name: preset.name,
-      powerNames: names || preset.powerItemIds.join(', '),
+      powerNames: names,
       powerItemIds: [...preset.powerItemIds],
       partCount: preset.powerItemIds.length,
       valid: validation.ok,

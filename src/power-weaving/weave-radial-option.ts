@@ -5,13 +5,15 @@
 import type { RadialCombatOption } from '../radial-menu/types.js';
 import {
   collectWeaveSpecials,
+  describeStandardAttackPart,
   pickPrimaryWeavePart,
-  validateWeavePowerItems,
+  STANDARD_ATTACK_PART_ID,
+  validateWeavePartIds,
 } from './weave-eligibility.js';
 import { readWeavePresets } from './weave-preset-storage.js';
 import { isPowerWeavingEnabled } from './weave-settings.js';
 import { readPowerWeavingRound } from './weave-round-state.js';
-import type { WeaveAttackFlags, WeavePartDescriptor } from './weave-types.js';
+import type { WeaveAttackFlags, WeaveDelivery, WeavePartDescriptor } from './weave-types.js';
 
 export type WeaveRadialMeta = {
   weavePresetId: string;
@@ -23,10 +25,45 @@ export type WeaveRadialMeta = {
   weavePowerItemIds: string[];
   weaveMaxParts: number;
   weaveTier: number;
+  weaveUsesStandardAttackDamage: boolean;
+  weaveDelivery: WeaveDelivery;
 };
 
+function rangeMetersFromPart(part: WeavePartDescriptor): number {
+  if (part.rangeKey === 'melee' || part.rangeKey === 'touch') return 2;
+  if (part.rangeKey === 'self') return 0;
+  const n = Number(part.rangeKey);
+  return Number.isFinite(n) && n > 0 ? n : 8;
+}
+
+function buildSyntheticStandardAttackOption(
+  actor: any,
+  std: WeavePartDescriptor,
+): RadialCombatOption {
+  const range = rangeMetersFromPart(std);
+  const isMelee = std.rangeKey === 'melee' || std.rangeKey === 'touch';
+  return {
+    id: `standard-attack:${actor?.id || 'actor'}`,
+    name: 'Standard Attack',
+    description:
+      std.delivery === 'spell'
+        ? 'Standard Spell Attack (Base TN 4, Spell Focus Damage).'
+        : 'Standard Attack (Weapon / Unarmed Damage).',
+    slot: 'attack',
+    source: 'power',
+    range,
+    rangeMeters: range,
+    meleeReachMeters: isMelee ? range : undefined,
+    costsAction: true,
+    specialOnly: false,
+    ignoreWeaponDamage: false,
+    tags: ['standard-attack', 'weave-carrier'],
+  };
+}
+
 /**
- * For each valid preset that fits the paid tier, clone the primary power's radial option.
+ * For each valid preset that fits the paid tier, clone the primary power's radial option
+ * (or a synthetic Standard Attack option when that is the Damage part).
  */
 export function buildWeaveRadialOptions(
   actor: any,
@@ -44,17 +81,37 @@ export function buildWeaveRadialOptions(
 
   const out: RadialCombatOption[] = [];
   for (const preset of readWeavePresets(actor)) {
-    const items = preset.powerItemIds
-      .map((id) => actor.items?.get?.(id) ?? Array.from(actor.items || []).find((i: any) => String(i.id) === id))
-      .filter(Boolean);
-    const validation = validateWeavePowerItems(items, live.maxParts);
+    const validation = validateWeavePartIds(actor, preset.powerItemIds, live.maxParts);
     if (!validation.ok) continue;
     const primary = pickPrimaryWeavePart(validation.parts);
     if (!primary) continue;
-    const base = byId.get(primary.itemId);
+
+    const usesStd = primary.kind === 'standardAttack';
+    let base: RadialCombatOption | null = null;
+    if (!usesStd) {
+      base = byId.get(primary.itemId) ?? null;
+    }
+    if (!base) {
+      for (const p of validation.parts) {
+        if (p.kind !== 'power') continue;
+        const cand = byId.get(p.itemId);
+        if (cand) {
+          base = cand;
+          break;
+        }
+      }
+    }
+    if (!base && usesStd) {
+      base = buildSyntheticStandardAttackOption(
+        actor,
+        validation.parts.find((p) => p.kind === 'standardAttack') ??
+          describeStandardAttackPart(actor),
+      );
+    }
     if (!base) continue;
 
     const { statusSpecials, instantSpecials } = collectWeaveSpecials(validation.parts);
+    const delivery = validation.parts[0]!.delivery;
     const meta: WeaveRadialMeta = {
       weavePresetId: preset.id,
       weavePresetName: preset.name,
@@ -65,6 +122,8 @@ export function buildWeaveRadialOptions(
       weavePowerItemIds: validation.parts.map((p) => p.itemId),
       weaveMaxParts: live.maxParts,
       weaveTier: live.tier,
+      weaveUsesStandardAttackDamage: usesStd,
+      weaveDelivery: delivery,
     };
 
     const option: RadialCombatOption = {
@@ -74,13 +133,27 @@ export function buildWeaveRadialOptions(
       description: `Weave (T${live.tier}): ${validation.parts.map((p) => p.name).join(' + ')}`,
       source: 'power',
       costsAction: true,
-      specialOnly: validation.parts.every((p) => !p.hasDamage) || base.specialOnly,
+      specialOnly: validation.parts.every((p) => !p.hasDamage) || (!usesStd && base.specialOnly),
       tags: [...(base.tags || []), 'weave'],
     };
     (option as any).weave = meta;
     if (validation.parts.some((p) => p.hasDamage)) {
       option.specialOnly = false;
-      option.ignoreWeaponDamage = base.ignoreWeaponDamage;
+      option.ignoreWeaponDamage = usesStd
+        ? false
+        : delivery === 'spell'
+          ? true
+          : base.ignoreWeaponDamage;
+    }
+    if (usesStd) {
+      const std =
+        validation.parts.find((p) => p.kind === 'standardAttack') ??
+        describeStandardAttackPart(actor);
+      option.range = rangeMetersFromPart(std);
+      option.rangeMeters = option.range;
+      if (std.rangeKey === 'melee' || std.rangeKey === 'touch') {
+        option.meleeReachMeters = option.range;
+      }
     }
     out.push(option);
   }
@@ -102,5 +175,9 @@ export function weaveFlagsFromMeta(meta: WeaveRadialMeta): WeaveAttackFlags {
     weaveStoneCost: 0,
     weaveStatusSpecials: [...meta.weaveStatusSpecials],
     weaveInstantSpecials: [...meta.weaveInstantSpecials],
+    weaveUsesStandardAttackDamage: meta.weaveUsesStandardAttackDamage === true,
+    weaveDelivery: meta.weaveDelivery,
   };
 }
+
+export { STANDARD_ATTACK_PART_ID };

@@ -234,9 +234,10 @@ export async function executeAttackRollFromCard(
                 .split(',')
                 .map((x) => x.trim())
                 .filter(Boolean);
+          const { STANDARD_ATTACK_PART_ID } = await import('../power-weaving/weave-types.js');
           const { markPowerUsedThisRound } = await import('../combat/action-economy.js');
           for (const pid of weaveIds) {
-            if (pid === markedPowerIdForRoll) continue;
+            if (!pid || pid === markedPowerIdForRoll || pid === STANDARD_ATTACK_PART_ID) continue;
             await markPowerUsedThisRound(economyAttacker, combat, pid);
           }
         }

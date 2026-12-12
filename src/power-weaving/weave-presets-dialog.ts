@@ -2,7 +2,7 @@
  * Create / edit a named Power Weaving preset.
  */
 
-import { validateWeavePowerItems } from './weave-eligibility.js';
+import { STANDARD_ATTACK_PART_ID, validateWeavePartIds } from './weave-eligibility.js';
 import { upsertWeavePreset } from './weave-preset-storage.js';
 import { buildWeavePresetsPanel } from './weave-presets-context.js';
 
@@ -24,28 +24,29 @@ export async function showWeavePresetDialog(opts: DialogOpts): Promise<boolean> 
   const checkboxes = panel.eligibleActives
     .map((a) => {
       const checked = existingIds.has(a.id) ? ' checked' : '';
+      const isStd = a.id === STANDARD_ATTACK_PART_ID;
       return `<label class="weave-preset-pick" style="display:block;margin:0.25em 0;">
-        <input type="checkbox" name="powerId" value="${a.id}"${checked}/>
-        <strong>${escapeHtml(a.name)}</strong>
+        <input type="checkbox" name="powerId" value="${escapeAttr(a.id)}"${checked}/>
+        <strong>${escapeHtml(a.name)}</strong>${isStd ? ' <em>(Damage)</em>' : ''}
         <span class="hint" style="opacity:0.75;"> — ${escapeHtml(a.summary)}</span>
       </label>`;
     })
     .join('');
 
   if (!panel.eligibleActives.length) {
-    (globalThis as any).ui?.notifications?.warn?.('No eligible Actives to weave.');
+    (globalThis as any).ui?.notifications?.warn?.('No eligible parts to weave.');
     return false;
   }
 
   const content = `
     <form class="mastery-weave-preset-form">
-      <p class="notes">Same Delivery, Range and Area. Save up to ${maxParts} Powers (Tier 4). Pay the General Stone Ability <strong>Power Weaving</strong> in Preparation (1 / 3 / 7 / 15). Each effect only once.</p>
+      <p class="notes">Same Delivery, Range, Area and targets. Include Actives and/or <strong>Standard Attack</strong> (counts as the Damage part). Save up to ${maxParts} parts (Tier 4). Pay <strong>Power Weaving</strong> in Preparation (1 / 3 / 7 / 15). Split Attack and Autofire cannot be woven. Each effect only once.</p>
       <div class="form-group">
         <label>Name</label>
         <input type="text" name="name" value="${escapeAttr(opts.name || '')}" placeholder="e.g. Soulfire" required/>
       </div>
       <div class="form-group">
-        <label>Actives</label>
+        <label>Parts</label>
         <div class="weave-preset-picks" style="max-height:280px;overflow:auto;border:1px solid #444;padding:0.5em;">
           ${checkboxes}
         </div>
@@ -85,10 +86,7 @@ export async function showWeavePresetDialog(opts: DialogOpts): Promise<boolean> 
               finish(false);
               return;
             }
-            const items = powerItemIds
-              .map((id) => actor.items?.get?.(id) ?? Array.from(actor.items || []).find((i: any) => i.id === id))
-              .filter(Boolean);
-            const validation = validateWeavePowerItems(items, maxParts);
+            const validation = validateWeavePartIds(actor, powerItemIds, maxParts);
             if (!validation.ok) {
               (globalThis as any).ui?.notifications?.warn?.(validation.reason);
               finish(false);
@@ -100,7 +98,7 @@ export async function showWeavePresetDialog(opts: DialogOpts): Promise<boolean> 
               powerItemIds,
             });
             (globalThis as any).ui?.notifications?.info?.(
-              `Saved weave “${name}” (${powerItemIds.length} Powers).`,
+              `Saved weave “${name}” (${powerItemIds.length} parts).`,
             );
             finish(true);
           },
@@ -121,13 +119,10 @@ export async function showWeavePresetDialog(opts: DialogOpts): Promise<boolean> 
             root?.querySelectorAll?.('input[name="powerId"]:checked') ?? [],
           ) as HTMLInputElement[];
           const ids = boxes.map((b) => b.value);
-          const items = ids
-            .map((id) => actor.items?.get?.(id) ?? Array.from(actor.items || []).find((i: any) => i.id === id))
-            .filter(Boolean);
-          const validation = validateWeavePowerItems(items, maxParts);
+          const validation = validateWeavePartIds(actor, ids, maxParts);
           if (status) {
             status.textContent = validation.ok
-              ? `Ready · ${ids.length} Powers (needs Power Weaving Tier ≥ ${ids.length <= 2 ? 1 : ids.length === 3 ? 2 : 3})`
+              ? `Ready · ${ids.length} parts (needs Power Weaving Tier ≥ ${ids.length <= 2 ? 1 : ids.length === 3 ? 2 : 3})`
               : validation.reason;
             status.style.color = validation.ok ? '' : '#c44';
           }

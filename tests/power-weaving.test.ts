@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   collectWeaveSpecials,
+  describeStandardAttackPart,
   describeWeavePartFromPowerItem,
   pickPrimaryWeavePart,
+  STANDARD_ATTACK_PART_ID,
+  validateWeavePartIds,
   validateWeaveParts,
   validateWeavePowerItems,
+  weaveNeedsAttackRoll,
 } from '../src/power-weaving/weave-eligibility.js';
 import {
   normalizeWeavePreset,
@@ -24,8 +28,16 @@ function fakePower(partial: {
   specials?: string[];
   specialOnly?: boolean;
   level?: number;
+  splitAttack?: boolean;
+  autofire?: boolean;
+  templateId?: string;
+  tags?: string[];
 }): any {
   const level = partial.level ?? 2;
+  const mechanics: Record<string, unknown> = {};
+  if (partial.specialOnly) mechanics.specialOnly = true;
+  if (partial.splitAttack) mechanics.splitAttack = true;
+  if (partial.autofire) mechanics.autofire = true;
   return {
     id: partial.id,
     type: 'power',
@@ -39,6 +51,8 @@ function fakePower(partial: {
       level,
       specials: partial.specials ?? [],
       roll: { damage: partial.damage ?? '0' },
+      templateId: partial.templateId,
+      tags: partial.tags ?? [],
       levels: {
         [String(level)]: {
           effect: { dice: partial.damage ?? '0' },
@@ -48,15 +62,18 @@ function fakePower(partial: {
           }),
           range: { kind: 'distance', m: Number(String(partial.range || '8').replace(/\D/g, '')) || 8 },
           aoe: { shape: 'none' },
-          mechanics: partial.specialOnly ? { specialOnly: true } : undefined,
+          mechanics: Object.keys(mechanics).length ? mechanics : undefined,
         },
       },
     },
   };
 }
 
-function part(overrides: Partial<WeavePartDescriptor> & Pick<WeavePartDescriptor, 'itemId' | 'name'>): WeavePartDescriptor {
+function part(
+  overrides: Partial<WeavePartDescriptor> & Pick<WeavePartDescriptor, 'itemId' | 'name'>,
+): WeavePartDescriptor {
   return {
+    kind: 'power',
     delivery: 'spell',
     rangeKey: '8',
     areaKey: 'single',
@@ -65,6 +82,7 @@ function part(overrides: Partial<WeavePartDescriptor> & Pick<WeavePartDescriptor
     specialOnly: true,
     specials: ['Hex(1)'],
     damageDice: 0,
+    needsAttackRoll: true,
     ...overrides,
   };
 }
@@ -111,6 +129,102 @@ describe('Power Weaving eligibility', () => {
     expect(pickPrimaryWeavePart(result.parts)?.itemId).toBe('p2');
     const { statusSpecials } = collectWeaveSpecials(result.parts);
     expect(statusSpecials.some((s) => /hex/i.test(s))).toBe(true);
+  });
+
+  it('accepts Hex + Standard Attack as the Damage part', () => {
+    const hex = fakePower({
+      id: 'p1',
+      name: 'Hex',
+      isSpell: true,
+      range: '8 m',
+      specials: ['Hex(2)'],
+      specialOnly: true,
+      damage: '0',
+    });
+    const actor = {
+      items: {
+        get: (id: string) => (id === 'p1' ? hex : null),
+        [Symbol.iterator]: function* () {
+          yield hex;
+        },
+      },
+    };
+    // No weapon → Standard Spell Attack (range 8, spell delivery) matches Hex.
+    const result = validateWeavePartIds(actor, ['p1', STANDARD_ATTACK_PART_ID], 2);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.parts.some((p) => p.kind === 'standardAttack')).toBe(true);
+    expect(pickPrimaryWeavePart(result.parts)?.kind).toBe('standardAttack');
+    expect(pickPrimaryWeavePart(result.parts)?.itemId).toBe(STANDARD_ATTACK_PART_ID);
+  });
+
+  it('describes Standard Attack from equipped martial weapon', () => {
+    const actor = {
+      items: [
+        {
+          type: 'weapon',
+          name: 'Sword',
+          system: { equipped: true, weaponType: 'melee', damage: '3d8' },
+        },
+      ],
+    };
+    const d = describeStandardAttackPart(actor);
+    expect(d.kind).toBe('standardAttack');
+    expect(d.itemId).toBe(STANDARD_ATTACK_PART_ID);
+    expect(d.delivery).toBe('martial');
+    expect(d.rangeKey).toBe('melee');
+    expect(d.areaKey).toBe('single');
+    expect(d.hasDamage).toBe(true);
+  });
+
+  it('rejects Split Attack and Autofire parts', () => {
+    const hex = fakePower({
+      id: 'p1',
+      name: 'Hex',
+      isSpell: false,
+      range: 'melee',
+      specials: ['Hex(1)'],
+      specialOnly: true,
+      damage: '0',
+    });
+    // Override range to melee for matching.
+    hex.system.levels['2'].range = { kind: 'melee' };
+    hex.system.range = 'melee';
+    const split = fakePower({
+      id: 'p2',
+      name: 'Melee Split',
+      isSpell: false,
+      range: 'melee',
+      damage: '2d8',
+      splitAttack: true,
+      templateId: 'melee-split-weapon-attack',
+    });
+    split.system.levels['2'].range = { kind: 'melee' };
+    split.system.range = 'melee';
+    const result = validateWeavePowerItems([hex, split], 2);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.reason).toMatch(/Split Attack|Autofire/i);
+
+    const auto = fakePower({
+      id: 'p3',
+      name: 'Autofire',
+      isSpell: false,
+      range: '16 m',
+      damage: '2d8',
+      autofire: true,
+      templateId: 'ranged-autofire-weapon-attack',
+    });
+    const hexR = fakePower({
+      id: 'p4',
+      name: 'Mark',
+      isSpell: false,
+      range: '16 m',
+      specials: ['Mark(1)'],
+      specialOnly: true,
+      damage: '0',
+    });
+    expect(validateWeavePowerItems([hexR, auto], 2).ok).toBe(false);
   });
 
   it('rejects mismatched Delivery', () => {
@@ -187,6 +301,58 @@ describe('Power Weaving eligibility', () => {
     expect(d!.rangeKey).toBe('16');
     expect(d!.areaKey).toBe('single');
     expect(d!.hasDamage).toBe(true);
+    expect(d!.kind).toBe('power');
+    expect(d!.needsAttackRoll).toBe(true);
+  });
+
+  it('marks support-only parts as not needing an Attack Roll', () => {
+    const heal = fakePower({
+      id: 'h1',
+      name: 'Restore',
+      isSpell: true,
+      range: '8 m',
+      specialOnly: true,
+      damage: '0',
+      templateId: 'support-heal',
+      tags: ['support'],
+    });
+    const d = describeWeavePartFromPowerItem(heal);
+    expect(d).not.toBeNull();
+    expect(d!.needsAttackRoll).toBe(false);
+    expect(weaveNeedsAttackRoll([d!])).toBe(false);
+  });
+
+  it('allows matching AoE fingerprints (same area / targets)', () => {
+    const a = part({
+      itemId: 'a',
+      name: 'A',
+      areaKey: 'radius:4',
+      effectKeys: ['hex'],
+      hasDamage: false,
+    });
+    const b = part({
+      itemId: 'b',
+      name: 'B',
+      areaKey: 'radius:4',
+      effectKeys: ['damage'],
+      hasDamage: true,
+      specialOnly: false,
+      specials: [],
+      damageDice: 2,
+    });
+    expect(validateWeaveParts([a, b], 2).ok).toBe(true);
+
+    const c = part({
+      itemId: 'c',
+      name: 'C',
+      areaKey: 'radius:8',
+      effectKeys: ['mark'],
+      hasDamage: false,
+    });
+    const mismatch = validateWeaveParts([a, c], 2);
+    expect(mismatch.ok).toBe(false);
+    if (mismatch.ok) return;
+    expect(mismatch.reason).toMatch(/Area|targets/i);
   });
 });
 
@@ -199,6 +365,13 @@ describe('Weave preset storage', () => {
       powerItemIds: ['a', 'b'],
     });
     expect(ok).toEqual({ id: 'w1', name: 'Soulfire', powerItemIds: ['a', 'b'] });
+
+    const withStd = normalizeWeavePreset({
+      id: 'w2',
+      name: 'Blade Hex',
+      powerItemIds: ['p1', STANDARD_ATTACK_PART_ID],
+    });
+    expect(withStd?.powerItemIds).toContain(STANDARD_ATTACK_PART_ID);
 
     const actor = {
       system: {

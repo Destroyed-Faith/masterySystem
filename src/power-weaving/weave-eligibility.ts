@@ -9,7 +9,26 @@ import type {
   WeavePartDescriptor,
   WeaveValidationResult,
 } from './weave-types.js';
+import { STANDARD_ATTACK_PART_ID } from './weave-types.js';
 import { maxWeavePartsForTier } from './weave-round-state.js';
+
+export { STANDARD_ATTACK_PART_ID };
+
+function isMultiRollMechanics(mechanics: any): boolean {
+  if (!mechanics || typeof mechanics !== 'object') return false;
+  if (mechanics.splitAttack === true) return true;
+  if (mechanics.autofire) return true;
+  return false;
+}
+
+function powerNeedsAttackRoll(sys: any, levelData: any, specialOnly: boolean): boolean {
+  const tid = String(sys?.templateId || '').toLowerCase();
+  if (/support|cleanse|heal|restor/i.test(tid) && specialOnly) return false;
+  const tags = Array.isArray(sys?.tags) ? sys.tags.map((t: any) => String(t).toLowerCase()) : [];
+  if (tags.includes('support') && specialOnly) return false;
+  // Default: attack / hostile effects need a roll.
+  return true;
+}
 
 /** @deprecated Use maxWeavePartsForTier — kept for older call sites. */
 export function maxWeavePartsForMasteryRank(_masteryRank: number): number {
@@ -103,6 +122,62 @@ function levelRowForPower(sys: any): any | null {
 }
 
 /**
+ * Synthetic Standard Attack part for the current actor loadout.
+ * Martial if an equipped weapon; Spell if only Spell Focus / no weapon.
+ * Always Single Target; is the Damage part of the weave.
+ */
+export function describeStandardAttackPart(actor?: any): WeavePartDescriptor {
+  const items: any[] = actor?.items ? Array.from(actor.items) : [];
+  const weapon =
+    items.find(
+      (it) =>
+        it?.type === 'weapon' &&
+        it?.system?.equipped === true &&
+        String(it?.system?.weaponType || '') !== 'spellFocus',
+    ) ?? null;
+  const focus =
+    items.find(
+      (it) =>
+        (it?.type === 'weapon' || it?.type === 'gear') &&
+        it?.system?.equipped === true &&
+        (/spell\s*focus/i.test(String(it?.name || '')) ||
+          String(it?.system?.weaponType || '') === 'spellFocus' ||
+          it?.system?.isSpellFocus === true),
+    ) ?? null;
+
+  let delivery: WeaveDelivery = 'martial';
+  let rangeKey = 'melee';
+  if (weapon) {
+    const wt = String(weapon.system?.weaponType || '').toLowerCase();
+    delivery = 'martial';
+    if (wt === 'ranged' || /ranged|thrown/i.test(String(weapon.system?.range || ''))) {
+      const m = String(weapon.system?.range || '16 m').match(/(\d+)/);
+      rangeKey = m ? String(Math.floor(Number(m[1]))) : '16';
+    } else {
+      rangeKey = 'melee';
+    }
+  } else if (focus || !weapon) {
+    delivery = 'spell';
+    rangeKey = '8';
+  }
+
+  return {
+    itemId: STANDARD_ATTACK_PART_ID,
+    name: 'Standard Attack',
+    kind: 'standardAttack',
+    delivery,
+    rangeKey,
+    areaKey: 'single',
+    effectKeys: ['damage'],
+    hasDamage: true,
+    specialOnly: false,
+    specials: [],
+    damageDice: 0,
+    needsAttackRoll: true,
+  };
+}
+
+/**
  * Build a weave descriptor from an actor-owned power item (sync).
  */
 export function describeWeavePartFromPowerItem(item: any): WeavePartDescriptor | null {
@@ -135,6 +210,11 @@ export function describeWeavePartFromPowerItem(item: any): WeavePartDescriptor |
     (damageDice <= 0 &&
       /special/i.test(String(sys.templateName || sys.templateId || item.name || '')));
 
+  const multiRollBlocked =
+    isMultiRollMechanics(levelData?.mechanics) ||
+    /split|autofire/i.test(String(sys.templateId || '')) ||
+    /split|autofire/i.test(String(sys.templateName || item.name || ''));
+
   const specialsRaw: unknown[] = [];
   if (Array.isArray(levelData?.specials)) specialsRaw.push(...levelData.specials);
   else if (Array.isArray(sys.specials)) specialsRaw.push(...sys.specials);
@@ -166,6 +246,7 @@ export function describeWeavePartFromPowerItem(item: any): WeavePartDescriptor |
   return {
     itemId: String(item.id || ''),
     name: String(item.name || 'Power'),
+    kind: 'power',
     delivery,
     rangeKey,
     areaKey,
@@ -174,6 +255,8 @@ export function describeWeavePartFromPowerItem(item: any): WeavePartDescriptor |
     specialOnly: specialOnly || !hasDamage,
     specials,
     damageDice: hasDamage ? damageDice : 0,
+    needsAttackRoll: powerNeedsAttackRoll(sys, levelData, specialOnly || !hasDamage),
+    multiRollBlocked: multiRollBlocked || undefined,
   };
 }
 
@@ -192,7 +275,7 @@ export function validateWeaveParts(
   if (!Array.isArray(parts) || parts.length < 2) {
     return {
       ok: false,
-      reason: 'A weave needs at least two Actives.',
+      reason: 'A weave needs at least two parts (Actives and/or Standard Attack).',
       parts,
       maxParts: cap,
       stoneCost: 0,
@@ -206,6 +289,17 @@ export function validateWeaveParts(
       maxParts: cap,
       stoneCost: 0,
     };
+  }
+
+  for (const p of parts) {
+    if (p.multiRollBlocked) {
+      return {
+        ok: false,
+        reason: `“${p.name}” uses Split Attack or Autofire and cannot be woven (one roll only).`,
+        parts,
+        maxParts: cap,
+      };
+    }
   }
 
   const delivery = parts[0]!.delivery;
@@ -232,7 +326,7 @@ export function validateWeaveParts(
     if (p.areaKey !== areaKey) {
       return {
         ok: false,
-        reason: 'All woven Powers must share the same Area.',
+        reason: 'All woven Powers must share the same Area (same targets).',
         parts,
         maxParts: cap,
       };
@@ -285,12 +379,62 @@ export function validateWeavePowerItems(
   return validateWeaveParts(parts, maxParts);
 }
 
-/** Prefer the damage part as primary attack identity; else first part. */
+/**
+ * Resolve preset part ids (power item ids + optional Standard Attack) against an actor.
+ */
+export function resolveWeavePartsFromIds(
+  actor: any,
+  partIds: string[],
+): { parts: WeavePartDescriptor[]; error?: string } {
+  const parts: WeavePartDescriptor[] = [];
+  for (const raw of partIds) {
+    const id = String(raw || '').trim();
+    if (!id) continue;
+    if (id === STANDARD_ATTACK_PART_ID) {
+      parts.push(describeStandardAttackPart(actor));
+      continue;
+    }
+    const item =
+      actor?.items?.get?.(id) ??
+      Array.from(actor?.items || []).find((i: any) => String(i.id) === id);
+    const d = describeWeavePartFromPowerItem(item);
+    if (!d) {
+      return { parts, error: `Missing or ineligible weave part “${id}”.` };
+    }
+    parts.push(d);
+  }
+  return { parts };
+}
+
+export function validateWeavePartIds(
+  actor: any,
+  partIds: string[],
+  maxParts: number,
+): WeaveValidationResult {
+  const resolved = resolveWeavePartsFromIds(actor, partIds);
+  if (resolved.error) {
+    return { ok: false, reason: resolved.error, parts: resolved.parts, maxParts };
+  }
+  return validateWeaveParts(resolved.parts, maxParts);
+}
+
+/** Prefer the damage part (incl. Standard Attack) as primary; else first part. */
 export function pickPrimaryWeavePart(
   parts: WeavePartDescriptor[],
 ): WeavePartDescriptor | null {
   if (!parts.length) return null;
-  return parts.find((p) => p.hasDamage) ?? parts[0] ?? null;
+  return (
+    parts.find((p) => p.kind === 'standardAttack') ??
+    parts.find((p) => p.hasDamage) ??
+    parts[0] ??
+    null
+  );
+}
+
+/** True when every part is Support-style and none needs an Attack/Casting Roll. */
+export function weaveNeedsAttackRoll(parts: WeavePartDescriptor[]): boolean {
+  if (!parts.length) return true;
+  return parts.some((p) => p.needsAttackRoll !== false);
 }
 
 export function collectWeaveSpecials(parts: WeavePartDescriptor[]): {

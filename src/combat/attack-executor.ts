@@ -615,15 +615,28 @@ export async function createAttackCard(
 ): Promise<string | null> {
   // Special-only (ST or Instant AoE): no Weapon / Spell Focus / Damage Pool.
   // Instant Damage AoE keeps martial Weapon or Spell Focus on the shared pool.
+  // Weave + Standard Attack Damage: carrier may be a Special-only Active — do not
+  // strip equipment Damage for the Standard Attack part.
   {
-    const tid = String((option.item as any)?.system?.templateId || (option as any).artifactPowerTemplateId || '');
-    const specialOnly =
-      (option as any).specialOnly === true ||
-      isSpecialOnlyTemplateId(tid) ||
-      (option.item as any)?.system?.levels?.[String((option.item as any)?.system?.powerLevel || 1)]?.mechanics
-        ?.specialOnly === true;
-    if (specialOnly) {
-      option = { ...option, specialOnly: true, ignoreWeaponDamage: true };
+    const weaveStd =
+      (option as any)?.weave?.weaveUsesStandardAttackDamage === true;
+    if (!weaveStd) {
+      const tid = String(
+        (option.item as any)?.system?.templateId ||
+          (option as any).artifactPowerTemplateId ||
+          '',
+      );
+      const specialOnly =
+        (option as any).specialOnly === true ||
+        isSpecialOnlyTemplateId(tid) ||
+        (option.item as any)?.system?.levels?.[
+          String((option.item as any)?.system?.powerLevel || 1)
+        ]?.mechanics?.specialOnly === true;
+      if (specialOnly) {
+        option = { ...option, specialOnly: true, ignoreWeaponDamage: true };
+      }
+    } else {
+      option = { ...option, specialOnly: false, ignoreWeaponDamage: false };
     }
   }
 
@@ -941,7 +954,9 @@ export async function createAttackCard(
         );
         return null;
       }
+      const { STANDARD_ATTACK_PART_ID } = await import('../power-weaving/weave-types.js');
       for (const pid of meta.weavePowerItemIds) {
+        if (pid === STANDARD_ATTACK_PART_ID) continue;
         if (combatForWeave && hasPowerBeenUsedThisRound(attacker, combatForWeave, pid)) {
           ui.notifications?.warn('A woven Power was already used this round.');
           return null;
@@ -991,8 +1006,9 @@ export async function createAttackCard(
     if (!selectedPowerDamage && powerSystem.roll?.damage != null) {
       selectedPowerDamage = String(powerSystem.roll.damage);
     }
-    // Weave damage comes from the primary (damage) part item already on option.item.
-    if (weaveFlags) {
+    // Weave damage: Power Damage from the primary damage part, unless Standard Attack.
+    const weaveStdDmg = weaveFlags?.weaveUsesStandardAttackDamage === true;
+    if (weaveFlags && !weaveStdDmg) {
       try {
         const { loadPowerSnapshotForItem, snapshotToDamageFormula } = await import(
           './raise-resolution.js'
@@ -1005,8 +1021,18 @@ export async function createAttackCard(
         /* keep item damage */
       }
     }
+    if (weaveStdDmg) {
+      selectedPowerDamage = '';
+      selectedPowerLevel = null;
+    }
 
-    if (powerSystem.isSpell === true || artifactIsSpell) {
+    const weaveDelivery = String(weaveFlags?.weaveDelivery || '');
+    if (weaveStdDmg && weaveDelivery === 'spell') {
+      // Standard Spell Attack: Base TN 4, no PL / Power Damage.
+      tnKind = 'casting';
+      spellBaseTnValue = 4;
+      castingBaseTn = spellBaseTnValue + spellResistanceAfterPenetration(target, attacker);
+    } else if (powerSystem.isSpell === true || artifactIsSpell) {
       tnKind = 'casting';
       // Spell Base TN = used Power Level × 4. Mind Probe / Mental Control add
       // printed Final TN +4 via mentalFinalTnSurchargeForTemplate.
@@ -1014,6 +1040,19 @@ export async function createAttackCard(
       const templateId = String(powerSystem.templateId ?? '');
       spellBaseTnValue =
         castingBaseTnForPowerLevel(usedPl) + mentalFinalTnSurchargeForTemplate(templateId);
+      castingBaseTn = spellBaseTnValue + spellResistanceAfterPenetration(target, attacker);
+    }
+  } else if (weaveFlags?.weaveUsesStandardAttackDamage === true) {
+    // Weave with Standard Attack damage and no carrier power item.
+    selectedPowerDamage = '';
+    selectedPowerLevel = null;
+    selectedPowerSpecials = [
+      ...((weaveFlags.weaveStatusSpecials as string[]) || []),
+      ...((weaveFlags.weaveInstantSpecials as string[]) || []),
+    ];
+    if (String(weaveFlags.weaveDelivery || '') === 'spell') {
+      tnKind = 'casting';
+      spellBaseTnValue = 4;
       castingBaseTn = spellBaseTnValue + spellResistanceAfterPenetration(target, attacker);
     }
   }
@@ -1092,7 +1131,12 @@ export async function createAttackCard(
           if (sp.key) powerOnHitKeys.add(sp.key);
         }
         selectedPowerSpecials = snapshotToSpecialStrings(loaded.snapshot);
-        if (!selectedPowerDamage) {
+        if (weaveFlags?.weaveUsesStandardAttackDamage === true) {
+          selectedPowerDamage = '';
+          loaded.snapshot.damageDice = 0;
+          // Delivery of the weave (Standard Attack) wins over carrier tagging.
+          loaded.isSpell = String(weaveFlags.weaveDelivery || '') === 'spell';
+        } else if (!selectedPowerDamage) {
           selectedPowerDamage = snapshotToDamageFormula(loaded.snapshot);
         }
         const opts = buildAvailableRaiseOptions(loaded.snapshot, loaded.isSpell);
@@ -1119,6 +1163,48 @@ export async function createAttackCard(
       }
     } catch (err) {
       console.warn('Mastery System | raise context load failed', err);
+    }
+  }
+
+  // Weave + Standard Attack with no carrier power item: build Raises from woven Specials.
+  if (!raiseContext && weaveFlags?.weaveUsesStandardAttackDamage === true) {
+    const specials: { key: string; rank: number }[] = [];
+    const seen = new Set<string>();
+    for (const raw of [
+      ...((weaveFlags.weaveStatusSpecials as string[]) || []),
+      ...((weaveFlags.weaveInstantSpecials as string[]) || []),
+    ]) {
+      const m = String(raw).match(/^([^(]+)(?:\((\d+)\))?$/i);
+      if (!m) continue;
+      const key = m[1]!.trim().toLowerCase().replace(/\s+/g, '-');
+      const rank = m[2] ? parseInt(m[2], 10) : 1;
+      if (!key || seen.has(key)) continue;
+      specials.push({ key, rank });
+      seen.add(key);
+      powerOnHitKeys.add(key);
+    }
+    const isSpellWeave = String(weaveFlags.weaveDelivery || '') === 'spell';
+    const snap: PowerSnapshot = {
+      damageDice: 0,
+      specials,
+      rangeM: null,
+      aoeRadiusM: null,
+      durationSteps: 0,
+      hasRange: false,
+      hasAoe: false,
+      hasDuration: false,
+    };
+    raiseContext = {
+      masteryRank,
+      isSpell: isSpellWeave,
+      baseSnapshot: snap,
+      raiseOptions: buildAvailableRaiseOptions(snap, isSpellWeave),
+    };
+    if (!selectedPowerSpecials.length) {
+      selectedPowerSpecials = [
+        ...((weaveFlags.weaveStatusSpecials as string[]) || []),
+        ...((weaveFlags.weaveInstantSpecials as string[]) || []),
+      ];
     }
   }
 
@@ -1198,6 +1284,19 @@ export async function createAttackCard(
       raiseOptionSource ?? raiseContext.baseSnapshot,
       false,
       { hasWeaponDamage: (raiseContext.weaponDamageDice ?? 0) > 0 },
+    );
+  } else if (
+    raiseContext &&
+    raiseContext.isSpell &&
+    weaveFlags?.weaveUsesStandardAttackDamage === true
+  ) {
+    // Standard Spell Attack weave: Damage Raises from Spell Focus, not Power Dice.
+    const sf = listActorSpellFocusSources(attacker);
+    const hasFocus = sf.some((s) => s.dice > 0);
+    raiseContext.raiseOptions = buildAvailableRaiseOptions(
+      raiseOptionSource ?? raiseContext.baseSnapshot,
+      true,
+      { hasWeaponDamage: hasFocus },
     );
   }
 
