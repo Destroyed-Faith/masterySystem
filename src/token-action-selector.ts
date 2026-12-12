@@ -1413,11 +1413,14 @@ export async function handleChosenCombatOption(token: any, option: RadialCombatO
   // Grapple itself continues into the melee-targeting branch below; the
   // meleeTargetSelected hook routes it to the contest card instead of an attack card.
 
-  // Heal / Cleanse Actives: ally targeting, no attack roll / Evade / Reactions.
+  // Heal / Cleanse Actives (and Support-only weaves): ally targeting, no attack roll.
   try {
     const { isHealRadialOption } = await import('./combat/heal-resolution.js');
     const { isCleanseRadialOption } = await import('./combat/cleanse-resolution.js');
-    const healOrCleanse = isHealRadialOption(option) || isCleanseRadialOption(option);
+    const { isWeaveSupportOption } = await import('./power-weaving/weave-radial-option.js');
+    const weaveSupport = isWeaveSupportOption(option);
+    const healOrCleanse =
+      weaveSupport || isHealRadialOption(option) || isCleanseRadialOption(option);
     if (healOrCleanse) {
       // In combat: spend an Attack Action. Outside combat: still allow heal/cleanse.
       if (option.costsAction && combat) {
@@ -1430,7 +1433,11 @@ export async function handleChosenCombatOption(token: any, option: RadialCombatO
       closeRadialMenu();
       option.defaultTargetGroup = 'ally';
       option.allowManualTargetSelection = true;
-      if (isHealRadialOption(option)) option.aoePlacementProfile = 'heal';
+      if (weaveSupport) {
+        if (!option.aoePlacementProfile || option.aoePlacementProfile === 'hostile-zone') {
+          option.aoePlacementProfile = 'heal';
+        }
+      } else if (isHealRadialOption(option)) option.aoePlacementProfile = 'heal';
       else option.aoePlacementProfile = 'cleanse';
       if (option.rangeMeters === undefined) option.rangeMeters = option.range;
       if (option.aoeShape === 'radius' && (option.aoeRadiusMeters ?? 0) > 0) {

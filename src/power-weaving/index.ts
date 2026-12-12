@@ -7,3 +7,4 @@ export * from './weave-stone-spend.js';
 export * from './weave-presets-context.js';
 export * from './weave-presets-dialog.js';
 export * from './weave-radial-option.js';
+export * from './weave-support-resolve.js';

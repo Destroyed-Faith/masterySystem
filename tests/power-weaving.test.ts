@@ -322,6 +322,49 @@ describe('Power Weaving eligibility', () => {
     expect(weaveNeedsAttackRoll([d!])).toBe(false);
   });
 
+  it('Support-only weave of Heal + Cleanse needs no Attack Roll', () => {
+    const heal = fakePower({
+      id: 'h1',
+      name: 'Restore',
+      isSpell: true,
+      range: '8 m',
+      specialOnly: true,
+      damage: '0',
+      templateId: 'active-ranged-single-restoration',
+      tags: ['support'],
+    });
+    const cleanse = fakePower({
+      id: 'c1',
+      name: 'Cleanse',
+      isSpell: true,
+      range: '8 m',
+      specialOnly: true,
+      damage: '0',
+      specials: ['Cleanse(2)'],
+      templateId: 'active-ranged-single-cleanse',
+      tags: ['support'],
+    });
+    const result = validateWeavePowerItems([heal, cleanse], 2);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(weaveNeedsAttackRoll(result.parts)).toBe(false);
+
+    // Mixing in a hostile Special-only Attack requires a roll.
+    const hex = fakePower({
+      id: 'x1',
+      name: 'Hex',
+      isSpell: true,
+      range: '8 m',
+      specialOnly: true,
+      damage: '0',
+      specials: ['Hex(2)'],
+    });
+    const mixed = validateWeavePowerItems([heal, hex], 2);
+    expect(mixed.ok).toBe(true);
+    if (!mixed.ok) return;
+    expect(weaveNeedsAttackRoll(mixed.parts)).toBe(true);
+  });
+
   it('allows matching AoE fingerprints (same area / targets)', () => {
     const a = part({
       itemId: 'a',

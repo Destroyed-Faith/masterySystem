@@ -9,6 +9,7 @@ import {
   pickPrimaryWeavePart,
   STANDARD_ATTACK_PART_ID,
   validateWeavePartIds,
+  weaveNeedsAttackRoll,
 } from './weave-eligibility.js';
 import { readWeavePresets } from './weave-preset-storage.js';
 import { isPowerWeavingEnabled } from './weave-settings.js';
@@ -27,6 +28,8 @@ export type WeaveRadialMeta = {
   weaveTier: number;
   weaveUsesStandardAttackDamage: boolean;
   weaveDelivery: WeaveDelivery;
+  /** False when every part is Support-style (no Attack/Casting Roll). */
+  weaveNeedsAttackRoll: boolean;
 };
 
 function rangeMetersFromPart(part: WeavePartDescriptor): number {
@@ -112,6 +115,7 @@ export function buildWeaveRadialOptions(
 
     const { statusSpecials, instantSpecials } = collectWeaveSpecials(validation.parts);
     const delivery = validation.parts[0]!.delivery;
+    const needsRoll = weaveNeedsAttackRoll(validation.parts);
     const meta: WeaveRadialMeta = {
       weavePresetId: preset.id,
       weavePresetName: preset.name,
@@ -124,6 +128,7 @@ export function buildWeaveRadialOptions(
       weaveTier: live.tier,
       weaveUsesStandardAttackDamage: usesStd,
       weaveDelivery: delivery,
+      weaveNeedsAttackRoll: needsRoll,
     };
 
     const option: RadialCombatOption = {
@@ -134,9 +139,33 @@ export function buildWeaveRadialOptions(
       source: 'power',
       costsAction: true,
       specialOnly: validation.parts.every((p) => !p.hasDamage) || (!usesStd && base.specialOnly),
-      tags: [...(base.tags || []), 'weave'],
+      tags: [...(base.tags || []), 'weave', ...(needsRoll ? [] : ['weave-support'])],
     };
     (option as any).weave = meta;
+    if (!needsRoll) {
+      option.defaultTargetGroup = 'ally';
+      option.allowManualTargetSelection = true;
+      // Prefer heal profile when any heal part exists; else cleanse; else heal (ally UX).
+      const partItems = validation.parts
+        .filter((p) => p.kind === 'power')
+        .map(
+          (p) =>
+            actor.items?.get?.(p.itemId) ??
+            Array.from(actor.items || []).find((i: any) => String(i.id) === p.itemId),
+        )
+        .filter(Boolean);
+      const anyHeal = partItems.some((it: any) => {
+        const tid = String(it?.system?.templateId || '');
+        const sub = String(it?.system?.subfamily || '');
+        return /heal|restor/i.test(tid) || /support-heal/i.test(sub);
+      });
+      const anyCleanse = partItems.some((it: any) => {
+        const tid = String(it?.system?.templateId || '');
+        const sub = String(it?.system?.subfamily || '');
+        return /cleanse/i.test(tid) || /support-cleanse/i.test(sub);
+      });
+      option.aoePlacementProfile = anyHeal ? 'heal' : anyCleanse ? 'cleanse' : 'heal';
+    }
     if (validation.parts.some((p) => p.hasDamage)) {
       option.specialOnly = false;
       option.ignoreWeaponDamage = usesStd
@@ -178,6 +207,13 @@ export function weaveFlagsFromMeta(meta: WeaveRadialMeta): WeaveAttackFlags {
     weaveUsesStandardAttackDamage: meta.weaveUsesStandardAttackDamage === true,
     weaveDelivery: meta.weaveDelivery,
   };
+}
+
+/** True when this radial option is a Support-only weave (no Attack/Casting Roll). */
+export function isWeaveSupportOption(option: RadialCombatOption | null | undefined): boolean {
+  const meta = weaveMetaFromOption(option);
+  if (!meta) return false;
+  return meta.weaveNeedsAttackRoll === false;
 }
 
 export { STANDARD_ATTACK_PART_ID };
