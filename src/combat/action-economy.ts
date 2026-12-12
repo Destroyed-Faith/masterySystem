@@ -408,11 +408,13 @@ export interface RoundState {
     extraMoveMeters: number;
     /** Power Weaving Stone Ability tier paid this Round (1–4). */
     powerWeavingTier?: number;
-    /** Max Powers per woven attack from the paid tier. */
+    /** Max Powers per woven attack from the chosen Tier option. */
     powerWeavingMaxParts?: number;
-    /** Remaining single-weave attack uses (Tiers 1–3). Ignored when allAttacks. */
+    /** Total woven attacks granted this Round (chosen option). */
+    powerWeavingWovenAttacks?: number;
+    /** Remaining woven attacks this Round. */
     powerWeavingCharges?: number;
-    /** Tier 4: every attack this Round may weave. */
+    /** @deprecated Legacy Tier-4 “every attack”; migrated away on read. */
     powerWeavingAllAttacks?: boolean;
     /** Generic per-hit damage-die bonus (legacy field — still consumed by damage-dialog). */
     damageBonus?: number;
@@ -2803,8 +2805,9 @@ export async function clearCombatStoneTurnBonusesForActor(actor: Actor, combat: 
     extraMoveMeters: sb.extraMoveMeters ?? 0,
     powerWeavingTier: sb.powerWeavingTier ?? 0,
     powerWeavingMaxParts: sb.powerWeavingMaxParts ?? 0,
+    powerWeavingWovenAttacks: sb.powerWeavingWovenAttacks ?? 0,
     powerWeavingCharges: sb.powerWeavingCharges ?? 0,
-    powerWeavingAllAttacks: sb.powerWeavingAllAttacks === true,
+    powerWeavingAllAttacks: false,
     armorPenetration: sb.armorPenetration ?? 0,
     meleeIgnoreArmor: sb.meleeIgnoreArmor ?? 0,
     freeRaises: sb.freeRaises ?? 0,

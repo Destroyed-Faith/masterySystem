@@ -21,8 +21,18 @@ import {
   normalizeWeavePreset,
   readWeavePresets,
 } from '../src/power-weaving/weave-preset-storage.js';
-import { maxWeavePartsForTier } from '../src/power-weaving/weave-round-state.js';
-import { resolveStonePowerId, STONE_POWERS } from '../src/stones/stone-powers.js';
+import {
+  maxWeavePartsForTier,
+  migrateLegacyPowerWeavingBonuses,
+  powerWeavingOptionsForTier,
+  resolvePowerWeavingOption,
+} from '../src/power-weaving/weave-round-state.js';
+import {
+  cumulativeStoneCostForRank,
+  isPremiumStonePower,
+  resolveStonePowerId,
+  STONE_POWERS,
+} from '../src/stones/stone-powers.js';
 import type { WeavePartDescriptor } from '../src/power-weaving/weave-types.js';
 
 function fakePower(partial: {
@@ -101,12 +111,55 @@ describe('Power Weaving Stone Ability', () => {
     expect(STONE_POWERS['generic.movementEnhancement']).toBeUndefined();
   });
 
-  it('maps tiers to max parts', () => {
+  it('is Premium: Tier totals cost 2 / 6 / 12 / 20', () => {
+    expect(isPremiumStonePower('generic.powerWeaving')).toBe(true);
+    expect(STONE_POWERS['generic.powerWeaving']?.premium).toBe(true);
+    expect([1, 2, 3, 4].map((r) => cumulativeStoneCostForRank('generic.powerWeaving', r))).toEqual([
+      2, 6, 12, 20,
+    ]);
+  });
+
+  it('maps tiers to option catalogues (attacks + powers = tier + 2, powers ≤ 4)', () => {
+    expect(powerWeavingOptionsForTier(1)).toEqual([{ attacks: 1, powers: 2, label: '1 × 2' }]);
+    expect(powerWeavingOptionsForTier(2).map((o) => o.label)).toEqual(['1 × 3', '2 × 2']);
+    expect(powerWeavingOptionsForTier(3).map((o) => o.label)).toEqual(['1 × 4', '2 × 3', '3 × 2']);
+    expect(powerWeavingOptionsForTier(4).map((o) => o.label)).toEqual(['2 × 4', '3 × 3', '4 × 2']);
+    for (let t = 1; t <= 4; t++) {
+      for (const o of powerWeavingOptionsForTier(t)) {
+        expect(o.attacks + o.powers).toBe(t + 2);
+        expect(o.powers).toBeLessThanOrEqual(4);
+      }
+    }
+  });
+
+  it('maps tiers to max parts (highest option powers)', () => {
     expect(maxWeavePartsForTier(0)).toBe(0);
     expect(maxWeavePartsForTier(1)).toBe(2);
     expect(maxWeavePartsForTier(2)).toBe(3);
     expect(maxWeavePartsForTier(3)).toBe(4);
     expect(maxWeavePartsForTier(4)).toBe(4);
+  });
+
+  it('resolves Tier 2 “2 × 2” and rejects unknown pairs by falling back', () => {
+    expect(resolvePowerWeavingOption(2, { attacks: 2, powers: 2 })).toMatchObject({
+      attacks: 2,
+      powers: 2,
+    });
+    expect(resolvePowerWeavingOption(2, { attacks: 9, powers: 9 })?.label).toBe('1 × 3');
+  });
+
+  it('migrates legacy Tier 4 allAttacks without throwing', () => {
+    const sb: Record<string, unknown> = {
+      powerWeavingTier: 4,
+      powerWeavingAllAttacks: true,
+      powerWeavingMaxParts: 4,
+      powerWeavingCharges: 0,
+    };
+    expect(() => migrateLegacyPowerWeavingBonuses(sb)).not.toThrow();
+    expect(sb.powerWeavingAllAttacks).toBe(false);
+    expect(sb.powerWeavingWovenAttacks).toBe(2);
+    expect(sb.powerWeavingMaxParts).toBe(4);
+    expect(sb.powerWeavingCharges).toBe(2);
   });
 });
 

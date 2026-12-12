@@ -339,10 +339,11 @@ describe('Stone Powers — Rank table shape', () => {
     }
   });
 
-  it('exactly the eight PG Premium Abilities are premium', () => {
+  it('exactly the nine Homebrewery Premium Abilities are premium', () => {
     expect([...PREMIUM_STONE_POWER_IDS].sort()).toEqual(
       [
         'generic.extraAttack',
+        'generic.powerWeaving',
         'might.parry',
         'agility.crit',
         'vitality.damageNegation',

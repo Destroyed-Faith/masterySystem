@@ -3,9 +3,9 @@
  *
  * Every Stone Ability has exactly four Ranks; Rank 4 is the hard cap.
  * Normal Abilities cost 1 / 2 / 4 / 8 additional Stones (1 / 3 / 7 / 15
- * total). The eight Premium Abilities (Extra Attack, Parry, Crit, Damage
- * Negation, Special Boost, Damage Reduction, Not a Target, Phasing) cost
- * 2 / 4 / 6 / 8 additional Stones (2 / 6 / 12 / 20 total).
+ * total). The nine Premium Abilities (Extra Attack, Power Weaving, Parry,
+ * Crit, Damage Negation, Special Boost, Damage Reduction, Not a Target,
+ * Phasing) cost 2 / 4 / 6 / 8 additional Stones (2 / 6 / 12 / 20 total).
  *
  * Pool layout: Generic + 7 attribute pools (Might / Agility / Vitality /
  * Intellect / Resolve / Influence / Wits). Every pool has 4 powers. Total 32.
@@ -119,11 +119,12 @@ export function resolveStonePowerId(powerId: string): string {
 }
 
 /**
- * Premium Stone Abilities (PG "Premium Stone Abilities"): 2 / 4 / 6 / 8
- * additional Stones per Rank. All other Abilities are Normal (1 / 2 / 4 / 8).
+ * Premium Stone Abilities (Homebrewery): 2 / 4 / 6 / 8 additional Stones per
+ * Rank (totals 2 / 6 / 12 / 20). All other Abilities are Normal (1 / 2 / 4 / 8).
  */
 export const PREMIUM_STONE_POWER_IDS = [
   'generic.extraAttack',
+  'generic.powerWeaving',
   'might.parry',
   'agility.crit',
   'vitality.damageNegation',
@@ -413,52 +414,32 @@ const GENERIC_POWERS_RAW: StonePowerDraft[] = [
     attribute: 'generic',
     category: 'action',
     description:
-      'Weave several learned Actives into one attack (same Delivery, Range, Area). Paid in Preparation; choose which attack when you attack. Tier 1–3: one woven attack (2/3/4 Powers). Tier 4: every attack this Round may weave up to 4 Powers. Specials apply before Damage.',
+      'Premium (2 / 6 / 12 / 20). Choose one option of the Tier: how many attacks this Round may be woven and with how many Powers each. Choose which attacks when you attack. Same Delivery, Range, Area and targets. Specials apply before Damage.',
     tiers: [
       {
-        label: '1 attack · 2 Powers',
-        description: 'One attack this Round may weave 2 Powers.',
+        label: '1 × 2',
+        description: 'One woven attack with up to 2 Powers this Round.',
         value: 2,
       },
       {
-        label: '1 attack · 3 Powers',
-        description: 'One attack this Round may weave 3 Powers.',
+        label: '1 × 3 or 2 × 2',
+        description: 'Choose one: 1 attack × 3 Powers, or 2 attacks × 2 Powers.',
         value: 3,
       },
       {
-        label: '1 attack · 4 Powers',
-        description: 'One attack this Round may weave 4 Powers.',
+        label: '1 × 4, 2 × 3 or 3 × 2',
+        description: 'Choose one: 1×4, 2×3, or 3×2 (attacks × Powers).',
         value: 4,
       },
       {
-        label: 'Every attack · up to 4 Powers',
-        description: 'Every attack this Round may weave up to 4 Powers.',
+        label: '2 × 4, 3 × 3 or 4 × 2',
+        description: 'Choose one: 2×4, 3×3, or 4×2 (attacks × Powers).',
         value: 4,
       },
     ],
     apply: async ({ actor, tier }) => {
-      const combat = (game as any).combat;
-      const t = Math.max(0, Math.min(4, Math.floor(Number(tier) || 0)));
-      if (t <= 0) return;
-      const roundState = getRoundState(actor, combat);
-      const sb = ensureStoneBonuses(roundState) as any;
-      // Highest Rank wins (same ability / Support), does not stack charges.
-      const prev = Math.max(0, Math.floor(Number(sb.powerWeavingTier) || 0));
-      const next = Math.max(prev, t);
-      sb.powerWeavingTier = next;
-      const maxParts = next >= 4 ? 4 : next >= 3 ? 4 : next >= 2 ? 3 : next >= 1 ? 2 : 0;
-      sb.powerWeavingMaxParts = Math.max(
-        Math.max(0, Math.floor(Number(sb.powerWeavingMaxParts) || 0)),
-        maxParts,
-      );
-      if (next >= 4) {
-        sb.powerWeavingAllAttacks = true;
-        sb.powerWeavingCharges = Math.max(1, Math.floor(Number(sb.powerWeavingCharges) || 0));
-      } else {
-        sb.powerWeavingAllAttacks = sb.powerWeavingAllAttacks === true;
-        sb.powerWeavingCharges = Math.max(1, Math.floor(Number(sb.powerWeavingCharges) || 0));
-      }
-      await setRoundState(actor, roundState);
+      const { applyPowerWeavingTier } = await import('../power-weaving/weave-round-state.js');
+      await applyPowerWeavingTier(actor, tier);
     },
   },
 ];
