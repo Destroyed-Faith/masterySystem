@@ -96,12 +96,13 @@
         <div class="sb-stat"><span class="sb-stat-lbl">Attacks</span><span class="sb-stat-val">{{previewStats.attacks}}</span></div>
         {{#if previewStats.multiBody}}
         {{#each previewStats.bodyRows}}
-        <div class="sb-stat sb-stat-wide"><span class="sb-stat-lbl">Body {{this.n}}</span><span class="sb-stat-val">HP {{this.hp}} · Armor {{this.armor}} · Evade {{this.evade}}</span></div>
+        <div class="sb-stat sb-stat-wide"><span class="sb-stat-lbl">Body {{this.n}}</span><span class="sb-stat-val">HP {{this.hp}} · Armor {{this.armor}} · Evade {{this.evade}} · SD {{this.sharedDefense}}/{{this.sharedDefenseCap}}</span></div>
         {{/each}}
         {{else}}
         <div class="sb-stat"><span class="sb-stat-lbl">HP</span><span class="sb-stat-val">{{previewStats.hp}}</span></div>
         <div class="sb-stat"><span class="sb-stat-lbl">Armor</span><span class="sb-stat-val">{{previewStats.armor}}</span></div>
         <div class="sb-stat"><span class="sb-stat-lbl">Evade</span><span class="sb-stat-val">{{previewStats.evade}}</span></div>
+        <div class="sb-stat"><span class="sb-stat-lbl">Shared Defense</span><span class="sb-stat-val">{{previewStats.sharedDefense}} / {{previewStats.sharedDefenseCap}}</span></div>
         {{/if}}
         <div class="sb-stat"><span class="sb-stat-lbl">Bodies</span><span class="sb-stat-val">{{previewStats.bodies}}</span></div>
         {{#if previewStats.showSpecial}}
@@ -185,7 +186,7 @@
 
   <section class="sb-section">
     <h4>Upgrades <span class="sb-meta">(spend from the Token pool above)</span></h4>
-    <p class="sb-hint">Every plus spends Tokens from the bar at the top. Movement is Bond-wide. Base {{movementBaseM}} m; each purchase +2 m (max 16 m / {{movementMaxPurchases}} purchases). HP, Armor, and Evade are per body.</p>
+    <p class="sb-hint">Every plus spends Tokens from the bar at the top. Movement is Bond-wide. Base {{movementBaseM}} m; each purchase +2 m (max 16 m / {{movementMaxPurchases}} purchases). HP is per body. Armor and Evade share Shared Defense = Armor + (Evade − 4).</p>
     <div class="sb-grid sb-grid-wide">
       <div class="sb-stepper">
         <div class="sb-stepper-name">Attack</div>
@@ -259,6 +260,10 @@
           <button type="button" class="js-sb-step sb-step-btn" data-body="{{this.index}}" data-field="evadePurchases" data-delta="1" {{#unless this.evadeStepper.canPlus}}disabled{{/unless}} aria-label="Increase Evade">+</button>
         </div>
         <div class="sb-stepper-meta">{{this.evadeStepper.cost}} tok · {{this.evadeStepper.effect}}</div>
+      </div>
+      <div class="sb-stat sb-stat-wide{{#if this.sharedDefenseOver}} sb-warn{{/if}}">
+        <span class="sb-stat-lbl">Shared Defense{{#if @root.multiBody}} <span class="sb-meta">Body {{this.n}}</span>{{/if}}</span>
+        <span class="sb-stat-val">{{this.sharedDefense}} / {{this.sharedDefenseCap}}</span>
       </div>
       {{/each}}
     </div>

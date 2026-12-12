@@ -82,6 +82,15 @@ describe('Bond upgrade steppers', () => {
     expect(applyBodyFieldDelta(spend, 0, 'armorPurchases', 1, mr4)?.bodies[0].armorPurchases).toBe(3);
   });
 
+  it('inspectBondSpend flags Shared Defense over the MR-band cap', () => {
+    const spend = emptyBondSpend(1);
+    spend.bodies[0].armorPurchases = 1; // Armor 4
+    spend.bodies[0].evadePurchases = 2; // Evade 12 → SD 12 > 8 at MR2
+    const report = inspectBondSpend(spend, ctx({ boundStoneCount: 10, ownerMasteryRank: 2 }));
+    expect(report.illegal).toBe(true);
+    expect(report.reasons.some((r) => /Shared Defense/.test(r))).toBe(true);
+  });
+
   it('disables plus when remaining tokens are insufficient', () => {
     const spend = emptyBondSpend(1);
     spend.attackPurchases = 4; // 8 tokens

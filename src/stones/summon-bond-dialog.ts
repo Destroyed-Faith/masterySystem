@@ -48,9 +48,11 @@ import {
   isSummonPushPullSpecial,
   maxMovementPurchases,
   maxSummonPowerLevel,
+  maxSummonSharedDefense,
   maxSummonSpecialValue,
   normalizeMovementMode,
   normalizeSummonPushPullMode,
+  sharedDefenseOf,
   summonTokensFromStones,
   type SharedSenseGroup,
   type SummonMovementMode,
@@ -339,42 +341,51 @@ export class SummonBondDialog extends BaseDialog {
     const canAffordSpecialAccess =
       !!this.draft.spend.specialAccess || remaining >= SUMMON_CAPS.specialAccessTokenCost;
 
-    const bodyViews = this.draft.bodies.map((body, index) => ({
-      index,
-      n: index + 1,
-      open: this.openBodyIndexes.has(index) || (this.openBodyIndexes.size === 0 && index === 0),
-      dormant: !!body.dormant,
-      hp: computed.bodies[index]?.hp ?? body.hp,
-      armor: computed.bodies[index]?.armor ?? body.armor,
-      evade: computed.bodies[index]?.evade ?? body.evade,
-      hpPurchases: this.draft.spend.bodies[index]?.hpPurchases ?? 0,
-      armorPurchases: this.draft.spend.bodies[index]?.armorPurchases ?? 0,
-      evadePurchases: this.draft.spend.bodies[index]?.evadePurchases ?? 0,
-      hpStepper: bodyStepperView(this.draft.spend, index, 'hpPurchases', spendCtx, `+${SUMMON_CAPS.hpGain} HP`),
-      armorStepper: bodyStepperView(this.draft.spend, index, 'armorPurchases', spendCtx, `+${SUMMON_CAPS.armorGain} Armor`),
-      evadeStepper: bodyStepperView(this.draft.spend, index, 'evadePurchases', spendCtx, `+${SUMMON_CAPS.evadeGain} Evade`),
-      summonActorId: body.summonActorId,
-      hasLiveActor: !!getLiveSummonActor(body.summonActorId),
-      senses: SHARED_SENSE_GROUPS.map((s) => {
-        const checked = (this.draft.spend.bodies[index]?.sharedSenses || []).includes(s.value);
-        return {
-          ...s,
-          checked,
-          canAfford: checked || remaining >= SUMMON_CAPS.sharedSenseTokenCost,
-        };
-      }),
-      powers: (body.powers || []).map((p) => {
-        const ev = evaluateSummonPower(p.templateId, p.level, mr);
-        return {
-          ...p,
-          name: ev.name,
-          legal: ev.legal,
-          reason: ev.reason,
-          ppCost: ev.ppCost,
-          tokenCost: ev.tokenCost,
-        };
-      }),
-    }));
+    const sharedDefenseCap = maxSummonSharedDefense(mr);
+    const bodyViews = this.draft.bodies.map((body, index) => {
+      const armor = computed.bodies[index]?.armor ?? body.armor;
+      const evade = computed.bodies[index]?.evade ?? body.evade;
+      const sharedDefense = sharedDefenseOf(armor, evade);
+      return {
+        index,
+        n: index + 1,
+        open: this.openBodyIndexes.has(index) || (this.openBodyIndexes.size === 0 && index === 0),
+        dormant: !!body.dormant,
+        hp: computed.bodies[index]?.hp ?? body.hp,
+        armor,
+        evade,
+        sharedDefense,
+        sharedDefenseCap,
+        sharedDefenseOver: sharedDefense > sharedDefenseCap,
+        hpPurchases: this.draft.spend.bodies[index]?.hpPurchases ?? 0,
+        armorPurchases: this.draft.spend.bodies[index]?.armorPurchases ?? 0,
+        evadePurchases: this.draft.spend.bodies[index]?.evadePurchases ?? 0,
+        hpStepper: bodyStepperView(this.draft.spend, index, 'hpPurchases', spendCtx, `+${SUMMON_CAPS.hpGain} HP`),
+        armorStepper: bodyStepperView(this.draft.spend, index, 'armorPurchases', spendCtx, `+${SUMMON_CAPS.armorGain} Armor`),
+        evadeStepper: bodyStepperView(this.draft.spend, index, 'evadePurchases', spendCtx, `+${SUMMON_CAPS.evadeGain} Evade`),
+        summonActorId: body.summonActorId,
+        hasLiveActor: !!getLiveSummonActor(body.summonActorId),
+        senses: SHARED_SENSE_GROUPS.map((s) => {
+          const checked = (this.draft.spend.bodies[index]?.sharedSenses || []).includes(s.value);
+          return {
+            ...s,
+            checked,
+            canAfford: checked || remaining >= SUMMON_CAPS.sharedSenseTokenCost,
+          };
+        }),
+        powers: (body.powers || []).map((p) => {
+          const ev = evaluateSummonPower(p.templateId, p.level, mr);
+          return {
+            ...p,
+            name: ev.name,
+            legal: ev.legal,
+            reason: ev.reason,
+            ppCost: ev.ppCost,
+            tokenCost: ev.tokenCost,
+          };
+        }),
+      };
+    });
 
     const powerCatalog = listSummonPowerCatalog(mr, 1)
       .map((ev) => ({
@@ -460,12 +471,16 @@ export class SummonBondDialog extends BaseDialog {
         hp: bodyViews[0]?.hp ?? 10,
         armor: bodyViews[0]?.armor ?? 0,
         evade: bodyViews[0]?.evade ?? 4,
+        sharedDefense: bodyViews[0]?.sharedDefense ?? 0,
+        sharedDefenseCap,
         multiBody: computed.bodyCount > 1,
         bodyRows: bodyViews.map((b) => ({
           n: b.n,
           hp: b.hp,
           armor: b.armor,
           evade: b.evade,
+          sharedDefense: b.sharedDefense,
+          sharedDefenseCap: b.sharedDefenseCap,
         })),
       },
       createActorBodyIndex: bodyViews.find((b) => !b.hasLiveActor)?.index ?? 0,
