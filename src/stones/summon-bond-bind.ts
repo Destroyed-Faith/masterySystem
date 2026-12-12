@@ -423,13 +423,6 @@ export function validateBondRitual(
   }
   bond.movementMode = normalizeMovementMode(bond.movementMode);
 
-  // Catalogue Powers are retired — clear any legacy purchases before validate.
-  for (let i = 0; i < bond.spend.bodies.length; i++) {
-    const body = bond.bodies[i];
-    if (body) body.powers = [];
-    bond.spend.bodies[i] = { ...bond.spend.bodies[i], powerTokenCosts: [] };
-  }
-
   const inspect = inspectBondSpend(bond.spend, {
     boundStoneCount: bond.boundStoneCount,
     skillDiceTokenCredit: bond.skillDiceTokenCredit,

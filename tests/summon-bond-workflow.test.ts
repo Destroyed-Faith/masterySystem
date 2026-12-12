@@ -457,7 +457,7 @@ describe('Summon acceptance — rules, budget, action economy', () => {
     expect(DISSOLVE_BOND_CONFIRM).toMatch(/tokens will be removed/);
   });
 
-  it('9. Owner MR too low for power → Invalid Until Fixed', () => {
+  it('9. Catalogue Powers on a Summon → Invalid Until Fixed', () => {
     const bond = createEmptyBond({
       name: 'Owl',
       ownerActorId: 'A',
@@ -468,7 +468,7 @@ describe('Summon acceptance — rules, budget, action economy', () => {
     const v = validateBondRitual(bond, 1);
     expect(v.ok).toBe(false);
     expect(v.status).toBe('invalidUntilFixed');
-    expect(v.hardErrors.some((e) => /exceeds owner MR/.test(e))).toBe(true);
+    expect(v.hardErrors.some((e) => /cannot acquire catalogue Powers/.test(e))).toBe(true);
   });
 
   it('11–12. Movement over 16 m blocked for walking and flying', () => {
