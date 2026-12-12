@@ -6906,6 +6906,8 @@ Actives may include:
 
 See: **Power Compendium — Actives, p. 6**
 
+**Woven Powers:** Several Actives can be woven into one named attack for one Attack Action. Note your favorite weaves on your sheet as presets. See **Power Weaving** *(p. 210)*.
+
 #### Autofire — Stepped Attack Chain
 
 **Autofire is not AoE.** Before rolling, declare up to the Power's printed **Attack Capacity** as an ordered series. A creature may appear more than once (A → B → A or A → A → A). Every slot must be within printed Range, and each slot after the first must be within **4 m of the preceding target**. The first slot costs no additional TN. Make **one** Martial Attack Roll or eligible Spell Casting Roll. A Spell Autofire uses the **same chosen casting PL and Spell Base TN** for every slot. Resolve the declared slots in order. For slot *i* (starting at 1):
@@ -7649,6 +7651,21 @@ For a successful **Melee Single Target Damage Transfer** or **Ranged Single Targ
 After resolving damage, count **Health Bars newly Scarred by eligible hostile damage** while Passive: Absorption is slotted. **Each such bar consumes one of the Passive's four available triggers per combat**, even if one hit Scars multiple bars. Each valid trigger earns the Passive's Power-Level-based Stones (1 at Levels 1–2 through 8 at Levels 15–16). A qualifying Absorption Reaction may add Stones once for this damage instance; the maintained Absorption Active Buff may add Stones on the first valid trigger of the Round. Neither increases the four-trigger allowance. Voluntary Health Bar sacrifices, self-inflicted damage, and damage that does not Scar a bar generate no Absorption. Earned Stones arrive Ready in the **next Preparation Phase**. Track only triggers used (0–4), not HP lost or a damage remainder.
 
 </div>
+---
+
+### Power Weaving (Optional)
+
+Weave several learned Actives into **one attack** with **one Attack Action**. A weave is **not bought or bound**: combine any eligible Powers anew each time you attack. Each Power keeps its own Level and progression, and you pay the weave's cost each time you use it. Favorite weaves may be noted on the sheet under a name of their own.
+
+- **Requirement:** the same Delivery (Spell or Martial), the same Range and the same Area.
+- **Cost:** **2 Stones** for each Power beyond the first, paid with **any Ready Stones** (Attribute or Colorless), plus the woven Powers' normal resources.
+- **Maximum:** **2** Powers at MR 2–3, **3** at MR 4–5, **4** at MR 6+.
+- **Each effect only once:** one Damage part, and each Special or other effect at most once per weave.
+- **One Attack Roll** against the target's current values: on a hit, every part hits; on a miss, every part misses.
+- **Order:** first apply the Specials of all parts, then roll Damage. A Hex from the weave already counts for the weave's own Damage. The target reacts to **one** attack.
+
+> **Example:** Mira (MR 2) weaves **Ranged Single Target Special: Hex** with **Ranged Single Target Attack** into *Soulfire* for one Attack Action and 2 Stones. One Casting Roll hits; Hex is applied first, then the Damage Roll gains its Hex bonus.
+
 \page
 {{pageNumber,auto}}
 
@@ -8269,6 +8286,8 @@ You stake everything on your Spark. Make a **Spark Roll**. **Each 4 and each 8 c
 Make a **Spark Roll** at once: **each 4 and each 8 keeps one Memory** of your choice. Every other Memory **fades**, the Background Story included. A character can keep no Memory at all.
 
 Then build your returning character. When and in what form the Spark appears is the Architect's decision within the story.
+
+> **Architect tip: prepare vessels (optional).** The Spark can return in someone the group already knows. For each larger region where your adventures take place, let every player send you **one NPC idea**: a name, a place in the world, one thing they want and a secret. Weave these NPCs into the region so they keep appearing. If a character dies there, the Spark can return in that NPC. Keep them half-finished: the returning Spark brings the rest.
 \page
 {{pageNumber,auto}}
 ### Your Returning Character

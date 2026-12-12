@@ -99,6 +99,21 @@ Each named Active is a Power with its own **Technical Reference**. For a slash-s
 
 A legal **Ranged Active** may use **Martial or Spell delivery** as described in the Player's Guide. The delivery method is a way to use that Power, not an additional instance. **Each independently learned or granted Power instance can normally be used once per Round**, provided the character has the required Actions. Separate acquisitions of the same Technical Reference are separate instances.
 
+**Woven Powers:** Several Actives can be woven into one named attack for one Attack Action. Note your favorite weaves on your sheet as presets. See **Power Weaving** *(Player's Handbook / Homebrewery p. 210)*.
+
+### Power Weaving (Optional)
+
+Weave several learned Actives into **one attack** with **one Attack Action**. A weave is **not bought or bound**: combine any eligible Powers anew each time you attack. Each Power keeps its own Level and progression, and you pay the weave's cost each time you use it. Favorite weaves may be noted on the sheet under a name of their own.
+
+- **Requirement:** the same Delivery (Spell or Martial), the same Range and the same Area.
+- **Cost:** **2 Stones** for each Power beyond the first, paid with **any Ready Stones** (Attribute or Colorless), plus the woven Powers' normal resources.
+- **Maximum:** **2** Powers at MR 2–3, **3** at MR 4–5, **4** at MR 6+.
+- **Each effect only once:** one Damage part, and each Special or other effect at most once per weave.
+- **One Attack Roll** against the target's current values: on a hit, every part hits; on a miss, every part misses.
+- **Order:** first apply the Specials of all parts, then roll Damage. A Hex from the weave already counts for the weave's own Damage. The target reacts to **one** attack.
+
+> **Example:** Mira (MR 2) weaves **Ranged Single Target Special: Hex** with **Ranged Single Target Attack** into *Soulfire* for one Attack Action and 2 Stones. One Casting Roll hits; Hex is applied first, then the Damage Roll gains its Hex bonus.
+
 ### Ranged Spell Delivery
 
 - Use the eligible **Casting Pool and Casting Roll** in place of the Martial Attack Roll.

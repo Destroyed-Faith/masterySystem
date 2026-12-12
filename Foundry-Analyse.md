@@ -1,14 +1,15 @@
-# Foundry-Analyse — Regeländerungen (Stand 11.12.2026)
+# Foundry-Analyse — Regeländerungen (Stand 11./12.12.2026)
 
-Stand nach Implementierung Steps 0–14 (Regression + Status in Step 14; Docs/Packs-Sync in Step 13).
+Stand nach Implementierung Steps 0–14 (0.9.901). Step 15 syncs Homebrewery SoT with Power Weaving (E1, Neu 12.12.2026); Step 16 implements E1 in Foundry.
 
 Quellen:
 
 - `Regelaenderungen_fuer_Foundry.md` (Prüfpunkte A1–D1)
+- Regeländerungen-Liste inkl. **E1 Power Weaving** (Stand 11./12.12.2026)
 - `Destroyed_Faith_Regelwerk_Homebrewery.txt` (maßgeblich bei Unklarheiten)
 - Foundry-Code unter `src/`, `templates/`, `tests/`, Packs unter `src/packs/`
 
-Hinweis: `docs/Rules/Canonical/*` (Power Compendia) und Foundry-Rules-Journale wurden in Step 13 an Homebrewery angeglichen, soweit die Regeländerungen A1–D1 betreffen. Wo verbleibende Abweichungen bestehen, gilt Homebrewery.
+Hinweis: `docs/Rules/Canonical/*` (Power Compendia) und Foundry-Rules-Journale wurden in Step 13 an Homebrewery angeglichen, soweit die Regeländerungen A1–D1 betreffen. Step 15 ergänzt Power Weaving in Canonical Actives. Wo verbleibende Abweichungen bestehen, gilt Homebrewery.
 
 ---
 
@@ -56,6 +57,16 @@ Regelwerk-Check: Function Budget `10089–10099`; Slot Power Access `10104–101
 | ID | Status | Fundstellen (Datei:Zeile) | Was im Code steht | Was zu tun ist |
 |---|---|---|---|---|
 | **D1** | ✅ | `reaction.ts` Attack Reflection (MR≥2, PL 1–16); `reaction-eligibility.ts`; `docs/Rules/Canonical/Reactions.md` (Step 13); `tests/attack-reflection.test.ts` | MR-Gate ≥2; Uses nach MR-Tabelle; Canonical ohne MR1-Zeile für Reflection. | erledigt (Step 12 + 13, `91f89f2c`, `3580717c`). |
+
+---
+
+## E. Neu (12.12.2026)
+
+| ID | Status | Fundstellen (Datei:Zeile) | Was im Code steht | Was zu tun ist |
+|---|---|---|---|---|
+| **E1** | ⚠️ | Homebrewery `7656–7667` Power Weaving (Optional); Actives pointer `6909`; Canonical `Actives.md` (Step 15) | SoT + Canonical Text synchronisiert. Kein Runtime-Modul, keine Presets, kein specials-before-damage Weave-Pfad. | **Offen:** Step 16 — `src/power-weaving/*`, Powers-Tab Presets, Combat/Damage-Pfad. |
+
+Regelwerk-Check (Homebrewery): Power Weaving `7656–7667`; Actives Woven Powers `6909`.
 
 ---
 
