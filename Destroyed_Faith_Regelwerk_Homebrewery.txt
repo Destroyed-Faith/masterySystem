@@ -6617,7 +6617,7 @@ All Stone Abilities have **4 Tiers**. They use one of two cost progressions.
 | **Tier 3** | 6 Stones | 12 Stones |
 | **Tier 4** | 8 Stones | 20 Stones |
 
-The following are **Premium Stone Abilities**: **Extra Attack, Parry, Crit, Damage Negation, Special Boost, Damage Reduction, Not a Target, and Phasing**. All other Stone Abilities use the Normal cost progression. **Tier 4 is the absolute maximum.** There are no higher Stone Ability Tiers. A Premium Tier 4 may exceed the normal Stone capacity of one Attribute and can therefore require **Colorless Stones, Stone Power Support, or another rule that explicitly provides usable Stones**.
+The following are **Premium Stone Abilities**: **Extra Attack, Power Weaving, Parry, Crit, Damage Negation, Special Boost, Damage Reduction, Not a Target, and Phasing**. All other Stone Abilities use the Normal cost progression. **Tier 4 is the absolute maximum.** There are no higher Stone Ability Tiers. A Premium Tier 4 may exceed the normal Stone capacity of one Attribute and can therefore require **Colorless Stones, Stone Power Support, or another rule that explicitly provides usable Stones**.
 
 #### Stone Power Support
 
@@ -6650,11 +6650,11 @@ Stone Ability costs reset each **Preparation Phase** unless an Ability explicitl
 | **Extra Attack** | **+1 Attack Action** | **+2 Attack Actions** | **+3 Attack Actions** | **+4 Attack Actions** |
 | **Extra Movement** | **+1 Movement** | **+2 Movements** | **+3 Movements** | **+4 Movements** |
 | **Extra Reaction** | **+1 Reaction** | **+2 Reactions** | **+3 Reactions** | **+4 Reactions** |
-| **Power Weaving** | **1 attack** weaving **2 Powers** | **1 attack** weaving **3 Powers** | **1 attack** weaving **4 Powers** | **Every attack** this Round weaving up to **4 Powers** |
+| **Power Weaving** | **1** attack × **2** Powers | **1** × **3** or **2** × **2** | **1** × **4**, **2** × **3** or **3** × **2** | **2** × **4**, **3** × **3** or **4** × **2** |
 
 **Round duration:** Unless expressly stated otherwise, Stone Abilities are prepared and paid for in the **Preparation Phase**. Round-based effects apply throughout the upcoming Round and end at **Round End**, not at the start of the user's next Turn. Triggered effects resolve at their stated timing. Combat-long allowances and lasting results follow their own rules.
 
-**Power Weaving:** Weave several learned Actives into one attack with one Attack Action; choose which attack when you make it. The full rules are under **Power Weaving** *(p. 211)*. Normal Stone costs: **1 / 3 / 7 / 15**.
+**Power Weaving:** Choose one option of the Tier: how many of your attacks this Round may be woven, and with how many Powers each. Choose which attacks when you make them. The full rules are under **Power Weaving** *(p. 211)*. **Premium** Stone costs: **2 / 6 / 12 / 20**.
 
 **Additional Attack Action Limit:** Extra Attack Actions from different sources do **not stack** unless explicitly allowed; use the highest single grant. Stone Power Support modifies the same Extra Attack activation, not a separate source. Your normal Attack Action remains available.
 
@@ -7659,7 +7659,7 @@ After resolving damage, count **Health Bars newly Scarred by eligible hostile da
 
 ### Power Weaving
 
-**Power Weaving** is a General Stone Ability *(p. 177)*: its Tier sets how many Powers one attack may weave. A weave is **not bought or bound**: combine any eligible learned Actives anew each time. Each Power keeps its own Level and progression and its normal resources. Favorite weaves may be noted on the sheet under a name of their own.
+**Power Weaving** is a Premium General Stone Ability *(p. 177)*: its Tier sets how many attacks this Round may be woven and with how many Powers each. A weave is **not bought or bound**: combine any eligible learned Actives anew each time. Each Power keeps its own Level and progression and its normal resources. Favorite weaves may be noted on the sheet under a name of their own.
 
 - **Requirement:** the same Delivery (Spell or Martial), the same Range, the same Area and **the same target(s)**. A **Standard Attack** counts as one woven Power.
 - **Each effect only once:** one Damage part, and each Special or other effect at most once per weave.
@@ -7667,7 +7667,7 @@ After resolving damage, count **Health Bars newly Scarred by eligible hostile da
 - **Order:** first apply the Specials of all parts, then roll Damage. A Hex from the weave already counts for the weave's own Damage. The target reacts to **one** attack.
 - **Raises:** declare Paid Raises and Free Raises (Intellect or Memories) **once** for the whole weave before rolling. After the hit, allocate them freely to its Damage and to any of its Specials.
 
-> **Example:** Mira pays **1 Stone** for Power Weaving Tier 1 and weaves **Ranged Single Target Special: Hex** with **Ranged Single Target Attack** into *Soulfire*. One Casting Roll hits; Hex is applied first, then the Damage Roll gains its Hex bonus.
+> **Example:** Mira pays **2 Stones** for Power Weaving Tier 1 and weaves **Ranged Single Target Special: Hex** with **Ranged Single Target Attack** into *Soulfire*. One Casting Roll hits; Hex is applied first, then the Damage Roll gains its Hex bonus.
 
 \page
 {{pageNumber,auto}}
