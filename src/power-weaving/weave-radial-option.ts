@@ -1,5 +1,5 @@
 /**
- * Build RadialCombatOption entries from saved weave presets.
+ * Build RadialCombatOption entries from saved weave presets when Power Weaving is active.
  */
 
 import type { RadialCombatOption } from '../radial-menu/types.js';
@@ -10,6 +10,7 @@ import {
 } from './weave-eligibility.js';
 import { readWeavePresets } from './weave-preset-storage.js';
 import { isPowerWeavingEnabled } from './weave-settings.js';
+import { readPowerWeavingRound } from './weave-round-state.js';
 import type { WeaveAttackFlags, WeavePartDescriptor } from './weave-types.js';
 
 export type WeaveRadialMeta = {
@@ -20,18 +21,21 @@ export type WeaveRadialMeta = {
   weaveStatusSpecials: string[];
   weaveInstantSpecials: string[];
   weavePowerItemIds: string[];
+  weaveMaxParts: number;
+  weaveTier: number;
 };
 
 /**
- * For each valid preset, clone the primary power's radial option and tag weave metadata.
- * Caller supplies already-built power options so range/AoE/specialOnly stay consistent.
+ * For each valid preset that fits the paid tier, clone the primary power's radial option.
  */
 export function buildWeaveRadialOptions(
   actor: any,
   powerOptions: RadialCombatOption[],
 ): RadialCombatOption[] {
   if (!isPowerWeavingEnabled()) return [];
-  const mr = Math.max(0, Math.floor(Number(actor?.system?.mastery?.rank ?? 0) || 0));
+  const live = readPowerWeavingRound(actor);
+  if (!live.available) return [];
+
   const byId = new Map<string, RadialCombatOption>();
   for (const opt of powerOptions) {
     const id = String(opt.item?.id || '');
@@ -43,7 +47,7 @@ export function buildWeaveRadialOptions(
     const items = preset.powerItemIds
       .map((id) => actor.items?.get?.(id) ?? Array.from(actor.items || []).find((i: any) => String(i.id) === id))
       .filter(Boolean);
-    const validation = validateWeavePowerItems(items, mr);
+    const validation = validateWeavePowerItems(items, live.maxParts);
     if (!validation.ok) continue;
     const primary = pickPrimaryWeavePart(validation.parts);
     if (!primary) continue;
@@ -55,24 +59,25 @@ export function buildWeaveRadialOptions(
       weavePresetId: preset.id,
       weavePresetName: preset.name,
       weaveParts: validation.parts,
-      weaveStoneCost: validation.stoneCost,
+      weaveStoneCost: 0,
       weaveStatusSpecials: statusSpecials,
       weaveInstantSpecials: instantSpecials,
       weavePowerItemIds: validation.parts.map((p) => p.itemId),
+      weaveMaxParts: live.maxParts,
+      weaveTier: live.tier,
     };
 
     const option: RadialCombatOption = {
       ...base,
       id: `weave:${preset.id}`,
       name: preset.name,
-      description: `Weave: ${validation.parts.map((p) => p.name).join(' + ')} (${validation.stoneCost} Stones)`,
+      description: `Weave (T${live.tier}): ${validation.parts.map((p) => p.name).join(' + ')}`,
       source: 'power',
       costsAction: true,
       specialOnly: validation.parts.every((p) => !p.hasDamage) || base.specialOnly,
       tags: [...(base.tags || []), 'weave'],
     };
     (option as any).weave = meta;
-    // Prefer non-special-only when a damage part exists.
     if (validation.parts.some((p) => p.hasDamage)) {
       option.specialOnly = false;
       option.ignoreWeaponDamage = base.ignoreWeaponDamage;
@@ -94,7 +99,7 @@ export function weaveFlagsFromMeta(meta: WeaveRadialMeta): WeaveAttackFlags {
     weavePresetId: meta.weavePresetId,
     weavePresetName: meta.weavePresetName,
     weavePowerItemIds: [...meta.weavePowerItemIds],
-    weaveStoneCost: meta.weaveStoneCost,
+    weaveStoneCost: 0,
     weaveStatusSpecials: [...meta.weaveStatusSpecials],
     weaveInstantSpecials: [...meta.weaveInstantSpecials],
   };

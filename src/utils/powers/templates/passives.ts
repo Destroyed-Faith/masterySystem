@@ -1384,7 +1384,7 @@ const RAW_PASSIVE_TEMPLATES: PowerTemplate[] = [
             return {
                 text:
                     `Increase your normal Speed by **+${meters} m**. Applied once to the Speed statistic (not as a separate per-Movement-Action bonus). ` +
-                    `Dash doubles the increased Speed. Stone Movement Enhancement is added once after the Movement Action distance (including Dash). ` +
+                    `Dash doubles the increased Speed. Other eligible distance bonuses are added once after the Movement Action distance (including Dash). ` +
                     `Slow, Root, Immovable and other restrictions apply normally; minimum effective Speed 0.`,
                 mechanics: { speedBonus: meters },
             };

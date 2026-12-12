@@ -2,11 +2,7 @@
  * Create / edit a named Power Weaving preset.
  */
 
-import {
-  maxWeavePartsForMasteryRank,
-  validateWeavePowerItems,
-  weaveStoneCostForPartCount,
-} from './weave-eligibility.js';
+import { validateWeavePowerItems } from './weave-eligibility.js';
 import { upsertWeavePreset } from './weave-preset-storage.js';
 import { buildWeavePresetsPanel } from './weave-presets-context.js';
 
@@ -22,17 +18,7 @@ export async function showWeavePresetDialog(opts: DialogOpts): Promise<boolean> 
   if (!actor) return false;
 
   const panel = buildWeavePresetsPanel(actor);
-  const mr = Math.max(
-    0,
-    Math.floor(Number(actor?.system?.mastery?.rank ?? 0) || 0),
-  );
-  const maxParts = maxWeavePartsForMasteryRank(mr);
-  if (maxParts < 2) {
-    (globalThis as any).ui?.notifications?.warn?.(
-      'Power Weaving requires Mastery Rank 2 or higher.',
-    );
-    return false;
-  }
+  const maxParts = 4;
 
   const existingIds = new Set(opts.powerItemIds || []);
   const checkboxes = panel.eligibleActives
@@ -53,7 +39,7 @@ export async function showWeavePresetDialog(opts: DialogOpts): Promise<boolean> 
 
   const content = `
     <form class="mastery-weave-preset-form">
-      <p class="notes">Same Delivery, Range and Area. Max ${maxParts} Powers at MR ${mr}. Cost: 2 Stones per Power beyond the first. Each effect only once.</p>
+      <p class="notes">Same Delivery, Range and Area. Save up to ${maxParts} Powers (Tier 4). Pay the General Stone Ability <strong>Power Weaving</strong> in Preparation (1 / 3 / 7 / 15). Each effect only once.</p>
       <div class="form-group">
         <label>Name</label>
         <input type="text" name="name" value="${escapeAttr(opts.name || '')}" placeholder="e.g. Soulfire" required/>
@@ -102,7 +88,7 @@ export async function showWeavePresetDialog(opts: DialogOpts): Promise<boolean> 
             const items = powerItemIds
               .map((id) => actor.items?.get?.(id) ?? Array.from(actor.items || []).find((i: any) => i.id === id))
               .filter(Boolean);
-            const validation = validateWeavePowerItems(items, mr);
+            const validation = validateWeavePowerItems(items, maxParts);
             if (!validation.ok) {
               (globalThis as any).ui?.notifications?.warn?.(validation.reason);
               finish(false);
@@ -114,7 +100,7 @@ export async function showWeavePresetDialog(opts: DialogOpts): Promise<boolean> 
               powerItemIds,
             });
             (globalThis as any).ui?.notifications?.info?.(
-              `Saved weave “${name}” (${validation.stoneCost} Stones).`,
+              `Saved weave “${name}” (${powerItemIds.length} Powers).`,
             );
             finish(true);
           },
@@ -138,13 +124,10 @@ export async function showWeavePresetDialog(opts: DialogOpts): Promise<boolean> 
           const items = ids
             .map((id) => actor.items?.get?.(id) ?? Array.from(actor.items || []).find((i: any) => i.id === id))
             .filter(Boolean);
-          const validation = validateWeavePowerItems(items, mr);
-          const cost = validation.ok
-            ? validation.stoneCost
-            : weaveStoneCostForPartCount(ids.length);
+          const validation = validateWeavePowerItems(items, maxParts);
           if (status) {
             status.textContent = validation.ok
-              ? `Ready · ${ids.length} Powers · ${cost} Stones`
+              ? `Ready · ${ids.length} Powers (needs Power Weaving Tier ≥ ${ids.length <= 2 ? 1 : ids.length === 3 ? 2 : 3})`
               : validation.reason;
             status.style.color = validation.ok ? '' : '#c44';
           }

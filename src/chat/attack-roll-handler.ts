@@ -191,26 +191,42 @@ export async function executeAttackRollFromCard(
           await markPowerUsedThisRound(economyAttacker, combat, flags.selectedPowerId);
           markedPowerIdForRoll = flags.selectedPowerId;
         }
-        // Power Weaving: spend weave Stones and mark every woven Power this round.
+        // Power Weaving: consume the paid Stone Ability charge; mark every woven Power.
         if (flags.weave === true) {
-          const weaveCost = Math.max(0, Math.floor(Number(flags.weaveStoneCost) || 0));
-          if (weaveCost > 0) {
-            const { spendAnyReadyStones } = await import('../power-weaving/weave-stone-spend.js');
-            const spent = await spendAnyReadyStones(economyAttacker, weaveCost);
-            if (!spent.ok) {
-              ui.notifications?.warn(spent.reason);
-              resetRollButton();
-              if (spentActionOnRoll && actorToRefund) {
-                const { refundAttackAction, unmarkPowerUsedThisRound } = await import(
-                  '../combat/action-economy.js'
-                );
-                await refundAttackAction(actorToRefund, combat);
-                if (markedPowerIdForRoll) {
-                  await unmarkPowerUsedThisRound(actorToRefund, combat, markedPowerIdForRoll);
-                }
+          const { consumePowerWeavingCharge, readPowerWeavingRound } = await import(
+            '../power-weaving/weave-round-state.js'
+          );
+          const live = readPowerWeavingRound(economyAttacker, combat);
+          if (!live.available) {
+            ui.notifications?.warn(
+              'Power Weaving is not active — pay the General Stone Ability in Preparation.',
+            );
+            resetRollButton();
+            if (spentActionOnRoll && actorToRefund) {
+              const { refundAttackAction, unmarkPowerUsedThisRound } = await import(
+                '../combat/action-economy.js'
+              );
+              await refundAttackAction(actorToRefund, combat);
+              if (markedPowerIdForRoll) {
+                await unmarkPowerUsedThisRound(actorToRefund, combat, markedPowerIdForRoll);
               }
-              return;
             }
+            return;
+          }
+          const consumed = await consumePowerWeavingCharge(economyAttacker, combat);
+          if (!consumed) {
+            ui.notifications?.warn('No Power Weaving charges left this Round.');
+            resetRollButton();
+            if (spentActionOnRoll && actorToRefund) {
+              const { refundAttackAction, unmarkPowerUsedThisRound } = await import(
+                '../combat/action-economy.js'
+              );
+              await refundAttackAction(actorToRefund, combat);
+              if (markedPowerIdForRoll) {
+                await unmarkPowerUsedThisRound(actorToRefund, combat, markedPowerIdForRoll);
+              }
+            }
+            return;
           }
           const weaveIds = Array.isArray(flags.weavePowerItemIds)
             ? flags.weavePowerItemIds.map((x: unknown) => String(x || '').trim()).filter(Boolean)

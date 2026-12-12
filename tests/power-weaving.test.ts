@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   collectWeaveSpecials,
   describeWeavePartFromPowerItem,
-  maxWeavePartsForMasteryRank,
   pickPrimaryWeavePart,
   validateWeaveParts,
   validateWeavePowerItems,
-  weaveStoneCostForPartCount,
 } from '../src/power-weaving/weave-eligibility.js';
 import {
   normalizeWeavePreset,
   readWeavePresets,
 } from '../src/power-weaving/weave-preset-storage.js';
+import { maxWeavePartsForTier } from '../src/power-weaving/weave-round-state.js';
+import { resolveStonePowerId, STONE_POWERS } from '../src/stones/stone-powers.js';
 import type { WeavePartDescriptor } from '../src/power-weaving/weave-types.js';
 
 function fakePower(partial: {
@@ -69,24 +69,23 @@ function part(overrides: Partial<WeavePartDescriptor> & Pick<WeavePartDescriptor
   };
 }
 
+describe('Power Weaving Stone Ability', () => {
+  it('replaces Movement Enhancement in the catalog', () => {
+    expect(resolveStonePowerId('generic.movementEnhancement')).toBe('generic.powerWeaving');
+    expect(STONE_POWERS['generic.powerWeaving']?.name).toBe('Power Weaving');
+    expect(STONE_POWERS['generic.movementEnhancement']).toBeUndefined();
+  });
+
+  it('maps tiers to max parts', () => {
+    expect(maxWeavePartsForTier(0)).toBe(0);
+    expect(maxWeavePartsForTier(1)).toBe(2);
+    expect(maxWeavePartsForTier(2)).toBe(3);
+    expect(maxWeavePartsForTier(3)).toBe(4);
+    expect(maxWeavePartsForTier(4)).toBe(4);
+  });
+});
+
 describe('Power Weaving eligibility', () => {
-  it('caps parts by Mastery Rank bands', () => {
-    expect(maxWeavePartsForMasteryRank(1)).toBe(0);
-    expect(maxWeavePartsForMasteryRank(2)).toBe(2);
-    expect(maxWeavePartsForMasteryRank(3)).toBe(2);
-    expect(maxWeavePartsForMasteryRank(4)).toBe(3);
-    expect(maxWeavePartsForMasteryRank(5)).toBe(3);
-    expect(maxWeavePartsForMasteryRank(6)).toBe(4);
-    expect(maxWeavePartsForMasteryRank(10)).toBe(4);
-  });
-
-  it('charges 2 Stones per Power beyond the first', () => {
-    expect(weaveStoneCostForPartCount(1)).toBe(0);
-    expect(weaveStoneCostForPartCount(2)).toBe(2);
-    expect(weaveStoneCostForPartCount(3)).toBe(4);
-    expect(weaveStoneCostForPartCount(4)).toBe(6);
-  });
-
   it('accepts Hex + damage Attack with matching Delivery/Range/Area (Soulfire example)', () => {
     const hex = fakePower({
       id: 'p1',
@@ -108,7 +107,6 @@ describe('Power Weaving eligibility', () => {
     const result = validateWeavePowerItems([hex, atk], 2);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.stoneCost).toBe(2);
     expect(result.parts).toHaveLength(2);
     expect(pickPrimaryWeavePart(result.parts)?.itemId).toBe('p2');
     const { statusSpecials } = collectWeaveSpecials(result.parts);
@@ -156,11 +154,10 @@ describe('Power Weaving eligibility', () => {
       specials: [],
       damageDice: 1,
     });
-    const dupDmg = validateWeaveParts([d1, d2], 4);
-    expect(dupDmg.ok).toBe(false);
+    expect(validateWeaveParts([d1, d2], 4).ok).toBe(false);
   });
 
-  it('rejects weaves above the MR cap', () => {
+  it('rejects weaves above the paid tier cap', () => {
     const parts = [1, 2, 3].map((i) =>
       part({
         itemId: `p${i}`,
@@ -173,7 +170,7 @@ describe('Power Weaving eligibility', () => {
       }),
     );
     expect(validateWeaveParts(parts, 2).ok).toBe(false);
-    expect(validateWeaveParts(parts, 4).ok).toBe(true);
+    expect(validateWeaveParts(parts, 3).ok).toBe(true);
   });
 
   it('describes power items with range/area fingerprints', () => {

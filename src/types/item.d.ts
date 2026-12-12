@@ -512,7 +512,7 @@ export interface PowerMechanics {
   movementMode?: string;
   /** Leap vertical cap. Not added to the horizontal cap. */
   verticalMeters?: number;
-  /** Phase Passage cumulative material thickness. Movement Enhancement does not raise it. */
+  /** Phase Passage cumulative material thickness. Stone move-distance bonuses do not raise it. */
   materialThicknessMeters?: number;
   /** Trample contact damage, in d8. Not an attack rider. */
   trampleDice?: number;

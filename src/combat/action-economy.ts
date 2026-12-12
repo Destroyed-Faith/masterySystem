@@ -406,6 +406,14 @@ export interface RoundState {
     extraAttacks: number;
     extraReactions: number;
     extraMoveMeters: number;
+    /** Power Weaving Stone Ability tier paid this Round (1–4). */
+    powerWeavingTier?: number;
+    /** Max Powers per woven attack from the paid tier. */
+    powerWeavingMaxParts?: number;
+    /** Remaining single-weave attack uses (Tiers 1–3). Ignored when allAttacks. */
+    powerWeavingCharges?: number;
+    /** Tier 4: every attack this Round may weave. */
+    powerWeavingAllAttacks?: boolean;
     /** Generic per-hit damage-die bonus (legacy field — still consumed by damage-dialog). */
     damageBonus?: number;
     /** Might Martial Damage — bonus d8 on the next martial damage roll this turn (consumed on roll). */
@@ -2793,6 +2801,10 @@ export async function clearCombatStoneTurnBonusesForActor(actor: Actor, combat: 
     extraAttacks: sb.extraAttacks ?? 0,
     extraReactions: sb.extraReactions ?? 0,
     extraMoveMeters: sb.extraMoveMeters ?? 0,
+    powerWeavingTier: sb.powerWeavingTier ?? 0,
+    powerWeavingMaxParts: sb.powerWeavingMaxParts ?? 0,
+    powerWeavingCharges: sb.powerWeavingCharges ?? 0,
+    powerWeavingAllAttacks: sb.powerWeavingAllAttacks === true,
     armorPenetration: sb.armorPenetration ?? 0,
     meleeIgnoreArmor: sb.meleeIgnoreArmor ?? 0,
     freeRaises: sb.freeRaises ?? 0,

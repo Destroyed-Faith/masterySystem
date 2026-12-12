@@ -95,7 +95,9 @@ export const STONE_TIER_HARD_MAX = 4;
 export const STONE_POWER_ID_ALIASES: Record<string, string> = {
   'resolve.damageReductionBoost': 'resolve.damageReduction',
   'resolve.specialReduction': 'resolve.ward',
-  'generic.exchange passive': 'generic.movementEnhancement',
+  'generic.exchangePassive': 'generic.powerWeaving',
+  'generic.exchange passive': 'generic.powerWeaving',
+  'generic.movementEnhancement': 'generic.powerWeaving',
   'might.ignoreArmor': 'might.armorReduction',
   'agility.slip': 'agility.invisibilityBoost',
   'vitality.extendActiveBuff': 'vitality.damageMaximization',
@@ -406,25 +408,56 @@ const GENERIC_POWERS_RAW: StonePowerDraft[] = [
     },
   },
   {
-    id: 'generic.movementEnhancement',
-    name: 'Movement Enhancement',
+    id: 'generic.powerWeaving',
+    name: 'Power Weaving',
     attribute: 'generic',
     category: 'action',
     description:
-      'Add 4/8/12/16 m to every Movement Action this round (Move, Dash, Disengage, Movement Power). Dash doubles Speed first, then this bonus is added once. It does not grant actions, change base Speed, overcome Root or Immovable, or benefit Quick Load.',
+      'Weave several learned Actives into one attack (same Delivery, Range, Area). Paid in Preparation; choose which attack when you attack. Tier 1–3: one woven attack (2/3/4 Powers). Tier 4: every attack this Round may weave up to 4 Powers. Specials apply before Damage.',
     tiers: [
-      { label: '+4 m', description: 'Every Movement Action this round gains +4 m.', value: 4 },
-      { label: '+8 m', description: 'Every Movement Action this round gains +8 m.', value: 8 },
-      { label: '+12 m', description: 'Every Movement Action this round gains +12 m.', value: 12 },
-      { label: '+16 m', description: 'Every Movement Action this round gains +16 m.', value: 16 },
+      {
+        label: '1 attack · 2 Powers',
+        description: 'One attack this Round may weave 2 Powers.',
+        value: 2,
+      },
+      {
+        label: '1 attack · 3 Powers',
+        description: 'One attack this Round may weave 3 Powers.',
+        value: 3,
+      },
+      {
+        label: '1 attack · 4 Powers',
+        description: 'One attack this Round may weave 4 Powers.',
+        value: 4,
+      },
+      {
+        label: 'Every attack · up to 4 Powers',
+        description: 'Every attack this Round may weave up to 4 Powers.',
+        value: 4,
+      },
     ],
     apply: async ({ actor, tier }) => {
       const combat = (game as any).combat;
-      const bonus = scaleStoneTier([4, 8, 12, 16], tier);
-      if (bonus <= 0) return;
+      const t = Math.max(0, Math.min(4, Math.floor(Number(tier) || 0)));
+      if (t <= 0) return;
       const roundState = getRoundState(actor, combat);
-      const sb = ensureStoneBonuses(roundState);
-      sb.extraMoveMeters = Math.max(sb.extraMoveMeters ?? 0, bonus);
+      const sb = ensureStoneBonuses(roundState) as any;
+      // Highest Rank wins (same ability / Support), does not stack charges.
+      const prev = Math.max(0, Math.floor(Number(sb.powerWeavingTier) || 0));
+      const next = Math.max(prev, t);
+      sb.powerWeavingTier = next;
+      const maxParts = next >= 4 ? 4 : next >= 3 ? 4 : next >= 2 ? 3 : next >= 1 ? 2 : 0;
+      sb.powerWeavingMaxParts = Math.max(
+        Math.max(0, Math.floor(Number(sb.powerWeavingMaxParts) || 0)),
+        maxParts,
+      );
+      if (next >= 4) {
+        sb.powerWeavingAllAttacks = true;
+        sb.powerWeavingCharges = Math.max(1, Math.floor(Number(sb.powerWeavingCharges) || 0));
+      } else {
+        sb.powerWeavingAllAttacks = sb.powerWeavingAllAttacks === true;
+        sb.powerWeavingCharges = Math.max(1, Math.floor(Number(sb.powerWeavingCharges) || 0));
+      }
       await setRoundState(actor, roundState);
     },
   },

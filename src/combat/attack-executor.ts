@@ -917,29 +917,35 @@ export async function createAttackCard(
   // or Final Spell TN (spell). The card's display TN is the primary/anchor
   // target; secondaries are checked independently after the roll.
 
-  // Power Weaving: validate + merge specials from all parts onto the primary power card.
+  // Power Weaving: require paid Stone Ability tier; merge specials from all parts.
   let weaveFlags: Record<string, unknown> | null = null;
   try {
     const { weaveMetaFromOption, weaveFlagsFromMeta } = await import(
       '../power-weaving/weave-radial-option.js'
     );
-    const { countAnyReadyStones } = await import('../power-weaving/weave-stone-spend.js');
+    const { readPowerWeavingRound } = await import('../power-weaving/weave-round-state.js');
     const { hasPowerBeenUsedThisRound } = await import('./action-economy.js');
     const meta = weaveMetaFromOption(option);
     if (meta) {
       const combatForWeave = (globalThis as any).game?.combat ?? null;
+      const live = readPowerWeavingRound(attacker, combatForWeave);
+      if (!live.available) {
+        ui.notifications?.warn(
+          'Power Weaving is not active — pay the General Stone Ability in Preparation.',
+        );
+        return null;
+      }
+      if (meta.weavePowerItemIds.length > live.maxParts) {
+        ui.notifications?.warn(
+          `This weave needs ${meta.weavePowerItemIds.length} Powers; Tier ${live.tier} allows ${live.maxParts}.`,
+        );
+        return null;
+      }
       for (const pid of meta.weavePowerItemIds) {
         if (combatForWeave && hasPowerBeenUsedThisRound(attacker, combatForWeave, pid)) {
           ui.notifications?.warn('A woven Power was already used this round.');
           return null;
         }
-      }
-      const ready = await countAnyReadyStones(attacker);
-      if (ready < meta.weaveStoneCost) {
-        ui.notifications?.warn(
-          `Not enough Ready Stones for weave “${meta.weavePresetName}” (need ${meta.weaveStoneCost}, have ${ready}).`,
-        );
-        return null;
       }
       weaveFlags = weaveFlagsFromMeta(meta) as unknown as Record<string, unknown>;
       selectedPowerSpecials = [

@@ -2,7 +2,7 @@
  * v0.9.9.5 Movement Reduction on the actual movement distance.
  *
  * Order: normal distance for this action (Dash doubles Speed first), then
- * Movement Enhancement once, then one halve. A second Movement Action is
+ * eligible distance bonuses once, then one halve. A second Movement Action is
  * halved from that same total, not from the already-halved remainder.
  * Forced movement and Reactions are not Movement Actions.
  */

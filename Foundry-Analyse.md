@@ -64,7 +64,7 @@ Regelwerk-Check: Function Budget `10089–10099`; Slot Power Access `10104–101
 
 | ID | Status | Fundstellen (Datei:Zeile) | Was im Code steht | Was zu tun ist |
 |---|---|---|---|---|
-| **E1** | ✅ | `src/power-weaving/*`; Powers-Tab Presets; radial options; `attack-executor` / `attack-roll-handler` weave flags + Stones; `damage-dialog` specials-before-damage; `tests/power-weaving.test.ts`; setting `powerWeavingEnabled` | Optional Weave: same Delivery/Range/Area; 2 Stones×(n−1); MR caps 2/3/4; one damage + each effect once; presets on sheet; Specials before Damage (Hex counts in-weave). | erledigt (Steps 15–16). |
+| **E1** | ✅ | `generic.powerWeaving` replaces `generic.movementEnhancement`; `src/power-weaving/*`; Powers-Tab Presets; radial when paid; `damage-dialog` specials-before-damage; `tests/power-weaving.test.ts` | General Stone Ability 1/3/7/15; Tiers 2/3/4 Powers (T4 every attack); Preparation pay; no MR cap; no 2×(n−1); presets; Specials before Damage. | erledigt (0.9.902 redesign vs Homebrewery (5)). |
 
 Regelwerk-Check (Homebrewery): Power Weaving `7656–7667`; Actives Woven Powers `6909`.
 

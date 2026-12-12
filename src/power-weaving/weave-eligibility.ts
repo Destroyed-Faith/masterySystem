@@ -1,7 +1,7 @@
 /**
- * Power Weaving eligibility and cost rules.
- * Homebrewery: same Delivery / Range / Area; 2 Stones per Power beyond the first;
- * MR caps 2 / 3 / 4; one damage part; each Special/effect once.
+ * Power Weaving eligibility (Stone Ability tiers).
+ * Same Delivery / Range / Area; one damage part; each Special/effect once.
+ * Max parts come from the paid Power Weaving tier (not Mastery Rank).
  */
 
 import type {
@@ -9,19 +9,16 @@ import type {
   WeavePartDescriptor,
   WeaveValidationResult,
 } from './weave-types.js';
+import { maxWeavePartsForTier } from './weave-round-state.js';
 
-export function maxWeavePartsForMasteryRank(masteryRank: number): number {
-  const mr = Math.max(0, Math.floor(Number(masteryRank) || 0));
-  if (mr >= 6) return 4;
-  if (mr >= 4) return 3;
-  if (mr >= 2) return 2;
-  return 0;
+/** @deprecated Use maxWeavePartsForTier — kept for older call sites. */
+export function maxWeavePartsForMasteryRank(_masteryRank: number): number {
+  return 4;
 }
 
-export function weaveStoneCostForPartCount(partCount: number): number {
-  const n = Math.max(0, Math.floor(Number(partCount) || 0));
-  if (n <= 1) return 0;
-  return 2 * (n - 1);
+export function weaveStoneCostForPartCount(_partCount: number): number {
+  // Weave cost is the Stone Ability (1/3/7/15), not per extra Power.
+  return 0;
 }
 
 function normalizeSpecialKey(raw: string): string {
@@ -107,7 +104,6 @@ function levelRowForPower(sys: any): any | null {
 
 /**
  * Build a weave descriptor from an actor-owned power item (sync).
- * Uses item system + embedded level row; template catalog is optional at use time.
  */
 export function describeWeavePartFromPowerItem(item: any): WeavePartDescriptor | null {
   if (!item || item.type !== 'power') return null;
@@ -160,7 +156,7 @@ export function describeWeavePartFromPowerItem(item: any): WeavePartDescriptor |
       const o = entry as any;
       const rank = Number(o.rank ?? o.value ?? 1);
       const label = key.charAt(0).toUpperCase() + key.slice(1);
-      specials.push(rank > 1 ? `${label}(${rank})` : `${label}(${rank})`);
+      specials.push(`${label}(${rank})`);
     }
   }
 
@@ -183,28 +179,32 @@ export function describeWeavePartFromPowerItem(item: any): WeavePartDescriptor |
 
 export function validateWeaveParts(
   parts: WeavePartDescriptor[],
-  masteryRank: number,
+  maxParts: number,
 ): WeaveValidationResult {
-  const maxParts = maxWeavePartsForMasteryRank(masteryRank);
-  if (maxParts <= 0) {
-    return { ok: false, reason: 'Power Weaving requires Mastery Rank 2 or higher.', maxParts: 0 };
+  const cap = Math.max(0, Math.floor(Number(maxParts) || 0));
+  if (cap < 2) {
+    return {
+      ok: false,
+      reason: 'Power Weaving requires the General Stone Ability (Preparation Phase).',
+      maxParts: cap,
+    };
   }
   if (!Array.isArray(parts) || parts.length < 2) {
     return {
       ok: false,
       reason: 'A weave needs at least two Actives.',
       parts,
-      maxParts,
+      maxParts: cap,
       stoneCost: 0,
     };
   }
-  if (parts.length > maxParts) {
+  if (parts.length > cap) {
     return {
       ok: false,
-      reason: `At Mastery Rank ${masteryRank} a weave may include at most ${maxParts} Powers.`,
+      reason: `This Power Weaving tier allows at most ${cap} Powers per attack.`,
       parts,
-      maxParts,
-      stoneCost: weaveStoneCostForPartCount(parts.length),
+      maxParts: cap,
+      stoneCost: 0,
     };
   }
 
@@ -218,7 +218,7 @@ export function validateWeaveParts(
         ok: false,
         reason: 'All woven Powers must share the same Delivery (Spell or Martial).',
         parts,
-        maxParts,
+        maxParts: cap,
       };
     }
     if (p.rangeKey !== rangeKey) {
@@ -226,7 +226,7 @@ export function validateWeaveParts(
         ok: false,
         reason: 'All woven Powers must share the same Range.',
         parts,
-        maxParts,
+        maxParts: cap,
       };
     }
     if (p.areaKey !== areaKey) {
@@ -234,7 +234,7 @@ export function validateWeaveParts(
         ok: false,
         reason: 'All woven Powers must share the same Area.',
         parts,
-        maxParts,
+        maxParts: cap,
       };
     }
   }
@@ -249,7 +249,7 @@ export function validateWeaveParts(
           ok: false,
           reason: `Each effect may appear only once per weave (duplicate: ${key}).`,
           parts,
-          maxParts,
+          maxParts: cap,
         };
       }
       seenEffects.add(key);
@@ -260,17 +260,16 @@ export function validateWeaveParts(
       ok: false,
       reason: 'A weave may include only one Damage part.',
       parts,
-      maxParts,
+      maxParts: cap,
     };
   }
 
-  const stoneCost = weaveStoneCostForPartCount(parts.length);
-  return { ok: true, parts, stoneCost, maxParts };
+  return { ok: true, parts, stoneCost: 0, maxParts: cap };
 }
 
 export function validateWeavePowerItems(
   items: any[],
-  masteryRank: number,
+  maxParts: number,
 ): WeaveValidationResult {
   const parts: WeavePartDescriptor[] = [];
   for (const item of items) {
@@ -283,7 +282,7 @@ export function validateWeavePowerItems(
     }
     parts.push(d);
   }
-  return validateWeaveParts(parts, masteryRank);
+  return validateWeaveParts(parts, maxParts);
 }
 
 /** Prefer the damage part as primary attack identity; else first part. */

@@ -1,0 +1,1759 @@
+{
+ "source": "Destroyed Faith Core Rulebook, Artifact chapter, state of 2026-12-08",
+ "limits": {
+  "maxBoundArtifacts": 4,
+  "defaultArtifactCapacityCost": 1,
+  "ringAmuletCombinedMaxBaseValues": 4,
+  "ringOrAmuletIndividualMax": 3,
+  "functionsPerArtifact": 3
+ },
+ "slots": [
+  {
+   "id": "mainHand",
+   "label": "Main Hand",
+   "group": "hand",
+   "maxBaseValues": 2
+  },
+  {
+   "id": "offHand",
+   "label": "Off Hand",
+   "group": "hand",
+   "maxBaseValues": 2
+  },
+  {
+   "id": "twoHanded",
+   "label": "Main Hand + Off Hand",
+   "group": "hand",
+   "maxBaseValues": 3
+  },
+  {
+   "id": "body",
+   "label": "Body",
+   "group": "body",
+   "maxBaseValues": 1
+  },
+  {
+   "id": "head",
+   "label": "Head",
+   "group": "head",
+   "maxBaseValues": 2
+  },
+  {
+   "id": "feet",
+   "label": "Feet",
+   "group": "feet",
+   "maxBaseValues": 2
+  },
+  {
+   "id": "ring",
+   "label": "Ring",
+   "group": "amuletRing",
+   "maxBaseValues": 3
+  },
+  {
+   "id": "amulet",
+   "label": "Amulet",
+   "group": "amuletRing",
+   "maxBaseValues": 3
+  }
+ ],
+ "masteryRankMaxArtifactLevel": {
+  "2": 2,
+  "3": 4,
+  "4": 6,
+  "5": 8,
+  "6": 10,
+  "7": 10,
+  "8": 10
+ },
+ "xpCostPerNewLevel": {
+  "1": 0,
+  "2": 8,
+  "3": 8,
+  "4": 16,
+  "5": 16,
+  "6": 16,
+  "7": 32,
+  "8": 32,
+  "9": 32,
+  "10": 64
+ },
+ "stages": [
+  {
+   "from": 1,
+   "to": 3,
+   "stage": "Basic",
+   "defaultPowerLevel": 4
+  },
+  {
+   "from": 4,
+   "to": 6,
+   "stage": "Improved",
+   "defaultPowerLevel": 10
+  },
+  {
+   "from": 7,
+   "to": 9,
+   "stage": "Greater",
+   "defaultPowerLevel": 16
+  },
+  {
+   "from": 10,
+   "to": 10,
+   "stage": "Ultimate",
+   "defaultPowerLevel": null,
+   "note": "Level 10 = Artifact Awakening, no separate Ultimate Power"
+  }
+ ],
+ "baseValueSlotsUnlock": {
+  "A": {
+   "unlock": 1,
+   "improvements": [
+    4,
+    7
+   ]
+  },
+  "B": {
+   "unlock": 4,
+   "improvements": [
+    7,
+    10
+   ]
+  },
+  "C": {
+   "unlock": 7,
+   "improvements": [
+    10
+   ]
+  }
+ },
+ "allowedBaseValueTypes": [
+  {
+   "type": "Damage",
+   "examples": "Weapon Damage, Bite Damage, Claw Damage, Tail Damage"
+  },
+  {
+   "type": "Armor",
+   "examples": "Body Armor defensive profile, Head Armor, Feet Minor Armor, Shield Value"
+  },
+  {
+   "type": "Evade",
+   "examples": "linked Body Armor Evade progression, minor Head or Feet Evade"
+  },
+  {
+   "type": "Movement",
+   "examples": "walking, climbing, swimming, tunneling, flying; Immovable on Feet Base Value B only (declare during Stone allocation; lasts 1 Round)"
+  },
+  {
+   "type": "Weapon Special",
+   "examples": "Penetration, Precision, Blight, Challenge, Corrode, Disoriented, Expose, Hex, Lacerate, Mark, Ruin, Slow, Soulburn, Sundered, Weaken, Push, Pull"
+  }
+ ],
+ "slotPowerAccess": {
+  "rule": "Any Slot may grant any Power or Stone Function. Only Passive Reinforcement is reserved for Ring and Amulet.",
+  "passiveReinforcementSlots": [
+   "ring",
+   "amulet"
+  ]
+ },
+ "handProfiles": [
+  {
+   "profile": "One-Handed Weapon",
+   "slots": "Main Hand or Off Hand",
+   "artifactCapacity": 1,
+   "baseFunction": "Weapon Damage plus up to one additional eligible Base Value"
+  },
+  {
+   "profile": "Two-Handed Weapon",
+   "slots": "Main Hand + Off Hand",
+   "artifactCapacity": 1,
+   "baseFunction": "Weapon Damage plus up to two additional eligible Base Values"
+  },
+  {
+   "profile": "Shield",
+   "slots": "Main Hand or Off Hand",
+   "artifactCapacity": 1,
+   "baseFunction": "Shield Armor plus up to one additional eligible Base Value"
+  }
+ ],
+ "damageBaseline": {
+  "1": "1d8",
+  "2": "2d8",
+  "3": "3d8",
+  "4": "4d8",
+  "5": "5d8",
+  "6": "6d8",
+  "7": "7d8",
+  "8": "8d8",
+  "9": "9d8",
+  "10": "10d8"
+ },
+ "specialInvestment": {
+  "bonusByInvestments": [
+   {
+    "investments": "0",
+    "bonus": "+0"
+   },
+   {
+    "investments": "1-2",
+    "bonus": "+1"
+   },
+   {
+    "investments": "3-5",
+    "bonus": "+2"
+   },
+   {
+    "investments": "6-8",
+    "bonus": "+3"
+   },
+   {
+    "investments": "9",
+    "bonus": "+4 before the Level-10 completion bonus"
+   }
+  ],
+  "eligibleLevels": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "capstone": "All nine Investments (Levels 2-10) in the same Special: +5 total at Level 10"
+ },
+ "thrownRange": {
+  "1": "4 m",
+  "2": "6 m",
+  "3": "8 m",
+  "4": "10 m",
+  "5": "12 m",
+  "6": "14 m",
+  "7": "16 m",
+  "8": "18 m",
+  "9": "20 m",
+  "10": "24 m"
+ },
+ "weaponSpecials": {
+  "numeric": {
+   "steps": [
+    1,
+    4,
+    7,
+    10
+   ],
+   "rows": [
+    {
+     "specials": [
+      "Blight"
+     ],
+     "values": [
+      "2",
+      "4",
+      "7",
+      "9"
+     ]
+    },
+    {
+     "specials": [
+      "Lacerate",
+      "Mark",
+      "Ruin",
+      "Slow"
+     ],
+     "values": [
+      "2",
+      "4",
+      "6",
+      "8"
+     ]
+    },
+    {
+     "specials": [
+      "Challenge",
+      "Corrode",
+      "Hex",
+      "Sundered"
+     ],
+     "values": [
+      "1",
+      "3",
+      "4",
+      "6"
+     ]
+    },
+    {
+     "specials": [
+      "Disoriented",
+      "Expose",
+      "Soulburn",
+      "Weaken"
+     ],
+     "values": [
+      "1",
+      "2",
+      "4",
+      "5"
+     ]
+    }
+   ]
+  },
+  "instant": {
+   "steps": [
+    1,
+    4,
+    7,
+    10
+   ],
+   "rows": [
+    {
+     "specials": [
+      "Penetration"
+     ],
+     "values": [
+      "2",
+      "4",
+      "6",
+      "8"
+     ]
+    },
+    {
+     "specials": [
+      "Push",
+      "Pull"
+     ],
+     "values": [
+      "2 m",
+      "4 m",
+      "6 m",
+      "8 m"
+     ]
+    },
+    {
+     "specials": [
+      "Precision"
+     ],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  "fixedTraits": [
+   "Finesse",
+   "Light",
+   "Reach",
+   "Thrown",
+   "Returning"
+  ]
+ },
+ "shieldBases": [
+  {
+   "base": "Parry Shield",
+   "shieldValue": "+1",
+   "evade": "+4",
+   "initiative": "-",
+   "professionPenalty": "-1d8 Physical Profession Checks"
+  },
+  {
+   "base": "Medium Shield",
+   "shieldValue": "+4",
+   "evade": "+0",
+   "initiative": "-",
+   "professionPenalty": "-2d8 Physical Profession Checks"
+  },
+  {
+   "base": "Tower Shield",
+   "shieldValue": "+8",
+   "evade": "-4",
+   "initiative": "-4",
+   "professionPenalty": "-2d8 Physical Profession Checks"
+  }
+ ],
+ "bodyBases": [
+  {
+   "base": "Robe / No Armor",
+   "startingArmor": "0",
+   "baseEvadeModifier": "+0",
+   "initiative": "-",
+   "professionPenalty": "-"
+  },
+  {
+   "base": "Veil",
+   "startingArmor": "0",
+   "baseEvadeModifier": "+4",
+   "initiative": "-",
+   "professionPenalty": "-"
+  },
+  {
+   "base": "Light Armor",
+   "startingArmor": "4",
+   "baseEvadeModifier": "+0",
+   "initiative": "-",
+   "professionPenalty": "-"
+  },
+  {
+   "base": "Medium Armor",
+   "startingArmor": "8",
+   "baseEvadeModifier": "-2",
+   "initiative": "-4",
+   "professionPenalty": "-1d8 Physical Profession Checks"
+  },
+  {
+   "base": "Heavy Armor",
+   "startingArmor": "12",
+   "baseEvadeModifier": "-4",
+   "initiative": "-8",
+   "professionPenalty": "-2d8 Physical Profession Checks"
+  }
+ ],
+ "bodyArmorProgressions": {
+  "rule": "Body Armor keeps its type's starting Armor, Evade modifier and penalties. Its single Base Value is Armor OR Evade: +1 per Artifact Level (+1 at Level 1 to +10 at Level 10), added to the starting value.",
+  "majorBonusPerLevel": {
+   "1": 1,
+   "2": 2,
+   "3": 3,
+   "4": 4,
+   "5": 5,
+   "6": 6,
+   "7": 7,
+   "8": 8,
+   "9": 9,
+   "10": 10
+  },
+  "types": {
+   "Light Armor": {
+    "armor": 4,
+    "evade": 0
+   },
+   "Medium Armor": {
+    "armor": 8,
+    "evade": -2
+   },
+   "Heavy Armor": {
+    "armor": 12,
+    "evade": -4
+   },
+   "Veil": {
+    "armor": 0,
+    "evade": 4
+   }
+  }
+ },
+ "robeSupportChoices": [
+  "Phasing Support",
+  "Damage Reduction Support",
+  "Defensive Active Buff Support"
+ ],
+ "headBases": [
+  {
+   "base": "Circlet / Crown"
+  },
+  {
+   "base": "Open Helm"
+  },
+  {
+   "base": "Guarded Helm"
+  },
+  {
+   "base": "Closed Helm"
+  },
+  {
+   "base": "Full War Mask"
+  }
+ ],
+ "feetMovementScaling": {
+  "columns": [
+   "Movement Bonus"
+  ],
+  "bands": [
+   {
+    "from": 1,
+    "to": 2,
+    "values": [
+     "+1 m"
+    ]
+   },
+   {
+    "from": 3,
+    "to": 4,
+    "values": [
+     "+2 m"
+    ]
+   },
+   {
+    "from": 5,
+    "to": 6,
+    "values": [
+     "+3 m"
+    ]
+   },
+   {
+    "from": 7,
+    "to": 8,
+    "values": [
+     "+4 m"
+    ]
+   },
+   {
+    "from": 9,
+    "to": 10,
+    "values": [
+     "+5 m"
+    ]
+   }
+  ]
+ },
+ "movementModeConversion": [
+  {
+   "mode": "Walking / Running",
+   "conversion": "Full value"
+  },
+  {
+   "mode": "Climbing",
+   "conversion": "Full value if surface access matters, otherwise GM may reduce"
+  },
+  {
+   "mode": "Swimming",
+   "conversion": "Full value in water-heavy campaigns, otherwise GM may reduce"
+  },
+  {
+   "mode": "Jumping",
+   "conversion": "Use as jump distance or jump height according to the Artifact"
+  },
+  {
+   "mode": "Tunneling",
+   "conversion": "Half value"
+  },
+  {
+   "mode": "Flying",
+   "conversion": "Half value"
+  },
+  {
+   "mode": "Teleport-style Movement",
+   "conversion": "Must be written as a Movement Power, not as Base speed"
+  }
+ ],
+ "minorMovementBaseValueB": {
+  "1": null,
+  "2": null,
+  "3": null,
+  "4": "+1 m",
+  "5": "+1 m",
+  "6": "+2 m",
+  "7": "+2 m",
+  "8": "+3 m",
+  "9": "+3 m",
+  "10": "+4 m"
+ },
+ "minorFlight": {
+  "1": null,
+  "2": null,
+  "3": null,
+  "4": "+1 m",
+  "5": "+1 m",
+  "6": "+1 m",
+  "7": "+1 m",
+  "8": "+2 m",
+  "9": "+2 m",
+  "10": "+3 m"
+ },
+ "minorSafeMovement": {
+  "1": null,
+  "2": null,
+  "3": null,
+  "4": "+1 m",
+  "5": "+1 m",
+  "6": "+1 m",
+  "7": "+1 m",
+  "8": "+2 m",
+  "9": "+2 m",
+  "10": "+3 m"
+ },
+ "minorJumping": {
+  "1": {
+   "horizontal": null,
+   "vertical": null
+  },
+  "2": {
+   "horizontal": null,
+   "vertical": null
+  },
+  "3": {
+   "horizontal": null,
+   "vertical": null
+  },
+  "4": {
+   "horizontal": "+1 m",
+   "vertical": "+1 m"
+  },
+  "5": {
+   "horizontal": "+1 m",
+   "vertical": "+1 m"
+  },
+  "6": {
+   "horizontal": "+2 m",
+   "vertical": "+1 m"
+  },
+  "7": {
+   "horizontal": "+2 m",
+   "vertical": "+1 m"
+  },
+  "8": {
+   "horizontal": "+3 m",
+   "vertical": "+1 m"
+  },
+  "9": {
+   "horizontal": "+3 m",
+   "vertical": "+1 m"
+  },
+  "10": {
+   "horizontal": "+4 m",
+   "vertical": "+2 m"
+  }
+ },
+ "movementPowersOnlyInLevelProgression": [
+  "Teleport",
+  "Teleport with Ally",
+  "Burrow",
+  "Phase Passage",
+  "Trample"
+ ],
+ "senseOptions": [
+  {
+   "sense": "Normal Combat Awareness",
+   "defaultRange": "60 m",
+   "primaryUse": "Ordinary sight, hearing, touch, smell, instinct, and battlefield reading."
+  },
+  {
+   "sense": "Life Sense",
+   "defaultRange": "30 m",
+   "primaryUse": "Perceiving living creatures through vital signs and life-force."
+  },
+  {
+   "sense": "Mage Sense",
+   "defaultRange": "30 m",
+   "primaryUse": "Perceiving magic, curses, supernatural force, undead power, and magical effects."
+  },
+  {
+   "sense": "Tremor Sense",
+   "defaultRange": "20 m",
+   "primaryUse": "Perceiving grounded creatures and movement through a shared solid surface."
+  },
+  {
+   "sense": "Sonar Sense",
+   "defaultRange": "30 m",
+   "primaryUse": "Perceiving space, obstacles, and creatures through reflected sound."
+  },
+  {
+   "sense": "Predator Sense",
+   "defaultRange": "20 m",
+   "primaryUse": "Perceiving blood, wounds, fear, weakness, and hunting traces."
+  }
+ ],
+ "senseBySlot": {
+  "Head": [
+   "Life Sense",
+   "Mage Sense",
+   "Sonar Sense",
+   "Predator Sense"
+  ],
+  "Feet": [
+   "Tremor Sense"
+  ],
+  "Other slots": "only if the Artifact concept clearly supports it and the entry says so"
+ },
+ "passiveReinforcement": {
+  "columns": [
+   "Passive Reinforcement"
+  ],
+  "bands": [
+   {
+    "from": 1,
+    "to": 3,
+    "values": [
+     "Passive counts as +1 level"
+    ]
+   },
+   {
+    "from": 4,
+    "to": 6,
+    "values": [
+     "Passive counts as +2 levels"
+    ]
+   },
+   {
+    "from": 7,
+    "to": 9,
+    "values": [
+     "Passive counts as +3 levels"
+    ]
+   },
+   {
+    "from": 10,
+    "to": 10,
+    "values": [
+     "Passive counts as +4 levels"
+    ]
+   }
+  ]
+ },
+ "stonePowerSupport": {
+  "columns": [
+   "Supported Tier",
+   "Lower Tiers still payable",
+   "Normal cost of lower Tiers",
+   "Premium cost of lower Tiers"
+  ],
+  "bands": [
+   {
+    "from": 1,
+    "to": 3,
+    "values": [
+     "Tier 2",
+     "Tier 1",
+     "1 Stone",
+     "2 Stones"
+    ]
+   },
+   {
+    "from": 4,
+    "to": 6,
+    "values": [
+     "Tier 3",
+     "Tiers 1 and 2",
+     "3 Stones",
+     "6 Stones"
+    ]
+   },
+   {
+    "from": 7,
+    "to": 9,
+    "values": [
+     "Tier 4",
+     "Tiers 1, 2 and 3",
+     "7 Stones",
+     "12 Stones"
+    ]
+   }
+  ]
+ },
+ "stoneCostChains": [
+  {
+   "tier": "Tier 1",
+   "normalIncremental": "1",
+   "normalCumulative": "1",
+   "premiumIncremental": "2",
+   "premiumCumulative": "2"
+  },
+  {
+   "tier": "Tier 2",
+   "normalIncremental": "2",
+   "normalCumulative": "3",
+   "premiumIncremental": "4",
+   "premiumCumulative": "6"
+  },
+  {
+   "tier": "Tier 3",
+   "normalIncremental": "4",
+   "normalCumulative": "7",
+   "premiumIncremental": "6",
+   "premiumCumulative": "12"
+  },
+  {
+   "tier": "Tier 4",
+   "normalIncremental": "8",
+   "normalCumulative": "15",
+   "premiumIncremental": "8",
+   "premiumCumulative": "20"
+  }
+ ],
+ "premiumStoneAbilities": [
+  "Extra Attack",
+  "Parry",
+  "Crit",
+  "Damage Negation",
+  "Special Boost",
+  "Damage Reduction",
+  "Not a Target",
+  "Phasing"
+ ],
+ "stonePool": [
+  {
+   "levels": "1-3",
+   "storedStones": "2 Stones"
+  },
+  {
+   "levels": "4-6",
+   "storedStones": "4 Stones"
+  },
+  {
+   "levels": "7-9",
+   "storedStones": "8 Stones"
+  }
+ ],
+ "stoneRefresh": [
+  {
+   "levels": "1-3",
+   "stonesRefreshed": "1 Stone"
+  },
+  {
+   "levels": "4-6",
+   "stonesRefreshed": "2 Stones"
+  },
+  {
+   "levels": "7-9",
+   "stonesRefreshed": "4 Stones"
+  }
+ ],
+ "stoneBattery": [
+  {
+   "levels": "1-3",
+   "capacity": "10 Stones"
+  },
+  {
+   "levels": "4-6",
+   "capacity": "20 Stones"
+  },
+  {
+   "levels": "7-9",
+   "capacity": "40 Stones"
+  }
+ ],
+ "masteryRankNote": "Characters are built at MR 2 or higher (MR 1 does not exist in the rulebook). MR 6+ allows Level 10.",
+ "stoneAbilities": [
+  {
+   "attribute": "General",
+   "name": "Extra Attack",
+   "tiers": [
+    "+1 Attack Action",
+    "+2 Attack Actions",
+    "+3 Attack Actions",
+    "+4 Attack Actions"
+   ],
+   "premium": true
+  },
+  {
+   "attribute": "General",
+   "name": "Extra Movement",
+   "tiers": [
+    "+1 Movement",
+    "+2 Movements",
+    "+3 Movements",
+    "+4 Movements"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "General",
+   "name": "Extra Reaction",
+   "tiers": [
+    "+1 Reaction",
+    "+2 Reactions",
+    "+3 Reactions",
+    "+4 Reactions"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "General",
+   "name": "Power Weaving",
+   "tiers": [
+    "1 attack weaving 2 Powers",
+    "1 attack weaving 3 Powers",
+    "1 attack weaving 4 Powers",
+    "Every attack this Round weaving up to 4 Powers"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Might",
+   "name": "Parry",
+   "tiers": [
+    "+2 Parry Pool",
+    "+4 Parry Pool",
+    "+6 Parry Pool",
+    "+8 Parry Pool"
+   ],
+   "premium": true
+  },
+  {
+   "attribute": "Might",
+   "name": "Damage",
+   "tiers": [
+    "+2 Damage Dice",
+    "+4 Damage Dice",
+    "+8 Damage Dice",
+    "+16 Damage Dice"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Might",
+   "name": "Armor",
+   "tiers": [
+    "+4 Armor",
+    "+8 Armor",
+    "+16 Armor",
+    "+32 Armor"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Might",
+   "name": "Armor Reduction",
+   "tiers": [
+    "Ignore 4 Armor",
+    "Ignore 8 Armor",
+    "Ignore 16 Armor",
+    "Ignore 32 Armor"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Agility",
+   "name": "Crit",
+   "tiers": [
+    "1 pool with Critical(1)",
+    "2 pools with Critical(1)",
+    "3 pools with Critical(1)",
+    "4 pools with Critical(1)"
+   ],
+   "premium": true
+  },
+  {
+   "attribute": "Agility",
+   "name": "Evade",
+   "tiers": [
+    "+8 Evade",
+    "+16 Evade",
+    "+24 Evade",
+    "+32 Evade"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Agility",
+   "name": "Safe Movement",
+   "tiers": [
+    "Move up to 4 m safely",
+    "Move up to 8 m safely",
+    "Move up to 12 m safely",
+    "Move up to 16 m safely"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Agility",
+   "name": "Invisibility Boost",
+   "tiers": [
+    "+1 Invisibility Bonus",
+    "+2 Invisibility Bonus",
+    "+4 Invisibility Bonus",
+    "+8 Invisibility Bonus"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Vitality",
+   "name": "Damage Negation",
+   "tiers": [
+    "+2 Negation",
+    "+4 Negation",
+    "+8 Negation",
+    "+12 Negation"
+   ],
+   "premium": true
+  },
+  {
+   "attribute": "Vitality",
+   "name": "Temporary HP",
+   "tiers": [
+    "20 Temporary HP",
+    "40 Temporary HP",
+    "80 Temporary HP",
+    "160 Temporary HP"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Vitality",
+   "name": "Maximization",
+   "tiers": [
+    "1 use per combat",
+    "2 uses per combat",
+    "3 uses per combat",
+    "4 uses per combat"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Vitality",
+   "name": "Remove Scar",
+   "tiers": [
+    "1 Bar, Seal 1 Stone",
+    "1 Bar, Seal 2 Stones",
+    "1 Bar, Seal 4 Stones",
+    "1 Bar, Seal 8 Stones"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Intellect",
+   "name": "Raises",
+   "tiers": [
+    "2 Free Raises",
+    "4 Free Raises",
+    "6 Free Raises",
+    "8 Free Raises"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Intellect",
+   "name": "Range & AoE Boost",
+   "tiers": [
+    "+10 m Range, +2 m Reach, +1 m Radius",
+    "+20 m, +4 m, +2 m",
+    "+30 m, +6 m, +3 m",
+    "+40 m, +8 m, +4 m"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Intellect",
+   "name": "Special Boost",
+   "tiers": [
+    "+2 Special(X)",
+    "+4 Special(X)",
+    "+8 Special(X)",
+    "+12 Special(X)"
+   ],
+   "premium": true
+  },
+  {
+   "attribute": "Intellect",
+   "name": "Spell Resistance",
+   "tiers": [
+    "+4 Spell Resistance",
+    "+8 Spell Resistance",
+    "+12 Spell Resistance",
+    "+16 Spell Resistance"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Resolve",
+   "name": "Damage Reduction",
+   "tiers": [
+    "+10% DR",
+    "+20% DR",
+    "+30% DR",
+    "+40% DR"
+   ],
+   "premium": true
+  },
+  {
+   "attribute": "Resolve",
+   "name": "Healing",
+   "tiers": [
+    "4d8 HP, within 2 m",
+    "8d8 HP, within 4 m",
+    "12d8 HP, within 8 m",
+    "16d8 HP, within 16 m"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Resolve",
+   "name": "Active Buff Empowerment",
+   "tiers": [
+    "+1 Complete Round",
+    "+2 Complete Rounds",
+    "+3 Complete Rounds",
+    "+4 Complete Rounds"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Resolve",
+   "name": "Special Negation",
+   "tiers": [
+    "+2 Special Negation",
+    "+4 Special Negation",
+    "+8 Special Negation",
+    "+12 Special Negation"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Influence",
+   "name": "Not a Target",
+   "tiers": [
+    "1 enemy within 8 m",
+    "Up to 2 enemies within 16 m",
+    "Up to 3 enemies within 24 m",
+    "Up to 4 enemies within 32 m"
+   ],
+   "premium": true
+  },
+  {
+   "attribute": "Influence",
+   "name": "Cleanse",
+   "tiers": [
+    "Cleanse(2)",
+    "Cleanse(4)",
+    "Cleanse(8)",
+    "Cleanse(16)"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Influence",
+   "name": "Inspire",
+   "tiers": [
+    "1 Stone to allies within 8 m",
+    "2 Stones within 16 m",
+    "4 Stones within 24 m",
+    "8 Stones within 32 m"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Influence",
+   "name": "Enemy Evade Reduction",
+   "tiers": [
+    "-1 Evade",
+    "-2 Evade",
+    "-4 Evade",
+    "-8 Evade"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Wits",
+   "name": "Phasing",
+   "tiers": [
+    "1 Charge",
+    "2 Charges",
+    "3 Charges",
+    "4 Charges"
+   ],
+   "premium": true
+  },
+  {
+   "attribute": "Wits",
+   "name": "Initiative Boost",
+   "tiers": [
+    "+1 x MR Initiative",
+    "+2 x MR Initiative",
+    "+4 x MR Initiative",
+    "+8 x MR Initiative"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Wits",
+   "name": "Reaction Denial",
+   "tiers": [
+    "Deny 1 Reaction",
+    "Deny 2 Reactions",
+    "Deny 3 Reactions",
+    "Deny 4 Reactions"
+   ],
+   "premium": false
+  },
+  {
+   "attribute": "Wits",
+   "name": "Movement Reduction",
+   "tiers": [
+    "Halve Movement of 1 enemy",
+    "Halve Movement of 2 enemies",
+    "Halve Movement of 3 enemies",
+    "Halve Movement of 4 enemies"
+   ],
+   "premium": false
+  }
+ ],
+ "stoneAbilitiesNote": "Stone Power Support pre-fills one Tier (2, 3 or 4) of a Stone Ability the wearer has unlocked; lower Tiers are paid normally. Premium abilities use the premium cost chain.",
+ "weapons": [
+  {
+   "name": "Dagger",
+   "weaponDamage": "1d8",
+   "hands": 1,
+   "innateAbilities": "Finesse, Light, Thrown (16 m)",
+   "special": "Penetration(4)",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Dagger.png",
+   "profile": "One-Handed Weapon",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": true,
+   "baseWeaponSpecial": "Penetration"
+  },
+  {
+   "name": "Short Sword",
+   "weaponDamage": "1d8",
+   "hands": 1,
+   "innateAbilities": "Finesse, Light",
+   "special": "Expose(2)",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Short-Sword.png",
+   "profile": "One-Handed Weapon",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Expose"
+  },
+  {
+   "name": "Rapier",
+   "weaponDamage": "1d8",
+   "hands": 1,
+   "innateAbilities": "Finesse",
+   "special": "Precision(1)",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Rapier.png",
+   "profile": "One-Handed Weapon",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Precision"
+  },
+  {
+   "name": "Longsword",
+   "weaponDamage": "2d8",
+   "hands": 1,
+   "innateAbilities": "Versatile",
+   "special": "Expose(2)",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Longsword.png",
+   "profile": "One-Handed Weapon",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Expose"
+  },
+  {
+   "name": "Battleaxe",
+   "weaponDamage": "2d8",
+   "hands": 1,
+   "innateAbilities": "Versatile",
+   "special": "Penetration(3), Corrode(2)",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Battleaxe.png",
+   "profile": "One-Handed Weapon",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Penetration"
+  },
+  {
+   "name": "Warhammer",
+   "weaponDamage": "2d8",
+   "hands": 1,
+   "innateAbilities": "—",
+   "special": "Push(2), Slow(2)",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Warhammer.png",
+   "profile": "One-Handed Weapon",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Push"
+  },
+  {
+   "name": "Flail",
+   "weaponDamage": "2d8",
+   "hands": 1,
+   "innateAbilities": "—",
+   "special": "Prone",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Flail.png",
+   "profile": "One-Handed Weapon",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": null
+  },
+  {
+   "name": "Spear",
+   "weaponDamage": "2d8",
+   "hands": 1,
+   "innateAbilities": "Reach (+1 m), Set",
+   "special": "Push(1)",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Spear.png",
+   "profile": "One-Handed Weapon",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Push"
+  },
+  {
+   "name": "Glaive",
+   "weaponDamage": "4d8",
+   "hands": 2,
+   "innateAbilities": "Reach (+2 m), Heavy",
+   "special": "Penetration(4)",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Glaive.png",
+   "profile": "Two-Handed Weapon",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Penetration"
+  },
+  {
+   "name": "Greataxe",
+   "weaponDamage": "4d8",
+   "hands": 2,
+   "innateAbilities": "Heavy",
+   "special": "Penetration(4), Corrode(2)",
+   "image": null,
+   "profile": "Two-Handed Weapon",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Penetration"
+  },
+  {
+   "name": "Greatsword",
+   "weaponDamage": "4d8",
+   "hands": 2,
+   "innateAbilities": "Heavy, Balanced",
+   "special": "Precision(2)",
+   "image": null,
+   "profile": "Two-Handed Weapon",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Precision"
+  },
+  {
+   "name": "Maul",
+   "weaponDamage": "4d8",
+   "hands": 2,
+   "innateAbilities": "Heavy",
+   "special": "Penetration(3), Push(2)",
+   "image": null,
+   "profile": "Two-Handed Weapon",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Penetration"
+  },
+  {
+   "name": "Halberd",
+   "weaponDamage": "4d8",
+   "hands": 2,
+   "innateAbilities": "Reach (+2 m), Heavy",
+   "special": "Mark(2)",
+   "image": null,
+   "profile": "Two-Handed Weapon",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Mark"
+  },
+  {
+   "name": "Handaxe",
+   "weaponDamage": "1d8",
+   "hands": 1,
+   "innateAbilities": "Light, Thrown (16 m)",
+   "special": "—",
+   "image": null,
+   "profile": "One-Handed Weapon",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": true,
+   "baseWeaponSpecial": null
+  },
+  {
+   "name": "Shortbow",
+   "weaponDamage": "2d8",
+   "hands": 2,
+   "innateAbilities": "Ranged (32 m), Light",
+   "special": "Expose(4)",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Shortbow.png",
+   "profile": "Two-Handed Weapon",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Expose"
+  },
+  {
+   "name": "Longbow",
+   "weaponDamage": "2d8",
+   "hands": 2,
+   "innateAbilities": "Ranged (32 m), Set",
+   "special": "Penetration(2), Expose(4)",
+   "image": null,
+   "profile": "Two-Handed Weapon",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Penetration"
+  },
+  {
+   "name": "Light Xbow",
+   "weaponDamage": "2d8",
+   "hands": 2,
+   "innateAbilities": "Ranged (32 m), Load",
+   "special": "Penetration(4), Precision(2)",
+   "image": null,
+   "profile": "Two-Handed Weapon",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Penetration"
+  },
+  {
+   "name": "Heavy Xbow",
+   "weaponDamage": "4d8",
+   "hands": 2,
+   "innateAbilities": "Ranged (32 m), Load",
+   "special": "Penetration(4), Precision(4)",
+   "image": null,
+   "profile": "Two-Handed Weapon",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Penetration"
+  },
+  {
+   "name": "Whip",
+   "weaponDamage": "2d8",
+   "hands": 1,
+   "innateAbilities": "Finesse, Reach (+1 m)",
+   "special": "—",
+   "image": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Whip.png",
+   "profile": "One-Handed Weapon",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": null
+  },
+  {
+   "name": "Quarterstaff",
+   "weaponDamage": "2d8",
+   "hands": 2,
+   "innateAbilities": "Defensive",
+   "special": "Expose(1)",
+   "image": null,
+   "profile": "Two-Handed Weapon",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": "Expose"
+  },
+  {
+   "name": "Wand",
+   "weaponDamage": "1d8",
+   "hands": 1,
+   "innateAbilities": "Spell Focus (+2d8)",
+   "special": "—",
+   "image": null,
+   "profile": "Spell Focus",
+   "slots": [
+    "Main Hand",
+    "Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": null
+  },
+  {
+   "name": "Runestaff",
+   "weaponDamage": "1d8",
+   "hands": 2,
+   "innateAbilities": "Spell Focus (+4d8)",
+   "special": "—",
+   "image": null,
+   "profile": "Spell Focus",
+   "slots": [
+    "Main Hand + Off Hand"
+   ],
+   "thrown": false,
+   "baseWeaponSpecial": null
+  }
+ ],
+ "weaponsNote": "Mundane standard weapons from the Core Rulebook (Weapons, p. 149). An Artifact Weapon keeps its base weapon: Weapon Damage, Innate Abilities and Special stay. Artifact Damage = base Weapon Damage dice + Damage Baseline (Level d8): Greatsword 4d8 -> 5d8 at Level 1; Wand 1d8 -> 2d8 at Level 1. Base Values add to this, e.g. one additional Weapon Special. Specials stack (Precision(2) + additional Precision(1) = Precision(3)). The Architect builds the Artifact and decides which drawbacks of the base weapon it drops and which Innate Abilities it gains (e.g. Greatsword without Heavy, with Finesse). Players may propose what they wish for.",
+ "equipmentImages": {
+  "Light Armor": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Armor-Light.png",
+  "Medium Armor": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Armor-Medium.png",
+  "Heavy Armor": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Armor-Heavy.png",
+  "Parry Shield": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Shield-Parry.png",
+  "Medium Shield": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Shield-Medium.png",
+  "Tower Shield": "https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Items/Shield-Tower.png"
+ },
+ "baseValueDefaults": {
+  "One-Handed Weapon": {
+   "A": "Damage (fixed)",
+   "B": "Weapon Special: one additional ability, chosen freely (the base weapon keeps its own Special)",
+   "note": "Thrown weapons (Dagger, Handaxe): Returning is automatic; Thrown range uses the higher of base range and Artifact Thrown scaling."
+  },
+  "Two-Handed Weapon": {
+   "A": "Damage (fixed)",
+   "B": "Weapon Special: one additional ability, chosen freely (the base weapon keeps its own Special)",
+   "C": "free choice"
+  },
+  "Spell Focus": {
+   "A": "Damage (fixed)",
+   "B": "Weapon Special: one additional ability, chosen freely",
+   "note": "as in Staff of the Dark (Wand base: 2d8 at Level 1, Hex on B)"
+  },
+  "Shield": {
+   "A": "Armor (Shield Value, fixed)",
+   "B": "free choice (e.g. Damage for an offensive Shield)"
+  },
+  "Body": {
+   "A": "Armor + Evade (linked, fixed)"
+  },
+  "Head": {
+   "A": "Armor (Head Armor of the helm type)",
+   "B": "free choice (examples: Bite Damage + Head Armor; Evade)"
+  },
+  "Feet": {
+   "A": "Minor Armor",
+   "B": "Movement",
+   "note": "examples: Stonebound Soles (Armor A, Tunneling B); Evade A + Movement B"
+  },
+  "Ring / Amulet": {
+   "note": "no Base Values by default; functions come from the Level Progression (example: Lantern of the Hollow Star)"
+  }
+ },
+ "weaponProperties": [
+  {
+   "name": "Finesse",
+   "description": "Attack Roll uses Agility (for To-Hit only, not for damage).",
+   "drawback": false
+  },
+  {
+   "name": "Light",
+   "description": "Small and easy to carry or conceal.",
+   "drawback": false
+  },
+  {
+   "name": "Versatile",
+   "description": "When wielded two-handed, gain +2d8 weapon damage (you lose your shield / off-hand).",
+   "drawback": false
+  },
+  {
+   "name": "Reach (+1 m / +2 m)",
+   "description": "Your melee reach is 2 m by default; this increases it. Measure from the attacker’s token center for a single-Hex creature, or from the nearest edge of its occupied footprint for a multi-Hex creature using Growth.",
+   "drawback": false
+  },
+  {
+   "name": "Heavy",
+   "description": "Apply -10 to your initial Initiative Score, whether Risky or Controlled.",
+   "drawback": true
+  },
+  {
+   "name": "Balanced",
+   "description": "If a weapon has Heavy + Balanced, reduce the Heavy penalty to -5 Initiative for either method.",
+   "drawback": false
+  },
+  {
+   "name": "Ranged (X m)",
+   "description": "You may make a ranged weapon attack up to X m.",
+   "drawback": false
+  },
+  {
+   "name": "Set",
+   "description": "If you did not move this round: gain +1d8 weapon damage.",
+   "drawback": false
+  },
+  {
+   "name": "Thrown (X m)",
+   "description": "You may make a ranged attack by throwing the weapon up to X m (you must retrieve it afterward unless a rule says otherwise).",
+   "drawback": false
+  },
+  {
+   "name": "Load",
+   "description": "After you fire, the weapon is Unloaded. To fire again, spend 1 Attack Action to reload it. You need one free hand to do so. Quick Load may instead use Movement as described in the Movement rules.",
+   "drawback": true
+  },
+  {
+   "name": "Defensive",
+   "description": "While wielding this weapon two-handed, add your Mastery (max +6) to your Evade.",
+   "drawback": false
+  },
+  {
+   "name": "Spell Focus (+Xd8)",
+   "description": "Supplies Xd8 Damage for a Standard Spell Attack, or adds Xd8 to an eligible Spell Power Damage Attack, including Single Target, Autofire and instant Damage AoE (one shared roll). Never adds Spell Focus Damage to Special-only Attacks (Single Target or AoE), pure forced movement, Support, persistent zones or placement Spells.",
+   "drawback": false
+  }
+ ],
+ "stoneFunctionTypes": [
+  "stonePowerSupport",
+  "stonePool",
+  "stoneRefresh",
+  "stoneBattery"
+ ],
+ "artifactRanks": [
+  {
+   "id": "artifact",
+   "name": "Artifact",
+   "maxStoneFunctions": 1,
+   "functions": "Two Powers and one Stone Function, or three Powers",
+   "availability": "The default",
+   "default": true
+  },
+  {
+   "id": "relic",
+   "name": "Relic",
+   "maxStoneFunctions": 2,
+   "functions": "Two Stone Functions and one Power",
+   "availability": "Rare; no limit per character"
+  },
+  {
+   "id": "divinity",
+   "name": "Divinity",
+   "maxStoneFunctions": 3,
+   "functions": "Up to three Stone Functions",
+   "availability": "Eight exist, each once belonged to a god; at most one per character",
+   "maxPerCharacter": 1
+  }
+ ],
+ "artifactRanksRef": "Function Budget, Core p. 275",
+ "thrownArtifactsReturn": true,
+ "artifactWeaponProperties": [
+  {
+   "name": "Thrown",
+   "grantedBy": "Architect",
+   "scaling": "thrownRange",
+   "rule": "Not a Base Value. Range by Artifact Level; if the base weapon already has Thrown, use the higher range. Always includes Returning."
+  }
+ ],
+ "echoArtifactsNote": "Echo Artifacts are printed in their Echo entries and are not built in the Artifact Builder.",
+ "headBasesNote": "Descriptive only. Head Armor and Head Evade use headFeetArmor / headFeetEvade (+1 every two Levels, +1 to +5).",
+ "headFeetArmor": {
+  "1": "+1 Armor",
+  "2": "+1 Armor",
+  "3": "+2 Armor",
+  "4": "+2 Armor",
+  "5": "+3 Armor",
+  "6": "+3 Armor",
+  "7": "+4 Armor",
+  "8": "+4 Armor",
+  "9": "+5 Armor",
+  "10": "+5 Armor"
+ },
+ "headFeetEvade": {
+  "1": "+1 Evade",
+  "2": "+1 Evade",
+  "3": "+2 Evade",
+  "4": "+2 Evade",
+  "5": "+3 Evade",
+  "6": "+3 Evade",
+  "7": "+4 Evade",
+  "8": "+4 Evade",
+  "9": "+5 Evade",
+  "10": "+5 Evade"
+ },
+ "baseValueTypesBySlot": {
+  "hand": [
+   "Damage",
+   "Weapon Special"
+  ],
+  "shield": [
+   "Armor",
+   "Evade",
+   "Damage (offensive shield only)"
+  ],
+  "body": [
+   "Armor",
+   "Evade"
+  ],
+  "head": [
+   "Armor",
+   "Evade"
+  ],
+  "feet": [
+   "Armor",
+   "Evade",
+   "Movement",
+   "Immovable (B only)"
+  ],
+  "amuletRing": [
+   "Damage",
+   "Armor",
+   "Evade",
+   "Movement",
+   "Weapon Special"
+  ]
+ },
+ "baseValueTablesForRingAmulet": {
+  "Damage": "damageBaseline",
+  "Armor": "headFeetArmor",
+  "Evade": "headFeetEvade",
+  "Movement": "feetMovementScaling",
+  "Weapon Special": "weaponSpecials"
+ },
+ "rounding": "Always round up, in the character's favor (e.g. halved Tunneling/Flying movement).",
+ "minorArmorHeadFeet": {
+  "1": "+1 Armor",
+  "2": "+1 Armor",
+  "3": "+2 Armor",
+  "4": "+2 Armor",
+  "5": "+3 Armor",
+  "6": "+3 Armor",
+  "7": "+4 Armor",
+  "8": "+4 Armor",
+  "9": "+5 Armor",
+  "10": "+5 Armor"
+ },
+ "feetEvade": {
+  "1": "+1 Evade",
+  "2": "+1 Evade",
+  "3": "+2 Evade",
+  "4": "+2 Evade",
+  "5": "+3 Evade",
+  "6": "+3 Evade",
+  "7": "+4 Evade",
+  "8": "+4 Evade",
+  "9": "+5 Evade",
+  "10": "+5 Evade"
+ },
+ "legacyKeysNote": "minorArmorHeadFeet and feetEvade are kept as aliases of headFeetArmor and headFeetEvade.",
+ "shieldRule": "A Shield Artifact keeps its base Shield Value, Evade and drawbacks (shieldBases). Base Values Armor and Evade grow like Body Armor: +1 per Artifact Level (majorArmorEvadeBonus), added to the base value; B shifted to start at Level 4.",
+ "majorArmorEvadeBonus": {
+  "1": "+1",
+  "2": "+2",
+  "3": "+3",
+  "4": "+4",
+  "5": "+5",
+  "6": "+6",
+  "7": "+7",
+  "8": "+8",
+  "9": "+9",
+  "10": "+10"
+ },
+ "attributeAccess": "Any Attribute in any Slot; the Artifact's theme decides. Fixed when the Artifact is created.",
+ "stoneRecovery": "End of each Round: MR Recovery points. Attribute Stone 1 point, Colorless Stone 2 points. Inspired Stones cannot be recovered."
+}
