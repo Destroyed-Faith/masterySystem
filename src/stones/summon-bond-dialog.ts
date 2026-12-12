@@ -217,7 +217,8 @@ export class SummonBondDialog extends BaseDialog {
       b.armorPurchases = s.armorPurchases;
       b.evadePurchases = s.evadePurchases;
       b.sharedSenses = [...s.sharedSenses];
-      s.powerTokenCosts = (b.powers || []).map((p) => p.tokenCost);
+      s.powerTokenCosts = [];
+      b.powers = [];
     }
     this.draft = syncBodiesFromSpend(this.draft);
   }

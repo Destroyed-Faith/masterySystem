@@ -211,7 +211,7 @@ describe('Summon Bond Ritual validation', () => {
     expect(synced.bodies.length).not.toBe(synced.summonAttacks);
   });
 
-  it('assigns body-specific shared senses and powers', () => {
+  it('assigns body-specific shared senses without catalogue Powers', () => {
     const bond = createEmptyBond({
       name: 'Scout',
       ownerActorId: 'Actor.1',
@@ -225,7 +225,7 @@ describe('Summon Bond Ritual validation', () => {
         armorPurchases: 0,
         evadePurchases: 0,
         sharedSenses: ['sight'],
-        powerTokenCosts: [3],
+        powerTokenCosts: [],
       },
       {
         hpPurchases: 1,
@@ -242,7 +242,7 @@ describe('Summon Bond Ritual validation', () => {
         armor: 0,
         evade: 4,
         sharedSenses: ['sight'],
-        powers: [{ templateId: 'ab-armor', level: 1, tokenCost: 3, category: 'activeBuff' }],
+        powers: [],
         dormant: false,
       },
       {
@@ -260,7 +260,7 @@ describe('Summon Bond Ritual validation', () => {
     expect(synced.bodies[0].sharedSenses).toEqual(['sight']);
     expect(synced.bodies[1].sharedSenses).toEqual(['hearing']);
     expect(synced.bodies[1].hp).toBe(30);
-    expect(bodyHasPurchasedPower(synced, 'b0', 'ab-armor')).toBe(true);
+    expect(bodyHasPurchasedPower(synced, 'b0', 'ab-armor')).toBe(false);
     expect(bodyHasPurchasedPower(synced, 'b1', 'ab-armor')).toBe(false);
   });
 

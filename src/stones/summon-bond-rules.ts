@@ -462,14 +462,19 @@ export function computeSummonBond(opts: {
     const arP = floorPurchase(b.armorPurchases);
     const evP = floorPurchase(b.evadePurchases);
     const senses = Array.from(new Set(b.sharedSenses || []));
+    // Catalogue Powers are not purchasable for Summons (Homebrewery): ignore legacy costs.
     const powerCosts = (b.powerTokenCosts || []).map((c) => floorPurchase(c));
-    const powerTokens = powerCosts.reduce((s, c) => s + c, 0);
+    const legacyPowerTokens = powerCosts.reduce((s, c) => s + c, 0);
+    if (legacyPowerTokens > 0) {
+      warnings.push(
+        `Body ${bodyIndex + 1}: catalogue Power Token costs are retired; remove purchased Powers before applying the Bond Ritual.`,
+      );
+    }
     const bodySpent =
       hpP * SUMMON_CAPS.hpTokenCost +
       arP * SUMMON_CAPS.armorTokenCost +
       evP * SUMMON_CAPS.evadeTokenCost +
-      senses.length * SUMMON_CAPS.sharedSenseTokenCost +
-      powerTokens;
+      senses.length * SUMMON_CAPS.sharedSenseTokenCost;
     bodyTokens.push(bodySpent);
     add(bodySpent);
 
@@ -493,7 +498,7 @@ export function computeSummonBond(opts: {
       armor,
       evade,
       sharedSenses: senses,
-      powerTokensSpent: powerTokens,
+      powerTokensSpent: 0,
     };
   });
 

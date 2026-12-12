@@ -333,6 +333,11 @@ export function inspectBondSpend(
         `Body ${i + 1}: Shared Defense ${sd} exceeds MR-band cap ${sdCap}.`,
       );
     }
+    if ((b.powerTokenCosts || []).some((c) => safePurchaseInt(c) > 0)) {
+      reasons.push(
+        `Body ${i + 1}: catalogue Powers are not purchasable for Summons; clear powerTokenCosts.`,
+      );
+    }
   }
 
   if (

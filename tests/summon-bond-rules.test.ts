@@ -30,23 +30,25 @@ describe('Summons V2 token formula', () => {
 
 });
 
-describe('Summons V2 power costs', () => {
-  it('uses ceil(PP/10)', () => {
+describe('Summons V2 legacy power cost helpers (catalogue Powers retired)', () => {
+  it('still documents ceil(PP/10) for migration tools', () => {
     expect(powerTokenCostFromPp(1)).toBe(1);
     expect(powerTokenCostFromPp(10)).toBe(1);
     expect(powerTokenCostFromPp(11)).toBe(2);
   });
 
-  it('uses standard per-type reference costs', () => {
-    expect(standardPowerTokenCost('active', 4)).toBe(12);
-    expect(standardPowerTokenCost('passive', 4)).toBe(8);
-    expect(standardPowerTokenCost('activeBuff', 4)).toBe(13);
-  });
-
-  it('caps power level by owner MR', () => {
-    expect(maxSummonPowerLevel(1)).toBe(4);
-    expect(maxSummonPowerLevel(3)).toBe(8);
-    expect(maxSummonPowerLevel(5)).toBe(16);
+  it('ignores legacy powerTokenCosts in bond token spend', () => {
+    const spend = emptyBondSpend(1);
+    spend.bodies[0].powerTokenCosts = [12, 8];
+    const c = computeSummonBond({
+      boundStoneCount: 2,
+      movementMode: 'walking',
+      spend,
+      ownerMasteryRank: 2,
+    });
+    expect(c.tokensSpent).toBe(0);
+    expect(c.bodies[0].powerTokensSpent).toBe(0);
+    expect(c.warnings.some((w) => /catalogue Power/.test(w))).toBe(true);
   });
 });
 

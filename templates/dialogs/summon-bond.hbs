@@ -287,7 +287,8 @@
   </details>
 
   <details class="sb-fold sb-fold-card" data-fold="powers" {{#if powersOpen}}open{{/if}}>
-    <summary>Powers <span class="sb-meta">1 Token per started 10 PP · max L{{maxPowerLevel}}</span></summary>
+    <summary>Special &amp; Actors <span class="sb-meta">Token upgrades · Standard Attack · Basic Reaction · Maneuvers only</span></summary>
+    <p class="sb-hint">Summons cannot buy catalogue Powers. Spend Tokens on profile upgrades and one eligible Special.</p>
     <details class="sb-fold sb-fold-nested" data-fold="special" {{#if specialOpen}}open{{/if}}>
       <summary>Special Access</summary>
       <label class="sb-check {{#unless canAffordSpecialAccess}}is-disabled{{/unless}}">
@@ -331,62 +332,6 @@
     {{#if @root.multiBody}}
     <details class="sb-body" {{#if this.open}}open{{/if}} data-body-index="{{this.index}}">
       <summary>Body {{this.n}}{{#if this.dormant}} (Dormant){{/if}}</summary>
-      <div class="sb-powers">
-        <ul>
-          {{#each this.powers}}
-          <li class="{{#unless this.legal}}is-invalid{{/unless}}">{{this.name}} L{{this.level}} · {{this.ppCost}} PP · {{this.tokenCost}} tok
-            {{#unless this.legal}}<span class="sb-meta"> — {{this.reason}}</span>{{/unless}}
-            <button type="button" class="js-sb-remove-power" data-body="{{../index}}" data-power-idx="{{@index}}">✕</button>
-          </li>
-          {{/each}}
-        </ul>
-        <div class="sb-power-add">
-          <select class="js-sb-power-template" data-body="{{this.index}}" name="ms-js-sb-power-template" form="ms-ui-only">
-            {{#each @root.powerCatalog}}
-            <option value="{{this.templateId}}" data-category="{{this.category}}" data-cost="{{this.tokenCost}}" title="{{this.reason}}" {{#unless this.affordable}}disabled{{/unless}}>{{this.name}} · {{this.category}} · {{this.ppCost}} PP · {{this.tokenCost}} tok{{#unless this.affordable}} (need {{this.tokenCost}} tok){{/unless}}</option>
-            {{/each}}
-          </select>
-          <select class="js-sb-power-level" data-body="{{this.index}}" name="ms-js-sb-power-level" form="ms-ui-only">
-            {{#each @root.powerLevels}}
-            <option value="{{this}}">L{{this}}</option>
-            {{/each}}
-          </select>
-          <button type="button" class="js-sb-add-power dialog-btn dialog-btn-secondary" data-body="{{this.index}}" {{#unless @root.canAddPower}}disabled{{/unless}}>Add Power</button>
-        </div>
-        <div class="sb-body-actions">
-          {{#if this.hasLiveActor}}
-          <button type="button" class="js-sb-open-actor dialog-btn dialog-btn-secondary" data-body="{{this.index}}">Open Actor</button>
-          <button type="button" class="js-sb-place-token dialog-btn dialog-btn-secondary" data-body="{{this.index}}">Place Token</button>
-          <button type="button" class="js-sb-update-actor dialog-btn dialog-btn-secondary" data-body="{{this.index}}">Update Actor</button>
-          {{else}}
-          <button type="button" class="js-sb-create-actor dialog-btn dialog-btn-secondary" data-body="{{this.index}}">Create Actor</button>
-          {{/if}}
-        </div>
-      </div>
-    </details>
-    {{else}}
-    <div class="sb-powers" data-body-index="{{this.index}}">
-      <ul>
-        {{#each this.powers}}
-        <li class="{{#unless this.legal}}is-invalid{{/unless}}">{{this.name}} L{{this.level}} · {{this.ppCost}} PP · {{this.tokenCost}} tok
-          {{#unless this.legal}}<span class="sb-meta"> — {{this.reason}}</span>{{/unless}}
-          <button type="button" class="js-sb-remove-power" data-body="{{../index}}" data-power-idx="{{@index}}">✕</button>
-        </li>
-        {{/each}}
-      </ul>
-      <div class="sb-power-add">
-        <select class="js-sb-power-template" data-body="{{this.index}}" name="ms-js-sb-power-template" form="ms-ui-only">
-          {{#each @root.powerCatalog}}
-          <option value="{{this.templateId}}" data-category="{{this.category}}" data-cost="{{this.tokenCost}}" title="{{this.reason}}" {{#unless this.affordable}}disabled{{/unless}}>{{this.name}} · {{this.category}} · {{this.ppCost}} PP · {{this.tokenCost}} tok{{#unless this.affordable}} (need {{this.tokenCost}} tok){{/unless}}</option>
-          {{/each}}
-        </select>
-        <select class="js-sb-power-level" data-body="{{this.index}}" name="ms-js-sb-power-level" form="ms-ui-only">
-          {{#each @root.powerLevels}}
-          <option value="{{this}}">L{{this}}</option>
-          {{/each}}
-        </select>
-        <button type="button" class="js-sb-add-power dialog-btn dialog-btn-secondary" data-body="{{this.index}}" {{#unless @root.canAddPower}}disabled{{/unless}}>Add Power</button>
-      </div>
       <div class="sb-body-actions">
         {{#if this.hasLiveActor}}
         <button type="button" class="js-sb-open-actor dialog-btn dialog-btn-secondary" data-body="{{this.index}}">Open Actor</button>
@@ -396,6 +341,16 @@
         <button type="button" class="js-sb-create-actor dialog-btn dialog-btn-secondary" data-body="{{this.index}}">Create Actor</button>
         {{/if}}
       </div>
+    </details>
+    {{else}}
+    <div class="sb-body-actions" data-body-index="{{this.index}}">
+      {{#if this.hasLiveActor}}
+      <button type="button" class="js-sb-open-actor dialog-btn dialog-btn-secondary" data-body="{{this.index}}">Open Actor</button>
+      <button type="button" class="js-sb-place-token dialog-btn dialog-btn-secondary" data-body="{{this.index}}">Place Token</button>
+      <button type="button" class="js-sb-update-actor dialog-btn dialog-btn-secondary" data-body="{{this.index}}">Update Actor</button>
+      {{else}}
+      <button type="button" class="js-sb-create-actor dialog-btn dialog-btn-secondary" data-body="{{this.index}}">Create Actor</button>
+      {{/if}}
     </div>
     {{/if}}
     {{/each}}
