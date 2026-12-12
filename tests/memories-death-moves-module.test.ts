@@ -2,6 +2,7 @@ import { describe, expect, it, afterEach } from 'vitest';
 import {
   isMemoriesDeathMovesModuleEnabled,
   memoriesEligibleForCheck,
+  memoriesEligibleForCombatRoll,
   MEMORIES_DEATH_MOVES_MODULE_SETTING,
 } from '../src/rules/memories.js';
 
@@ -32,14 +33,18 @@ describe('optional Memories / Death Moves module', () => {
         trained: true,
       }),
     ).toBe(false);
+    expect(memoriesEligibleForCombatRoll({ actor: { type: 'character', id: 'a1' } })).toBe(false);
   });
 
-  it('allows eligibility when module on and trained out of combat', () => {
+  it('allows trained Profession Checks even while in active combat', () => {
     g.game = {
       settings: {
         get: () => true,
       },
-      combat: { active: false },
+      combat: {
+        active: true,
+        combatants: [{ actor: { id: 'a1' } }],
+      },
     };
     expect(
       memoriesEligibleForCheck({
@@ -47,5 +52,20 @@ describe('optional Memories / Death Moves module', () => {
         trained: true,
       }),
     ).toBe(true);
+    expect(
+      memoriesEligibleForCheck({
+        actor: { type: 'character', id: 'a1' },
+        trained: false,
+      }),
+    ).toBe(false);
+  });
+
+  it('allows Memory Free Raises on combat Attack/Casting Rolls for characters', () => {
+    g.game = {
+      settings: { get: () => true },
+      combat: { active: true, combatants: [{ actor: { id: 'a1' } }] },
+    };
+    expect(memoriesEligibleForCombatRoll({ actor: { type: 'character', id: 'a1' } })).toBe(true);
+    expect(memoriesEligibleForCombatRoll({ actor: { type: 'npc', id: 'n1' } })).toBe(false);
   });
 });

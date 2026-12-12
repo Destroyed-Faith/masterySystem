@@ -1,6 +1,7 @@
 /**
  * Character Memories (Core v0.9.9.8) — Free Raises on trained Profession Checks
- * outside combat. Death Moves use state active / faded / lost.
+ * (including during combat) and on combat Attack/Casting Rolls that allow Raises.
+ * Death Moves use state active / faded / lost.
  */
 
 export const MEMORY_BACKGROUND_TITLE = 'Background Story' as const;
@@ -176,7 +177,10 @@ export function actorInActiveCombat(actor: any): boolean {
   }
 }
 
-/** Memories may grant Free Raises only on trained Profession Checks outside combat. */
+/**
+ * Memories may grant Free Raises on trained Profession Checks anytime
+ * (including while the character is in active combat).
+ */
 export function memoriesEligibleForCheck(opts: {
   actor: any;
   trained: boolean;
@@ -184,7 +188,16 @@ export function memoriesEligibleForCheck(opts: {
   if (!isMemoriesDeathMovesModuleEnabled()) return false;
   if (!opts.trained) return false;
   if (String(opts.actor?.type || '') !== 'character') return false;
-  if (actorInActiveCombat(opts.actor)) return false;
+  return true;
+}
+
+/**
+ * Memories may grant Free Raises on combat Attack / Casting Rolls that allow Raises.
+ * Commit before the roll (+0 TN); spent even on a miss. Stacks with Intellect Free Raises.
+ */
+export function memoriesEligibleForCombatRoll(opts: { actor: any }): boolean {
+  if (!isMemoriesDeathMovesModuleEnabled()) return false;
+  if (String(opts.actor?.type || '') !== 'character') return false;
   return true;
 }
 

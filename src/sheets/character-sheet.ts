@@ -7670,7 +7670,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         const entered = await DialogImpl.prompt({
           title: 'Background Story',
           content:
-            '<p>Write your character\'s Background Story Memory (used later for Free Raises outside combat).</p>' +
+            '<p>Write your character\'s Background Story Memory (used later for Free Raises on trained Profession Checks and in combat).</p>' +
             `<textarea name="bg" rows="8" style="width:100%">${String(backgroundText)
               .replace(/&/g, '&amp;')
               .replace(/</g, '&lt;')
