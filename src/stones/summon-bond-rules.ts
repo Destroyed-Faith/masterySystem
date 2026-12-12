@@ -112,6 +112,70 @@ export function maxSummonSpecialValue(ownerMasteryRank: number): number {
 }
 
 /**
+ * Summon upgrade MR bands (Homebrewery Maximum columns):
+ * MR ≤3 → MR 2 column; MR 4–5 → MR 4; MR ≥6 → MR 6.
+ */
+export type SummonMrBand = 0 | 1 | 2;
+
+export function summonMrBand(ownerMasteryRank: number): SummonMrBand {
+  const mr = Math.max(1, Math.floor(Number(ownerMasteryRank) || 1));
+  if (mr <= 3) return 0;
+  if (mr <= 5) return 1;
+  return 2;
+}
+
+/** Absolute maxima per MR band (Homebrewery Summon Bond table). */
+export const SUMMON_BAND_CAPS = {
+  hp: [90, 170, 330],
+  /** Shared Defense = Armor + (Evade − 4). */
+  sharedDefense: [8, 16, 32],
+  attackDice: [10, 20, 40],
+  damageDice: [10, 16, 40],
+  movementM: [16, 16, 16],
+} as const;
+
+/** Shared Defense from purchased Armor/Evade (starting Evade 4 is free). */
+export function sharedDefenseOf(armor: number, evade: number): number {
+  const a = Math.max(0, Math.floor(Number(armor) || 0));
+  const e = Math.max(0, Math.floor(Number(evade) || 0));
+  return a + (e - BASE_SUMMON.evade);
+}
+
+export function maxSummonHp(ownerMasteryRank: number): number {
+  return SUMMON_BAND_CAPS.hp[summonMrBand(ownerMasteryRank)];
+}
+
+export function maxSummonSharedDefense(ownerMasteryRank: number): number {
+  return SUMMON_BAND_CAPS.sharedDefense[summonMrBand(ownerMasteryRank)];
+}
+
+export function maxSummonAttackDice(ownerMasteryRank: number): number {
+  return SUMMON_BAND_CAPS.attackDice[summonMrBand(ownerMasteryRank)];
+}
+
+export function maxSummonDamageDice(ownerMasteryRank: number): number {
+  return SUMMON_BAND_CAPS.damageDice[summonMrBand(ownerMasteryRank)];
+}
+
+/** Max Attack purchases (+2d8 each) until the MR-band Attack die cap. */
+export function maxAttackPurchasesForMr(ownerMasteryRank: number): number {
+  const cap = maxSummonAttackDice(ownerMasteryRank);
+  return Math.max(0, Math.floor((cap - BASE_SUMMON.attackDice) / SUMMON_CAPS.attackDiceGain));
+}
+
+/** Max Damage purchases (+1d8 each) until the MR-band Damage die cap. */
+export function maxDamagePurchasesForMr(ownerMasteryRank: number): number {
+  const cap = maxSummonDamageDice(ownerMasteryRank);
+  return Math.max(0, Math.floor((cap - BASE_SUMMON.damageDice) / SUMMON_CAPS.damageDiceGain));
+}
+
+/** Max HP purchases (+20 each) until the MR-band HP cap. */
+export function maxHpPurchasesForMr(ownerMasteryRank: number): number {
+  const cap = maxSummonHp(ownerMasteryRank);
+  return Math.max(0, Math.floor((cap - BASE_SUMMON.hp) / SUMMON_CAPS.hpGain));
+}
+
+/**
  * Eligible Specials for Summon Bond Special Access (Homebrewery SoT — seven only).
  * Push / Pull is one Bond choice; Push vs Pull meter direction is resolved at Bond time.
  */
@@ -383,8 +447,17 @@ export function computeSummonBond(opts: {
     bodySpends.push(spend.bodies[i] ? { ...spend.bodies[i] } : emptyBodySpend());
   }
 
+  const ownerMr = opts.ownerMasteryRank ?? 1;
+  const hpCap = maxSummonHp(ownerMr);
+  const sharedDefCap = maxSummonSharedDefense(ownerMr);
+  const attackCap = maxSummonAttackDice(ownerMr);
+  const damageCap = maxSummonDamageDice(ownerMr);
+  const maxHpPurchases = maxHpPurchasesForMr(ownerMr);
+  const maxAttackPurchases = maxAttackPurchasesForMr(ownerMr);
+  const maxDamagePurchases = maxDamagePurchasesForMr(ownerMr);
+
   const bodyTokens: number[] = [];
-  const bodies: ComputedSummonBody[] = bodySpends.map((b) => {
+  const bodies: ComputedSummonBody[] = bodySpends.map((b, bodyIndex) => {
     const hpP = floorPurchase(b.hpPurchases);
     const arP = floorPurchase(b.armorPurchases);
     const evP = floorPurchase(b.evadePurchases);
@@ -400,10 +473,25 @@ export function computeSummonBond(opts: {
     bodyTokens.push(bodySpent);
     add(bodySpent);
 
+    const hp = BASE_SUMMON.hp + hpP * SUMMON_CAPS.hpGain;
+    const armor = BASE_SUMMON.armor + arP * SUMMON_CAPS.armorGain;
+    const evade = BASE_SUMMON.evade + evP * SUMMON_CAPS.evadeGain;
+    if (hpP > maxHpPurchases || hp > hpCap) {
+      errors.push(
+        `Body ${bodyIndex + 1}: HP ${hp} exceeds MR-band cap ${hpCap}.`,
+      );
+    }
+    const sharedDef = sharedDefenseOf(armor, evade);
+    if (sharedDef > sharedDefCap) {
+      errors.push(
+        `Body ${bodyIndex + 1}: Shared Defense ${sharedDef} (Armor ${armor} + (Evade ${evade} − 4)) exceeds MR-band cap ${sharedDefCap}.`,
+      );
+    }
+
     return {
-      hp: BASE_SUMMON.hp + hpP * SUMMON_CAPS.hpGain,
-      armor: BASE_SUMMON.armor + arP * SUMMON_CAPS.armorGain,
-      evade: BASE_SUMMON.evade + evP * SUMMON_CAPS.evadeGain,
+      hp,
+      armor,
+      evade,
       sharedSenses: senses,
       powerTokensSpent: powerTokens,
     };
@@ -420,6 +508,15 @@ export function computeSummonBond(opts: {
   const movementM = baseMove + movementPurchases * SUMMON_CAPS.movementGainM;
   if (movementM > SUMMON_CAPS.maxMovementM) {
     errors.push(`Movement ${movementM} m exceeds cap ${SUMMON_CAPS.maxMovementM} m.`);
+  }
+
+  const rawAttackDice = BASE_SUMMON.attackDice + attackPurchases * SUMMON_CAPS.attackDiceGain;
+  if (attackPurchases > maxAttackPurchases || rawAttackDice > attackCap) {
+    errors.push(`Attack ${rawAttackDice}d8 exceeds MR-band cap ${attackCap}d8.`);
+  }
+  const rawDamageDice = BASE_SUMMON.damageDice + damagePurchases * SUMMON_CAPS.damageDiceGain;
+  if (damagePurchases > maxDamagePurchases || rawDamageDice > damageCap) {
+    errors.push(`Damage ${rawDamageDice}d8 exceeds MR-band cap ${damageCap}d8.`);
   }
 
   if (extraAttackPurchases > SUMMON_CAPS.maxExtraAttackPurchases) {
@@ -444,28 +541,37 @@ export function computeSummonBond(opts: {
   }
 
   const byTok = (cost: number) => Math.floor(Math.max(0, available) / Math.max(1, cost));
-  const displayAttack = Math.min(attackPurchases, byTok(SUMMON_CAPS.attackTokenCost));
-  const displayDamage = Math.min(damagePurchases, byTok(SUMMON_CAPS.damageTokenCost));
+  const displayAttack = Math.min(attackPurchases, byTok(SUMMON_CAPS.attackTokenCost), maxAttackPurchases);
+  const displayDamage = Math.min(damagePurchases, byTok(SUMMON_CAPS.damageTokenCost), maxDamagePurchases);
   const displaySkill = Math.min(skillDicePurchases, byTok(SUMMON_CAPS.skillDiceTokenCost));
-  const maxHp = BASE_SUMMON.hp + byTok(SUMMON_CAPS.hpTokenCost) * SUMMON_CAPS.hpGain;
-  const maxArmor = BASE_SUMMON.armor + byTok(SUMMON_CAPS.armorTokenCost) * SUMMON_CAPS.armorGain;
-  const maxEvade = BASE_SUMMON.evade + byTok(SUMMON_CAPS.evadeTokenCost) * SUMMON_CAPS.evadeGain;
+  const tokenHpCap = BASE_SUMMON.hp + byTok(SUMMON_CAPS.hpTokenCost) * SUMMON_CAPS.hpGain;
 
   return {
-    attackDice: BASE_SUMMON.attackDice + displayAttack * SUMMON_CAPS.attackDiceGain,
-    damageDice: BASE_SUMMON.damageDice + displayDamage * SUMMON_CAPS.damageDiceGain,
+    attackDice: Math.min(attackCap, BASE_SUMMON.attackDice + displayAttack * SUMMON_CAPS.attackDiceGain),
+    damageDice: Math.min(damageCap, BASE_SUMMON.damageDice + displayDamage * SUMMON_CAPS.damageDiceGain),
     movementM: Math.min(SUMMON_CAPS.maxMovementM, movementM),
     summonAttacks: Math.min(SUMMON_CAPS.maxSummonAttacks, summonAttacks),
     specialValue: Math.min(specialCap, specialValue),
     hasSpecialAccess: !!spend.specialAccess,
     skillDiceTotal: displaySkill * SUMMON_CAPS.skillDicePerPurchase,
     bodyCount,
-    bodies: bodies.map((b) => ({
-      ...b,
-      hp: Math.min(b.hp, maxHp),
-      armor: Math.min(b.armor, maxArmor),
-      evade: Math.min(b.evade, maxEvade),
-    })),
+    bodies: bodies.map((b) => {
+      const clampedHp = Math.min(b.hp, tokenHpCap, hpCap);
+      let armor = b.armor;
+      let evade = b.evade;
+      // Soft-clamp preview so Shared Defense never exceeds the MR-band cap.
+      while (sharedDefenseOf(armor, evade) > sharedDefCap) {
+        if (armor > BASE_SUMMON.armor) armor -= SUMMON_CAPS.armorGain;
+        else if (evade > BASE_SUMMON.evade) evade -= SUMMON_CAPS.evadeGain;
+        else break;
+      }
+      return {
+        ...b,
+        hp: clampedHp,
+        armor,
+        evade,
+      };
+    }),
     tokensSpent,
     tokensAvailable: available,
     tokensRemaining: available - tokensSpent,

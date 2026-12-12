@@ -4,14 +4,20 @@
  */
 
 import {
+  BASE_SUMMON,
   MAX_PURCHASE_HARD_CAP,
   SUMMON_CAPS,
   computeSummonBond,
   emptyBodySpend,
   emptyBondSpend,
+  maxAttackPurchasesForMr,
+  maxDamagePurchasesForMr,
+  maxHpPurchasesForMr,
   maxMovementPurchases,
+  maxSummonSharedDefense,
   maxSummonSpecialValue,
   normalizeMovementMode,
+  sharedDefenseOf,
   type SummonBondUpgradeSpend,
   type SummonBodyUpgradeSpend,
   type SummonMovementMode,
@@ -141,21 +147,45 @@ export function maxAffordablePurchases(remainingTokens: number, costPer: number,
 
 export function ruleMaxForBondField(field: BondSpendField, ctx: SpendClampContext): number {
   const mode = normalizeMovementMode(ctx.movementMode);
+  const mr = ctx.ownerMasteryRank ?? 1;
   switch (field) {
     case 'movementPurchases':
       return maxMovementPurchases(mode);
     case 'extraAttackPurchases':
       return SUMMON_CAPS.maxExtraAttackPurchases;
     case 'specialValuePurchases':
-      return Math.max(0, maxSummonSpecialValue(ctx.ownerMasteryRank ?? 1) - 1);
+      return Math.max(0, maxSummonSpecialValue(mr) - 1);
     case 'attackPurchases':
+      return maxAttackPurchasesForMr(mr);
     case 'damagePurchases':
+      return maxDamagePurchasesForMr(mr);
     case 'skillDicePurchases':
     case 'additionalBodies':
       return MAX_PURCHASE_HARD_CAP;
     default:
       return MAX_PURCHASE_HARD_CAP;
   }
+}
+
+export function ruleMaxForBodyField(field: BodySpendField, ctx: SpendClampContext): number {
+  if (field === 'hpPurchases') return maxHpPurchasesForMr(ctx.ownerMasteryRank ?? 1);
+  // Armor / Evade share Shared Defense; hard purchase count is not the binding limit.
+  return MAX_PURCHASE_HARD_CAP;
+}
+
+/** Preview Shared Defense after one more Armor or Evade purchase on a body. */
+function sharedDefenseAfterBodyStep(
+  spend: SummonBondUpgradeSpend,
+  bodyIndex: number,
+  field: BodySpendField,
+  nextPurchases: number,
+): number {
+  const body = spend.bodies[bodyIndex] ?? emptyBodySpend();
+  const arP = field === 'armorPurchases' ? nextPurchases : safePurchaseInt(body.armorPurchases);
+  const evP = field === 'evadePurchases' ? nextPurchases : safePurchaseInt(body.evadePurchases);
+  const armor = BASE_SUMMON.armor + arP * SUMMON_CAPS.armorGain;
+  const evade = BASE_SUMMON.evade + evP * SUMMON_CAPS.evadeGain;
+  return sharedDefenseOf(armor, evade);
 }
 
 function tokensRemainingFor(spend: SummonBondUpgradeSpend, ctx: SpendClampContext): number {
@@ -208,6 +238,11 @@ export function applyBodyFieldDelta(
   const cur = safePurchaseInt(body[field]);
   const nextVal = cur + delta;
   if (nextVal < 0) return null;
+  if (nextVal > ruleMaxForBodyField(field, ctx)) return null;
+  if (delta > 0 && (field === 'armorPurchases' || field === 'evadePurchases')) {
+    const sd = sharedDefenseAfterBodyStep(next, bodyIndex, field, nextVal);
+    if (sd > maxSummonSharedDefense(ctx.ownerMasteryRank ?? 1)) return null;
+  }
   body[field] = nextVal;
   if (tokensRemainingFor(next, ctx) < 0) return null;
   return next;
@@ -255,9 +290,20 @@ export function inspectBondSpend(
 
   const sanitized = sanitizeSpendNumbers(spend);
   const mode = normalizeMovementMode(ctx.movementMode);
+  const mr = ctx.ownerMasteryRank ?? 1;
   if (sanitized.movementPurchases > maxMovementPurchases(mode)) {
     reasons.push(
       `Movement purchases ${sanitized.movementPurchases} exceed max ${maxMovementPurchases(mode)} for ${mode}.`,
+    );
+  }
+  if (sanitized.attackPurchases > maxAttackPurchasesForMr(mr)) {
+    reasons.push(
+      `Attack purchases ${sanitized.attackPurchases} exceed MR-band max ${maxAttackPurchasesForMr(mr)}.`,
+    );
+  }
+  if (sanitized.damagePurchases > maxDamagePurchasesForMr(mr)) {
+    reasons.push(
+      `Damage purchases ${sanitized.damagePurchases} exceed MR-band max ${maxDamagePurchasesForMr(mr)}.`,
     );
   }
   if (sanitized.extraAttackPurchases > SUMMON_CAPS.maxExtraAttackPurchases) {
@@ -268,9 +314,25 @@ export function inspectBondSpend(
   if (sanitized.specialValuePurchases > 0 && !sanitized.specialAccess) {
     reasons.push('Special Value requires Special Access.');
   }
-  const specialCap = maxSummonSpecialValue(ctx.ownerMasteryRank ?? 1);
+  const specialCap = maxSummonSpecialValue(mr);
   if (sanitized.specialValuePurchases > specialCap - 1) {
     reasons.push(`Special Value purchases exceed max ${specialCap - 1} (Special(${specialCap})).`);
+  }
+  const hpMax = maxHpPurchasesForMr(mr);
+  const sdCap = maxSummonSharedDefense(mr);
+  for (let i = 0; i < sanitized.bodies.length; i++) {
+    const b = sanitized.bodies[i];
+    if (b.hpPurchases > hpMax) {
+      reasons.push(`Body ${i + 1}: HP purchases ${b.hpPurchases} exceed MR-band max ${hpMax}.`);
+    }
+    const armor = BASE_SUMMON.armor + b.armorPurchases * SUMMON_CAPS.armorGain;
+    const evade = BASE_SUMMON.evade + b.evadePurchases * SUMMON_CAPS.evadeGain;
+    const sd = sharedDefenseOf(armor, evade);
+    if (sd > sdCap) {
+      reasons.push(
+        `Body ${i + 1}: Shared Defense ${sd} exceeds MR-band cap ${sdCap}.`,
+      );
+    }
   }
 
   if (

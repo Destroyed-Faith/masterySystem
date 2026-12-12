@@ -3,7 +3,6 @@ import {
   computeSummonBond,
   emptyBondSpend,
   maxMovementPurchases,
-  SUMMON_CAPS,
 } from '../src/stones/summon-bond-rules';
 import {
   applyBondFieldDelta,
@@ -55,6 +54,32 @@ describe('Bond upgrade steppers', () => {
     const four = applyBondFieldDelta(three!, 'attackPurchases', 1, ctx());
     expect(four?.attackPurchases).toBe(4);
     expect(applyBondFieldDelta(four!, 'attackPurchases', 1, ctx())).toBeNull();
+  });
+
+  it('locks Attack / Damage / HP [+] at the MR-band cap even with spare Tokens', () => {
+    const rich = ctx({ boundStoneCount: 20, ownerMasteryRank: 2 });
+    const attackMax = emptyBondSpend(1);
+    attackMax.attackPurchases = 4; // 10d8 MR2 cap
+    expect(applyBondFieldDelta(attackMax, 'attackPurchases', 1, rich)).toBeNull();
+
+    const damageMax = emptyBondSpend(1);
+    damageMax.damagePurchases = 9; // 10d8 MR2 cap
+    expect(applyBondFieldDelta(damageMax, 'damagePurchases', 1, rich)).toBeNull();
+
+    const hpMax = emptyBondSpend(1);
+    hpMax.bodies[0].hpPurchases = 4; // 90 HP MR2 cap
+    expect(applyBodyFieldDelta(hpMax, 0, 'hpPurchases', 1, rich)).toBeNull();
+  });
+
+  it('locks Armor / Evade [+] when Shared Defense would exceed the MR-band cap', () => {
+    const rich = ctx({ boundStoneCount: 20, ownerMasteryRank: 2 });
+    const spend = emptyBondSpend(1);
+    spend.bodies[0].armorPurchases = 2; // Armor 8 → SD 8 at Evade 4
+    expect(applyBodyFieldDelta(spend, 0, 'armorPurchases', 1, rich)).toBeNull();
+    expect(applyBodyFieldDelta(spend, 0, 'evadePurchases', 1, rich)).toBeNull();
+
+    const mr4 = ctx({ boundStoneCount: 20, ownerMasteryRank: 4 });
+    expect(applyBodyFieldDelta(spend, 0, 'armorPurchases', 1, mr4)?.bodies[0].armorPurchases).toBe(3);
   });
 
   it('disables plus when remaining tokens are insufficient', () => {
@@ -228,11 +253,9 @@ describe('computeSummonBond preview clamp', () => {
     const spend = emptyBondSpend(1);
     spend.attackPurchases = 1068692;
     spend.damagePurchases = 345345346;
-    const c = computeSummonBond({ boundStoneCount: 2, movementMode: 'walking', spend });
-    expect(c.attackDice).toBe(BASE_FROM_TOKENS_ATTACK);
-    expect(c.damageDice).toBe(BASE_FROM_TOKENS_DAMAGE);
+    // Plenty of Tokens; default MR band (≤3) still soft-clamps preview to 10d8.
+    const c = computeSummonBond({ boundStoneCount: 20, movementMode: 'walking', spend });
+    expect(c.attackDice).toBe(10);
+    expect(c.damageDice).toBe(10);
   });
 });
-
-const BASE_FROM_TOKENS_ATTACK = 2 + Math.floor(16 / SUMMON_CAPS.attackTokenCost) * SUMMON_CAPS.attackDiceGain;
-const BASE_FROM_TOKENS_DAMAGE = 1 + Math.floor(16 / SUMMON_CAPS.damageTokenCost) * SUMMON_CAPS.damageDiceGain;
