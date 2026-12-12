@@ -338,16 +338,6 @@ export const COMBAT_MANEUVERS: CombatManeuver[] = [
       "Voluntarily end the Grapple. Costs nothing. Both creatures lose the Grappled state. Required before you attack the held creature with a weapon.",
   },
   {
-    id: "reckless-attack",
-    name: "Reckless Attack",
-    description: "All-out: Advantage on attacks, enemies have Advantage on you.",
-    slot: "attack",
-    category: "combat-action",
-    tags: ["combat-action", "offensive"],
-    effect:
-      "When you declare your Attack this round, fight without defense or restraint. Gain **Advantage on all Attack Rolls** against enemies until the start of your next turn. **All enemies gain Advantage** on Attack Rolls against you until the start of your next turn. You cannot combine this maneuver with any defensive stance (Parry, Dodge, Shield Stance, etc.).",
-  },
-  {
     id: "guard-melee",
     name: "Guard (Melee)",
     description: "Free Basic Melee Attack each time an enemy enters reach.",

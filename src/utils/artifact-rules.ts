@@ -521,9 +521,6 @@ export const ARTIFACT_RANK_LABELS: Record<ArtifactRank, string> = {
   divinity: 'Divinity',
 };
 
-/** General-artifact catalog keys for the eight world Divinities (extensible). */
-export const DIVINITY_ARTIFACT_CATALOG_KEYS = ['lanternOfTheHollowStar'] as const;
-
 export function normalizeArtifactRank(raw: unknown): ArtifactRank {
   const s = String(raw || '').trim().toLowerCase();
   if (s === 'relic' || s === 'divinity') return s;

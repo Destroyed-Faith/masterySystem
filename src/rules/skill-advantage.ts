@@ -3,13 +3,12 @@
  *
  * Profession Rank controls dice quality, never pool size:
  *   - Profession Advantage: reroll initial faces ≤ N once (keep new face, then explode).
- *   - Profession Crit: declare before roll → natural 4 and 8 explode; uses per Tyhran Day.
+ *   - Profession Crit: declare before roll → natural 4 and 8 explode; uses per Safe Haven Rest.
  *
  * Crit charges live only under actor flags keyed by existing Spec / situational
  * Skill ids — never rewrite `system.specializations` or XP for charge tracking.
  *
- * Day cycle: spent uses refresh when `currentDayIndex` advances (Tyhran Day).
- * Safe Haven / Day of Rest within the same Tyhran Day do not grant extra uses.
+ * Spent uses refresh on Safe Haven Rest (Homebrewery), not on Tyhran Day advance.
  */
 
 import { getCurrentDayIndex } from '../calendar/tyhra-calendar-settings.js';
@@ -200,8 +199,8 @@ export async function consumeSkillCritUse(actor: any, skillId: string, rank: num
 }
 
 /**
- * Flag updates that force a fresh Crit day (tests / explicit admin tools).
- * Not used by Safe Haven or Day of Rest — those must not grant mid-day extras.
+ * Flag updates that clear spent Profession Crit uses (Safe Haven Rest).
+ * dayIndex is retained only as a stale-stamp for diagnostics / tests.
  */
 export function skillCritUsesResetFlagUpdate(
   dayIndex: number = getSkillCritTyhranDayIndex(),

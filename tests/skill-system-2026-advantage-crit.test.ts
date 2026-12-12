@@ -99,15 +99,15 @@ describe('Skill Crit charges (flags only)', () => {
     expect(getSkillCritUsesRemaining(actor, 'physical:stealth', 7)).toBe(1);
   });
 
-  it('Safe Haven rest does not refresh Training Crit mid-Tyhran-Day', () => {
+  it('Safe Haven rest refreshes Profession Crit uses', () => {
     const updates = buildSafeHavenRestUpdates({
       skills: {},
       mastery: { rank: 2, charges: 2 },
       faithFractures: { current: 0, maximum: 3 },
       health: { bars: [{ current: 5, max: 10 }], currentBar: 0 },
     });
-    expect(updates['flags.mastery-system.skillCritUses']).toBeUndefined();
-    expect(updates['flags.mastery-system.skillCritDayIndex']).toBeUndefined();
+    expect(updates['flags.mastery-system.skillCritUses']).toEqual({});
+    expect(updates).toHaveProperty('flags.mastery-system.skillCritDayIndex');
     expect(skillCritUsesResetFlagUpdate(12)).toEqual({
       'flags.mastery-system.skillCritUses': {},
       'flags.mastery-system.skillCritDayIndex': 12,

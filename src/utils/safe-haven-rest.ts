@@ -9,6 +9,7 @@ import { clearLastBreathOnRest } from '../stones/last-breath.js';
 import { safeHavenScarBarsRecovered } from '../rules/fear-health.js';
 import { medicineSpecializationRank } from '../rules/specializations.js';
 import { clearAllMemoryUsed, ensureCharacterMemories } from '../rules/memories.js';
+import { skillCritUsesResetFlagUpdate } from '../rules/skill-advantage.js';
 import {
   calculateDisadvantagePoints,
 } from '../system/disadvantages.js';
@@ -217,8 +218,8 @@ export function buildSafeHavenRestUpdates(
     updates['system.memories'] = clearAllMemoryUsed(ensuredMemories.memories);
   }
 
-  // Profession Crit refreshes on Tyhran Day (`currentDayIndex`), not on Safe Haven.
-  // Multiple rests in one Tyhran Day must not grant extra Crit allowances.
+  // Profession Crit refreshes on Safe Haven Rest (Homebrewery).
+  Object.assign(updates, skillCritUsesResetFlagUpdate());
 
   return updates;
 }
@@ -368,7 +369,6 @@ export async function applyDayOfRest(actor: any): Promise<boolean> {
     ...(Object.prototype.hasOwnProperty.call(actor.system?.health ?? {}, 'scarred')
       ? { 'system.health.scarred': scarredCount }
       : {}),
-    // Profession Crit refreshes on Tyhran Day advance, not on Day of Rest alone.
   });
   return true;
 }
