@@ -22,9 +22,12 @@ import {
   readWeavePresets,
 } from '../src/power-weaving/weave-preset-storage.js';
 import {
+  applyPowerWeavingTier,
+  consumePowerWeavingCharge,
   maxWeavePartsForTier,
   migrateLegacyPowerWeavingBonuses,
   powerWeavingOptionsForTier,
+  readPowerWeavingRound,
   resolvePowerWeavingOption,
 } from '../src/power-weaving/weave-round-state.js';
 import {
@@ -160,6 +163,120 @@ describe('Power Weaving Stone Ability', () => {
     expect(sb.powerWeavingWovenAttacks).toBe(2);
     expect(sb.powerWeavingMaxParts).toBe(4);
     expect(sb.powerWeavingCharges).toBe(2);
+  });
+});
+
+function weavingActor() {
+  (globalThis as any).Hooks = { callAll: () => undefined };
+  const combat = { id: 'c-weave', round: 1, turn: 0 };
+  const actor: any = {
+    id: 'a-weave',
+    type: 'character',
+    token: { document: { actorLink: true } },
+    _roundState: {
+      combatId: 'c-weave',
+      round: 1,
+      turn: 0,
+      isPC: true,
+      movementActions: { total: 1, used: 0 },
+      attackActions: { total: 1, used: 0 },
+      reactionActions: { total: 1, used: 0 },
+      moveBonusMeters: 0,
+      stoneBonuses: { extraAttacks: 0, extraReactions: 0, extraMoveMeters: 0 },
+    },
+    getFlag(_ns: string, k: string) {
+      return k === 'roundState' ? this._roundState : undefined;
+    },
+    async setFlag(_ns: string, k: string, v: unknown) {
+      if (k === 'roundState') this._roundState = v;
+    },
+    async update(data: Record<string, unknown>) {
+      const rs = data['flags.mastery-system.-=roundState'];
+      void rs;
+      const next = data['flags.mastery-system.roundState'];
+      if (next && typeof next === 'object') this._roundState = next;
+    },
+  };
+  return { actor, combat };
+}
+
+describe('Power Weaving round options', () => {
+  it('Tier 1 costs option 1×2: one woven attack with 2 Powers', async () => {
+    const { actor, combat } = weavingActor();
+    (globalThis as any).game = { combat };
+    const opt = await applyPowerWeavingTier(actor, 1, { attacks: 1, powers: 2 }, combat);
+    expect(opt).toMatchObject({ attacks: 1, powers: 2 });
+    const live = readPowerWeavingRound(actor, combat);
+    expect(live).toMatchObject({
+      tier: 1,
+      wovenAttacks: 1,
+      maxParts: 2,
+      charges: 1,
+      available: true,
+      optionLabel: '1 × 2',
+    });
+    expect(await consumePowerWeavingCharge(actor, combat)).toBe(true);
+    expect(readPowerWeavingRound(actor, combat).charges).toBe(0);
+    expect(readPowerWeavingRound(actor, combat).available).toBe(false);
+  });
+
+  it('Tier 2 “2 × 2” allows two 2-Power weaves; third and 3-Power are blocked', async () => {
+    const { actor, combat } = weavingActor();
+    (globalThis as any).game = { combat };
+    await applyPowerWeavingTier(actor, 2, { attacks: 2, powers: 2 }, combat);
+    const live = readPowerWeavingRound(actor, combat);
+    expect(live.wovenAttacks).toBe(2);
+    expect(live.maxParts).toBe(2);
+    expect(live.charges).toBe(2);
+
+    const twoOk = validateWeavePartIds(
+      {
+        items: [
+          fakePower({ id: 'a', name: 'A', isSpell: true, specials: ['Hex(1)'], specialOnly: true }),
+          fakePower({ id: 'b', name: 'B', isSpell: true, damage: '2d8' }),
+        ],
+      },
+      ['a', 'b'],
+      live.maxParts,
+    );
+    expect(twoOk.ok).toBe(true);
+
+    const threeBlocked = validateWeavePartIds(
+      {
+        items: [
+          fakePower({ id: 'a', name: 'A', isSpell: true, specials: ['Hex(1)'], specialOnly: true }),
+          fakePower({ id: 'b', name: 'B', isSpell: true, specials: ['Slow(1)'], specialOnly: true, damage: '0' }),
+          fakePower({ id: 'c', name: 'C', isSpell: true, damage: '2d8' }),
+        ],
+      },
+      ['a', 'b', 'c'],
+      live.maxParts,
+    );
+    expect(threeBlocked.ok).toBe(false);
+
+    expect(await consumePowerWeavingCharge(actor, combat)).toBe(true);
+    expect(await consumePowerWeavingCharge(actor, combat)).toBe(true);
+    expect(await consumePowerWeavingCharge(actor, combat)).toBe(false);
+    expect(readPowerWeavingRound(actor, combat).available).toBe(false);
+  });
+
+  it('Tier 4 “4 × 2” grants four woven attacks with 2 Powers each', async () => {
+    const { actor, combat } = weavingActor();
+    (globalThis as any).game = { combat };
+    await applyPowerWeavingTier(actor, 4, { attacks: 4, powers: 2 }, combat);
+    const live = readPowerWeavingRound(actor, combat);
+    expect(live).toMatchObject({
+      tier: 4,
+      wovenAttacks: 4,
+      maxParts: 2,
+      charges: 4,
+      allAttacks: false,
+      optionLabel: '4 × 2',
+    });
+    for (let i = 0; i < 4; i++) {
+      expect(await consumePowerWeavingCharge(actor, combat)).toBe(true);
+    }
+    expect(await consumePowerWeavingCharge(actor, combat)).toBe(false);
   });
 });
 

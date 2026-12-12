@@ -38,10 +38,9 @@ export function buildWeavePresetsPanel(actor: any): WeavePresetsPanelContext {
   const maxParts = 4;
   const live = readPowerWeavingRound(actor);
   const activeMaxParts = live.available ? live.maxParts : 0;
+  const used = Math.max(0, live.wovenAttacks - live.charges);
   const activeTierLabel = live.available
-    ? live.allAttacks
-      ? `Active Tier ${live.tier}: every attack · up to ${live.maxParts} Powers`
-      : `Active Tier ${live.tier}: 1 attack · up to ${live.maxParts} Powers (${live.charges} left)`
+    ? `Active Tier ${live.tier}: ${live.optionLabel || `${live.wovenAttacks} × ${live.maxParts}`} · Verwobene Angriffe: ${used} / ${live.wovenAttacks}`
     : 'Pay Power Weaving in Preparation to weave this Round';
 
   const powerItems = (Array.from(actor?.items ?? []) as any[]).filter((i: any) => i?.type === 'power');

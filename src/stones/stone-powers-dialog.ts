@@ -3457,6 +3457,17 @@ export class StonePowersDialog extends BaseDialog {
     }
 
     const deferApply = stoneResolutionKind(powerId) === 'interactive';
+    let weavingOption: { attacks: number; powers: number } | undefined;
+    if (powerId === 'generic.powerWeaving') {
+      const weaveTier = Math.max(
+        1,
+        Math.min(4, Math.floor(Number(clusterPayment?.tier) || usesInKey + 1)),
+      );
+      const { promptPowerWeavingOption } = await import('../power-weaving/weave-option-prompt.js');
+      const picked = await promptPowerWeavingOption(weaveTier);
+      if (!picked) return false;
+      weavingOption = { attacks: picked.attacks, powers: picked.powers };
+    }
     let ok: boolean;
     if (powerId === REMOVE_SCAR_POWER_ID) {
       ok = await payAndApplyRemoveScar(this.actor, {
@@ -3470,6 +3481,7 @@ export class StonePowersDialog extends BaseDialog {
         abilityId: powerId,
         perAttributeStones: perAttr,
         deferApply,
+        weavingOption,
         ...(clusterPayment
           ? {
               tier: clusterPayment.tier,
@@ -3487,6 +3499,7 @@ export class StonePowersDialog extends BaseDialog {
         colorlessSpent: perAttr[COLORLESS_STONE_ATTR] || 0,
         placedCount: onceCluster ? placed : undefined,
         deferApply,
+        weavingOption,
         ...(clusterPayment
           ? {
               tier: clusterPayment.tier,

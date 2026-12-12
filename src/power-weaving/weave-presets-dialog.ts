@@ -40,7 +40,7 @@ export async function showWeavePresetDialog(opts: DialogOpts): Promise<boolean> 
 
   const content = `
     <form class="mastery-weave-preset-form">
-      <p class="notes">Same Delivery, Range, Area and targets. Include Actives and/or <strong>Standard Attack</strong> (counts as the Damage part). Save up to ${maxParts} parts (Tier 4). Pay <strong>Power Weaving</strong> in Preparation (1 / 3 / 7 / 15). Split Attack and Autofire cannot be woven. Each effect only once.</p>
+      <p class="notes">Same Delivery, Range, Area and targets. Include Actives and/or <strong>Standard Attack</strong> (counts as the Damage part). Save up to ${maxParts} parts. Pay <strong>Power Weaving</strong> in Preparation (Premium 2 / 6 / 12 / 20) and choose a Tier option (attacks × Powers). Split Attack and Autofire cannot be woven. Each effect only once.</p>
       <div class="form-group">
         <label>Name</label>
         <input type="text" name="name" value="${escapeAttr(opts.name || '')}" placeholder="e.g. Soulfire" required/>

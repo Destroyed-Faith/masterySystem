@@ -96,6 +96,8 @@ export async function activateStonePower(options: {
    * resolve from the post-commit queue.
    */
   deferApply?: boolean;
+  /** Power Weaving Tier option (attacks × powers). */
+  weavingOption?: { attacks: number; powers: number };
 }): Promise<boolean> {
   const { combatant, abilityId, attributeKey, colorlessSpent = 0, placedCount } = options;
   const actor = getActionEconomyActor(options.actor) ?? options.actor;
@@ -177,7 +179,13 @@ export async function activateStonePower(options: {
     abilityId,
     async (_roundState: RoundState) => {
       if (options.deferApply) return;
-      await power.apply({ actor, combatant, tier, cost });
+      await power.apply({
+        actor,
+        combatant,
+        tier,
+        cost,
+        weavingOption: options.weavingOption,
+      });
     },
     cost,
     colorlessSpent,
@@ -203,6 +211,8 @@ export async function activateGenericStonePowerMixed(options: {
   ranksGained?: number;
   /** See `activateStonePower`. Generic powers are not interactive today. */
   deferApply?: boolean;
+  /** Power Weaving Tier option (attacks × powers). */
+  weavingOption?: { attacks: number; powers: number };
 }): Promise<boolean> {
   const { combatant, abilityId, perAttributeStones } = options;
   const actor = getActionEconomyActor(options.actor) ?? options.actor;
@@ -245,7 +255,13 @@ export async function activateGenericStonePowerMixed(options: {
     perAttributeStones,
     async (_roundState: RoundState) => {
       if (options.deferApply) return;
-      await power.apply({ actor, combatant, tier, cost });
+      await power.apply({
+        actor,
+        combatant,
+        tier,
+        cost,
+        weavingOption: options.weavingOption,
+      });
     },
     cost
   );

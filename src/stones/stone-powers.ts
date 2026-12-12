@@ -58,6 +58,8 @@ export interface StonePowerContext {
   tier: number;
   /** Stone cost of this activation (1 / 2 / 4 / 8 / …). */
   cost: number;
+  /** Power Weaving: chosen attacks × powers option for this Tier. */
+  weavingOption?: { attacks: number; powers: number };
 }
 
 export interface StonePower {
@@ -437,9 +439,9 @@ const GENERIC_POWERS_RAW: StonePowerDraft[] = [
         value: 4,
       },
     ],
-    apply: async ({ actor, tier }) => {
+    apply: async ({ actor, tier, weavingOption }) => {
       const { applyPowerWeavingTier } = await import('../power-weaving/weave-round-state.js');
-      await applyPowerWeavingTier(actor, tier);
+      await applyPowerWeavingTier(actor, tier, weavingOption ?? null);
     },
   },
 ];

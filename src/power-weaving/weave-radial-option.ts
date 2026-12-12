@@ -157,20 +157,37 @@ export function buildWeaveRadialOptions(
     if (id) byId.set(id, opt);
   }
 
+  const used = Math.max(0, live.wovenAttacks - live.charges);
+  const counterLabel =
+    live.wovenAttacks > 0
+      ? `Verwobene Angriffe: ${used} / ${live.wovenAttacks}`
+      : '';
+
   const out: RadialCombatOption[] = [];
   for (const preset of readWeavePresets(actor)) {
-    const validation = validateWeavePartIds(actor, preset.powerItemIds, live.maxParts);
-    if (!validation.ok) continue;
-    const primary = pickPrimaryWeavePart(validation.parts);
-    if (!primary) continue;
+    // Validate against structural Tier-4 max so oversized presets still appear (greyed).
+    const structural = validateWeavePartIds(actor, preset.powerItemIds, 4);
+    if (!structural.ok && structural.parts.length === 0) continue;
+    const partsForUi = structural.ok ? structural.parts : structural.parts;
+    const primary = pickPrimaryWeavePart(partsForUi.length ? partsForUi : structural.parts);
+    const overParts = preset.powerItemIds.length > live.maxParts;
+    const noCharges = live.charges <= 0;
+    const disabled = overParts || noCharges || !structural.ok;
+    const disabledReason = overParts
+      ? `Needs ${preset.powerItemIds.length} Powers; option allows ${live.maxParts}.`
+      : noCharges
+        ? 'No woven attacks left this Round.'
+        : structural.ok
+          ? ''
+          : structural.reason;
 
-    const usesStd = primary.kind === 'standardAttack';
+    const usesStd = primary?.kind === 'standardAttack';
     let base: RadialCombatOption | null = null;
-    if (!usesStd) {
+    if (primary && !usesStd) {
       base = byId.get(primary.itemId) ?? null;
     }
-    if (!base) {
-      for (const p of validation.parts) {
+    if (!base && partsForUi.length) {
+      for (const p of partsForUi) {
         if (p.kind !== 'power') continue;
         const cand = byId.get(p.itemId);
         if (cand) {
@@ -181,7 +198,7 @@ export function buildWeaveRadialOptions(
     }
     if (!base && usesStd) {
       const stdPart =
-        validation.parts.find((p) => p.kind === 'standardAttack') ??
+        partsForUi.find((p) => p.kind === 'standardAttack') ??
         describeStandardAttackPart(actor);
       base = buildSyntheticStandardAttackOption(actor, stdPart, {
         idSuffix: 'weave-carrier',
@@ -190,35 +207,54 @@ export function buildWeaveRadialOptions(
     }
     if (!base) continue;
 
-    const { statusSpecials, instantSpecials } = collectWeaveSpecials(validation.parts);
-    const delivery = validation.parts[0]!.delivery;
-    const needsRoll = weaveNeedsAttackRoll(validation.parts);
+    const validation = disabled
+      ? structural
+      : validateWeavePartIds(actor, preset.powerItemIds, live.maxParts);
+    const parts = validation.ok ? validation.parts : partsForUi;
+    const { statusSpecials, instantSpecials } = collectWeaveSpecials(parts);
+    const delivery = parts[0]?.delivery ?? 'martial';
+    const needsRoll = parts.length ? weaveNeedsAttackRoll(parts) : true;
     const meta: WeaveRadialMeta = {
       weavePresetId: preset.id,
       weavePresetName: preset.name,
-      weaveParts: validation.parts,
+      weaveParts: parts,
       weaveStoneCost: 0,
       weaveStatusSpecials: statusSpecials,
       weaveInstantSpecials: instantSpecials,
-      weavePowerItemIds: validation.parts.map((p) => p.itemId),
+      weavePowerItemIds: parts.map((p) => p.itemId),
       weaveMaxParts: live.maxParts,
       weaveTier: live.tier,
-      weaveUsesStandardAttackDamage: usesStd,
+      weaveUsesStandardAttackDamage: usesStd === true,
       weaveDelivery: delivery,
       weaveNeedsAttackRoll: needsRoll,
     };
 
+    const partNames = parts.map((p) => p.name).join(' + ') || preset.name;
     const option: RadialCombatOption = {
       ...base,
       id: `weave:${preset.id}`,
       name: preset.name,
-      description: `Weave (T${live.tier}): ${validation.parts.map((p) => p.name).join(' + ')}`,
+      description: disabled
+        ? `Weave disabled — ${disabledReason}`
+        : `Weave (T${live.tier} · ${live.optionLabel}): ${partNames}${
+            counterLabel ? ` · ${counterLabel}` : ''
+          }`,
       source: 'power',
       costsAction: true,
-      specialOnly: validation.parts.every((p) => !p.hasDamage) || (!usesStd && base.specialOnly),
-      tags: [...(base.tags || []), 'weave', ...(needsRoll ? [] : ['weave-support'])],
+      specialOnly: parts.every((p) => !p.hasDamage) || (!usesStd && base.specialOnly),
+      tags: [
+        ...(base.tags || []),
+        'weave',
+        ...(needsRoll ? [] : ['weave-support']),
+        ...(disabled ? ['weave-disabled'] : []),
+      ],
+      disabled,
     };
     (option as any).weave = meta;
+    (option as any).title = disabled ? disabledReason : counterLabel || option.description;
+    if (disabled && disabledReason) {
+      (option as any).tooltip = disabledReason;
+    }
     if (!needsRoll) {
       option.defaultTargetGroup = 'ally';
       option.allowManualTargetSelection = true;
