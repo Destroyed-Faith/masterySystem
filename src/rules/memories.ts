@@ -215,11 +215,14 @@ export function clearAllMemoryUsed(memories: MemoryRecord[]): MemoryRecord[] {
 
 export function formatMemoriesChatLine(
   selected: Array<Pick<MemoryRecord, 'title'>>,
+  flavour?: string,
 ): string {
   if (!selected.length) return '';
   const names = selected.map((m) => m.title).join(', ');
   const n = selected.length;
-  return `Memories: ${names} (${n} Free Raise${n === 1 ? '' : 's'})`;
+  const base = `Memories: ${names} (${n} Free Raise${n === 1 ? '' : 's'})`;
+  const fl = String(flavour || '').trim();
+  return fl ? `${base} — ${fl}` : base;
 }
 
 export function hasPendingAdventureMemory(actor: any): boolean {

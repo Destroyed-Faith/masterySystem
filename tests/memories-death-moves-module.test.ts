@@ -1,5 +1,6 @@
 import { describe, expect, it, afterEach } from 'vitest';
 import {
+  formatMemoriesChatLine,
   isMemoriesDeathMovesModuleEnabled,
   memoriesEligibleForCheck,
   memoriesEligibleForCombatRoll,
@@ -67,5 +68,19 @@ describe('optional Memories / Death Moves module', () => {
     };
     expect(memoriesEligibleForCombatRoll({ actor: { type: 'character', id: 'a1' } })).toBe(true);
     expect(memoriesEligibleForCombatRoll({ actor: { type: 'npc', id: 'n1' } })).toBe(false);
+  });
+
+  it('formats Memory chat lines with titles and optional flavour', () => {
+    expect(formatMemoriesChatLine([{ title: 'Background Story' }])).toBe(
+      'Memories: Background Story (1 Free Raise)',
+    );
+    expect(
+      formatMemoriesChatLine(
+        [{ title: 'Background Story' }, { title: 'The Burning House' }],
+        'I think of the burning house.',
+      ),
+    ).toBe(
+      'Memories: Background Story, The Burning House (2 Free Raises) — I think of the burning house.',
+    );
   });
 });

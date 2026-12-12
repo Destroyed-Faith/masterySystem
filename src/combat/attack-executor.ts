@@ -1687,6 +1687,42 @@ export async function createAttackCard(
         : `${paid} Raise${paid === 1 ? '' : 's'} — TN ${finalTn}`;
     return `<option value="${paid}">${attackCardEsc(label)}</option>`;
   }).join('');
+  let memoryPickerHtml = '';
+  try {
+    const { memoriesEligibleForCombatRoll, ensureCharacterMemories, getUnusedMemories } =
+      await import('../rules/memories.js');
+    if (
+      raiseContext &&
+      !npcRaisesDisabled &&
+      memoriesEligibleForCombatRoll({ actor: attacker })
+    ) {
+      const unused = getUnusedMemories(ensureCharacterMemories(attacker.system).memories);
+      if (unused.length) {
+        const rows = unused
+          .map(
+            (m) =>
+              `<label class="ms-attack-memory-row" style="display:block;margin:2px 0;">
+                <input type="checkbox" class="ms-attack-memory-check" name="ms-attack-memory" value="${attackCardEsc(m.id)}" form="ms-ui-only"/>
+                <strong class="ms-attack-memory-title">${attackCardEsc(m.title)}</strong>
+              </label>`,
+          )
+          .join('');
+        memoryPickerHtml = `
+      <div class="ms-attack-memories-group" data-memory-picker="1">
+        <p class="md-sublabel"><strong>Memories</strong> — each grants 1 Free Raise (+0 TN). Stacks with Intellect. Spent even on a miss.</p>
+        <div class="ms-attack-memories-list">${rows}</div>
+        <label class="ms-attack-memory-flavour-label md-sublabel" style="display:block;margin-top:4px;">
+          Optional: one sentence how it drives you
+          <input type="text" class="ms-attack-memory-flavour" name="ms-attack-memory-flavour" form="ms-ui-only" maxlength="200" placeholder='e.g. "I think of the burning house."' style="width:100%;"/>
+        </label>
+        <small class="md-sublabel ms-attack-memories-summary"></small>
+      </div>`;
+      }
+    }
+  } catch (memErr) {
+    console.warn('Mastery System | attack-card Memory picker skipped', memErr);
+  }
+
   const raisePlanHtml =
     raiseContext && !npcRaisesDisabled
       ? `
@@ -1696,11 +1732,12 @@ export async function createAttackCard(
         <label class="raise-count-label">Paid Raises
           <select class="raise-paid-count" aria-label="Paid Raises" name="ms-raise-paid-count" form="ms-ui-only">${raisePaidOptions}</select>
         </label>
-        <label class="raise-count-label raise-free-gm-only" title="Nur GM — oder aus Intellect Stone Free Raises">
+        <label class="raise-count-label raise-free-gm-only" title="Intellect Stone Free Raises (GM may adjust)">
           Free Raises <span class="raise-free-pool-hint md-sublabel"></span>
           <input type="number" class="raise-free-count" min="0" max="8" step="1" value="0"  name="ms-raise-free-count" form="ms-ui-only"/>
         </label>
       </div>
+      ${memoryPickerHtml}
       <p class="raise-plan-live md-sublabel">Effekte nach einem Treffer zuweisen.</p>
     </div>`
       : npcRaisesDisabled
@@ -1710,10 +1747,10 @@ export async function createAttackCard(
   const raisesTitle = npcRaisesDisabled
     ? 'NSCs deklarieren keine Combat Raises — Wurf nur gegen Base TN.'
     : tnKind === 'casting'
-      ? `Paid Raises im Dropdown wählen (TN steht in der Option). Free Raises nur GM / Stones. Effekte nach dem Treffer.${
+      ? `Paid Raises im Dropdown wählen (TN steht in der Option). Free Raises: Intellect Stones + Memories. Effekte nach dem Treffer.${
           aoeMelee ? ' AoE: ein Wurf, jede Kreatur gegen ihre eigene Final TN.' : ''
         }`
-      : `Paid Raises im Dropdown wählen (Base ${normalTn}). Free Raises nur GM / Stones. Effekte nach dem Treffer.${
+      : `Paid Raises im Dropdown wählen (Base ${normalTn}). Free Raises: Intellect Stones + Memories. Effekte nach dem Treffer.${
           aoeMelee ? ' AoE: ein Wurf, jede Kreatur gegen ihre eigene Final TN.' : ''
         }`;
 
@@ -2083,42 +2120,87 @@ function setupRaisesHandler(
   if (!freeAlreadySet && presetFree > 0) {
     button.attr('data-free-raises-set', '1');
   }
-  // Players never edit Free Raises — Stones auto-fill or GM adjusts.
+  // Players never edit Intellect Free Raises — Stones auto-fill or GM adjusts.
+  // Memory checkboxes remain player-editable (owner / GM).
   if (!isGM) {
     panel.find('.raise-free-count').prop('disabled', true).attr('readonly', 'readonly');
-    panel.find('.raise-free-gm-only').attr('title', 'Free Raises: nur der GM oder Intellect Stones');
+    panel.find('.raise-free-gm-only').attr('title', 'Intellect Free Raises: nur der GM oder Intellect Stones');
   }
 
-  const readCounts = (): RaiseCountDraft => {
+  const readMemorySelection = (): { ids: string[]; flavour: string; count: number } => {
+    const ids = Array.from(
+      panel.find('.ms-attack-memory-check:checked').toArray?.() ??
+        panel[0]?.querySelectorAll?.('.ms-attack-memory-check:checked') ??
+        [],
+    )
+      .map((el: any) => String(el?.value || el?.getAttribute?.('value') || '').trim())
+      .filter(Boolean);
+    const flavour = String(panel.find('.ms-attack-memory-flavour').val() || '').trim();
+    return { ids, flavour, count: ids.length };
+  };
+
+  const readCounts = (): RaiseCountDraft & { memoryIds: string[]; memoryFlavour: string; memoryFree: number } => {
     const paid = Math.max(0, Math.min(maxSlots, Math.floor(Number(panel.find('.raise-paid-count').val()) || 0)));
-    let free = Math.max(0, Math.min(maxSlots, Math.floor(Number(panel.find('.raise-free-count').val()) || 0)));
+    let intellectFree = Math.max(
+      0,
+      Math.min(maxSlots, Math.floor(Number(panel.find('.raise-free-count').val()) || 0)),
+    );
     if (!isGM) {
-      // Players cannot change Free Raises — keep persisted / button value.
-      free = Math.max(
+      // Players cannot change Intellect Free Raises — keep stone auto-fill / persisted intellect portion.
+      const memPersist = Math.max(0, Math.floor(Number(msFlags.memoryFreeRaiseSlots) || 0));
+      const totalPersist = Math.max(
         persistedFree,
         Math.floor(Number(button.attr('data-free-raises')) || 0),
       );
-      panel.find('.raise-free-count').val(String(free));
+      intellectFree = Math.max(0, totalPersist - memPersist);
+      if (msFlags.intellectFreeRaiseSlots != null) {
+        intellectFree = Math.max(0, Math.floor(Number(msFlags.intellectFreeRaiseSlots) || 0));
+      }
+      panel.find('.raise-free-count').val(String(intellectFree));
     }
-    return { paid, free };
+    const mem = readMemorySelection();
+    const free = Math.min(maxSlots, intellectFree + mem.count);
+    return {
+      paid,
+      free,
+      memoryIds: mem.ids,
+      memoryFlavour: mem.flavour,
+      memoryFree: mem.count,
+    };
   };
 
-  const persistCounts = async (paid: number, free: number, finalTn: number): Promise<void> => {
+  const persistCounts = async (
+    paid: number,
+    free: number,
+    finalTn: number,
+    memoryIds: string[] = [],
+    memoryFlavour = '',
+    memoryFree = 0,
+  ): Promise<void> => {
     try {
       const m = gameAny?.messages?.get?.(messageId);
       if (!m?.update) return;
       // Every client renders the card. Only the author or GM may write it.
       if (!userMayUpdateChatMessage(m, gameAny?.user)) return;
+      const intellectFree = Math.max(0, free - memoryFree);
       const current = m.flags?.['mastery-system'] || {};
       const same =
         Math.floor(Number(current.declaredRaiseSlots) || 0) === paid &&
         Math.floor(Number(current.freeRaiseSlots) || 0) === free &&
+        Math.floor(Number(current.memoryFreeRaiseSlots) || 0) === memoryFree &&
+        Math.floor(Number(current.intellectFreeRaiseSlots) || 0) === intellectFree &&
+        JSON.stringify(current.memoryRaiseIds || []) === JSON.stringify(memoryIds) &&
+        String(current.memoryFlavour || '') === memoryFlavour &&
         (Math.floor(Number(current.raiseTn) || 0) || normalTn) === finalTn &&
         (Math.floor(Number(current.normalTn) || 0) || normalTn) === normalTn;
       if (same) return;
       await m.update({
         'flags.mastery-system.declaredRaiseSlots': paid,
         'flags.mastery-system.freeRaiseSlots': free,
+        'flags.mastery-system.intellectFreeRaiseSlots': intellectFree,
+        'flags.mastery-system.memoryFreeRaiseSlots': memoryFree,
+        'flags.mastery-system.memoryRaiseIds': memoryIds,
+        'flags.mastery-system.memoryFlavour': memoryFlavour,
         'flags.mastery-system.raiseTn': finalTn,
         'flags.mastery-system.normalTn': normalTn,
       });
@@ -2132,28 +2214,42 @@ function setupRaisesHandler(
   messageElement.find('.roll-attack-btn').prop('disabled', false);
 
   const updatePreview = (broadcast = false): void => {
-    let { paid, free } = readCounts();
+    let { paid, free, memoryIds, memoryFlavour, memoryFree } = readCounts();
     const pool = freeRaisePool();
+    const intellectFree = Math.max(0, free - memoryFree);
     panel
       .find('.raise-free-pool-hint')
-      .text(pool > 0 ? `(Steine: ${pool})` : '');
-    if (isGM && free > pool && pool >= 0) {
-      // GM may still force Free Raises above the pool for adjudication.
+      .text(
+        pool > 0 || memoryFree > 0
+          ? `(Steine: ${pool}${memoryFree > 0 ? ` · Memories: ${memoryFree}` : ''})`
+          : '',
+      );
+    panel.find('.ms-attack-memories-summary').text(
+      memoryFree > 0
+        ? `Memories: ${memoryIds.length} Free Raise${memoryIds.length === 1 ? '' : 's'} (titles shown on roll).`
+        : '',
+    );
+    if (isGM && intellectFree > pool && pool >= 0) {
+      // GM may still force Intellect Free Raises above the pool for adjudication.
     }
     if (paid + free > maxSlots) {
-      free = Math.max(0, maxSlots - paid);
-      panel.find('.raise-free-count').val(String(free));
+      // Prefer trimming intellect Free Raises before Memories when over cap.
+      const overflow = paid + free - maxSlots;
+      const trimIntellect = Math.min(intellectFree, overflow);
+      const nextIntellect = intellectFree - trimIntellect;
+      panel.find('.raise-free-count').val(String(nextIntellect));
+      ({ paid, free, memoryIds, memoryFlavour, memoryFree } = readCounts());
     }
     panel.find('.raise-paid-count').val(String(paid));
     const { finalTn } = computeRaiseTns(normalTn, paid);
     const summary =
       paid + free > 0
-        ? `Paid ${paid} · Free ${free} → Final TN ${finalTn}. Effekte nach dem Treffer.`
+        ? `Paid ${paid} · Free ${free}${memoryFree > 0 ? ` (${memoryFree} Memory)` : ''} → Final TN ${finalTn}. Effekte nach dem Treffer.`
         : `Keine Raises — TN ${finalTn}.`;
     // Martial and Spell: declare Paid/Free counts before the roll; allocate effects after a hit.
     panel.find('.raise-plan-live').text(
       free > 0
-        ? `Free Raises: ${free} (keine TN-Erhöhung). Effekte nach dem Treffer.`
+        ? `Free Raises: ${free} (keine TN-Erhöhung${memoryFree > 0 ? `; ${memoryFree} Memory` : ''}). Effekte nach dem Treffer.`
         : 'Effekte nach einem Treffer zuweisen.',
     );
     messageElement.find('.raise-cost-display').text(
@@ -2168,6 +2264,8 @@ function setupRaisesHandler(
       $btn.attr('data-raise-tn', String(finalTn));
       $btn.attr('data-raise-slots', String(paid));
       $btn.attr('data-free-raises', String(free));
+      $btn.attr('data-memory-free-raises', String(memoryFree));
+      $btn.attr('data-memory-ids', memoryIds.join(','));
       $btn.attr('data-raise-plan', '[]');
       $btn.attr('data-raises', String(paid + free));
       $btn.attr('data-blood-raises', '0');
@@ -2175,7 +2273,7 @@ function setupRaisesHandler(
       $btn.removeAttr('data-spell-cost');
       $btn.prop('disabled', false);
     });
-    void persistCounts(paid, free, finalTn);
+    void persistCounts(paid, free, finalTn, memoryIds, memoryFlavour, memoryFree);
     if (broadcast && !applyingRemote) broadcastRaisePlan(messageId, { paid, free }, summary);
   };
 
@@ -2199,6 +2297,28 @@ function setupRaisesHandler(
       .find('.raise-free-count')
       .off('input.masteryRaisePlan change.masteryRaisePlan')
       .on('input.masteryRaisePlan change.masteryRaisePlan', () => updatePreview(true));
+  }
+  panel
+    .find('.ms-attack-memory-check, .ms-attack-memory-flavour')
+    .off('input.masteryRaisePlan change.masteryRaisePlan')
+    .on('input.masteryRaisePlan change.masteryRaisePlan', () => updatePreview(true));
+
+  // Restore previously selected Memories after chat re-render.
+  const persistedMemIds = Array.isArray(msFlags.memoryRaiseIds)
+    ? msFlags.memoryRaiseIds.map((x: unknown) => String(x || '').trim()).filter(Boolean)
+    : String(msFlags.memoryRaiseIds || '')
+        .split(',')
+        .map((x: string) => x.trim())
+        .filter(Boolean);
+  if (persistedMemIds.length) {
+    const want = new Set(persistedMemIds);
+    panel.find('.ms-attack-memory-check').each((_: number, el: HTMLElement) => {
+      const $el = (globalThis as any).$(el);
+      if (want.has(String($el.val() || ''))) $el.prop('checked', true);
+    });
+  }
+  if (msFlags.memoryFlavour) {
+    panel.find('.ms-attack-memory-flavour').val(String(msFlags.memoryFlavour));
   }
 
   updatePreview(false);

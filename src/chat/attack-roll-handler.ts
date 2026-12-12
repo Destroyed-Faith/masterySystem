@@ -343,6 +343,17 @@ export async function executeAttackRollFromCard(
       const flagRaiseTn = Math.max(0, Math.floor(Number(flags.raiseTn) || 0));
       const flagPaid = Math.max(0, Math.floor(Number(flags.declaredRaiseSlots) || 0));
       const flagFree = Math.max(0, Math.floor(Number(flags.freeRaiseSlots) || 0));
+      const flagMemoryFree = Math.max(0, Math.floor(Number(flags.memoryFreeRaiseSlots) || 0));
+      const flagIntellectFree = Math.max(
+        0,
+        Math.floor(
+          Number(
+            flags.intellectFreeRaiseSlots != null
+              ? flags.intellectFreeRaiseSlots
+              : Math.max(0, flagFree - flagMemoryFree),
+          ) || 0,
+        ),
+      );
       let normalTn = readAttackButtonDataInt(
         button,
         'normal-tn',
@@ -369,16 +380,55 @@ export async function executeAttackRollFromCard(
         readAttackButtonDataInt(button, 'raise-slots', 0),
       );
       let freeRaiseSlots = Math.max(flagFree, readAttackButtonDataInt(button, 'free-raises', 0));
+      let memoryFreeRaiseSlots = Math.max(
+        flagMemoryFree,
+        readAttackButtonDataInt(button, 'memory-free-raises', 0),
+      );
+      let intellectFreeRaiseSlots = Math.max(
+        flagIntellectFree,
+        Math.max(0, freeRaiseSlots - memoryFreeRaiseSlots),
+      );
+      // Live Memory checkboxes on the card (owner may still change before clicking Roll).
+      const cardRoot = button.closest('.mastery-attack-card');
+      const liveMemoryIds = Array.from(
+        cardRoot.find('.ms-attack-memory-check:checked').toArray?.() ??
+          cardRoot[0]?.querySelectorAll?.('.ms-attack-memory-check:checked') ??
+          [],
+      )
+        .map((el: any) => String(el?.value || el?.getAttribute?.('value') || '').trim())
+        .filter(Boolean);
+      const liveMemoryFlavour = String(
+        cardRoot.find('.ms-attack-memory-flavour').val?.() ??
+          cardRoot[0]?.querySelector?.('.ms-attack-memory-flavour')?.value ??
+          flags.memoryFlavour ??
+          '',
+      ).trim();
+      if (liveMemoryIds.length) {
+        memoryFreeRaiseSlots = liveMemoryIds.length;
+        freeRaiseSlots = intellectFreeRaiseSlots + memoryFreeRaiseSlots;
+      }
+      const memoryRaiseIds: string[] = liveMemoryIds.length
+        ? liveMemoryIds
+        : Array.isArray(flags.memoryRaiseIds)
+          ? flags.memoryRaiseIds.map((x: unknown) => String(x || '').trim()).filter(Boolean)
+          : String(button.attr('data-memory-ids') || flags.memoryRaiseIds || '')
+              .split(',')
+              .map((x: string) => x.trim())
+              .filter(Boolean);
       // On faith reroll, flags are authoritative (DOM often shows the stale card HTML).
       if (isFaithReroll && (flagPaid > 0 || flagRaiseTn > 0 || flagFree > 0)) {
         declaredRaiseSlots = flagPaid;
         freeRaiseSlots = flagFree;
+        memoryFreeRaiseSlots = flagMemoryFree;
+        intellectFreeRaiseSlots = flagIntellectFree;
         raiseTn = flagRaiseTn > 0 ? flagRaiseTn : normalTn + flagPaid * RAISE_INCREMENT;
       }
       // NPCs / Summons never declare Combat Raises — force Base TN only.
       if (flags.npcRaisesDisabled) {
         declaredRaiseSlots = 0;
         freeRaiseSlots = 0;
+        memoryFreeRaiseSlots = 0;
+        intellectFreeRaiseSlots = 0;
         raiseTn = normalTn;
       } else {
         const tnImpliedPaid = Math.max(0, Math.round((raiseTn - normalTn) / RAISE_INCREMENT));
@@ -390,10 +440,16 @@ export async function executeAttackRollFromCard(
       try {
         await message.setFlag?.('mastery-system', 'declaredRaiseSlots', declaredRaiseSlots);
         await message.setFlag?.('mastery-system', 'freeRaiseSlots', freeRaiseSlots);
+        await message.setFlag?.('mastery-system', 'intellectFreeRaiseSlots', intellectFreeRaiseSlots);
+        await message.setFlag?.('mastery-system', 'memoryFreeRaiseSlots', memoryFreeRaiseSlots);
+        await message.setFlag?.('mastery-system', 'memoryRaiseIds', memoryRaiseIds);
+        await message.setFlag?.('mastery-system', 'memoryFlavour', liveMemoryFlavour);
         await message.setFlag?.('mastery-system', 'raiseTn', raiseTn);
         await message.setFlag?.('mastery-system', 'normalTn', normalTn);
         button.attr('data-raise-slots', String(declaredRaiseSlots));
         button.attr('data-free-raises', String(freeRaiseSlots));
+        button.attr('data-memory-free-raises', String(memoryFreeRaiseSlots));
+        button.attr('data-memory-ids', memoryRaiseIds.join(','));
         button.attr('data-raise-tn', String(raiseTn));
         button.attr('data-free-raises-set', '1');
       } catch (persistErr) {
@@ -401,8 +457,9 @@ export async function executeAttackRollFromCard(
       }
       // Split Strike 2 may already carry a shared post-hit allocation.
       let declaredRaises: DeclaredRaise[] = parseDeclaredRaises(button.attr('data-raise-plan') || '[]');
-      // Free Raises were already spent on the original roll — do not consume again.
-      if (!isFaithReroll && freeRaiseSlots > 0 && freshAttacker) {
+      // Intellect Free Raises spend Stone pool; Memory Free Raises mark Memories USED.
+      // Do not consume again on Faith Fracture reroll.
+      if (!isFaithReroll && intellectFreeRaiseSlots > 0 && freshAttacker) {
         try {
           const { consumeFreeRaisesPreferSelfThenDonors } = await import(
             '../combat/shared-free-raises.js'
@@ -410,13 +467,57 @@ export async function executeAttackRollFromCard(
           const combat = (game as any).combat ?? null;
           const { spent } = await consumeFreeRaisesPreferSelfThenDonors(
             freshAttacker,
-            freeRaiseSlots,
+            intellectFreeRaiseSlots,
             combat,
           );
-          freeRaiseSlots = spent;
+          intellectFreeRaiseSlots = spent;
+          freeRaiseSlots = intellectFreeRaiseSlots + memoryFreeRaiseSlots;
         } catch (err) {
           console.warn('Mastery System | Free Raise spend failed', err);
-          freeRaiseSlots = 0;
+          intellectFreeRaiseSlots = 0;
+          freeRaiseSlots = memoryFreeRaiseSlots;
+        }
+      }
+      // Mark selected Memories used on the roll (hit or miss).
+      let selectedMemoryTitles: Array<{ id: string; title: string }> = [];
+      let memoryChatLine = '';
+      if (!isFaithReroll && memoryRaiseIds.length && freshAttacker) {
+        try {
+          const {
+            ensureCharacterMemories,
+            formatMemoriesChatLine,
+            getUnusedMemories,
+            markMemoriesUsed,
+            memoriesEligibleForCombatRoll,
+            readMemories,
+          } = await import('../rules/memories.js');
+          if (memoriesEligibleForCombatRoll({ actor: freshAttacker })) {
+            const unused = new Map(
+              getUnusedMemories(ensureCharacterMemories(freshAttacker.system).memories).map((m) => [
+                m.id,
+                m,
+              ]),
+            );
+            selectedMemoryTitles = memoryRaiseIds
+              .map((id) => unused.get(id))
+              .filter((m): m is NonNullable<typeof m> => !!m)
+              .map((m) => ({ id: m.id, title: m.title }));
+            memoryFreeRaiseSlots = selectedMemoryTitles.length;
+            freeRaiseSlots = intellectFreeRaiseSlots + memoryFreeRaiseSlots;
+            if (selectedMemoryTitles.length) {
+              const next = markMemoriesUsed(
+                readMemories(freshAttacker.system),
+                selectedMemoryTitles.map((m) => m.id),
+              );
+              await freshAttacker.update({ 'system.memories': next });
+              memoryChatLine = formatMemoriesChatLine(selectedMemoryTitles, liveMemoryFlavour);
+            }
+          } else {
+            memoryFreeRaiseSlots = 0;
+            freeRaiseSlots = intellectFreeRaiseSlots;
+          }
+        } catch (memErr) {
+          console.warn('Mastery System | Memory Free Raise spend failed', memErr);
         }
       }
       
@@ -688,9 +789,11 @@ export async function executeAttackRollFromCard(
                 ? ` (${targetActorForFlavor?.name || 'Target'} Evade ${normalTn} + ${declaredRaiseSlots}×${RAISE_INCREMENT})`
                 : ` (${targetActorForFlavor?.name || 'Target'} Evade ${normalTn})`
             }${aoeFlavorHint}${advantageNote}${disadvantageNote}${parryFlavorNote}`;
-      const rollFlavor = opts.faithReroll
-        ? `${rollFlavorBase}${faithRerollNote(opts.faithReroll)}`
-        : rollFlavorBase;
+      const rollFlavor = `${
+        opts.faithReroll
+          ? `${rollFlavorBase}${faithRerollNote(opts.faithReroll)}`
+          : rollFlavorBase
+      }${memoryChatLine ? ` ${memoryChatLine}.` : ''}`;
       const sheetAttackName = String(sheetToHit?.name || flags.npcAttackName || '').trim();
       const attrLabel = flags.attribute.charAt(0).toUpperCase() + flags.attribute.slice(1);
       const splitIdx = Math.max(1, Math.floor(Number(flags.splitIndex) || 1));
