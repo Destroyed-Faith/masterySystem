@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **Power Weaving (Optional, E1):** Weave several learned Actives into one Attack Action (same Delivery, Range, Area). Cost 2 Stones per Power beyond the first (any Ready Stones). MR caps 2 / 3 / 4. One Damage part and each effect at most once. Sheet presets on the Powers tab; radial launch; Specials apply before Damage so in-weave Hex counts. World setting `powerWeavingEnabled` (default on). Homebrewery SoT + Canonical Actives synced.
+
 ## [0.9.901] - 2026-12-11
 
 ### Changed

@@ -191,6 +191,39 @@ export async function executeAttackRollFromCard(
           await markPowerUsedThisRound(economyAttacker, combat, flags.selectedPowerId);
           markedPowerIdForRoll = flags.selectedPowerId;
         }
+        // Power Weaving: spend weave Stones and mark every woven Power this round.
+        if (flags.weave === true) {
+          const weaveCost = Math.max(0, Math.floor(Number(flags.weaveStoneCost) || 0));
+          if (weaveCost > 0) {
+            const { spendAnyReadyStones } = await import('../power-weaving/weave-stone-spend.js');
+            const spent = await spendAnyReadyStones(economyAttacker, weaveCost);
+            if (!spent.ok) {
+              ui.notifications?.warn(spent.reason);
+              resetRollButton();
+              if (spentActionOnRoll && actorToRefund) {
+                const { refundAttackAction, unmarkPowerUsedThisRound } = await import(
+                  '../combat/action-economy.js'
+                );
+                await refundAttackAction(actorToRefund, combat);
+                if (markedPowerIdForRoll) {
+                  await unmarkPowerUsedThisRound(actorToRefund, combat, markedPowerIdForRoll);
+                }
+              }
+              return;
+            }
+          }
+          const weaveIds = Array.isArray(flags.weavePowerItemIds)
+            ? flags.weavePowerItemIds.map((x: unknown) => String(x || '').trim()).filter(Boolean)
+            : String(flags.weavePowerItemIds || '')
+                .split(',')
+                .map((x) => x.trim())
+                .filter(Boolean);
+          const { markPowerUsedThisRound } = await import('../combat/action-economy.js');
+          for (const pid of weaveIds) {
+            if (pid === markedPowerIdForRoll) continue;
+            await markPowerUsedThisRound(economyAttacker, combat, pid);
+          }
+        }
         if (flags.npcAttackSource && flags.npcAttackOptionId) {
           const { markNpcAttackUsedThisRound } = await import('../combat/action-economy.js');
           await markNpcAttackUsedThisRound(

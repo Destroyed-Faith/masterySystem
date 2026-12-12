@@ -1937,6 +1937,7 @@ export function attachDamageCardHandlers(messageId: string): void {
         spellFocusDice: Math.max(0, Math.floor(Number(flags.spellFocusDice) || 0)),
         allOutDamageDice: Math.max(0, Math.floor(Number(flags.allOutDamageDice) || 0)),
         isSpell: flags.powerIsSpell === true || flags.npcIsSpell === true,
+        weave: flags.weave === true,
       },
     );
     // Mechanical npcStressD8 / Stress on hit retired.
@@ -3453,6 +3454,11 @@ export async function calculateDamageResult(
      * `selectedPowerId`, which is not a power and has no spell tag.
      */
     isSpell?: boolean;
+    /**
+     * Power Weaving: apply status Specials before Damage so in-weave Hex
+     * already counts for vulnerability riders on this same hit.
+     */
+    weave?: boolean;
   },
 ): Promise<DamageResult> {
   // Rulebook attack sequence step 7: Phasing resolves after the hit is
@@ -3913,6 +3919,32 @@ export async function calculateDamageResult(
     console.warn('Mastery System | [CALCULATE DAMAGE] manual damage bonus failed', e);
   }
 
+  // Power Weaving: Specials of all parts apply before Damage (Hex already counts).
+  // Skip on Faith-Fracture reroll recursion (`skipPhasingPrompt`) — already applied.
+  let weaveStatusSpecialsAppliedEarly = false;
+  const isWeaveHit = damageRollOpts?.weave === true;
+  if (isWeaveHit && !skipPhasingPrompt && target && specialsUsed.length > 0) {
+    const weaveStatus = specialsUsed.filter((s) => {
+      const t = String(s).trim();
+      if (/^precision\s*\(/i.test(t)) return false;
+      if (/^penetration\s*\(/i.test(t)) return false;
+      if (/^mark spent /i.test(t)) return false;
+      if (/vulnerability/i.test(t) && /→/.test(t)) return false;
+      if (/\(buff damage\)/i.test(t)) return false;
+      return true;
+    });
+    if (weaveStatus.length > 0) {
+      try {
+        const notes = await applyStatusEffectsToTarget(target, weaveStatus, attacker);
+        for (const note of notes) rollDetails.push(note);
+        weaveStatusSpecialsAppliedEarly = true;
+        rollDetails.push('Power Weaving: Specials applied before Damage');
+      } catch (err) {
+        console.warn('Mastery System | [CALCULATE DAMAGE] weave early specials failed', err);
+      }
+    }
+  }
+
   // Diminishing vulnerability riders on the defender:
   //   Hex(X)      → +1d8 per 2 Hex (rounded up) when hit by a Spell.
   //   Sundered(X) → +1d8 per 2 Sundered (rounded up) when hit by a non-Spell.
@@ -4057,6 +4089,7 @@ export async function calculateDamageResult(
           ),
           raiseBonusLabel: damageRollOpts?.raiseBonusLabel,
           isSpell: damageRollOpts?.isSpell === true,
+          weave: damageRollOpts?.weave === true,
         },
       );
       rerolled.rollDetails = [
@@ -4181,7 +4214,7 @@ export async function calculateDamageResult(
     rollDetails.push(`Armor Penetration ${hitArmorPenetration} (reduces Armor for this hit)`);
   }
 
-  // Apply status effects from specials to target.
+  // Apply status effects from specials to target (weave applies earlier; skip late).
   const statusSpecials = specialsUsed.filter((s) => {
     if (/^mark spent /i.test(s)) return false;
     if (/vulnerability/i.test(s) && /→/.test(s)) return false;
@@ -4191,7 +4224,12 @@ export async function calculateDamageResult(
     return true;
   });
   let applicationLimitNotes: string[] = [];
-  if (statusSpecials.length > 0 && target) {
+  if (
+    !isWeaveHit &&
+    !weaveStatusSpecialsAppliedEarly &&
+    statusSpecials.length > 0 &&
+    target
+  ) {
     applicationLimitNotes = await applyStatusEffectsToTarget(target, statusSpecials, attacker);
     for (const note of applicationLimitNotes) rollDetails.push(note);
   }

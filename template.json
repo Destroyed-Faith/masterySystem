@@ -52,6 +52,8 @@
           "hideAllStandard": false,
           "hideIds": {}
         },
+        "weavePresets": [],
+
         "combat": {
           "initiative": 0,
           "evade": 10,

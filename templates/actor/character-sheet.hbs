@@ -1490,6 +1490,52 @@
           {{/each}}
         </div>
       </details>
+
+      {{#if weavePresetsPanel.enabled}}
+      <details class="weave-presets-details radial-maneuver-prefs-details"{{#if weavePresetsDetailsOpen}} open{{/if}}>
+        <summary class="radial-maneuver-prefs-summary">
+          <i class="fas fa-link"></i> Power Weaving Presets
+        </summary>
+        <div class="radial-maneuver-prefs-body weave-presets-body">
+          <p class="radial-maneuver-prefs-hint">
+            Optional: weave eligible Actives into one named attack (same Delivery, Range, Area).
+            Cost: <strong>2 Stones</strong> per Power beyond the first. Max {{weavePresetsPanel.maxParts}} at your Mastery Rank.
+            Specials apply before Damage. Presets are not bought — they are saved combinations.
+          </p>
+          {{#if weavePresetsPanel.rows.length}}
+          <div class="weave-presets-list">
+            {{#each weavePresetsPanel.rows}}
+            <div class="weave-preset-row{{#unless this.valid}} weave-preset-invalid{{/unless}}" data-weave-id="{{this.id}}">
+              <div class="weave-preset-main">
+                <strong class="weave-preset-name">{{this.name}}</strong>
+                <span class="weave-preset-parts">{{this.powerNames}}</span>
+                <span class="weave-preset-cost">{{this.stoneCost}} Stones</span>
+                {{#unless this.valid}}
+                <span class="weave-preset-reason" title="{{this.reason}}">{{this.reason}}</span>
+                {{/unless}}
+              </div>
+              <div class="weave-preset-actions">
+                <button type="button" class="weave-preset-edit" data-weave-id="{{this.id}}" title="Edit" {{#unless @root.editable}}disabled{{/unless}}>
+                  <i class="fas fa-pen"></i>
+                </button>
+                <button type="button" class="weave-preset-delete" data-weave-id="{{this.id}}" title="Delete" {{#unless @root.editable}}disabled{{/unless}}>
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            {{/each}}
+          </div>
+          {{else}}
+          <p class="notes">No weave presets yet.</p>
+          {{/if}}
+          {{#if @root.editable}}
+          <button type="button" class="weave-preset-add" {{#unless weavePresetsPanel.eligibleActives.length}}disabled{{/unless}}>
+            <i class="fas fa-plus"></i> New Weave Preset
+          </button>
+          {{/if}}
+        </div>
+      </details>
+      {{/if}}
       
       <!-- Active Buffs Section -->
       {{#if activeBuffs}}

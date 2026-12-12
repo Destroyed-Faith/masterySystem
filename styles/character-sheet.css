@@ -2884,6 +2884,55 @@
   accent-color: #66aaff;
 }
 
+.mastery-system.sheet.actor.character .weave-presets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mastery-system.sheet.actor.character .weave-preset-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+.mastery-system.sheet.actor.character .weave-preset-row.weave-preset-invalid {
+  border-color: rgba(196, 68, 68, 0.55);
+}
+
+.mastery-system.sheet.actor.character .weave-preset-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mastery-system.sheet.actor.character .weave-preset-parts,
+.mastery-system.sheet.actor.character .weave-preset-cost {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.mastery-system.sheet.actor.character .weave-preset-reason {
+  font-size: 11px;
+  color: #c44;
+}
+
+.mastery-system.sheet.actor.character .weave-preset-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mastery-system.sheet.actor.character .weave-preset-add {
+  margin-top: 4px;
+}
+
 /* Passive slot manager: same <details> affordance as radial prefs */
 .mastery-system.sheet.actor.character .passive-slot-manager-details-body {
   padding-top: 4px;

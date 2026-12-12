@@ -1379,6 +1379,16 @@ export async function getAllCombatOptionsForActor(actor: any): Promise<RadialCom
     console.warn('Mastery System | Could not build consumable radial options:', err);
   }
 
+  // Power Weaving presets (optional): synthetic attack options from sheet presets.
+  try {
+    const { buildWeaveRadialOptions } = await import('../power-weaving/weave-radial-option.js');
+    const powerOpts = options.filter((o) => o.source === 'power' && o.slot === 'attack');
+    const weaveOpts = buildWeaveRadialOptions(actor, powerOpts);
+    if (weaveOpts.length) options.push(...weaveOpts);
+  } catch (err) {
+    console.warn('Mastery System | Could not build weave radial options:', err);
+  }
+
   // Strip any remaining Active Buff options from the combat radial.
   return options.filter((opt) => getSegmentIdForOption(opt) !== 'active-buff');
 }

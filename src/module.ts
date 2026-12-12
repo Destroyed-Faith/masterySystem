@@ -84,6 +84,7 @@ import { registerApplySpecialRegionBehavior } from './regions/apply-special-beha
 import { registerRulesJournalHooks } from './rules-journals/rules-index.js';
 import { initializeSpecialTokenArea, registerSpecialTokenAreaSettings } from './ui/special-token-area.js';
 import { registerCarouselClientSettings } from './ui/combat-carousel-settings.js';
+import { registerPowerWeavingSettings } from './power-weaving/weave-settings.js';
 import { initializeEncounterStart, beginEncounter, launchLiveCombat } from './combat/encounter-start.js';
 import {
   buildEncounterSetupStatus,
@@ -238,6 +239,7 @@ function registerAllMasteryInitSettings(): void {
   registerGmEffectsBarSettings();
   registerSpecialTokenAreaSettings();
   registerCarouselClientSettings();
+  registerPowerWeavingSettings();
 }
 
 /**

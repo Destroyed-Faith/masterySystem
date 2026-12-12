@@ -184,6 +184,9 @@ import {
 } from '../utils/power-xp-refund.js';
 import { matchesMasteryWeaponCatalog } from '../utils/weapons';
 import { buildRadialManeuverPrefsContext, isOptInRadialManeuverId } from '../utils/radial-maneuver-prefs.js';
+import { buildWeavePresetsPanel } from '../power-weaving/weave-presets-context.js';
+import { deleteWeavePreset, getWeavePreset } from '../power-weaving/weave-preset-storage.js';
+import { showWeavePresetDialog } from '../power-weaving/weave-presets-dialog.js';
 import { buildCombatSensesPanelContext, normalizeCombatSensesData } from '../combat/combat-sense-collection.js';
 import type { CombatSenseId } from '../combat/combat-senses.js';
 import { getActiveBuffs } from '../utils/active-buffs.js';
@@ -260,6 +263,7 @@ function escapeSheetHtml(value: string): string {
 export class MasteryCharacterSheet extends BaseActorSheet {
   /** Preserves <details open> for Token-Radial prefs across re-renders (checkbox updates call render). */
   private _radialManeuverPrefsDetailsOpen?: boolean;
+  private _weavePresetsDetailsOpen?: boolean;
   /**
    * Preserves <details open> for the grouped powers list.
    * `undefined` means first paint: expanded (see getData: `!== false`).
@@ -744,6 +748,51 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         [`system.radialManeuverPrefs.hideIds.-=${id}`]: null
       });
     }
+    this.render();
+  }
+
+  async #onWeavePresetAdd(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.isEditable) return;
+    const ok = await showWeavePresetDialog({ actor: this.actor });
+    if (ok) this.render();
+  }
+
+  async #onWeavePresetEdit(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.isEditable) return;
+    const id = String((event.currentTarget as HTMLElement)?.dataset?.weaveId || '').trim();
+    if (!id) return;
+    const preset = getWeavePreset(this.actor, id);
+    if (!preset) return;
+    const ok = await showWeavePresetDialog({
+      actor: this.actor,
+      presetId: preset.id,
+      name: preset.name,
+      powerItemIds: preset.powerItemIds,
+    });
+    if (ok) this.render();
+  }
+
+  async #onWeavePresetDelete(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.isEditable) return;
+    const id = String((event.currentTarget as HTMLElement)?.dataset?.weaveId || '').trim();
+    if (!id) return;
+    const preset = getWeavePreset(this.actor, id);
+    const label = preset?.name || id;
+    const confirmed = await (globalThis as any).Dialog?.confirm?.({
+      title: 'Delete Weave Preset',
+      content: `<p>Delete weave preset <strong>${label}</strong>?</p>`,
+      yes: () => true,
+      no: () => false,
+      defaultYes: false,
+    });
+    if (!confirmed) return;
+    await deleteWeavePreset(this.actor, id);
     this.render();
   }
 
@@ -1456,6 +1505,8 @@ export class MasteryCharacterSheet extends BaseActorSheet {
 
     context.radialManeuverPrefsPanel = buildRadialManeuverPrefsContext(context.system);
     context.radialManeuverPrefsDetailsOpen = this._radialManeuverPrefsDetailsOpen === true;
+    context.weavePresetsPanel = buildWeavePresetsPanel(this.actor);
+    context.weavePresetsDetailsOpen = this._weavePresetsDetailsOpen === true;
     context.combatSensesPanel = buildCombatSensesPanelContext(this.actor);
     context.encounterSetupStatus = null;
     context.showInitiativeShopButton = false;
@@ -1811,9 +1862,13 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     const $el = this.rendered && this.element ? $(this.element) : null;
 
     if ($el && $el.length > 0) {
-      const det = $el.find('.radial-maneuver-prefs-details')[0];
+      const det = $el.find('.radial-maneuver-prefs-details:not(.weave-presets-details)')[0];
       if (det instanceof HTMLDetailsElement) {
         this._radialManeuverPrefsDetailsOpen = det.open;
+      }
+      const weaveDet = $el.find('.weave-presets-details')[0];
+      if (weaveDet instanceof HTMLDetailsElement) {
+        this._weavePresetsDetailsOpen = weaveDet.open;
       }
       const pld = $el.find('.powers-list-details')[0];
       if (pld instanceof HTMLDetailsElement) {
@@ -3221,6 +3276,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     html
       .off('change', '.radial-maneuver-hide-one')
       .on('change', '.radial-maneuver-hide-one', this.#onRadialManeuverHideOne.bind(this));
+    bindReliableControlClick(html, '.weave-preset-add', this.#onWeavePresetAdd.bind(this));
+    bindReliableControlClick(html, '.weave-preset-edit', this.#onWeavePresetEdit.bind(this));
+    bindReliableControlClick(html, '.weave-preset-delete', this.#onWeavePresetDelete.bind(this));
     
     // Equipment handlers
     bindReliableControlClick(html, '.general-items-btn', this.#onGeneralItemsClick.bind(this));

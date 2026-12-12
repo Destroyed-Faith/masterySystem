@@ -1,6 +1,6 @@
 # Foundry-Analyse — Regeländerungen (Stand 11./12.12.2026)
 
-Stand nach Implementierung Steps 0–14 (0.9.901). Step 15 syncs Homebrewery SoT with Power Weaving (E1, Neu 12.12.2026); Step 16 implements E1 in Foundry.
+Stand nach Implementierung Steps 0–16 (0.9.901 + E1 Power Weaving). Step 15 synced Homebrewery SoT; Step 16 implemented optional Power Weaving presets and combat path.
 
 Quellen:
 
@@ -64,7 +64,7 @@ Regelwerk-Check: Function Budget `10089–10099`; Slot Power Access `10104–101
 
 | ID | Status | Fundstellen (Datei:Zeile) | Was im Code steht | Was zu tun ist |
 |---|---|---|---|---|
-| **E1** | ⚠️ | Homebrewery `7656–7667` Power Weaving (Optional); Actives pointer `6909`; Canonical `Actives.md` (Step 15) | SoT + Canonical Text synchronisiert. Kein Runtime-Modul, keine Presets, kein specials-before-damage Weave-Pfad. | **Offen:** Step 16 — `src/power-weaving/*`, Powers-Tab Presets, Combat/Damage-Pfad. |
+| **E1** | ✅ | `src/power-weaving/*`; Powers-Tab Presets; radial options; `attack-executor` / `attack-roll-handler` weave flags + Stones; `damage-dialog` specials-before-damage; `tests/power-weaving.test.ts`; setting `powerWeavingEnabled` | Optional Weave: same Delivery/Range/Area; 2 Stones×(n−1); MR caps 2/3/4; one damage + each effect once; presets on sheet; Specials before Damage (Hex counts in-weave). | erledigt (Steps 15–16). |
 
 Regelwerk-Check (Homebrewery): Power Weaving `7656–7667`; Actives Woven Powers `6909`.
 

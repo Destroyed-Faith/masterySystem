@@ -917,6 +917,40 @@ export async function createAttackCard(
   // or Final Spell TN (spell). The card's display TN is the primary/anchor
   // target; secondaries are checked independently after the roll.
 
+  // Power Weaving: validate + merge specials from all parts onto the primary power card.
+  let weaveFlags: Record<string, unknown> | null = null;
+  try {
+    const { weaveMetaFromOption, weaveFlagsFromMeta } = await import(
+      '../power-weaving/weave-radial-option.js'
+    );
+    const { countAnyReadyStones } = await import('../power-weaving/weave-stone-spend.js');
+    const { hasPowerBeenUsedThisRound } = await import('./action-economy.js');
+    const meta = weaveMetaFromOption(option);
+    if (meta) {
+      const combatForWeave = (globalThis as any).game?.combat ?? null;
+      for (const pid of meta.weavePowerItemIds) {
+        if (combatForWeave && hasPowerBeenUsedThisRound(attacker, combatForWeave, pid)) {
+          ui.notifications?.warn('A woven Power was already used this round.');
+          return null;
+        }
+      }
+      const ready = await countAnyReadyStones(attacker);
+      if (ready < meta.weaveStoneCost) {
+        ui.notifications?.warn(
+          `Not enough Ready Stones for weave “${meta.weavePresetName}” (need ${meta.weaveStoneCost}, have ${ready}).`,
+        );
+        return null;
+      }
+      weaveFlags = weaveFlagsFromMeta(meta) as unknown as Record<string, unknown>;
+      selectedPowerSpecials = [
+        ...meta.weaveStatusSpecials,
+        ...meta.weaveInstantSpecials,
+      ];
+    }
+  } catch (err) {
+    console.warn('Mastery System | weave declaration check failed', err);
+  }
+
   if (option.source === 'power' && option.item) {
     // Prefer stable Power-instance keys (artifact:…:slot:N) over the whole
     // artifact item id so sibling grants stay independently usable.
@@ -925,6 +959,10 @@ export async function createAttackCard(
       optId.startsWith('artifact:') || optId.startsWith('artifact-weapon:')
         ? optId
         : option.item.id;
+    // Weave options use id `weave:…` — track the primary power for per-round usage.
+    if (String(selectedPowerId || '').startsWith('weave:')) {
+      selectedPowerId = option.item.id;
+    }
     const powerSystem = (option.item.system as any) || {};
     const artifactIsSpell = option.artifactIsSpell === true;
     selectedPowerLevel = option.artifactPowerTemplateId
@@ -932,18 +970,34 @@ export async function createAttackCard(
       : (powerSystem.level || null);
 
     // Extract specials and damage from option.powerData or embedded item system (damage-card fallback).
-    if (option.item.name) {
-      const powerData = (option as any).powerData;
-      if (powerData) {
-        selectedPowerSpecials = powerData.specials || [];
-        selectedPowerDamage = powerData.damage || null;
+    if (!weaveFlags) {
+      if (option.item.name) {
+        const powerData = (option as any).powerData;
+        if (powerData) {
+          selectedPowerSpecials = powerData.specials || [];
+          selectedPowerDamage = powerData.damage || null;
+        }
       }
-    }
-    if (selectedPowerSpecials.length === 0 && Array.isArray(powerSystem.specials)) {
-      selectedPowerSpecials = [...powerSystem.specials];
+      if (selectedPowerSpecials.length === 0 && Array.isArray(powerSystem.specials)) {
+        selectedPowerSpecials = [...powerSystem.specials];
+      }
     }
     if (!selectedPowerDamage && powerSystem.roll?.damage != null) {
       selectedPowerDamage = String(powerSystem.roll.damage);
+    }
+    // Weave damage comes from the primary (damage) part item already on option.item.
+    if (weaveFlags) {
+      try {
+        const { loadPowerSnapshotForItem, snapshotToDamageFormula } = await import(
+          './raise-resolution.js'
+        );
+        const loaded = await loadPowerSnapshotForItem(option.item);
+        if (loaded.snapshot.damageDice > 0) {
+          selectedPowerDamage = snapshotToDamageFormula(loaded.snapshot);
+        }
+      } catch {
+        /* keep item damage */
+      }
     }
 
     if (powerSystem.isSpell === true || artifactIsSpell) {
@@ -1010,6 +1064,24 @@ export async function createAttackCard(
         loaded = await loadPowerSnapshotForItem(option.item);
       }
       if (loaded) {
+        // Weave: merge status/instant specials from all parts into the primary snapshot.
+        if (weaveFlags) {
+          const meta = (option as any).weave;
+          const extra = [
+            ...(meta?.weaveStatusSpecials || []),
+            ...(meta?.weaveInstantSpecials || []),
+          ];
+          const existing = new Set(loaded.snapshot.specials.map((s) => s.key));
+          for (const raw of extra) {
+            const m = String(raw).match(/^([^(]+)(?:\((\d+)\))?$/i);
+            if (!m) continue;
+            const key = m[1]!.trim().toLowerCase().replace(/\s+/g, '-');
+            const rank = m[2] ? parseInt(m[2], 10) : 1;
+            if (!key || existing.has(key)) continue;
+            loaded.snapshot.specials.push({ key, rank });
+            existing.add(key);
+          }
+        }
         for (const sp of loaded.snapshot.specials) {
           if (sp.key) powerOnHitKeys.add(sp.key);
         }
@@ -1201,6 +1273,7 @@ export async function createAttackCard(
     consumableItemId: option.consumableItemId || null,
     ignoreWeaponDamage: option.ignoreWeaponDamage === true || tnKind === 'casting',
     specialOnly: option.specialOnly === true || undefined,
+    ...(weaveFlags || {}),
     selectedPowerTemplateId:
       String((option.item as any)?.system?.templateId || (option as any).artifactPowerTemplateId || '') ||
       undefined,
