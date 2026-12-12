@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.904] - 2026-12-12
+
+### Changed
+
+- **Power Weaving (E1):** **Premium** costs **2 / 6 / 12 / 20**. Per Tier choose one option (attacks × Powers): 1×2; 1×3|2×2; 1×4|2×3|3×2; 2×4|3×3|4×2. Prep option picker; round charge counter; oversize presets greyed out. No “every attack this Round”.
+- **Foundry Gesamtaudit Umsetzung:** Standard Attack radial; Summon band caps + Shared Defense; Whip 2d8; Two-Weapon Fighting; vehicle Speed ceil; languages/Lyrian; no Summon catalogue Powers; Crit on Safe Haven; Absorption Scar-only; five Health Bars; Memories faded; PC MR≥2; Reckless removed; Divinity via `rank`; Power Compendium authority in `AGENTS.md`.
+
+### Docs
+
+- `Foundry-Gesamtaudit.md` / `Foundry-Gesamtaudit_2.md` control audit; SoT Homebrewery + Power Compendium synced (12.12 evening).
+
 ## [0.9.903] - 2026-12-12
 
 ### Changed
