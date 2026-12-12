@@ -191,12 +191,6 @@
             "max": 0,
             "current": 0,
             "penalty": -5
-          },
-          {
-            "name": "Incapacitated",
-            "max": 1,
-            "current": 1,
-            "penalty": -6
           }
         ],
         "currentBar": 0,

@@ -53,12 +53,8 @@ export function isHealthBarScarred(bar: { current?: unknown; max?: unknown } | n
 /**
  * Initialize health bars with proper max HP values.
  *
- * Six health levels:
- *   Healthy → Bruised → Injured → Wounded → Broken → Incapacitated.
- * Each non-Incapacitated bar holds `Vitality × 4` boxes; Incapacitated is a
- * single-box "you go down at 0" state. The legacy `penalty` field stores the
- * flat dice penalty for the rare callers that still want a per-step value;
- * the canonical penalty is the percentage table in `HEALTH_PENALTY_FRACTIONS`.
+ * Five Health Bars (Homebrewery): Healthy → Bruised → Injured → Wounded → Broken.
+ * Incapacitated is a state, not a sixth bar.
  */
 export function initializeHealthBars(vitality: number): HealthBar[] {
   const maxHP = calculateHealthBarMax(vitality);
@@ -68,43 +64,40 @@ export function initializeHealthBars(vitality: number): HealthBar[] {
     { name: 'Injured', max: maxHP, current: maxHP, penalty: -2 },
     { name: 'Wounded', max: maxHP, current: maxHP, penalty: -4 },
     { name: 'Broken', max: maxHP, current: maxHP, penalty: -5 },
-    { name: 'Incapacitated', max: 1, current: 1, penalty: -6 },
   ];
 }
 
 /**
  * Update health bars when vitality changes.
  *
- * Bars 0–4 carry `Vitality × 4` boxes; the final bar (Incapacitated) is a
- * single box and never scales with Vitality. Older actors created before the
- * 6-bar migration may still have four or five bars — in that case we insert
- * the missing levels (Broken before Incapacitated, then Incapacitated).
+ * Ensures five named bars and strips legacy Incapacitated bar entries.
  */
 export function updateHealthBars(bars: HealthBar[], vitality: number): void {
   const maxHP = calculateHealthBarMax(vitality);
 
+  // Drop legacy sixth Incapacitated bar (Incapacitated is a state, not a bar).
+  for (let i = bars.length - 1; i >= 0; i--) {
+    if (bars[i]?.name === 'Incapacitated') bars.splice(i, 1);
+  }
+
   for (let i = 0; i < bars.length; i++) {
     const bar = bars[i];
-    const isIncap = bar.name === 'Incapacitated' || (i === bars.length - 1 && bars.length >= 6);
-    if (isIncap) {
-      bar.max = 1;
-      bar.current = Math.min(bar.current, 1);
-      continue;
-    }
     const ratio = bar.max > 0 ? bar.current / bar.max : 1;
     bar.max = maxHP;
     bar.current = Math.min(Math.floor(maxHP * ratio), maxHP);
   }
 
-  // Migrate legacy 4-bar actors (Healthy…Wounded) so Broken + Incapacitated
-  // exist.
   if (bars.length === 4) {
     bars.push({ name: 'Broken', max: maxHP, current: maxHP, penalty: -5 });
-    bars.push({ name: 'Incapacitated', max: 1, current: 1, penalty: -6 });
-  } else if (bars.length === 5 && bars[4]?.name === 'Incapacitated') {
-    // Legacy 5-bar actors (…Wounded → Incapacitated): splice Broken before
-    // the Incapacitated bar.
-    bars.splice(4, 0, { name: 'Broken', max: maxHP, current: maxHP, penalty: -5 });
+  } else if (bars.length < 5) {
+    const names = ['Healthy', 'Bruised', 'Injured', 'Wounded', 'Broken'];
+    const penalties = [0, -1, -2, -4, -5];
+    while (bars.length < 5) {
+      const i = bars.length;
+      bars.push({ name: names[i]!, max: maxHP, current: maxHP, penalty: penalties[i]! });
+    }
+  } else if (bars.length > 5) {
+    bars.length = 5;
   }
 }
 
@@ -156,8 +149,11 @@ export function getCurrentPenalty(
       break;
     }
   }
-  // Every bar empty → Incapacitated (last index; fraction 1 zeroes the pool).
-  if (activeIndex < 0) activeIndex = bars.length - 1;
+  // Every bar empty → Incapacitated (state): zero the pool.
+  if (activeIndex < 0) {
+    if (typeof pool === 'number' && Number.isFinite(pool)) return 0;
+    return -5; // legacy flat: treat as Broken floor when no pool supplied
+  }
 
   if (typeof pool === 'number' && Number.isFinite(pool)) {
     let fraction = HEALTH_PENALTY_FRACTIONS[activeIndex] ?? 0;

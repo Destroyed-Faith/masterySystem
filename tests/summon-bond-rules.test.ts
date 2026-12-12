@@ -170,15 +170,16 @@ describe('computeSummonBond', () => {
     expect(flying.tokensAvailable).toBe(8);
     expect(flying.bodies[0].hp).toBe(10);
 
+    // Legacy swim/climb collapse to Walking at base 8 m.
     const swim = computeSummonBond({
       boundStoneCount: 1,
-      movementMode: 'swimming',
+      movementMode: 'swimming' as any,
       spend: emptyBondSpend(1),
     });
     expect(swim.movementM).toBe(8);
   });
 
-  it('supports Climbing as its own Movement Mode at base 8 m', () => {
+  it('collapses legacy Climbing to Walking at base 8 m', () => {
     const c = computeSummonBond({
       boundStoneCount: 1,
       movementMode: 'climbing' as any,

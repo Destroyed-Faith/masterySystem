@@ -103,7 +103,7 @@ function validateSkillsAndExpressions(payload: CharacterImportPayload): string[]
     }
   }
 
-  const mr = Math.max(1, Math.min(8, Math.floor(Number(payload.masteryRank) || 4)));
+  const mr = Math.max(2, Math.min(8, Math.floor(Number(payload.masteryRank) || 4)));
   if (Array.isArray(payload.minorExpressions)) {
     if (payload.minorExpressions.length > mr) {
       errors.push(`At most ${mr} Minor Expression(s) allowed at Mastery Rank ${mr}.`);
@@ -212,7 +212,7 @@ function validateDf2026Fields(payload: CharacterImportPayload): {
   errors: string[];
   warnings: string[];
 } {
-  const mr = Math.max(1, Math.min(8, Math.floor(Number(payload.masteryRank) || 4)));
+  const mr = Math.max(2, Math.min(8, Math.floor(Number(payload.masteryRank) || 4)));
   const attributes: Partial<Record<EchoImprintAttribute, number>> = {};
   for (const key of IMPRINT_ATTRIBUTE_KEYS) {
     attributes[key] = Math.floor(Number(payload.attributes?.[key]) || 0);
@@ -388,7 +388,7 @@ function validateFoundryActorDocument(doc: MasteryFoundryActorImportDocument): C
     ...validateSpecsAndImprints({
       specializations: system.specializations,
       echoImprints: system.echoImprints,
-      masteryRank: Math.max(1, Math.min(8, Math.floor(Number(mastery.rank) || 4))),
+      masteryRank: Math.max(2, Math.min(8, Math.floor(Number(mastery.rank) || 4))),
       attributes,
     }),
   );

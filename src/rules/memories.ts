@@ -1,7 +1,7 @@
 /**
  * Character Memories (Core v0.9.9.8) — Free Raises on trained Profession Checks
  * (including during combat) and on combat Attack/Casting Rolls that allow Raises.
- * Death Moves use state active / faded / lost.
+ * Death Moves use state active / faded (legacy lost → faded).
  */
 
 export const MEMORY_BACKGROUND_TITLE = 'Background Story' as const;
@@ -30,7 +30,8 @@ export function isMemoriesDeathMovesModuleEnabled(): boolean {
 }
 
 export type MemoryKind = 'background' | 'adventure';
-export type MemoryState = 'active' | 'faded' | 'lost';
+/** Memories only fade; they are never permanently lost (Homebrewery). */
+export type MemoryState = 'active' | 'faded';
 
 export interface MemoryRecord {
   id: string;
@@ -52,7 +53,8 @@ export function newMemoryId(): string {
 
 function normalizeState(raw: unknown): MemoryState {
   const s = String(raw || '').toLowerCase();
-  if (s === 'faded' || s === 'lost') return s;
+  // Legacy `lost` migrates to faded — Memories can always be restored.
+  if (s === 'faded' || s === 'lost') return 'faded';
   return 'active';
 }
 
@@ -115,10 +117,17 @@ export function ensureCharacterMemories(system: any): {
   memories: MemoryRecord[];
   changed: boolean;
 } {
+  const rawList: any[] = Array.isArray(system?.memories)
+    ? system.memories
+    : system?.memories && typeof system.memories === 'object'
+      ? Object.values(system.memories)
+      : [];
+  // Persist migration: legacy `lost` → `faded`.
+  const hadLost = rawList.some((m) => String(m?.state || '').toLowerCase() === 'lost');
   const memories = readMemories(system);
   const backgrounds = memories.filter((m) => m.kind === 'background');
   const adventures = memories.filter((m) => m.kind === 'adventure');
-  let changed = false;
+  let changed = hadLost;
   let background: MemoryRecord;
   if (backgrounds.length === 0) {
     const seed = String(system?.notes?.background ?? '').trim();
@@ -149,7 +158,7 @@ export function getUnusedMemories(memories: MemoryRecord[]): MemoryRecord[] {
 }
 
 export function getMissingMemories(memories: MemoryRecord[]): MemoryRecord[] {
-  return memories.filter((m) => m.state === 'faded' || m.state === 'lost');
+  return memories.filter((m) => m.state === 'faded');
 }
 
 export function countMissingMemories(memories: MemoryRecord[]): number {

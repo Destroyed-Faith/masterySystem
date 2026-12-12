@@ -7,27 +7,25 @@ import {
 } from '../src/stones/last-breath';
 
 describe('Last Breath bars', () => {
-  it('detects an emptied Incapacitated bar', () => {
-    const bars = [
-      { name: 'Healthy', current: 0, max: 8 },
-      { name: 'Wounded', current: 0, max: 8 },
-      { name: 'Incapacitated', current: 0, max: 1 },
-    ];
-    expect(wouldDropToIncapacitated(bars)).toBe(true);
-  });
-
-  it('leaves 1 HP in the Broken bar and restores Incapacitated (Core v0.9.9.6)', () => {
+  it('detects all Health Bars emptied (Incapacitated state)', () => {
     const bars = [
       { name: 'Healthy', current: 0, max: 8 },
       { name: 'Wounded', current: 0, max: 8 },
       { name: 'Broken', current: 0, max: 8 },
-      { name: 'Incapacitated', current: 0, max: 1 },
+    ];
+    expect(wouldDropToIncapacitated(bars)).toBe(true);
+  });
+
+  it('leaves 1 HP in the Broken bar (five-bar track)', () => {
+    const bars = [
+      { name: 'Healthy', current: 0, max: 8 },
+      { name: 'Wounded', current: 0, max: 8 },
+      { name: 'Broken', current: 0, max: 8 },
     ];
     const idx = applyLastBreathBars(bars);
     expect(idx).toBe(2);
     expect(bars[1].current).toBe(0);
     expect(bars[2].current).toBe(1);
-    expect(bars[3].current).toBe(1);
   });
 });
 
@@ -65,7 +63,6 @@ describe('Last Breath Seals 1 Attribute Stone', () => {
     const bars = [
       { name: 'Wounded', current: 0, max: 8 },
       { name: 'Broken', current: 0, max: 8 },
-      { name: 'Incapacitated', current: 0, max: 1 },
     ];
     const idx = await maybeApplyLastBreath(actor, bars);
     expect(idx).toBe(1);

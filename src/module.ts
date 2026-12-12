@@ -1139,9 +1139,7 @@ Hooks.once('init', async function() {
         await pulseActiveBuffAuras(endingActor);
         // DF 2026: Death Checks retired (Incapacitated is not automatic death).
         // `combat/death-check.ts` is retained but no longer invoked here.
-        // Absorption stones expire at the end of the character's next turn.
-        const { expireAbsorptionStonesAtTurnEnd } = await import('./combat/absorption.js');
-        await expireAbsorptionStonesAtTurnEnd(endingActor, combat);
+        // Absorption uses the Scar path only (Ready stones next Prep); no HP-accumulator expiry.
       }
     } catch (err) {
       console.error('Mastery System | turn-end movement resolution failed', err);

@@ -43,7 +43,9 @@ describe('Death Moves helpers', () => {
     ];
     expect(isBrokenNewlyScarred(before, after)).toBe(true);
     holdIncapacitatedUntilDeathMove(after);
-    expect(after[2]!.current).toBe(1);
+    // Five-bar track: legacy Incapacitated bar is stripped; Broken stays scarred.
+    expect(after.some((b) => String(b.name) === 'Incapacitated')).toBe(false);
+    expect(after.find((b) => b.name === 'Broken')!.current).toBe(0);
   });
 
   it('All In restores from Broken upward', () => {
@@ -51,7 +53,6 @@ describe('Death Moves helpers', () => {
       { name: 'Healthy', current: 0, max: 10 },
       { name: 'Wounded', current: 0, max: 10 },
       { name: 'Broken', current: 0, max: 10 },
-      { name: 'Incapacitated', current: 1, max: 1 },
     ];
     const n = restoreScarredBarsFromBroken(bars, 2);
     expect(n).toBe(2);

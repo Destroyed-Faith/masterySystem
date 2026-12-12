@@ -418,8 +418,8 @@ export function validateBondRitual(
     errors.push('stoneAttributes length must equal boundStoneCount.');
   }
   const rawMode = String(bond.movementMode || '');
-  if (/climb/i.test(rawMode)) {
-    warnings.push('Legacy Climbing mode was collapsed to Walking.');
+  if (/climb|swim/i.test(rawMode)) {
+    warnings.push('Legacy Swimming/Climbing mode was collapsed to Walking.');
   }
   bond.movementMode = normalizeMovementMode(bond.movementMode);
 

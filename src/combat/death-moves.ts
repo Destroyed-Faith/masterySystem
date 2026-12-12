@@ -40,15 +40,20 @@ export function isBrokenNewlyScarred(
   return before > 0 && after <= 0;
 }
 
-/** Undo overflow into Incapacitated so the PC is not yet Incapacitated. */
+/**
+ * Legacy no-op for the five-bar track: Incapacitated is a state, not a bar.
+ * Pending Death Move is gated via `pendingDeathMove` so `isIncapacitated` stays false
+ * until the player chooses Last Flare / Hold Fast / All In.
+ */
 export function holdIncapacitatedUntilDeathMove(
   bars: Array<{ name?: string; current?: number; max?: number }>,
 ): void {
-  const idx = barIndexByName(bars, 'Incapacitated');
-  if (idx < 0) return;
-  const bar = bars[idx];
-  if (!bar) return;
-  bar.current = Math.max(0, Number(bar.max) || 0);
+  // Strip any leftover sixth-bar Incapacitated entry from pre-migration actors.
+  for (let i = bars.length - 1; i >= 0; i--) {
+    if (String(bars[i]?.name || '').toLowerCase() === 'incapacitated') {
+      bars.splice(i, 1);
+    }
+  }
 }
 
 export function hasPendingDeathMove(actor: any): boolean {
@@ -504,12 +509,12 @@ export async function markCharacterDeadAndDeathSpark(actor: any): Promise<void> 
   const keepSet = new Set(keepIds);
   const next = all.map((m) => ({
     ...m,
-    state: (keepSet.has(m.id) ? 'active' : 'lost') as MemoryRecord['state'],
+    state: (keepSet.has(m.id) ? 'active' : 'faded') as MemoryRecord['state'],
     used: false,
   }));
   await actor.update?.({ 'system.memories': next });
   (globalThis as any).ui?.notifications?.warn?.(
-    `${actor.name}: Dead. Kept ${keepIds.length} Memory(ies); others lost.`,
+    `${actor.name}: Dead. Kept ${keepIds.length} Memory(ies); others faded.`,
   );
 }
 

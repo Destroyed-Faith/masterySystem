@@ -102,8 +102,9 @@ describe('Bond upgrade steppers', () => {
 
   it('caps every Movement Mode at 4 purchases (base 8 m → 16 m)', () => {
     expect(maxMovementPurchases('walking')).toBe(4);
-    expect(maxMovementPurchases('swimming')).toBe(4);
     expect(maxMovementPurchases('flying')).toBe(4);
+    // Legacy modes normalize to walking and still use the same purchase cap.
+    expect(maxMovementPurchases('swimming')).toBe(4);
     expect(maxMovementPurchases('climbing')).toBe(4);
 
     const walk = emptyBondSpend(1);

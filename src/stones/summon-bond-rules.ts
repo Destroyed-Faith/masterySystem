@@ -2,11 +2,11 @@
  * Summons V2 — universal Summon Bond rules (Players Guide / agent.md v0.9.8).
  *
  * Tokens = Bound Stones × 8 (first stone included).
- * One Movement Mode (Walking/Flying/Swimming/Climbing, each 8–16 m). Bond- vs Body-scoped upgrades.
- * No Familiar / Companion / Host chassis.
+ * One Movement Mode (Walking or Flying only, each 8–16 m). Bond- vs Body-scoped upgrades.
+ * No Familiar / Companion / Host chassis. Legacy Swimming/Climbing collapse to Walking.
  */
 
-export type SummonMovementMode = 'walking' | 'flying' | 'swimming' | 'climbing';
+export type SummonMovementMode = 'walking' | 'flying';
 
 export type SharedSenseGroup = 'sight' | 'hearing' | 'tasteSmell' | 'touchPressure';
 
@@ -18,8 +18,6 @@ export const SUMMON_MOVEMENT_MODES: {
 }[] = [
   { value: 'walking', label: 'Walking', baseM: 8, maxM: 16 },
   { value: 'flying', label: 'Flying', baseM: 8, maxM: 16 },
-  { value: 'swimming', label: 'Swimming', baseM: 8, maxM: 16 },
-  { value: 'climbing', label: 'Climbing', baseM: 8, maxM: 16 },
 ];
 
 /** PG "One Movement Mode": every chosen mode begins at 8 m (cap 16 m). */
@@ -34,12 +32,10 @@ export function maxMovementPurchases(mode: SummonMovementMode | string): number 
   return Math.max(0, Math.floor((SUMMON_CAPS.maxMovementM - base) / SUMMON_CAPS.movementGainM));
 }
 
-/** Normalize legacy spellings; PG modes: Walking / Flying / Swimming / Climbing. */
+/** Normalize; only Walking / Flying. Legacy Swimming / Climbing → Walking. */
 export function normalizeMovementMode(mode: string | undefined): SummonMovementMode {
   const t = String(mode || '').toLowerCase();
   if (t === 'flying' || t === 'fly') return 'flying';
-  if (t === 'swimming' || t === 'swim') return 'swimming';
-  if (t === 'climbing' || t === 'climb') return 'climbing';
   return 'walking';
 }
 

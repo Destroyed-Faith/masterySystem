@@ -299,7 +299,7 @@ export function buildActorSystemFromPayload(payload: CharacterImportPayload): Re
   const stoneAssignments = normalizeImportStoneAssignments(payload.stones);
   const permanentColorless = normalizeImportPermanentColorless(payload.permanentColorless);
   const masteryRank = Math.max(
-    1,
+    2,
     Math.min(8, Math.floor(Number(payload.masteryRank) || CREATION_MASTERY_RANK)),
   );
   const echo = payload.echo ?? { key: '' };

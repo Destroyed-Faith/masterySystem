@@ -40,7 +40,6 @@
         <label>MR</label>
         {{#if canEditMasteryRank}}
         <select class="mastery-rank-select" data-dtype="Number" title="Mastery Rank" aria-label="Mastery Rank" name="ms-mastery-rank-select" form="ms-ui-only">
-          <option value="1" {{#if (eqNum system.mastery.rank 1)}}selected{{/if}}>1</option>
           <option value="2" {{#if (eqNum system.mastery.rank 2)}}selected{{/if}}>2</option>
           <option value="3" {{#if (eqNum system.mastery.rank 3)}}selected{{/if}}>3</option>
           <option value="4" {{#if (eqNum system.mastery.rank 4)}}selected{{/if}}>4</option>
@@ -2439,7 +2438,7 @@
         </div>
         {{#if memoriesView.moduleEnabled}}
         <p class="summons-tab-hint">{{localize "MASTERY.sheet.memories.hint"}}</p>
-        <p class="summons-tab-hint">Missing Memories (faded + lost): <strong>{{memoriesView.missingCount}}</strong></p>
+        <p class="summons-tab-hint">Missing Memories (faded): <strong>{{memoriesView.missingCount}}</strong></p>
         {{#if memoriesView.pendingAdventure}}
         <p class="summons-tab-hint memories-pending-hint">{{localize "MASTERY.sheet.memories.pendingHint"}}</p>
         {{else}}

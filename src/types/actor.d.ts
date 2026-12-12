@@ -643,7 +643,7 @@ export interface SummonBondLink {
   bondId: string;
   bodyId: string;
   ownerActorId: string;
-  movementMode: 'walking' | 'flying' | 'swimming';
+  movementMode: 'walking' | 'flying';
   movementM?: number;
   expression?: string;
   activationTiming?: 'before' | 'after';
@@ -752,7 +752,7 @@ export interface SummonBondRecord {
   boundStoneCount: number;
   stoneAttributes: string[];
   bonusTokens: number;
-  movementMode: 'walking' | 'flying' | 'swimming';
+  movementMode: 'walking' | 'flying';
   movementM: number;
   attackDice: number;
   damageDice: number;

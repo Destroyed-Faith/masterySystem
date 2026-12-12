@@ -29,7 +29,7 @@ export async function allowMemoryRecovery(actor: any): Promise<{ ok: boolean; er
   if (!actor || actor.type !== 'character') return { ok: false, error: 'Not a character.' };
   const memories = ensureCharacterMemories(actor.system).memories;
   if (countMissingMemories(memories) <= 0) {
-    return { ok: false, error: 'No faded or lost Memories.' };
+    return { ok: false, error: 'No faded Memories.' };
   }
   if (memoryRecoveryUsedThisRest(actor)) {
     return { ok: false, error: 'Recovery already attempted since the last Safe Haven Rest.' };
@@ -66,7 +66,7 @@ export async function attemptMemoryRecovery(actor: any): Promise<{ ok: boolean; 
   const memoryId = await new Promise<string | null>((resolve) => {
     new DialogCls({
       title: 'Memory Recovery',
-      content: `<p>Choose a faded/lost Memory to recover:</p><select name="mem" class="md-select">${opts}</select>`,
+      content: `<p>Choose a faded Memory to recover:</p><select name="mem" class="md-select">${opts}</select>`,
       buttons: {
         ok: {
           label: 'Spark Roll',

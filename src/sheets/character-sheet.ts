@@ -1657,14 +1657,16 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       const idx = Math.max(0, Math.min(Number(sys.health?.currentBar ?? 0) || 0, Math.max(0, healthBars.length - 1)));
       const active = healthBars[idx];
       const penalty = Number(active?.penalty ?? 0) || 0;
-      const levelName =
-        penalty === 0 ? 'Healthy'
+      const allEmpty =
+        healthBars.length > 0 && healthBars.every((b: any) => (Number(b?.current) || 0) <= 0);
+      const levelName = allEmpty
+        ? 'Incapacitated'
+        : penalty === 0 ? 'Healthy'
           : penalty === -1 ? 'Bruised'
             : penalty === -2 ? 'Injured'
               : penalty === -4 ? 'Wounded'
                 : penalty === -5 ? 'Broken'
-                  : penalty === -6 ? 'Incapacitated'
-                    : String(active?.name ?? '—');
+                  : String(active?.name ?? '—');
       context.healthSheetSummary = {
         current: hpCur,
         max: hpMax,
@@ -2631,7 +2633,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     }
 
     select.off('change.masteryRank').on('change.masteryRank', async (ev: JQuery.ChangeEvent) => {
-      const newRank = Math.max(1, Math.min(8, Math.floor(Number($(ev.currentTarget).val()) || 2)));
+      const newRank = Math.max(2, Math.min(8, Math.floor(Number($(ev.currentTarget).val()) || 2)));
       const oldRank = Math.max(1, Math.floor(Number((this.actor.system as any)?.mastery?.rank) || 2));
       if (newRank === oldRank) return;
       try {

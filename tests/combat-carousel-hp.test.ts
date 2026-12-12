@@ -39,7 +39,6 @@ describe('carousel HP scar overview', () => {
     expect(carouselHpPenaltyLabel(2)).toBe('−20%');
     expect(carouselHpPenaltyLabel(3)).toBe('−40%');
     expect(carouselHpPenaltyLabel(4)).toBe('−50%');
-    expect(carouselHpPenaltyLabel(5)).toBe('−100%');
   });
 
   it('shortens wound-level names for the legend', () => {
