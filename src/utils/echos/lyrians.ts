@@ -1,8 +1,8 @@
 import type { EchoDefinition } from './types.js';
 
-export const ELORIANS_ECHO: EchoDefinition = {
-  key: 'elorians',
-  name: 'Elorians',
+export const LYRIANS_ECHO: EchoDefinition = {
+  key: 'lyrians',
+  name: 'Lyrians',
   tagline: 'We were not made for this world \u2014 and yet we are still here.',
   theme: 'Lingering light of a lost world \u2014 outsiders between realms, carrying memories, dreams and beauty that no longer belong here.',
   summary:

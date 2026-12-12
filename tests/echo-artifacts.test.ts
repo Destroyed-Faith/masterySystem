@@ -9,7 +9,7 @@ import {
     validateEchoArtifactSelection,
 } from '../src/utils/echo-artifacts.js';
 
-const KNOWN_ECHOES = ['dwarfs', 'elorians', 'titanborn', 'dragonborn', 'sentinels', 'unbound', 'halflings'];
+const KNOWN_ECHOES = ['dwarfs', 'lyrians', 'titanborn', 'dragonborn', 'sentinels', 'unbound', 'halflings'];
 
 describe('Echo Artifact catalog — shape & coverage', () => {
     it('contains a non-empty registry', () => {
@@ -84,23 +84,23 @@ describe('Echo Artifact catalog — lookups', () => {
         }
     });
 
-    it('Elorians pick Elorian Stride as their echo-bound feet artifact', () => {
-        const list = listSelectableEchoArtifacts('elorians');
-        expect(list.map((d) => d.key)).toEqual(['elorianStride']);
-        const rule = getEchoArtifactRules('elorians');
+    it('Lyrians pick Lyrian Stride as their echo-bound feet artifact', () => {
+        const list = listSelectableEchoArtifacts('lyrians');
+        expect(list.map((d) => d.key)).toEqual(['lyrianStride']);
+        const rule = getEchoArtifactRules('lyrians');
         expect(rule.requiredAtCreation).toBe(0);
         expect(rule.maxAtCreation).toBe(1);
         expect(rule.exclusiveGroups).toBeUndefined();
-        expect(validateEchoArtifactSelection('elorians', [])).toBeNull();
+        expect(validateEchoArtifactSelection('lyrians', [])).toBeNull();
     });
 
     it('getEchoArtifactRules resolves legacy elves echo key', () => {
-        expect(getEchoArtifactRules('elves').availableKeys).toEqual(['elorianStride']);
+        expect(getEchoArtifactRules('elves').availableKeys).toEqual(['lyrianStride']);
     });
 
-    it('getEchoArtifact resolves legacy Elven Stride keys to Elorian Stride', () => {
-        expect(getEchoArtifact('elvenStrideFire')?.key).toBe('elorianStride');
-        expect(getEchoArtifact('elvenStrideEarth')?.key).toBe('elorianStride');
+    it('getEchoArtifact resolves legacy Elven Stride keys to Lyrian Stride', () => {
+        expect(getEchoArtifact('elvenStrideFire')?.key).toBe('lyrianStride');
+        expect(getEchoArtifact('elvenStrideEarth')?.key).toBe('lyrianStride');
     });
 
     it('getEchoArtifact resolves legacy wyrm/serpent keys to current variants', () => {

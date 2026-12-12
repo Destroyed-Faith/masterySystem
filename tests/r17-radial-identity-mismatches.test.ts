@@ -168,11 +168,11 @@ describe('R-17 radial identity mismatches', () => {
       expect(shadow?.equal).toBe(true);
     });
 
-    it('preserves artifactPowerTemplateId for Elorian Cling I (movement-wall-walk)', () => {
+    it('preserves artifactPowerTemplateId for Lyrian Cling I (movement-wall-walk)', () => {
       const stride = {
         id: '4UfdSf0d4CpJOtQ6',
         type: 'artifact',
-        name: 'Elorian Stride - Level 2-1',
+        name: 'Lyrian Stride - Level 2-1',
         system: {
           equipped: true,
           binding: 'echo',
@@ -187,7 +187,7 @@ describe('R-17 radial identity mismatches', () => {
             },
             {
               level: 2,
-              name: 'Elorian Cling I',
+              name: 'Lyrian Cling I',
               type: 'Movement',
               range: 'Self',
               effect: 'Move along walls/ceilings.',
@@ -196,11 +196,11 @@ describe('R-17 radial identity mismatches', () => {
             },
           ],
         },
-        flags: { 'mastery-system': { artifactActivated: true, echoArtifactKey: 'elorianStride' } },
-        getFlag: flag({ artifactActivated: true, echoArtifactKey: 'elorianStride' }),
+        flags: { 'mastery-system': { artifactActivated: true, echoArtifactKey: 'lyrianStride' } },
+        getFlag: flag({ artifactActivated: true, echoArtifactKey: 'lyrianStride' }),
       };
       const cling = buildArtifactRadialOptions(actorWithArtifacts([stride])).find(
-        (o) => o.name === 'Elorian Cling I',
+        (o) => o.name === 'Lyrian Cling I',
       );
       expect(cling).toBeTruthy();
       expect((cling as any).artifactPowerTemplateId).toBe('movement-wall-walk');

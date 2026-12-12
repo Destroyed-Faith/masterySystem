@@ -13,7 +13,7 @@ function alarisActor() {
     img: 'https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Players/Alaris.png',
     system: {
       bio: { echo: 'Elves' },
-      echo: { key: 'elorians', selectedCardIds: ['unseen-grace'] },
+      echo: { key: 'lyrians', selectedCardIds: ['unseen-grace'] },
       mastery: { rank: 2 },
       attributes: {
         might: { value: 8 },
@@ -45,7 +45,7 @@ function alarisActor() {
           { label: 'MR×4 base', detail: 'Mastery Rank 2', value: 8, display: '8' },
           { label: 'Shield', detail: 'Not equipped', value: 0, display: '—' },
           { label: 'Armor', detail: 'Not equipped', value: 0, display: '—' },
-          { label: 'Elorian Stride', detail: 'Artifact · Evade', value: 1, display: '+1' },
+          { label: 'Lyrian Stride', detail: 'Artifact · Evade', value: 1, display: '+1' },
           { label: 'Soul Sigil', detail: 'Artifact · Evade (Silver Veil)', value: 3, display: '+3' },
         ],
         armorBreakdownRows: [
@@ -198,7 +198,7 @@ function alarisActor() {
         flags: { 'mastery-system': { artifactActivated: true } },
       },
       {
-        name: 'Elorian Stride - Level 1-1',
+        name: 'Lyrian Stride - Level 1-1',
         type: 'artifact',
         system: {
           artifactKind: 'gear',
@@ -268,14 +268,14 @@ describe('Quick Play character print', () => {
   it('renders Alaris from the same actor data without a separate Echo block', () => {
     const ctx = buildCharacterCompactPrintContext(alarisActor()) as any;
     expect(ctx.name).toBe('Alaris');
-    expect(ctx.echoName).toBe('Elorians');
+    expect(ctx.echoName).toBe('Lyrians');
     expect(ctx.masteryRank).toBe(2);
     expect(ctx.hasPortrait).toBe(true);
     expect(ctx.portrait).toContain('Players/Alaris/Alaris.png');
     expect(ctx.movement).toBe('8 m');
     expect(ctx.evade).toBe(16);
     expect(ctx.armor).toBe(6);
-    expect(ctx.evadeSources).toBe('Base 8 · Elorian Stride +1 · Soul Sigil +3 · Evade +4');
+    expect(ctx.evadeSources).toBe('Base 8 · Lyrian Stride +1 · Soul Sigil +3 · Evade +4');
     expect(ctx.armorSources).toBe('Base 2 · Armor +4');
     expect(ctx.initiative).toBe('2d8');
     expect(ctx.faithFractures).toBe('8 / 8');
@@ -578,7 +578,7 @@ describe('Quick Play character print', () => {
     expect(mending.effect).not.toMatch(/…/);
 
     const reflex = allPowers.find((i: any) => i.name === 'Otherworld Reflex I');
-    expect(reflex.source).toBe('Elorian Stride');
+    expect(reflex.source).toBe('Lyrian Stride');
     expect(reflex.phase).toBe('Reaction');
 
     const vitality = ctx.attributeModules.find((m: any) => m.key === 'vitality');
@@ -627,10 +627,10 @@ describe('Quick Play character print', () => {
       formatCompactDefenseSources([
         { label: 'MR×4 base', value: 8, display: '8' },
         { label: 'Shield', value: 0, display: '—' },
-        { label: 'Elorian Stride', value: 1, display: '+1' },
+        { label: 'Lyrian Stride', value: 1, display: '+1' },
         { label: 'Soul Sigil', value: 3, display: '+3' },
       ]),
-    ).toBe('Base 8 · Elorian Stride +1 · Soul Sigil +3');
+    ).toBe('Base 8 · Lyrian Stride +1 · Soul Sigil +3');
     expect(
       formatCompactDefenseSources([
         { label: 'Mastery Rank', value: 2, display: '2' },

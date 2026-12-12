@@ -229,6 +229,6 @@ describe('Echo Speeds', () => {
   it('human speed is 8m', () => expect(ECHO_SPEEDS.human).toBe(8));
   it('dwarf speed is 8m', () => expect(ECHO_SPEEDS.dwarf).toBe(8));
   it('halfling speed is 8m', () => expect(ECHO_SPEEDS.halfling).toBe(8));
-  it('elorian speed is 8m', () => expect(ECHO_SPEEDS.elorian).toBe(8));
+  it('Lyrian speed is 8m', () => expect(ECHO_SPEEDS.lyrians).toBe(8));
   it('titanborn speed is 8m', () => expect(ECHO_SPEEDS.titanborn).toBe(8));
 });

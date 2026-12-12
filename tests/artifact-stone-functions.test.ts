@@ -135,15 +135,15 @@ describe('Artifact Stone Function aggregator — multiple functions per artifact
     expect(records[0].attribute).toBe('might');
   });
 
-  it('Elorian Crit Support prefills Crit Rank 2 / 3 / 4 at Artifact Levels 3 / 6 / 9', () => {
-    const tree = buildEchoArtifactTree(getEchoArtifact('elorianStride')!);
-    const actorL3 = actorWith(activeItemFromNode(tree.nodes[2], 'Elorian Stride'));
+  it('Lyrian Crit Support prefills Crit Rank 2 / 3 / 4 at Artifact Levels 3 / 6 / 9', () => {
+    const tree = buildEchoArtifactTree(getEchoArtifact('lyrianStride')!);
+    const actorL3 = actorWith(activeItemFromNode(tree.nodes[2], 'Lyrian Stride'));
     expect(getArtifactStoneSupportPrefill(actorL3, 'agility.crit', 'agility')).toBe(2);
 
-    const actorL7 = actorWith(activeItemFromNode(tree.nodes[6], 'Elorian Stride'));
+    const actorL7 = actorWith(activeItemFromNode(tree.nodes[6], 'Lyrian Stride'));
     expect(getArtifactStoneSupportPrefill(actorL7, 'agility.crit', 'agility')).toBe(3);
 
-    const actorL9 = actorWith(activeItemFromNode(tree.nodes[8], 'Elorian Stride'));
+    const actorL9 = actorWith(activeItemFromNode(tree.nodes[8], 'Lyrian Stride'));
     expect(getArtifactStoneSupportPrefill(actorL9, 'agility.crit', 'agility')).toBe(4);
   });
 });

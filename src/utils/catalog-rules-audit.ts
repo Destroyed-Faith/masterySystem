@@ -334,7 +334,7 @@ export const RULES_EXPECTED_ARTIFACTS: ReadonlyArray<{
     source: 'echo' | 'general';
 }> = [
     { rulesName: 'Stonebound Soles', id: 'stoneboundSoles', source: 'echo' },
-    { rulesName: 'Elorian Stride', id: 'elorianStride', source: 'echo' },
+    { rulesName: 'Lyrian Stride', id: 'lyrianStride', source: 'echo' },
     { rulesName: 'Wyrm Scales (Heavy)', id: 'wyrmScalesHeavy', source: 'echo' },
     { rulesName: 'Serpent Scales', id: 'wyrmScalesLight', source: 'echo' },
     { rulesName: 'Dragon Claws', id: 'dragonClaws', source: 'echo' },

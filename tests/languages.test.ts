@@ -24,7 +24,7 @@ describe('Languages of the Known Realms (Homebrewery)', () => {
 
   it('locks Sentinels to Mustelic and Lyrians to Lyrian', () => {
     expect(getEchoLockedLanguage('sentinels')).toBe('mustelic');
-    expect(getEchoLockedLanguage('elorians')).toBe('lyrian');
+    expect(getEchoLockedLanguage('lyrians')).toBe('lyrian');
     expect(ECHO_LOCKED_LANGUAGES.dragonborn).toBe('draconic');
     expect(ECHO_LOCKED_LANGUAGES.dwarfs).toBe('dwarvish');
   });
@@ -36,5 +36,9 @@ describe('Languages of the Known Realms (Homebrewery)', () => {
     const n = normalizeKnownLanguages(['common', 'infernal', 'elorian'], 'sentinels');
     expect(n.cleaned).toEqual(['common', 'demonic', 'lyrian', 'mustelic']);
     expect(n.lockedKey).toBe('mustelic');
+  });
+
+  it('still locks legacy elorians echo key to Lyrian language', () => {
+    expect(getEchoLockedLanguage('elorians')).toBe('lyrian');
   });
 });

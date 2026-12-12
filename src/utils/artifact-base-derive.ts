@@ -212,7 +212,7 @@ export function soulSigilArmorTotalForLevel(_level: number): number {
   return 0;
 }
 
-/** Feet Evade (Elorian Stride). L1–2=+1, L3–4=+2, … L9–10=+5. */
+/** Feet Evade (Lyrian Stride). L1–2=+1, L3–4=+2, … L9–10=+5. */
 export function feetEvadeForLevel(level: number): number {
   return Math.ceil(clampLevel(level) / 2);
 }

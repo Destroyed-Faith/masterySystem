@@ -3,7 +3,7 @@
  *
  * Support pre-fills exactly one named Rank: that Rank costs no Stones, every
  * lower Rank is activated and paid normally, and Support never skips unpaid
- * lower Ranks. Elorian Crit Support and the Ringchain's Kept from Sight
+ * lower Ranks. Lyrian Crit Support and the Ringchain's Kept from Sight
  * (Not a Target) provide Rank 2 / 3 / 4 at their printed Artifact Levels.
  */
 import { describe, expect, it } from 'vitest';
@@ -133,21 +133,21 @@ function echoActor(key: string, level: number) {
   };
 }
 
-describe('Elorian Crit Support — Rank 2 / 3 / 4 at Artifact Levels 3 / 6 / 9', () => {
+describe('Lyrian Crit Support — Rank 2 / 3 / 4 at Artifact Levels 3 / 6 / 9', () => {
   it('stores Crit Support as a catalog stoneFunction pick with stages', () => {
-    const pick = buildEchoProgressionPicks(ECHO_ARTIFACTS.elorianStride).find((p) => p.level === 3);
+    const pick = buildEchoProgressionPicks(ECHO_ARTIFACTS.lyrianStride).find((p) => p.level === 3);
     expect(pick?.kind).toBe('stoneFunction');
     expect(pick?.displayName).toBe('Crit Support');
     expect(pick?.stoneFunction).toMatchObject({
       stonePowerId: 'agility.crit',
       supportStages: [3, 6, 9],
     });
-    expect(ECHO_ARTIFACTS.elorianStride.extraStoneFunctions ?? []).toEqual([]);
+    expect(ECHO_ARTIFACTS.lyrianStride.extraStoneFunctions ?? []).toEqual([]);
   });
 
   it('prefills Rank 2 from level 3, Rank 3 from level 6, Rank 4 from level 9', () => {
     const at = (lvl: number) =>
-      getArtifactStoneSupportPrefill(echoActor('elorianStride', lvl), 'agility.crit', 'agility');
+      getArtifactStoneSupportPrefill(echoActor('lyrianStride', lvl), 'agility.crit', 'agility');
     expect(at(2)).toBe(0);
     expect(at(3)).toBe(2);
     expect(at(5)).toBe(2);
@@ -157,7 +157,7 @@ describe('Elorian Crit Support — Rank 2 / 3 / 4 at Artifact Levels 3 / 6 / 9',
   });
 
   it('derived level progression rows are Crit Support Stone Power Support', () => {
-    const tree = buildEchoArtifactTree(getEchoArtifact('elorianStride')!);
+    const tree = buildEchoArtifactTree(getEchoArtifact('lyrianStride')!);
     const rowAt = (lvl: number) =>
       (tree.nodes[lvl - 1].itemData.system as any).levelProgression.find((r: any) =>
         /Crit Support/.test(r.name),
@@ -172,7 +172,7 @@ describe('Elorian Crit Support — Rank 2 / 3 / 4 at Artifact Levels 3 / 6 / 9',
   });
 
   it('complete Crit sequence with Crit Support III: 2 / 4 / 6 / 0', () => {
-    const prefill = getArtifactStoneSupportPrefill(echoActor('elorianStride', 9), 'agility.crit', 'agility');
+    const prefill = getArtifactStoneSupportPrefill(echoActor('lyrianStride', 9), 'agility.crit', 'agility');
     expect(prefill).toBe(4);
     const costs = [0, 1, 2, 3].map((uses) => resolveStonePowerActivation('agility.crit', uses, prefill).cost);
     expect(costs).toEqual([2, 4, 6, 0]);

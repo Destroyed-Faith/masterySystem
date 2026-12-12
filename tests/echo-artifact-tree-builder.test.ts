@@ -50,7 +50,7 @@ describe('Echo Artifact tree builder — structure', () => {
   it('uses custom echo-artifact icons on every node when available', () => {
     const cases: [string, string][] = [
       ['dragonClaws', 'Dragon Claws.png'],
-      ['elorianStride', 'Elven Stride.png'],
+      ['lyrianStride', 'Elven Stride.png'],
       ['wyrmScalesLight', 'Serpent Scales.png'],
       ['wyrmScalesHeavy', 'Wyrm Scales.png'],
       ['titanScars', 'Titan Scars.png'],
@@ -425,17 +425,17 @@ describe('Echo Artifact tree builder — Stone Function auto-fill', () => {
     });
   });
 
-  it('omits a Stone Function for artifacts without a slot-legal one (Elorian Stride)', () => {
-    const tree = buildEchoArtifactTree(getEchoArtifact('elorianStride')!);
+  it('omits a Stone Function for artifacts without a slot-legal one (Lyrian Stride)', () => {
+    const tree = buildEchoArtifactTree(getEchoArtifact('lyrianStride')!);
     for (const node of tree.nodes) {
       expect((node.itemData.system as any).stoneFunction).toBeNull();
     }
   });
 
-  it('Elorian Stride maps reflex, cling, and Crit Support to editable picks', () => {
-    const tree = buildEchoArtifactTree(getEchoArtifact('elorianStride')!);
+  it('Lyrian Stride maps reflex, cling, and Crit Support to editable picks', () => {
+    const tree = buildEchoArtifactTree(getEchoArtifact('lyrianStride')!);
     const l3 = (tree.nodes[2].itemData.system as any).levelProgression.map((r: any) => r.name);
-    expect(l3).toEqual(['Otherworld Reflex I', 'Elorian Cling I', 'Crit Support I']);
+    expect(l3).toEqual(['Otherworld Reflex I', 'Lyrian Cling I', 'Crit Support I']);
 
     const picks = (tree.nodes[0].itemData.system as any).progressionPicks as any[];
     const byLevel = (lvl: number) => picks.find((p) => p.level === lvl);
@@ -464,7 +464,7 @@ describe('Echo Artifact tree builder — Stone Function auto-fill', () => {
 
     const clingEffectAt = (nodeLevel: number) =>
       ((tree.nodes[nodeLevel - 1].itemData.system as any).levelProgression.find((r: any) =>
-        /Elorian Cling/.test(r.name),
+        /Lyrian Cling/.test(r.name),
       )?.effect as string) || '';
     expect(clingEffectAt(2)).toContain('10 m');
     expect(clingEffectAt(5)).toContain('25 m');
@@ -483,8 +483,8 @@ describe('Echo Artifact tree builder — Stone Function auto-fill', () => {
     expect(critRowAt9?.effect).toMatch(/pre-fills Rank 4/i);
   });
 
-  it('Elorian Stride Evade (+1..+5 paired bands) and Movement (L4+) base values scale per spec', () => {
-    const tree = buildEchoArtifactTree(getEchoArtifact('elorianStride')!);
+  it('Lyrian Stride Evade (+1..+5 paired bands) and Movement (L4+) base values scale per spec', () => {
+    const tree = buildEchoArtifactTree(getEchoArtifact('lyrianStride')!);
     const bvAt = (lvl: number, label: string) =>
       (tree.nodes[lvl - 1].itemData.system as any).baseValues.find((b: any) => b.label === label);
     expect(bvAt(1, 'Evade').value).toBe(1);

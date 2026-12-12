@@ -16,7 +16,8 @@ import { getDefensePackage } from './tower-wizard-packages.js';
 const ECHO_LABELS: Record<string, string> = {
     humans: 'Human',
     dwarfs: 'Dwarf',
-    elorians: 'Elorian',
+    lyrians: 'Lyrian',
+    elorians: 'Lyrian',
     sentinels: 'Sentinel',
     titanborn: 'Titanborn',
     dragonborn: 'Dragonborn',

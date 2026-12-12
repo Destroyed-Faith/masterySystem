@@ -7,7 +7,7 @@
  *   • Human:      0 required, 0 maximum.
  *   • Halfling:   0 required, 1 maximum.   (Ringchain of Kept Names — Amulet)
  *   • Dwarf:      1 required, 1 maximum.   (Stonebound Soles — Feet)
- *   • Elorian:    1 required, 1 maximum.   (Elorian Stride — Feet)
+ *   • Lyrian:     1 required, 1 maximum.   (Lyrian Stride — Feet)
  *   • Sentinel:   1 required, 1 maximum.   (One frame per Order)
  *   • Titanborn:  1 required, 1 maximum.   (Titan Scars — Body)
  *   • Dragonborn: 1 required, 3 maximum.   (Dragon Claws, Dragon Head, and one
@@ -398,28 +398,28 @@ const STONEBOUND_SOLES: EchoArtifactDefinition = {
 };
 
 // ----------------------------------------------------------------------
-// Elorian Stride (Elorian)
+// Lyrian Stride (Lyrian)
 // ----------------------------------------------------------------------
 
-const ELORIAN_STRIDE: EchoArtifactDefinition = {
-  key: 'elorianStride',
-  name: 'Elorian Stride',
-  echoKey: 'elorians',
+const LYRIAN_STRIDE: EchoArtifactDefinition = {
+  key: 'lyrianStride',
+  name: 'Lyrian Stride',
+  echoKey: 'lyrians',
   slot: 'feet',
   baseProfile: 'feet',
   description:
-    'Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.',
+    'Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.',
   restriction:
-    'An Elorian with Elorian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Elorian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.',
+    'A Lyrian with Lyrian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Lyrian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.',
   progressionPickSpecs: {
     // Reaction: Evade at PL 4 / 10 / 16 → +4 / +10 / +16 Evade.
     1: {
       templateId: 'reaction-evade',
       name: 'Otherworld Reflex',
     },
-    2: { templateId: 'movement-wall-walk', name: 'Elorian Cling' },
+    2: { templateId: 'movement-wall-walk', name: 'Lyrian Cling' },
     // Slot 3 — Crit Support (Agility Ability: Crit). Catalog stone function,
-    // editable in the Node Editor — not authored "Elorian Focus" rows.
+    // editable in the Node Editor — not authored "Lyrian Focus" rows.
     // Prefills Rank 2 / 3 / 4 at Artifact Levels 3 / 6 / 9.
     3: {
       name: 'Crit Support',
@@ -436,7 +436,7 @@ const ELORIAN_STRIDE: EchoArtifactDefinition = {
     { slot: 'b', label: 'Movement', note: '+1 to +4 m Movement from Level 4 onward.' },
   ],
   levelProgression: [
-    artifactAwakeningRow('Elorian Stride'),
+    artifactAwakeningRow('Lyrian Stride'),
   ],
 };
 
@@ -599,11 +599,12 @@ export const ECHO_ARTIFACT_KEY_ALIASES: Record<string, string> = {
   titanScarsResolve: 'titanScars',
   titanScarsInfluence: 'titanScars',
   titanScarsWits: 'titanScars',
-  elvenStride: 'elorianStride',
-  elvenStrideFire: 'elorianStride',
-  elvenStrideEarth: 'elorianStride',
-  elvenStrideWater: 'elorianStride',
-  elvenStrideAir: 'elorianStride',
+  elvenStride: 'lyrianStride',
+  elvenStrideFire: 'lyrianStride',
+  elvenStrideEarth: 'lyrianStride',
+  elvenStrideWater: 'lyrianStride',
+  elvenStrideAir: 'lyrianStride',
+  elorianStride: 'lyrianStride',
 };
 
 const WYRM_BODY_RESTRICTION =
@@ -1921,7 +1922,7 @@ const HOLLOW_CROWN: EchoArtifactDefinition = {
 
 export const ECHO_ARTIFACTS: Record<string, EchoArtifactDefinition> = {
   stoneboundSoles: STONEBOUND_SOLES,
-  elorianStride: ELORIAN_STRIDE,
+  lyrianStride: LYRIAN_STRIDE,
   titanScars: TITAN_SCARS,
   wyrmScalesHeavy: WYRM_SCALES_HEAVY,
   wyrmScalesLight: WYRM_SCALES_LIGHT,
@@ -1961,11 +1962,11 @@ export const ECHO_ARTIFACT_RULES: Record<string, EchoArtifactRules> = {
     maxAtCreation: 1,
     availableKeys: ['stoneboundSoles'],
   },
-  elorians: {
-    echoKey: 'elorians',
+  lyrians: {
+    echoKey: 'lyrians',
     requiredAtCreation: 0,
     maxAtCreation: 1,
-    availableKeys: ['elorianStride'],
+    availableKeys: ['lyrianStride'],
   },
   sentinels: {
     echoKey: 'sentinels',
@@ -2028,10 +2029,10 @@ export function listEchoArtifactsInVariantGroup(groupKey: string): EchoArtifactD
     );
 }
 
-/** Resolve legacy echo keys (e.g. elves → elorians). */
+/** Resolve legacy echo keys (elves / elorians → lyrians). */
 function resolveEchoKey(echoKey: string | null | undefined): string | null {
   if (!echoKey) return null;
-  if (echoKey === 'elves') return 'elorians';
+  if (echoKey === 'elves' || echoKey === 'elorians' || echoKey === 'elorian') return 'lyrians';
   if (echoKey === 'halfling') return 'halflings';
   return echoKey;
 }

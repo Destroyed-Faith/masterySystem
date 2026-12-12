@@ -157,6 +157,7 @@ import { registerV099SchemaSetting, runV099CoreMigration } from './progression/v
 import { buildValueTableHtml } from './progression/build-value.js';
 import { DF_CORE_RULES_VERSION, nextLifetimeXp } from './progression/v099-rules.js';
 import { runElorianStrideMigration } from './migrations/elorian-stride-migration.js';
+import { runLyrianEchoMigration } from './migrations/lyrian-echo-migration.js';
 import { registerV0996WorldMigrationSetting } from './migrations/v0996-world-migration.js';
 import { runEchoStoneSupportResyncMigration } from './migrations/echo-stone-support-resync.js';
 import { runTitanScarsAffinityMigration } from './migrations/titan-scars-affinity-migration.js';
@@ -3841,11 +3842,16 @@ Hooks.once('ready', async function() {
     }
   }
 
-  // Migration: legacy Elven Stride / Elves → Elorian Stride / Elorians.
+  // Migration: legacy Elven/Elorian Stride and Elves/Elorians → Lyrian Stride / Lyrians.
   try {
-    await runElorianStrideMigration(migrationActors);
+    await runLyrianEchoMigration(migrationActors);
   } catch (error) {
-    console.warn('Mastery System | Elorian Stride migration failed', error);
+    console.warn('Mastery System | Lyrian Echo migration failed', error);
+    try {
+      await runElorianStrideMigration(migrationActors);
+    } catch (fallbackError) {
+      console.warn('Mastery System | Legacy stride migration failed', fallbackError);
+    }
   }
 
   // Migration: legacy single-key Titan Scars → Attribute-affinity echo artifact trees.

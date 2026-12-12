@@ -242,6 +242,8 @@ export const ECHO_SPEEDS: Record<string, number> = {
     elf: 8,
     elorian: 8,
     elorians: 8,
+    lyrian: 8,
+    lyrians: 8,
     sentinel: 8,
     sentinels: 8,
     titanborn: 8,

@@ -33,7 +33,7 @@ import { clearLimitedCharge } from '../src/combat/limited-charge.js';
 /** Core-printed Echo Artifact display names → registry keys (variants collapsed). */
 const CORE_ECHO_L10_NAMES: Record<string, string> = {
   stoneboundSoles: 'Stonebound Soles',
-  elorianStride: 'Elorian Stride',
+  lyrianStride: 'Lyrian Stride',
   ringchainOfKeptNames: 'Ringchain of Kept Names',
   oracleFrame: 'Oracle Frame',
   sentinelFrame: 'Sentinel Frame',

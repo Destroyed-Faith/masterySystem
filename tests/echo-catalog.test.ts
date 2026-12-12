@@ -29,7 +29,7 @@ describe('Echo Catalog', () => {
       'humans',
       'halflings',
       'dwarfs',
-      'elorians',
+      'lyrians',
       'sentinels',
       'titanborn',
       'dragonborn',
@@ -60,7 +60,7 @@ describe('Echo trait uses + Safe-Haven reset', () => {
 
   it('buildFreshTraitUses returns empty when no active traits', () => {
     expect(buildFreshTraitUses('humans', null, 3)).toEqual({});
-    expect(buildFreshTraitUses('elorians', null, 3)).toEqual({});
+    expect(buildFreshTraitUses('lyrians', null, 3)).toEqual({});
   });
 
   it('Safe-Haven rest refreshes trait uses and never writes Echo Card uses', () => {
@@ -76,7 +76,7 @@ describe('Echo trait uses + Safe-Haven reset', () => {
 
 describe('Echo Sub-Choice Validation', () => {
   it('Elves choose Elemental Lineage via echo artifact, not racial sub-choice', () => {
-    const def = getEcho('elorians')!;
+    const def = getEcho('lyrians')!;
     expect(def.subChoices === undefined || def.subChoices.length === 0).toBe(true);
   });
 
@@ -116,13 +116,13 @@ describe('Echo Sub-Choice Validation', () => {
   it('Dragonborn require a Veiled Form, others do not', () => {
     expect(getEcho('dragonborn')!.veiledForm).toBe(true);
     expect(getEcho('humans')!.veiledForm).toBeFalsy();
-    expect(getEcho('elorians')!.veiledForm).toBeFalsy();
+    expect(getEcho('lyrians')!.veiledForm).toBeFalsy();
   });
 
   it('racial core traits are empty (mechanics live on Echo artifacts)', () => {
-    expect(getActiveEchoTraits('elorians', null)).toHaveLength(0);
+    expect(getActiveEchoTraits('lyrians', null)).toHaveLength(0);
     expect(getActiveEchoTraits('humans', null)).toHaveLength(0);
-    expect(getActiveEchoTraits('elorians', 'fire')).toHaveLength(0);
+    expect(getActiveEchoTraits('lyrians', 'fire')).toHaveLength(0);
   });
 
   it('getActiveEchoTraits includes sub-choice trait when chosen', () => {

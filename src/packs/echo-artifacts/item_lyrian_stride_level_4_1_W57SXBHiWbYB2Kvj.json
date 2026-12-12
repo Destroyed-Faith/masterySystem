@@ -1,5 +1,5 @@
 {
-  "name": "Elorian Stride - Level 4-1",
+  "name": "Lyrian Stride - Level 4-1",
   "type": "artifact",
   "img": "systems/mastery-system/assets/icons/items/echo-artifacts/Elven Stride.png",
   "system": {
@@ -13,7 +13,7 @@
     "baseProfile": "feet",
     "artifactRank": "artifact",
     "binding": "echo",
-    "echoKey": "elorians",
+    "echoKey": "lyrians",
     "baseValues": [
       {
         "slot": "a",
@@ -45,7 +45,7 @@
       },
       {
         "level": 2,
-        "name": "Elorian Cling I",
+        "name": "Lyrian Cling I",
         "type": "Movement",
         "range": "Self",
         "aoe": "",
@@ -79,7 +79,7 @@
         "level": 2,
         "kind": "power",
         "powerTemplateId": "movement-wall-walk",
-        "displayName": "Elorian Cling"
+        "displayName": "Lyrian Cling"
       },
       {
         "level": 3,
@@ -97,8 +97,8 @@
         "displayName": "Crit Support"
       }
     ],
-    "lore": "Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.",
-    "description": "Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.\n\nAn Elorian with Elorian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Elorian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.",
+    "lore": "Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.",
+    "description": "Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.\n\nA Lyrian with Lyrian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Lyrian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.",
     "bonuses": {
       "attack": 0,
       "damage": "",
@@ -112,7 +112,7 @@
     "imgAlt": "",
     "powers": [
       {
-        "id": "elorianStride-pw-4",
+        "id": "lyrianStride-pw-4",
         "name": "Otherworld Reflex II",
         "category": "reaction",
         "tags": [],
@@ -318,8 +318,8 @@
         }
       },
       {
-        "id": "elorianStride-pw-2",
-        "name": "Elorian Cling I",
+        "id": "lyrianStride-pw-2",
+        "name": "Lyrian Cling I",
         "category": "movement",
         "tags": [],
         "cost": {
@@ -524,7 +524,7 @@
         }
       },
       {
-        "id": "elorianStride-pw-3",
+        "id": "lyrianStride-pw-3",
         "name": "Crit Support I",
         "fluff": "Special: agility.crit",
         "category": "passive",
@@ -740,19 +740,19 @@
   },
   "flags": {
     "mastery-system": {
-      "nodeId": "elorianStride-l4",
+      "nodeId": "lyrianStride-l4",
       "parentIds": [
-        "elorianStride-l3"
+        "lyrianStride-l3"
       ],
       "childIds": [
-        "elorianStride-l5"
+        "lyrianStride-l5"
       ],
-      "echoBound": "elorians",
-      "echoArtifactKey": "elorianStride",
+      "echoBound": "lyrians",
+      "echoArtifactKey": "lyrianStride",
       "seedVersion": 63
     }
   },
-  "_id": "hvj1GBwILtFBDBXI",
-  "folder": "NALSnCcXwJmCruXB",
-  "_key": "!items!hvj1GBwILtFBDBXI"
+  "_id": "W57SXBHiWbYB2Kvj",
+  "folder": "wxJrxBhaizyBQiWa",
+  "_key": "!items!W57SXBHiWbYB2Kvj"
 }

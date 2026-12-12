@@ -1,10 +1,10 @@
 {
-  "name": "Elorian Stride - Level 1-1",
+  "name": "Lyrian Stride - Level 2-1",
   "type": "artifact",
   "img": "systems/mastery-system/assets/icons/items/echo-artifacts/Elven Stride.png",
   "system": {
-    "level": 1,
-    "currentLevel": 1,
+    "level": 2,
+    "currentLevel": 2,
     "equipped": false,
     "effects": [],
     "artifactKind": "gear",
@@ -13,7 +13,7 @@
     "baseProfile": "feet",
     "artifactRank": "artifact",
     "binding": "echo",
-    "echoKey": "elorians",
+    "echoKey": "lyrians",
     "baseValues": [
       {
         "slot": "a",
@@ -35,6 +35,18 @@
         "special": "",
         "powerTemplateId": "reaction-evade",
         "rank": 4
+      },
+      {
+        "level": 2,
+        "name": "Lyrian Cling I",
+        "type": "Movement",
+        "range": "Self",
+        "aoe": "",
+        "duration": "Instant",
+        "effect": "Move up to **10 m** along walls, ceilings, or similar solid surfaces.",
+        "special": "",
+        "powerTemplateId": "movement-wall-walk",
+        "rank": 4
       }
     ],
     "stoneFunction": null,
@@ -50,7 +62,7 @@
         "level": 2,
         "kind": "power",
         "powerTemplateId": "movement-wall-walk",
-        "displayName": "Elorian Cling"
+        "displayName": "Lyrian Cling"
       },
       {
         "level": 3,
@@ -68,8 +80,8 @@
         "displayName": "Crit Support"
       }
     ],
-    "lore": "Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.",
-    "description": "Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.\n\nAn Elorian with Elorian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Elorian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.",
+    "lore": "Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.",
+    "description": "Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.\n\nA Lyrian with Lyrian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Lyrian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.",
     "bonuses": {
       "attack": 0,
       "damage": "",
@@ -83,7 +95,7 @@
     "imgAlt": "",
     "powers": [
       {
-        "id": "elorianStride-pw-1",
+        "id": "lyrianStride-pw-1",
         "name": "Otherworld Reflex I",
         "category": "reaction",
         "tags": [],
@@ -287,6 +299,212 @@
             "specials": []
           }
         }
+      },
+      {
+        "id": "lyrianStride-pw-2",
+        "name": "Lyrian Cling I",
+        "category": "movement",
+        "tags": [],
+        "cost": {
+          "action": "movement"
+        },
+        "levels": {
+          "1": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "2": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "3": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "4": {
+            "type": "Movement",
+            "range": {
+              "kind": "self"
+            },
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": "Move up to **10 m** along walls, ceilings, or similar solid surfaces."
+            },
+            "specials": [],
+            "lvl": 2
+          },
+          "5": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "6": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "7": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "8": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "9": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "10": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "11": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "12": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "13": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "14": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "15": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          },
+          "16": {
+            "type": "",
+            "range": null,
+            "aoe": null,
+            "duration": {
+              "kind": "instant"
+            },
+            "effect": {
+              "text": ""
+            },
+            "specials": []
+          }
+        }
       }
     ],
     "inventorySize": "1x1",
@@ -296,18 +514,19 @@
   },
   "flags": {
     "mastery-system": {
-      "nodeId": "elorianStride-l1",
-      "parentIds": [],
-      "childIds": [
-        "elorianStride-l2"
+      "nodeId": "lyrianStride-l2",
+      "parentIds": [
+        "lyrianStride-l1"
       ],
-      "isRoot": true,
-      "echoBound": "elorians",
-      "echoArtifactKey": "elorianStride",
+      "childIds": [
+        "lyrianStride-l3"
+      ],
+      "echoBound": "lyrians",
+      "echoArtifactKey": "lyrianStride",
       "seedVersion": 63
     }
   },
-  "_id": "IGHnpB3sfvqBoV43",
-  "folder": "NALSnCcXwJmCruXB",
-  "_key": "!items!IGHnpB3sfvqBoV43"
+  "_id": "03SJDElgrREEUof2",
+  "folder": "wxJrxBhaizyBQiWa",
+  "_key": "!items!03SJDElgrREEUof2"
 }

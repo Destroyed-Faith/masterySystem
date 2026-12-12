@@ -1,10 +1,10 @@
 {
-  "name": "Elorian Stride - Level 8-1",
+  "name": "Lyrian Stride - Level 9-1",
   "type": "artifact",
   "img": "systems/mastery-system/assets/icons/items/echo-artifacts/Elven Stride.png",
   "system": {
-    "level": 8,
-    "currentLevel": 8,
+    "level": 9,
+    "currentLevel": 9,
     "equipped": false,
     "effects": [],
     "artifactKind": "gear",
@@ -13,13 +13,13 @@
     "baseProfile": "feet",
     "artifactRank": "artifact",
     "binding": "echo",
-    "echoKey": "elorians",
+    "echoKey": "lyrians",
     "baseValues": [
       {
         "slot": "a",
         "type": "evade",
         "label": "Evade",
-        "value": 4,
+        "value": 5,
         "isBaseline": true
       },
       {
@@ -45,7 +45,7 @@
       },
       {
         "level": 8,
-        "name": "Elorian Cling III",
+        "name": "Lyrian Cling III",
         "type": "Movement",
         "range": "Self",
         "aoe": "",
@@ -56,13 +56,13 @@
         "rank": 16
       },
       {
-        "level": 6,
-        "name": "Crit Support II",
+        "level": 9,
+        "name": "Crit Support III",
         "type": "Stone Power Support",
         "range": "Self",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 3. Ranks 1, 2 must still be paid normally.",
+        "effect": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 4. Ranks 1, 2, 3 must still be paid normally.",
         "special": "agility.crit"
       }
     ],
@@ -79,7 +79,7 @@
         "level": 2,
         "kind": "power",
         "powerTemplateId": "movement-wall-walk",
-        "displayName": "Elorian Cling"
+        "displayName": "Lyrian Cling"
       },
       {
         "level": 3,
@@ -97,8 +97,8 @@
         "displayName": "Crit Support"
       }
     ],
-    "lore": "Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.",
-    "description": "Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.\n\nAn Elorian with Elorian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Elorian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.",
+    "lore": "Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.",
+    "description": "Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.\n\nA Lyrian with Lyrian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Lyrian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.",
     "bonuses": {
       "attack": 0,
       "damage": "",
@@ -112,7 +112,7 @@
     "imgAlt": "",
     "powers": [
       {
-        "id": "elorianStride-pw-7",
+        "id": "lyrianStride-pw-7",
         "name": "Otherworld Reflex III",
         "category": "reaction",
         "tags": [],
@@ -318,8 +318,8 @@
         }
       },
       {
-        "id": "elorianStride-pw-8",
-        "name": "Elorian Cling III",
+        "id": "lyrianStride-pw-8",
+        "name": "Lyrian Cling III",
         "category": "movement",
         "tags": [],
         "cost": {
@@ -524,8 +524,8 @@
         }
       },
       {
-        "id": "elorianStride-pw-6",
-        "name": "Crit Support II",
+        "id": "lyrianStride-pw-9",
+        "name": "Crit Support III",
         "fluff": "Special: agility.crit",
         "category": "passive",
         "tags": [
@@ -644,19 +644,16 @@
             "specials": []
           },
           "10": {
-            "type": "Stone Power Support",
-            "range": {
-              "kind": "self"
-            },
+            "type": "",
+            "range": null,
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 3. Ranks 1, 2 must still be paid normally."
+              "text": ""
             },
-            "specials": [],
-            "lvl": 6
+            "specials": []
           },
           "11": {
             "type": "",
@@ -719,16 +716,19 @@
             "specials": []
           },
           "16": {
-            "type": "",
-            "range": null,
+            "type": "Stone Power Support",
+            "range": {
+              "kind": "self"
+            },
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": ""
+              "text": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 4. Ranks 1, 2, 3 must still be paid normally."
             },
-            "specials": []
+            "specials": [],
+            "lvl": 9
           }
         }
       }
@@ -740,19 +740,19 @@
   },
   "flags": {
     "mastery-system": {
-      "nodeId": "elorianStride-l8",
+      "nodeId": "lyrianStride-l9",
       "parentIds": [
-        "elorianStride-l7"
+        "lyrianStride-l8"
       ],
       "childIds": [
-        "elorianStride-l9"
+        "lyrianStride-l10"
       ],
-      "echoBound": "elorians",
-      "echoArtifactKey": "elorianStride",
+      "echoBound": "lyrians",
+      "echoArtifactKey": "lyrianStride",
       "seedVersion": 63
     }
   },
-  "_id": "p72z6D4Uer5DLNqG",
-  "folder": "NALSnCcXwJmCruXB",
-  "_key": "!items!p72z6D4Uer5DLNqG"
+  "_id": "NX40YCcufsXCtmrH",
+  "folder": "wxJrxBhaizyBQiWa",
+  "_key": "!items!NX40YCcufsXCtmrH"
 }

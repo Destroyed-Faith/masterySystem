@@ -293,7 +293,7 @@ export const BASE_VALUE_TABLES: Record<string, BaseValueSpec[]> = {
       note: 'Sense Slot option. Does not scale with Artifact Level; works through a shared solid surface.',
     },
   ],
-  elorianStride: [
+  lyrianStride: [
     { slot: 'a', type: 'evade', label: 'Evade', unlock: 1, valueAt: (l) => feetEvadeForLevel(l) },
     { slot: 'b', type: 'movement', label: 'Movement', unlock: 4, valueAt: (l) => getMinorMovementBaselineB(l) },
   ],

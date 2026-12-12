@@ -1,10 +1,10 @@
 {
-  "name": "Elorian Stride - Level 10-1",
+  "name": "Lyrian Stride - Level 6-1",
   "type": "artifact",
   "img": "systems/mastery-system/assets/icons/items/echo-artifacts/Elven Stride.png",
   "system": {
-    "level": 10,
-    "currentLevel": 10,
+    "level": 6,
+    "currentLevel": 6,
     "equipped": false,
     "effects": [],
     "artifactKind": "gear",
@@ -13,67 +13,57 @@
     "baseProfile": "feet",
     "artifactRank": "artifact",
     "binding": "echo",
-    "echoKey": "elorians",
+    "echoKey": "lyrians",
     "baseValues": [
       {
         "slot": "a",
         "type": "evade",
         "label": "Evade",
-        "value": 5,
+        "value": 3,
         "isBaseline": true
       },
       {
         "slot": "b",
         "type": "movement",
         "label": "Movement",
-        "value": 4,
+        "value": 2,
         "isBaseline": true
       }
     ],
     "levelProgression": [
       {
-        "level": 7,
-        "name": "Otherworld Reflex III",
+        "level": 4,
+        "name": "Otherworld Reflex II",
         "type": "Reaction",
         "range": "Self",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Gain **+16 Evade** against the triggering attack.",
+        "effect": "Gain **+10 Evade** against the triggering attack.",
         "special": "",
         "powerTemplateId": "reaction-evade",
-        "rank": 16
+        "rank": 10
       },
       {
-        "level": 8,
-        "name": "Elorian Cling III",
+        "level": 5,
+        "name": "Lyrian Cling II",
         "type": "Movement",
         "range": "Self",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Move up to **28 m** along walls, ceilings, or similar solid surfaces.",
+        "effect": "Move up to **25 m** along walls, ceilings, or similar solid surfaces.",
         "special": "",
         "powerTemplateId": "movement-wall-walk",
-        "rank": 16
+        "rank": 10
       },
       {
-        "level": 9,
-        "name": "Crit Support III",
+        "level": 6,
+        "name": "Crit Support II",
         "type": "Stone Power Support",
         "range": "Self",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 4. Ranks 1, 2, 3 must still be paid normally.",
+        "effect": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 3. Ranks 1, 2 must still be paid normally.",
         "special": "agility.crit"
-      },
-      {
-        "level": 10,
-        "name": "Artifact Awakening",
-        "type": "Artifact Function",
-        "range": "Self",
-        "duration": "Special",
-        "effect": "Use the universal Artifact Awakening rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged.",
-        "special": "Artifact Level 10: Awakening (Elorian Stride)",
-        "artifactFunctionId": "artifact-awakening"
       }
     ],
     "stoneFunction": null,
@@ -89,7 +79,7 @@
         "level": 2,
         "kind": "power",
         "powerTemplateId": "movement-wall-walk",
-        "displayName": "Elorian Cling"
+        "displayName": "Lyrian Cling"
       },
       {
         "level": 3,
@@ -107,8 +97,8 @@
         "displayName": "Crit Support"
       }
     ],
-    "lore": "Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.",
-    "description": "Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.\n\nAn Elorian with Elorian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Elorian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.",
+    "lore": "Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.",
+    "description": "Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.\n\nA Lyrian with Lyrian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Lyrian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.",
     "bonuses": {
       "attack": 0,
       "damage": "",
@@ -122,8 +112,8 @@
     "imgAlt": "",
     "powers": [
       {
-        "id": "elorianStride-pw-7",
-        "name": "Otherworld Reflex III",
+        "id": "lyrianStride-pw-4",
+        "name": "Otherworld Reflex II",
         "category": "reaction",
         "tags": [],
         "cost": {
@@ -239,16 +229,19 @@
             "specials": []
           },
           "10": {
-            "type": "",
-            "range": null,
+            "type": "Reaction",
+            "range": {
+              "kind": "self"
+            },
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": ""
+              "text": "Gain **+10 Evade** against the triggering attack."
             },
-            "specials": []
+            "specials": [],
+            "lvl": 4
           },
           "11": {
             "type": "",
@@ -311,25 +304,22 @@
             "specials": []
           },
           "16": {
-            "type": "Reaction",
-            "range": {
-              "kind": "self"
-            },
+            "type": "",
+            "range": null,
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": "Gain **+16 Evade** against the triggering attack."
+              "text": ""
             },
-            "specials": [],
-            "lvl": 7
+            "specials": []
           }
         }
       },
       {
-        "id": "elorianStride-pw-8",
-        "name": "Elorian Cling III",
+        "id": "lyrianStride-pw-5",
+        "name": "Lyrian Cling II",
         "category": "movement",
         "tags": [],
         "cost": {
@@ -445,16 +435,19 @@
             "specials": []
           },
           "10": {
-            "type": "",
-            "range": null,
+            "type": "Movement",
+            "range": {
+              "kind": "self"
+            },
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": ""
+              "text": "Move up to **25 m** along walls, ceilings, or similar solid surfaces."
             },
-            "specials": []
+            "specials": [],
+            "lvl": 5
           },
           "11": {
             "type": "",
@@ -517,25 +510,22 @@
             "specials": []
           },
           "16": {
-            "type": "Movement",
-            "range": {
-              "kind": "self"
-            },
+            "type": "",
+            "range": null,
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": "Move up to **28 m** along walls, ceilings, or similar solid surfaces."
+              "text": ""
             },
-            "specials": [],
-            "lvl": 8
+            "specials": []
           }
         }
       },
       {
-        "id": "elorianStride-pw-9",
-        "name": "Crit Support III",
+        "id": "lyrianStride-pw-6",
+        "name": "Crit Support II",
         "fluff": "Special: agility.crit",
         "category": "passive",
         "tags": [
@@ -654,78 +644,6 @@
             "specials": []
           },
           "10": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "11": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "12": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "13": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "14": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "15": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "16": {
             "type": "Stone Power Support",
             "range": {
               "kind": "self"
@@ -735,142 +653,10 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 4. Ranks 1, 2, 3 must still be paid normally."
+              "text": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 3. Ranks 1, 2 must still be paid normally."
             },
             "specials": [],
-            "lvl": 9
-          }
-        }
-      },
-      {
-        "id": "elorianStride-pw-10",
-        "name": "Artifact Awakening",
-        "fluff": "Special: Artifact Level 10: Awakening (Elorian Stride)",
-        "category": "passive",
-        "tags": [],
-        "cost": {
-          "action": "none"
-        },
-        "levels": {
-          "1": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "2": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "3": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "4": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "5": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "6": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "7": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "8": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "9": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
-          },
-          "10": {
-            "type": "",
-            "range": null,
-            "aoe": null,
-            "duration": {
-              "kind": "instant"
-            },
-            "effect": {
-              "text": ""
-            },
-            "specials": []
+            "lvl": 6
           },
           "11": {
             "type": "",
@@ -933,20 +719,16 @@
             "specials": []
           },
           "16": {
-            "type": "Artifact Function",
-            "range": {
-              "kind": "self"
-            },
+            "type": "",
+            "range": null,
             "aoe": null,
             "duration": {
-              "kind": "instant",
-              "note": "Special"
+              "kind": "instant"
             },
             "effect": {
-              "text": "Use the universal Artifact Awakening rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged."
+              "text": ""
             },
-            "specials": [],
-            "lvl": 10
+            "specials": []
           }
         }
       }
@@ -958,17 +740,19 @@
   },
   "flags": {
     "mastery-system": {
-      "nodeId": "elorianStride-l10",
+      "nodeId": "lyrianStride-l6",
       "parentIds": [
-        "elorianStride-l9"
+        "lyrianStride-l5"
       ],
-      "childIds": [],
-      "echoBound": "elorians",
-      "echoArtifactKey": "elorianStride",
+      "childIds": [
+        "lyrianStride-l7"
+      ],
+      "echoBound": "lyrians",
+      "echoArtifactKey": "lyrianStride",
       "seedVersion": 63
     }
   },
-  "_id": "CO3VJBx0ReKBg8FF",
-  "folder": "NALSnCcXwJmCruXB",
-  "_key": "!items!CO3VJBx0ReKBg8FF"
+  "_id": "uSAyhDf5Y6iDODNh",
+  "folder": "wxJrxBhaizyBQiWa",
+  "_key": "!items!uSAyhDf5Y6iDODNh"
 }

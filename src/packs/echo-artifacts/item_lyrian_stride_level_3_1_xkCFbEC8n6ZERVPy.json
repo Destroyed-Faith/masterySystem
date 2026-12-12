@@ -1,10 +1,10 @@
 {
-  "name": "Elorian Stride - Level 9-1",
+  "name": "Lyrian Stride - Level 3-1",
   "type": "artifact",
   "img": "systems/mastery-system/assets/icons/items/echo-artifacts/Elven Stride.png",
   "system": {
-    "level": 9,
-    "currentLevel": 9,
+    "level": 3,
+    "currentLevel": 3,
     "equipped": false,
     "effects": [],
     "artifactKind": "gear",
@@ -13,56 +13,49 @@
     "baseProfile": "feet",
     "artifactRank": "artifact",
     "binding": "echo",
-    "echoKey": "elorians",
+    "echoKey": "lyrians",
     "baseValues": [
       {
         "slot": "a",
         "type": "evade",
         "label": "Evade",
-        "value": 5,
-        "isBaseline": true
-      },
-      {
-        "slot": "b",
-        "type": "movement",
-        "label": "Movement",
-        "value": 3,
+        "value": 2,
         "isBaseline": true
       }
     ],
     "levelProgression": [
       {
-        "level": 7,
-        "name": "Otherworld Reflex III",
+        "level": 1,
+        "name": "Otherworld Reflex I",
         "type": "Reaction",
         "range": "Self",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Gain **+16 Evade** against the triggering attack.",
+        "effect": "Gain **+4 Evade** against the triggering attack.",
         "special": "",
         "powerTemplateId": "reaction-evade",
-        "rank": 16
+        "rank": 4
       },
       {
-        "level": 8,
-        "name": "Elorian Cling III",
+        "level": 2,
+        "name": "Lyrian Cling I",
         "type": "Movement",
         "range": "Self",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Move up to **28 m** along walls, ceilings, or similar solid surfaces.",
+        "effect": "Move up to **10 m** along walls, ceilings, or similar solid surfaces.",
         "special": "",
         "powerTemplateId": "movement-wall-walk",
-        "rank": 16
+        "rank": 4
       },
       {
-        "level": 9,
-        "name": "Crit Support III",
+        "level": 3,
+        "name": "Crit Support I",
         "type": "Stone Power Support",
         "range": "Self",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 4. Ranks 1, 2, 3 must still be paid normally.",
+        "effect": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 2. Rank 1 must still be paid normally.",
         "special": "agility.crit"
       }
     ],
@@ -79,7 +72,7 @@
         "level": 2,
         "kind": "power",
         "powerTemplateId": "movement-wall-walk",
-        "displayName": "Elorian Cling"
+        "displayName": "Lyrian Cling"
       },
       {
         "level": 3,
@@ -97,8 +90,8 @@
         "displayName": "Crit Support"
       }
     ],
-    "lore": "Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.",
-    "description": "Elorian Stride is an Elorian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.\n\nAn Elorian with Elorian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Elorian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.",
+    "lore": "Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.",
+    "description": "Lyrian Stride is a Lyrian Echo Artifact representing otherworldly balance, reflex, clinging movement and focus in combat.\n\nA Lyrian with Lyrian Stride cannot wear another Feet Artifact, magical boots, hooves, talons, or similar Feet-based Artifact. Lyrian Stride is Echo-bound and cannot normally be removed, replaced, sold, stolen, or unbound.",
     "bonuses": {
       "attack": 0,
       "damage": "",
@@ -112,8 +105,8 @@
     "imgAlt": "",
     "powers": [
       {
-        "id": "elorianStride-pw-7",
-        "name": "Otherworld Reflex III",
+        "id": "lyrianStride-pw-1",
+        "name": "Otherworld Reflex I",
         "category": "reaction",
         "tags": [],
         "cost": {
@@ -157,16 +150,19 @@
             "specials": []
           },
           "4": {
-            "type": "",
-            "range": null,
+            "type": "Reaction",
+            "range": {
+              "kind": "self"
+            },
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": ""
+              "text": "Gain **+4 Evade** against the triggering attack."
             },
-            "specials": []
+            "specials": [],
+            "lvl": 1
           },
           "5": {
             "type": "",
@@ -301,25 +297,22 @@
             "specials": []
           },
           "16": {
-            "type": "Reaction",
-            "range": {
-              "kind": "self"
-            },
+            "type": "",
+            "range": null,
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": "Gain **+16 Evade** against the triggering attack."
+              "text": ""
             },
-            "specials": [],
-            "lvl": 7
+            "specials": []
           }
         }
       },
       {
-        "id": "elorianStride-pw-8",
-        "name": "Elorian Cling III",
+        "id": "lyrianStride-pw-2",
+        "name": "Lyrian Cling I",
         "category": "movement",
         "tags": [],
         "cost": {
@@ -363,16 +356,19 @@
             "specials": []
           },
           "4": {
-            "type": "",
-            "range": null,
+            "type": "Movement",
+            "range": {
+              "kind": "self"
+            },
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": ""
+              "text": "Move up to **10 m** along walls, ceilings, or similar solid surfaces."
             },
-            "specials": []
+            "specials": [],
+            "lvl": 2
           },
           "5": {
             "type": "",
@@ -507,25 +503,22 @@
             "specials": []
           },
           "16": {
-            "type": "Movement",
-            "range": {
-              "kind": "self"
-            },
+            "type": "",
+            "range": null,
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": "Move up to **28 m** along walls, ceilings, or similar solid surfaces."
+              "text": ""
             },
-            "specials": [],
-            "lvl": 8
+            "specials": []
           }
         }
       },
       {
-        "id": "elorianStride-pw-9",
-        "name": "Crit Support III",
+        "id": "lyrianStride-pw-3",
+        "name": "Crit Support I",
         "fluff": "Special: agility.crit",
         "category": "passive",
         "tags": [
@@ -572,16 +565,19 @@
             "specials": []
           },
           "4": {
-            "type": "",
-            "range": null,
+            "type": "Stone Power Support",
+            "range": {
+              "kind": "self"
+            },
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": ""
+              "text": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 2. Rank 1 must still be paid normally."
             },
-            "specials": []
+            "specials": [],
+            "lvl": 3
           },
           "5": {
             "type": "",
@@ -716,19 +712,16 @@
             "specials": []
           },
           "16": {
-            "type": "Stone Power Support",
-            "range": {
-              "kind": "self"
-            },
+            "type": "",
+            "range": null,
             "aoe": null,
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": "Supports the Agility Ability: Crit Stone Power and pre-fills Rank 4. Ranks 1, 2, 3 must still be paid normally."
+              "text": ""
             },
-            "specials": [],
-            "lvl": 9
+            "specials": []
           }
         }
       }
@@ -740,19 +733,19 @@
   },
   "flags": {
     "mastery-system": {
-      "nodeId": "elorianStride-l9",
+      "nodeId": "lyrianStride-l3",
       "parentIds": [
-        "elorianStride-l8"
+        "lyrianStride-l2"
       ],
       "childIds": [
-        "elorianStride-l10"
+        "lyrianStride-l4"
       ],
-      "echoBound": "elorians",
-      "echoArtifactKey": "elorianStride",
+      "echoBound": "lyrians",
+      "echoArtifactKey": "lyrianStride",
       "seedVersion": 63
     }
   },
-  "_id": "yRSofBj4qwgBUhF5",
-  "folder": "NALSnCcXwJmCruXB",
-  "_key": "!items!yRSofBj4qwgBUhF5"
+  "_id": "xkCFbEC8n6ZERVPy",
+  "folder": "wxJrxBhaizyBQiWa",
+  "_key": "!items!xkCFbEC8n6ZERVPy"
 }
