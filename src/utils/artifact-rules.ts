@@ -385,7 +385,7 @@ export const BASE_VALUE_TYPE_LABELS: Record<ArtifactBaseValueType, string> = {
   evade: 'Evade',
   movement: 'Movement',
   sense: 'Sense',
-  minorFeature: 'Minor Slot Feature',
+  minorFeature: 'Slot Feature',
 };
 
 // ----------------------------------------------------------------------
@@ -730,10 +730,21 @@ export function getMinorArmorBaseline(level: number): number {
   return Math.ceil(l / 2);
 }
 
+/**
+ * Halve a movement distance in metres, always rounding up.
+ * Prefer this (or `halveMovementMeters`) for tunnel/flight halves and any
+ * artifact path that halves Speed — never `Math.floor(m / 2)`.
+ */
+export function halfMovementMetersCeil(meters: number): number {
+  const n = Math.max(0, Number(meters) || 0);
+  if (n <= 0) return 0;
+  return Math.ceil(n / 2);
+}
+
 /** Feet Movement scaling (Base Value A: walking/climbing/swim/tunnel speed). */
 export function getFeetMovementBaseline(level: number): number {
   const l = clampLevel(level);
-  return Math.ceil(l / 2); // L1=1, L2=1, L3=2, L4=2, L5=3, L6=3, L7=4, L8=4, L9=5, L10=5
+  return halfMovementMetersCeil(l); // L1=1 … L10=5 (+1 m every two levels)
 }
 
 /** Base Value B Minor Movement (additive; starts at L4). */

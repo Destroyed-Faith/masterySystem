@@ -206,9 +206,10 @@ export function getDivineScale(totalStones: number): 'Lesser God' | 'True God' |
 }
 
 /**
- * Standard Target Number for a Challenge / source Mastery Rank (DF Core v0.9.9.1):
- * `TN = (8 × MR) − 2`. Spell Base TN, Attribute Checks, Death Checks,
- * Stress Breakdown, and Ritual base TN all use this value.
+ * Standard Target Number for a Challenge / source Mastery Rank:
+ * `TN = (8 × MR) − 2`. Used for Spell Base TN, Attribute Checks, and similar
+ * MR-scaled challenges. Ritual base TN is separate (`4 × max(3, Task Level)`
+ * in `rules/ritual-tn.ts`) and must not use this helper.
  */
 export function standardTnForMasteryRank(masteryRank: number): number {
     const mr = Math.max(1, Math.floor(Number(masteryRank) || 1));

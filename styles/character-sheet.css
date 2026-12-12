@@ -3126,6 +3126,19 @@
   box-shadow: 0 0 0 1px rgba(102, 170, 255, 0.35);
 }
 
+.mastery-system.sheet.actor.character .power-technical-name {
+  flex: 0 1 auto;
+  max-width: 12rem;
+  margin: 0 8px 0 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--df-text-muted, #9aa0a6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .mastery-system.sheet.actor.character .power-level-badge {
   font-size: 13px;
   padding: 5px 10px;

@@ -87,7 +87,7 @@ export interface ArtifactBaseValueBreakdown {
   movementBonus: number;
   /** Sum into a new `system.combat.headArmor`. */
   headArmor: number;
-  /** Sum into `system.combat.armorTotal` ("Minor Armor"). */
+  /** Sum into `system.combat.armorTotal` (Head/Feet Armor contributions). */
   minorArmor: number;
   /** Total Spell Focus bonus dice (d8) from equipped weapon-slot artifacts. */
   spellFocusBonusDice: number;
@@ -313,7 +313,7 @@ export function buildArtifactBaseValueBreakdown(actor: any): ArtifactBaseValueBr
             out.headArmor += value;
             out.rows.headArmor.push({ source, type, value, label: contribLabel });
           } else {
-            // Per spec the same scaling table covers Head + Feet Minor Armor.
+            // Same scaling table covers Head + Feet Armor.
             out.minorArmor += value;
             out.rows.minorArmor.push({ source, type, value, label: contribLabel });
           }
