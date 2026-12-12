@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.903] - 2026-12-12
+
 ### Changed
 
 - **Power Weaving (E1):** Now a **General Stone Ability** replacing **Movement Enhancement** (costs 1 / 3 / 7 / 15). Tiers: 1 attack × 2/3/4 Powers, or every attack × up to 4 (Tier 4). Paid in Preparation; no MR cap and no per-extra-Power stone surcharge. Homebrewery SoT synced from (5).
@@ -12,7 +14,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- **Power Weaving (E1):** First Foundry cut with sheet presets, radial launch, and Specials-before-Damage. Superseded in Unreleased by the Stone-Ability redesign (replaces Movement Enhancement).
+- **Power Weaving (E1):** First Foundry cut with sheet presets, radial launch, and Specials-before-Damage. Superseded in 0.9.903 by the Stone-Ability redesign (replaces Movement Enhancement).
 
 ## [0.9.901] - 2026-12-11
 
