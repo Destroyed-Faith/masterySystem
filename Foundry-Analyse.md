@@ -1,15 +1,14 @@
 # Foundry-Analyse — Regeländerungen (Stand 11./12.12.2026)
 
-Stand nach Implementierung Steps 0–16 (0.9.901 + E1 Power Weaving). Step 15 synced Homebrewery SoT; Step 16 implemented optional Power Weaving presets and combat path.
+Stand: A–D und Kerngerüst E1 in **0.9.903**. **Nachtrag E** (Homebrewery `(6)` + `Regelaenderungen_fuer_Foundry.md`): E1-Feinheiten + **E2 Memory Free Raises im Kampf**. Analyse ohne Code-Umsetzung (Freigabe ausstehend).
 
 Quellen:
 
-- `Regelaenderungen_fuer_Foundry.md` (Prüfpunkte A1–D1)
-- Regeländerungen-Liste inkl. **E1 Power Weaving** (Stand 11./12.12.2026)
-- `Destroyed_Faith_Regelwerk_Homebrewery.txt` (maßgeblich bei Unklarheiten)
+- `Regelaenderungen_fuer_Foundry.md` (A1–D1 + **E1 / E2**)
+- `Destroyed_Faith_Regelwerk_Homebrewery.txt` (SoT, synced from Downloads `(6)`)
 - Foundry-Code unter `src/`, `templates/`, `tests/`, Packs unter `src/packs/`
 
-Hinweis: `docs/Rules/Canonical/*` (Power Compendia) und Foundry-Rules-Journale wurden in Step 13 an Homebrewery angeglichen, soweit die Regeländerungen A1–D1 betreffen. Step 15 ergänzt Power Weaving in Canonical Actives. Wo verbleibende Abweichungen bestehen, gilt Homebrewery.
+Hinweis: A–D bleiben erledigt wie unten. Abschnitt E wurde für Nachtrag E neu bewertet.
 
 ---
 
@@ -60,13 +59,36 @@ Regelwerk-Check: Function Budget `10089–10099`; Slot Power Access `10104–101
 
 ---
 
-## E. Neu (12.12.2026)
+## E. Neu (12.12.2026) — Nachtrag
 
 | ID | Status | Fundstellen (Datei:Zeile) | Was im Code steht | Was zu tun ist |
 |---|---|---|---|---|
-| **E1** | ✅ | `generic.powerWeaving` replaces `generic.movementEnhancement`; `src/power-weaving/*`; Powers-Tab Presets; radial when paid; `damage-dialog` specials-before-damage; `tests/power-weaving.test.ts` | General Stone Ability 1/3/7/15; Tiers 2/3/4 Powers (T4 every attack); Preparation pay; no MR cap; no 2×(n−1); presets; Specials before Damage. | erledigt (0.9.902 redesign vs Homebrewery (5)). |
+| **E1** | ⚠️ | `generic.powerWeaving` `stone-powers.ts` ~411; `weave-*`; Powers-Tab Presets; radial; `attack-executor` / `attack-roll-handler`; `damage-dialog` specials-before-damage; Alias `movementEnhancement`→`powerWeaving` | Stone Ability + Tiers + Presets + ein Angriffswurf + shared Raise-Pool + Specials vor Damage: **ja**. Movement Enhancement Katalog-Eintrag: **weg**. | **Rest:** (1) gleiche Ziele / Standard Attack als Weave-Teil; (2) Raise-Text Memories explizit; (3) ME-Reste in Canonical `Passives.md`/`Movement.md` + Testnamen; (4) Journals schon Power Weaving, Canonical Actives teils sync. |
+| **E2** | ❌ | `src/rules/memories.ts` (`used`, `memoriesEligibleForCheck` **blocks combat** ~187); skill-dialog OOC; attack card Free Raises = Intellect pool only (`attack-executor` ~1591+, `consumeFreeRaises`); Safe Haven `clearAllMemoryUsed` | Memories + USED + Safe Haven Clear **fertig**. Memory Free Raises **nur** trainierte Profession/Ritual **außerhalb** Kampf. | **Neu:** Eligibility Kampf öffnen; Attack/Casting-Karte Memory-Auswahl; vor dem Wurf binden (+0 TN), bei Miss verbraucht; Chat zeigt Memory-Namen; stapeln; faded = 0. |
 
-Regelwerk-Check (Homebrewery): Power Weaving `7656–7667`; Actives Woven Powers `6909`.
+### E1 — Detailprüfung
+
+| Thema | Befund |
+|---|---|
+| Movement Enhancement | Live-Ability entfernt; Alias bleibt. Packs/Journals: Power Weaving. Stale: `docs/Rules/Canonical/Passives.md:1545`, `Movement.md:125`; Testtitel `movement-reduction` / `passive-expanded`. `extraMoveMeters` bleibt für andere Boni (z. B. Regeneration). |
+| Stone-Powers-Dialog | Generics → General-Karten; Tiers aus `power.tiers` (1·2 / 1·3 / 1·4 / every·4). Kein Sonder-UI nötig. |
+| Ein Wurf | Ein Attack Card / Primary-Power; Specials gemerged; ein Roll. |
+| Raises Gewebe | Ein `raiseContext` / ein Pool fürs ganze Gewebe — passt zur Regel „einmal fürs Gewebe“. Memory-Free-Raises auf der Karte fehlen (E2). |
+| Presets | `system.weavePresets` + Powers-Tab; daneben nur `powerFavorites` (Einzelpowers). |
+| Lücken vs. Nachtrag-E1 | **gleiche Ziele**; **Standard Attack** zählt als Weave-Teil; Support ohne Trefferwurf; Canonical ME-Cleanup. |
+
+### E2 — Detailprüfung
+
+| Thema | Befund |
+|---|---|
+| Speicher | `system.memories[]` (`id`, `kind`, `title`, `text`, `used`, `state`) |
+| USED | `used: boolean`; Clear in Safe Haven Rest |
+| OOC | Skill-/Ritual-Dialog mit Memory-Checkboxen |
+| Kampf-Gate | `memoriesEligibleForCheck` → `actorInActiveCombat` = false |
+| Attack Free Raises | Intellect/Shared Stone-Pool; Spieler-Input Free Raises oft disabled/auto |
+| Chat | Memory-Name auf Attack-Karte: fehlt |
+
+Regelwerk-Check (Homebrewery `(6)`): Memories combat `3020–3028`; Power Weaving `7656–7665` (same targets, Standard Attack, Raises once); Combat Raises Intellect **or Memories** `6162`.
 
 ---
 
@@ -233,9 +255,25 @@ MR1 als **Charakter-Start** ist laut Homebrewery abgeschafft (Start MR 2); Found
 
 7. **Divinity-Katalog.** Regel: acht Divinities existieren. Im Code kein Katalog — welche acht IDs/Items gehören dazu, bevor Cap-1 durchsetzbar ist?
 
+### Nachtrag E — offene Fragen (nicht raten)
+
+8. **Standard Attack im Weave.** Zählt „Standard Attack“ als synthetischer Teil ohne Power-Item (Martial/Spell Standard)? Darf ein Preset „Hex + Standard Attack“ speichern, und wie wird der Standard-Teil im Radial/Dialog gewählt?
+
+9. **Gleiche Ziele.** Bei Single-Target klar. Bei Instant AoE / Split / Autofire: muss die Zielmenge **identisch** sein (kein Weave mit unterschiedlichen AoE-Fußabdrücken), und blocken wir Split/Autofire im Weave vorerst?
+
+10. **Support ohne Trefferwurf.** Wenn alle Teile willige Allies/Support ohne Attack Roll sind: überspringen wir die Attack Card ganz und gehen direkt zu Effects? Welche Teile sind „needsAttackRoll=false“?
+
+11. **E2 + Intellect Free Raises.** Addieren Memory- und Intellect-Free-Raises auf derselben Attack Card? Reihenfolge der UI (Stone auto-fill vs. Memory-Picker)? Wer darf Memory wählen — Owner only?
+
+12. **E2 Chat / Narration.** Reicht Memory-**Titel** auf der Chat-Karte, oder Pflichtfeld für den Ein-Satz-Flavour („I think of the burning house“)?
+
+13. **E2 Profession-Checks im Kampf.** Eligibility heute: kein Memory, sobald der Actor in Active Combat ist — auch für OOC-artige Profession Checks während Combat. Soll E2 **nur** Attack/Casting öffnen, oder auch Profession/Ritual **während** Combat?
+
 ---
 
 ## Umsetzungsplan
+
+### Historisch A–D (erledigt in 0.9.901)
 
 Kleine, testbare Schritte zuerst. Pro Schritt betroffene Dateien.
 
@@ -289,3 +327,38 @@ Kleine, testbare Schritte zuerst. Pro Schritt betroffene Dateien.
 13. **Docs/Packs-Sync** — ✅ (Step 13): Canonical `Artifacts.md`, `Passives.md`, `ActiveBuffs.md`, `Reactions.md`, `agent.md`; `npm run build:rules-journals` aus Homebrewery.
 
 14. **Regression** — ✅ (Step 14, 11.12.2026): Gezielte Vitest-Batches Steps 1–12 (16 Dateien, **592** Tests, alle grün): Stones/Inspire/Regen, Summon-Bond, Artifacts/Weapon-Specials, Reactions/Parry, K9-Pack-Identity. `Foundry-Analyse` Statusspalte aktualisiert; `src/`/`docs/Rules/Canonical/` ohne Regel-Falschbegriffe (Legacy-Kommentare/Migration nur).
+
+---
+
+### Nachtrag E — vorgeschlagene Schritte (nach Freigabe)
+
+Pro Schritt: Tests + ein Commit. Bei offenen Fragen 8–13 erst klären.
+
+**E1 Rest**
+
+15. **SoT/Docs schon ersetzt** — `Regelaenderungen_fuer_Foundry.md` + Homebrewery `(6)` im Root (Analyse-Vorbereitung). Nach Freigabe: `npm run build:rules-journals`; Canonical `Actives.md` an E1-Feinheiten; ME-Text aus `Passives.md` / `Movement.md` streichen.  
+    *Test:* Journal-Inhalt enthält Power Weaving, kein Movement Enhancement; Canonical-Grep ME = 0 aktive Regeln.
+
+16. **E1 gleiche Ziele + Standard Attack** (nach Klärung Q8–Q10)  
+    `weave-eligibility.ts`, Preset-Dialog, radial option, ggf. synthetischer Standard-Attack-Teil.  
+    *Test:* mismatched targets abgelehnt; Standard Attack als Teil zählt gegen Tier-Cap.
+
+17. **E1 Raise/Support-Feinheiten**  
+    Sicherstellen: shared Raises (bereits); Support-ohne-Roll-Pfad wenn freigegeben.  
+    *Test:* Raise-Slots einmal pro Weave; optional no-roll Support weave.
+
+**E2 Memory Free Raises im Kampf**
+
+18. **Eligibility**  
+    `memories.ts`: Combat-Gate lockern laut Q13; Module-Gate behalten.  
+    *Test:* unused active Memories eligible on attack when in combat; faded excluded.
+
+19. **Attack/Casting-Karte UI**  
+    `attack-executor` Raise-Panel: „Memories einsetzen“ (Multi-Select unbenutzter aktiver Memories); Flags `memoryFreeRaiseIds` / count; Chat-Label mit Memory-Titeln (+ optional Flavour Q12).  
+    *Test:* UI listet nur eligible; Spieler kann wählen.
+
+20. **Spend on roll**  
+    `attack-roll-handler`: Memory Free Raises zu `freeRaiseSlots` addieren; `markMemoriesUsed` auch bei Miss; mit Intellect-Pool kombinieren (Q11).  
+    *Test:* Miss markiert USED; Safe Haven clears again; stack 2 Memories = 2 Free Raises.
+
+21. **Regression E** — weave + memory combat tests; Foundry-Analyse E1/E2 Status aktualisieren.

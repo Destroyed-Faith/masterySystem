@@ -51,51 +51,51 @@
 ---
 - #### [{{ Glossary}}{{ 39}}](#p39)
 ---
-- #### [{{ Character Creation}}{{ 44}}](#p44)
+- #### [{{ Character Creation}}{{ 45}}](#p45)
 ---
-- #### [{{ Character Concepts}}{{ 45}}](#p45)
+- #### [{{ Character Concepts}}{{ 46}}](#p46)
 ---
-- #### [{{ Attributes}}{{ 59}}](#p59)
+- #### [{{ Attributes}}{{ 60}}](#p60)
 ---
-- #### [{{ Echo Imprints}}{{ 61}}](#p61)
+- #### [{{ Echo Imprints}}{{ 62}}](#p62)
 ---
-- #### [{{ Professions}}{{ 63}}](#p63)
+- #### [{{ Professions}}{{ 64}}](#p64)
 ---
-- #### [{{ Memories (Optional)}}{{ 72}}](#p72)
+- #### [{{ Memories (Optional)}}{{ 73}}](#p73)
 ---
-- #### [{{ Playable Echoes}}{{ 74}}](#p74)
+- #### [{{ Playable Echoes}}{{ 75}}](#p75)
 ---
-- #### [{{ Choose your Powers}}{{ 125}}](#p125)
+- #### [{{ Choose your Powers}}{{ 126}}](#p126)
 ---
-- #### [{{ Martial or Spell}}{{ 126}}](#p126)
+- #### [{{ Martial or Spell}}{{ 127}}](#p127)
 ---
-- #### [{{ Your First Passives}}{{ 128}}](#p128)
+- #### [{{ Your First Passives}}{{ 129}}](#p129)
 ---
-- #### [{{ Starter Powers}}{{ 130}}](#p130)
+- #### [{{ Starter Powers}}{{ 131}}](#p131)
 ---
-- #### [{{ Languages}}{{ 132}}](#p132)
+- #### [{{ Languages}}{{ 133}}](#p133)
 ---
-- #### [{{ Schticks}}{{ 133}}](#p133)
+- #### [{{ Schticks}}{{ 134}}](#p134)
 ---
-- #### [{{ Disadvantages}}{{ 137}}](#p137)
+- #### [{{ Disadvantages}}{{ 138}}](#p138)
 ---
-- #### [{{ Starting Equipment}}{{ 146}}](#p146)
+- #### [{{ Starting Equipment}}{{ 147}}](#p147)
 ---
-- #### [{{ Equipment}}{{ 147}}](#p147)
+- #### [{{ Equipment}}{{ 148}}](#p148)
 ---
-- #### [{{ Weapons}}{{ 149}}](#p149)
+- #### [{{ Weapons}}{{ 150}}](#p150)
 ---
-- #### [{{ Fighting with Two Weapons}}{{ 150}}](#p150)
+- #### [{{ Fighting with Two Weapons}}{{ 151}}](#p151)
 ---
-- #### [{{ Armor and Shields}}{{ 151}}](#p151)
+- #### [{{ Armor and Shields}}{{ 152}}](#p152)
 ---
-- #### [{{ Mounts and Vehicles}}{{ 152}}](#p152)
+- #### [{{ Mounts and Vehicles}}{{ 153}}](#p153)
 ---
-- #### [{{ Equipment Catalogue}}{{ 154}}](#p154)
+- #### [{{ Equipment Catalogue}}{{ 155}}](#p155)
 ---
-- #### [{{ Finished Character: Alaris}}{{ 160}}](#p160)
+- #### [{{ Finished Character: Alaris}}{{ 161}}](#p161)
 ---
-- #### [{{ Pregenerated Characters}}{{ 161}}](#p161)
+- #### [{{ Pregenerated Characters}}{{ 162}}](#p162)
 ---
 
 }}
@@ -106,57 +106,57 @@
 ### Core Rules
 
 ---
-- #### [{{ Core Terms}}{{ 163}}](#p163)
+- #### [{{ Core Terms}}{{ 164}}](#p164)
 ---
-- #### [{{ Dice and Rolls}}{{ 164}}](#p164)
+- #### [{{ Dice and Rolls}}{{ 165}}](#p165)
 ---
-- #### [{{ Advantage and Disadvantage}}{{ 166}}](#p166)
+- #### [{{ Advantage and Disadvantage}}{{ 167}}](#p167)
 ---
-- #### [{{ Opposed Attribute Contests}}{{ 167}}](#p167)
+- #### [{{ Opposed Attribute Contests}}{{ 168}}](#p168)
 ---
-- #### [{{ Challenge Rolls}}{{ 171}}](#p171)
+- #### [{{ Challenge Rolls}}{{ 172}}](#p172)
 ---
-- #### [{{ Stone Abilities}}{{ 173}}](#p173)
+- #### [{{ Stone Abilities}}{{ 174}}](#p174)
 ---
-- #### [{{ Types of Powers}}{{ 184}}](#p184)
+- #### [{{ Types of Powers}}{{ 185}}](#p185)
 ---
-- #### [{{ Standard Attacks & Powers}}{{ 185}}](#p185)
+- #### [{{ Standard Attacks & Powers}}{{ 186}}](#p186)
 ---
 
 ### Combat
 
 ---
-- #### [{{ Round Structure}}{{ 192}}](#p192)
+- #### [{{ Round Structure}}{{ 193}}](#p193)
 ---
-- #### [{{ Initiative}}{{ 195}}](#p195)
+- #### [{{ Initiative}}{{ 196}}](#p196)
 ---
-- #### [{{ Combat Senses}}{{ 197}}](#p197)
+- #### [{{ Combat Senses}}{{ 198}}](#p198)
 ---
-- #### [{{ Attacks}}{{ 204}}](#p204)
+- #### [{{ Attacks}}{{ 205}}](#p205)
 ---
-- #### [{{ Magic}}{{ 211}}](#p211)
+- #### [{{ Magic}}{{ 212}}](#p212)
 ---
-- #### [{{ Special Effects Reference}}{{ 216}}](#p216)
+- #### [{{ Special Effects Reference}}{{ 217}}](#p217)
 ---
-- #### [{{ Combat Maneuvers}}{{ 219}}](#p219)
+- #### [{{ Combat Maneuvers}}{{ 220}}](#p220)
 ---
 
 ### Health & Progression
 
 ---
-- #### [{{ Health & Fear}}{{ 225}}](#p225)
+- #### [{{ Health & Fear}}{{ 226}}](#p226)
 ---
-- #### [{{ Death Moves (Optional)}}{{ 228}}](#p228)
+- #### [{{ Death Moves (Optional)}}{{ 229}}](#p229)
 ---
-- #### [{{ Hazards and Environment}}{{ 231}}](#p231)
+- #### [{{ Hazards and Environment}}{{ 232}}](#p232)
 ---
-- #### [{{ Rest & Recovery}}{{ 232}}](#p232)
+- #### [{{ Rest & Recovery}}{{ 233}}](#p233)
 ---
-- #### [{{ Alaris' First Fight}}{{ 235}}](#p235)
+- #### [{{ Alaris' First Fight}}{{ 236}}](#p236)
 ---
-- #### [{{ Progression}}{{ 237}}](#p237)
+- #### [{{ Progression}}{{ 238}}](#p238)
 ---
-- #### [{{ Mastery Rank Progression}}{{ 241}}](#p241)
+- #### [{{ Mastery Rank Progression}}{{ 242}}](#p242)
 ---
 
 ### Power Compendium
@@ -175,37 +175,37 @@
 
 ### Rituals, Summons & Artifacts
 
-- #### [{{ Rituals}}{{ 244}}](#p244)
+- #### [{{ Rituals}}{{ 245}}](#p245)
 ---
-- #### [{{ Summons}}{{ 262}}](#p262)
+- #### [{{ Summons}}{{ 263}}](#p263)
 ---
-- #### [{{ Minor Magic Items}}{{ 267}}](#p267)
+- #### [{{ Minor Magic Items}}{{ 268}}](#p268)
 ---
-- #### [{{ Artifacts}}{{ 269}}](#p269)
+- #### [{{ Artifacts}}{{ 270}}](#p270)
 ---
-- #### [{{ Building Artifacts}}{{ 273}}](#p273)
+- #### [{{ Building Artifacts}}{{ 274}}](#p274)
 ---
-- #### [{{ Artifact Examples}}{{ 292}}](#p292)
+- #### [{{ Artifact Examples}}{{ 293}}](#p293)
 ---
 
 ### Quick References
 
 ---
-- #### [{{ Player Cheat Sheet}}{{ 314}}](#p314)
+- #### [{{ Player Cheat Sheet}}{{ 315}}](#p315)
 ---
-- #### [{{ Table Cards}}{{ 316}}](#p316)
+- #### [{{ Table Cards}}{{ 317}}](#p317)
 ---
-- #### [{{ Game System Details}}{{ 317}}](#p317)
+- #### [{{ Game System Details}}{{ 318}}](#p318)
 ---
 
 ### Appendix
 
 ---
-- #### [{{ Appendix — Special Descriptions}}{{ 319}}](#p319)
+- #### [{{ Appendix — Special Descriptions}}{{ 320}}](#p320)
 ---
-- #### [{{ Limited Damage Powers}}{{ 329}}](#p329)
+- #### [{{ Limited Damage Powers}}{{ 330}}](#p330)
 ---
-- #### [{{ Echo Imprint Catalogue}}{{ 330}}](#p330)
+- #### [{{ Echo Imprint Catalogue}}{{ 331}}](#p331)
 ---
 
 }}
@@ -356,26 +356,26 @@ The rules of Destroyed Faith come in **three layers**. The chapters stay where t
 | **Optional** | Modules your table may switch on or leave out | When your group decides |
 
 #### Core: Your First Session
-- **Character Creation** *(p. 44)* or a **Pregenerated Character** *(p. 161)*
-- **Attributes** *(p. 59)*, **Professions** *(p. 63)*, **Choose your Powers** *(p. 125)*, **Your First Passives** *(p. 128)* and **Starter Powers** *(p. 130)*
-- **Starting Equipment** *(p. 146)* and **Dice and Rolls** *(p. 164)*
-- **Round Structure** *(p. 192)*, **Initiative** *(p. 195)* and **Attacks** *(p. 204)*
-- **Health & Fear** *(p. 225)* and **Rest & Recovery** *(p. 232)*
-- **Player Cheat Sheet** *(p. 314)* and **Table Cards** *(p. 316)*
+- **Character Creation** *(p. 45)* or a **Pregenerated Character** *(p. 162)*
+- **Attributes** *(p. 60)*, **Professions** *(p. 64)*, **Choose your Powers** *(p. 126)*, **Your First Passives** *(p. 129)* and **Starter Powers** *(p. 131)*
+- **Starting Equipment** *(p. 147)* and **Dice and Rolls** *(p. 165)*
+- **Round Structure** *(p. 193)*, **Initiative** *(p. 196)* and **Attacks** *(p. 205)*
+- **Health & Fear** *(p. 226)* and **Rest & Recovery** *(p. 233)*
+- **Player Cheat Sheet** *(p. 315)* and **Table Cards** *(p. 317)*
 
 #### Advanced: When You Are Ready
-- **Playable Echoes** *(p. 74)* in depth, with their Echo Artifacts
-- **Stone Abilities** *(p. 173)* and **Types of Powers** *(p. 184)*
-- **Advantage and Disadvantage** *(p. 166)*, **Opposed Attribute Contests** *(p. 167)* and **Challenge Rolls** *(p. 171)*
-- **Combat Senses** *(p. 197)*, **Magic** *(p. 211)*, **Special Effects Reference** *(p. 216)* and **Combat Maneuvers** *(p. 219)*
-- **Hazards and Environment** *(p. 231)*, **Progression** *(p. 237)* and **Mastery Rank Progression** *(p. 241)*
-- **Rituals** *(p. 244)*, **Summons** *(p. 262)*, **Minor Magic Items** *(p. 267)*, **Artifacts** *(p. 269)* and **Game System Details** *(p. 317)*
+- **Playable Echoes** *(p. 75)* in depth, with their Echo Artifacts
+- **Stone Abilities** *(p. 174)* and **Types of Powers** *(p. 185)*
+- **Advantage and Disadvantage** *(p. 167)*, **Opposed Attribute Contests** *(p. 168)* and **Challenge Rolls** *(p. 172)*
+- **Combat Senses** *(p. 198)*, **Magic** *(p. 212)*, **Special Effects Reference** *(p. 217)* and **Combat Maneuvers** *(p. 220)*
+- **Hazards and Environment** *(p. 232)*, **Progression** *(p. 238)* and **Mastery Rank Progression** *(p. 242)*
+- **Rituals** *(p. 245)*, **Summons** *(p. 263)*, **Minor Magic Items** *(p. 268)*, **Artifacts** *(p. 270)* and **Game System Details** *(p. 318)*
 
 #### Optional: Your Table Decides
-- **Memories** *(p. 72)*: the Background Story and later Memories grant Free Raises on trained Profession Checks outside combat.
-- **Death Moves** *(p. 228)*: the Spark Roll, Last Flare, Hold Fast, All In, Fractured Self and the returning character.
+- **Memories** *(p. 73)*: the Background Story and later Memories grant Free Raises on trained Profession Checks and in combat.
+- **Death Moves** *(p. 229)*: the Spark Roll, Last Flare, Hold Fast, All In, Fractured Self and the returning character.
 
-The two modules belong together. **Without them**, the game works as written: Profession Checks simply have no Memory Raises, and a player character whose Broken Health Bar is Scarred becomes **Incapacitated** *(p. 227)* like any non-player character. A Background Story is still worth writing; it just grants no Raises.
+The two modules belong together. **Without them**, the game works as written: Profession Checks simply have no Memory Raises, and a player character whose Broken Health Bar is Scarred becomes **Incapacitated** *(p. 228)* like any non-player character. A Background Story is still worth writing; it just grants no Raises.
 
 {{note
 ##### Your First Session in Four Steps
@@ -1557,277 +1557,281 @@ The world of Destroyed Faith is harsh and uncertain. Resources are scarce, allie
 
 *Every term of the Mastery System in one place. Page numbers lead to the full rule.*
 
-**Active Buff** — A temporary combat enhancement activated in the Preparation Phase at no Action or Stone cost. Each named Buff can be activated once per Combat and lasts MR complete Rounds; you maintain only one at a time. *(p. 188)*
+**Active Buff** — A temporary combat enhancement activated in the Preparation Phase at no Action or Stone cost. Each named Buff can be activated once per Combat and lasts MR complete Rounds; you maintain only one at a time. *(p. 189)*
 
-**Active Health Bar** — Your highest Health Bar that is not Scarred. Ordinary HP Healing works only inside it. *(p. 225)*
+**Active Health Bar** — Your highest Health Bar that is not Scarred. Ordinary HP Healing works only inside it. *(p. 226)*
 
-**Active Power** — A Power you activate with an Attack Action: an Attack, Spell, Special, Support or Restoration. *(p. 187)*
+**Active Power** — A Power you activate with an Attack Action: an Attack, Spell, Special, Support or Restoration. *(p. 188)*
 
-**Advantage (dice)** — Reroll each 1 in the initial Pool once. Advantage changes how dice behave, never Pool or Keep. *(p. 166)*
+**Advantage (dice)** — Reroll each 1 in the initial Pool once. Advantage changes how dice behave, never Pool or Keep. *(p. 167)*
 
-**All In** — Death Move: a Spark Roll; each 4 and 8 clears one Scar, no 4 or 8 means death. *(p. 228)*
+**All In** — Death Move: a Spark Roll; each 4 and 8 clears one Scar, no 4 or 8 means death. *(p. 229)*
 
-**All-Out Attack** — A Preparation choice: give up Armor (4 per die) or Evade (2 per die) for +1d8 Damage per increment on your direct damaging attacks this Round. *(p. 222)*
+**All-Out Attack** — A Preparation choice: give up Armor (4 per die) or Evade (2 per die) for +1d8 Damage per increment on your direct damaging attacks this Round. *(p. 223)*
 
-**AoE Attack** — An attack on an area. One shared Attack or Casting Roll is compared separately against every creature in it. *(p. 163)*
+**AoE Attack** — An attack on an area. One shared Attack or Casting Roll is compared separately against every creature in it. *(p. 164)*
 
 **Architect (GM)** — The person who runs the game: describes the world, plays every other character, sets Task Levels and decides what the fiction allows. Destroyed Faith calls this role the Architect; this book also uses the short form GM.
 
-**Armor (AR)** — Reduces the rolled damage of a hit: armor + shield + Mastery Rank + other bonuses. Armor does not reduce Specials unless a rule says so. *(p. 151)*
+**Armor (AR)** — Reduces the rolled damage of a hit: armor + shield + Mastery Rank + other bonuses. Armor does not reduce Specials unless a rule says so. *(p. 152)*
 
-**Artifact** — A legendary item that grows with its bearer through Artifact Levels. Awakening is free; further Levels cost XP and are capped by MR. *(p. 269)*
+**Artifact** — A legendary item that grows with its bearer through Artifact Levels. Awakening is free; further Levels cost XP and are capped by MR. *(p. 270)*
 
-**Artifact Capacity** — How many Artifacts a character can carry bound at once, normally 4. Echo Artifacts count against it. *(p. 76)*
+**Artifact Capacity** — How many Artifacts a character can carry bound at once, normally 4. Echo Artifacts count against it. *(p. 77)*
 
-**Attack Action** — Your one main action per Turn. Spend it on a Standard Attack, an eligible Active Power, or a Combat Maneuver. *(pp. 185, 192)*
+**Attack Action** — Your one main action per Turn. Spend it on a Standard Attack, an eligible Active Power, or a Combat Maneuver. *(pp. 186, 193)*
 
-**Attribute Check** — A roll of Attribute k MR against a TN, used to resist effects, poisons and hazards. *(p. 170)*
+**Attribute Check** — A roll of Attribute k MR against a TN, used to resist effects, poisons and hazards. *(p. 171)*
 
-**Attribute** — One of seven values: Might, Agility, Vitality, Intellect, Resolve, Influence and Wits. Each point adds one die to its Pool. *(p. 59)*
+**Attribute** — One of seven values: Might, Agility, Vitality, Intellect, Resolve, Influence and Wits. Each point adds one die to its Pool. *(p. 60)*
 
-**Autofire** — One roll for a declared series of attacks. Each later attack adds +4 TN; the first miss ends the chain. *(p. 163)*
+**Autofire** — One roll for a declared series of attacks. Each later attack adds +4 TN; the first miss ends the chain. *(p. 164)*
 
-**Background Story** — Your first Memory: where your character comes from and what shaped them. Write it at character creation. *(p. 72)*
+**Background Story** — Your first Memory: where your character comes from and what shaped them. Write it at character creation. *(p. 73)*
 
-**Banked XP** — Your spendable XP. Spending it never lowers your Lifetime Experience. *(p. 237)*
+**Banked XP** — Your spendable XP. Spending it never lowers your Lifetime Experience. *(p. 238)*
 
-**Basic Reaction** — A Reaction every creature has without buying a Power. The Basic Reaction is Dive for Cover. *(p. 223)*
+**Basic Reaction** — A Reaction every creature has without buying a Power. The Basic Reaction is Dive for Cover. *(p. 224)*
 
 **Bloodsilver** — Rare coin recognized within the demonic order. It buys what rations cannot, but it is not a common currency. *(p. 33)*
 
-**Bound Stone** — A Stone permanently invested in an Artifact, Summon Bond or similar bond. It leaves your usable pool until the bond is released. *(p. 173)*
+**Bound Stone** — A Stone permanently invested in an Artifact, Summon Bond or similar bond. It leaves your usable pool until the bond is released. *(p. 174)*
 
-**Broken** — Your last normal Health Bar (−50% Pool). When it is Scarred, a player character chooses a Death Move; others are Incapacitated. *(p. 225)*
+**Broken** — Your last normal Health Bar (−50% Pool). When it is Scarred, a player character chooses a Death Move; others are Incapacitated. *(p. 226)*
 
-**Casting Roll** — The roll for a Spell: Attribute k MR against the Spell Base TN and each target's Final Spell TN. *(p. 213)*
+**Casting Roll** — The roll for a Spell: Attribute k MR against the Spell Base TN and each target's Final Spell TN. *(p. 214)*
 \page
 {{pageNumber,auto}}
 
 
 **Chainhounds** — Marked hunters and enforcers of the Demon Houses. They are no longer fully human. *(p. 34)*
 
-**Challenge Roll** — Several characters make different Profession Checks toward one shared goal. Each success adds Challenge Successes toward an announced target. *(p. 171)*
+**Challenge Roll** — Several characters make different Profession Checks toward one shared goal. Each success adds Challenge Successes toward an announced target. *(p. 172)*
 
-**Character Concept** — One of thirteen ready-to-build starting characters. A template, not a class. *(p. 45)*
+**Character Concept** — One of thirteen ready-to-build starting characters. A template, not a class. *(p. 46)*
 
-**Cleanse(X)** — Removes up to X points of eligible negative Specials. *(p. 216)*
+**Cleanse(X)** — Removes up to X points of eligible negative Specials. *(p. 217)*
 
-**Colorless Stone** — A Stone not tied to an Attribute. It can pay any unlocked Stone Ability. Recovering it costs **2** of the MR Recovery points per Round. *(p. 173)*
+**Colorless Stone** — A Stone not tied to an Attribute. It can pay any unlocked Stone Ability. Recovering it costs **2** of the MR Recovery points per Round. *(p. 174)*
 
-**Combat Maneuver** — A universal option for every creature, such as Dash, Disengage, Grapple, Stand Up or Flee. *(p. 219)*
+**Combat Maneuver** — A universal option for every creature, such as Dash, Disengage, Grapple, Stand Up or Flee. *(p. 220)*
 
-**Combat Sense** — How a creature perceives in combat: Normal Combat Awareness plus one Special Combat Sense. *(p. 197)*
+**Combat Sense** — How a creature perceives in combat: Normal Combat Awareness plus one Special Combat Sense. *(p. 198)*
 
-**Comparative Profession Check** — Both sides make trained rolls; the higher result wins. Ties favor the observing or defending side. Only Memory Free Raises. *(p. 63)*
+**Comparative Profession Check** — Both sides make trained rolls; the higher result wins. Ties favor the observing or defending side. Only Memory Free Raises. *(p. 64)*
 
-**Critical(X)** — A designated Attack or Casting Pool explodes on natural 4s and 8s. Damage Dice are unchanged. *(p. 163)*
+**Critical(X)** — A designated Attack or Casting Pool explodes on natural 4s and 8s. Damage Dice are unchanged. *(p. 164)*
 
-**Damage Negation** — A premium defense: remove incoming Damage Dice before they are rolled, paid from a limited reserve. *(p. 204)*
+**Damage Negation** — A premium defense: remove incoming Damage Dice before they are rolled, paid from a limited reserve. *(p. 205)*
 
-**Damage Reduction (DR)** — Reduces the damage left after Armor by a percentage. *(p. 204)*
+**Damage Reduction (DR)** — Reduces the damage left after Armor by a percentage. *(p. 205)*
 
-**Day of Rest** — Four Watches of rest. Restores one Scarred Bar. *(p. 233)*
+**Day of Rest** — Four Watches of rest. Restores one Scarred Bar. *(p. 234)*
 
-**Death Move** — Optional module. When a player character's Broken Bar is Scarred, the player chooses Last Flare, Hold Fast or All In. *(p. 228)*
+**Death Move** — Optional module. When a player character's Broken Bar is Scarred, the player chooses Last Flare, Hold Fast or All In. *(p. 229)*
 
-**Delivery** — How a Power is rolled and resisted: Martial (Attack Roll against Evade) or Spell (Casting Roll against Spell TN). *(p. 211)*
+**Delivery** — How a Power is rolled and resisted: Martial (Attack Roll against Evade) or Spell (Casting Roll against Spell TN). *(p. 212)*
 
-**Detection Check** — A Profession Check to notice something, using a Profession whose experience explains it, or untrained. There is no separate Perception check. *(p. 65)*
+**Detection Check** — A Profession Check to notice something, using a Profession whose experience explains it, or untrained. There is no separate Perception check. *(p. 66)*
 
-**Disadvantage (character)** — A flaw worth 1–3 points. Up to 8 points; their total sets your maximum Reroll Points. *(p. 137)*
+**Disadvantage (character)** — A flaw worth 1–3 points. Up to 8 points; their total sets your maximum Reroll Points. *(p. 138)*
 
-**Disadvantage (dice)** — Only one die in the Pool may explode. Not to be confused with a Disadvantage of your character. *(p. 166)*
+**Disadvantage (dice)** — Only one die in the Pool may explode. Not to be confused with a Disadvantage of your character. *(p. 167)*
 
-**Dive for Cover** — Basic Reaction: when an AoE would hit you, move up to 2 × MR meters. If you leave the area, it does not affect you. *(p. 223)*
+**Dive for Cover** — Basic Reaction: when an AoE would hit you, move up to 2 × MR meters. If you leave the area, it does not affect you. *(p. 224)*
 
-**Divinity** — One of the eight Artifacts that each belonged to a god. Up to three Stone Functions; a character may hold at most one. *(p. 275)*
+**Divinity** — One of the eight Artifacts that each belonged to a god. Up to three Stone Functions; a character may hold at most one. *(p. 276)*
 
-**Echo Artifact** — An Artifact tied to your Echo. Optional: take it if it fits your character. It occupies an equipment slot and Artifact Capacity. *(p. 76)*
+**Echo Artifact** — An Artifact tied to your Echo. Optional: take it if it fits your character. It occupies an equipment slot and Artifact Capacity. *(p. 77)*
 
-**Echo Imprint** — A minor supernatural effect tied to an Attribute of 4 or more. Up to MR are free at creation; never a Profession or combat bonus. *(p. 61)*
+**Echo Imprint** — A minor supernatural effect tied to an Attribute of 4 or more. Up to MR are free at creation; never a Profession or combat bonus. *(p. 62)*
 
-**Echo** — Your people and inherited nature, such as Human, Dwarf, Lyrian or Titanborn. *(p. 74)*
+**Echo** — Your people and inherited nature, such as Human, Dwarf, Lyrian or Titanborn. *(p. 75)*
 
-**Evade** — The TN an Attack must reach to hit you. Base Evade = MR × 4. *(p. 204)*
+**Evade** — The TN an Attack must reach to hit you. Base Evade = MR × 4. *(p. 205)*
 
-**Exhausted Stone** — A spent Stone. At Round End, MR Exhausted Attribute Stones become Ready again. *(p. 173)*
+**Exhausted Stone** — A spent Stone. At Round End, MR Exhausted Attribute Stones become Ready again. *(p. 174)*
 
-**Exploding Dice** — A natural 8 is rerolled and the new result added; repeat on further 8s. *(p. 163)*
+**Exploding Dice** — A natural 8 is rerolled and the new result added; repeat on further 8s. *(p. 164)*
 \page
 {{pageNumber,auto}}
 
-**Exposure Stage** — A growing Pool penalty from a prolonged hazard such as hunger, cold or bad air. *(p. 231)*
+**Exposure Stage** — A growing Pool penalty from a prolonged hazard such as hunger, cold or bad air. *(p. 232)*
 
-**Fear** — An accumulating value. Each point removes one die from Attribute-based Pools. A Safe Haven Rest returns it to 0. *(p. 230)*
+**Fear** — An accumulating value. Each point removes one die from Attribute-based Pools. A Safe Haven Rest returns it to 0. *(p. 231)*
 
-**Fear Check** — Resolve k1: 0–7 gains 2 Fear, 8–15 gains 1, 16 or more gains none. *(p. 230)*
+**Fear Check** — Resolve k1: 0–7 gains 2 Fear, 8–15 gains 1, 16 or more gains none. *(p. 231)*
 
-**Final Spell TN** — Spell Base TN plus the target's Spell Resistance. *(p. 214)*
+**Final Spell TN** — Spell Base TN plus the target's Spell Resistance. *(p. 215)*
 
-**Flee** — Spend Movement and Attack Action to move up to 4 × Speed away. No attacks, Reactions or Stones until your next Turn. *(p. 224)*
+**Flee** — Spend Movement and Attack Action to move up to 4 × Speed away. No attacks, Reactions or Stones until your next Turn. *(p. 225)*
 
-**Fractured Self** — While Memories are faded, the Architect may trigger flashbacks, at most MR per Safe Haven Rest: Resolve k1 against TN 8. *(p. 73)*
+**Fractured Self** — While Memories are faded, the Architect may trigger flashbacks, at most MR per Safe Haven Rest: Resolve k1 against TN 8. *(p. 74)*
 
-**Free Raise** — A Raise that adds no TN: from the Intellect Stone Ability in combat, or from a Memory on a Profession Check. *(p. 163)*
+**Free Raise** — A Raise that adds no TN: from the Intellect Stone Ability in combat, or from a Memory on a Profession Check or in combat. *(p. 164)*
 
-**Fully Parried / Countered** — Parry reduced an incoming Attack or Casting Pool to 0 dice; the effect does not resolve. *(p. 204)*
+**Fully Parried / Countered** — Parry reduced an incoming Attack or Casting Pool to 0 dice; the effect does not resolve. *(p. 205)*
 
-**Growth** — A size-changing Transformation: larger footprint, extra Health Bars and longer Reach. *(p. 190)*
+**Growth** — A size-changing Transformation: larger footprint, extra Health Bars and longer Reach. *(p. 191)*
 
-**Guaranteed Eight** — Exchange 8 dice from a Pool for one die that counts as a natural 8. *(p. 163)*
+**Guaranteed Eight** — Exchange 8 dice from a Pool for one die that counts as a natural 8. *(p. 164)*
 
-**Health Bar** — Everyone has five: Healthy, Bruised, Injured, Wounded and Broken, each with Vitality × 4 HP. *(p. 225)*
+**Health Bar** — Everyone has five: Healthy, Bruised, Injured, Wounded and Broken, each with Vitality × 4 HP. *(p. 226)*
 
-**Health Penalty** — A percentage Pool reduction from your current Bar: −10%, −20%, −40% or −50%. *(p. 225)*
+**Health Penalty** — A percentage Pool reduction from your current Bar: −10%, −20%, −40% or −50%. *(p. 226)*
 
-**Hold Fast** — Death Move: you are Incapacitated; each Spark Roll die without a 4 or 8 makes one Memory fade. *(p. 228)*
+**Hold Fast** — Death Move: you are Incapacitated; each Spark Roll die without a 4 or 8 makes one Memory fade. *(p. 229)*
 
-**Incapacitated** — All Health Bars are Scarred: you fall Prone and unconscious and cannot act. Defeat, not automatic death. *(p. 227)*
+**Incapacitated** — All Health Bars are Scarred: you fall Prone and unconscious and cannot act. Defeat, not automatic death. *(p. 228)*
 
-**Initiative** — Combat tempo. At combat start choose Risky (roll MR d8) or Controlled (higher of Agility or Wits). *(p. 195)*
+**Initiative** — Combat tempo. At combat start choose Risky (roll MR d8) or Controlled (higher of Agility or Wits). *(p. 196)*
 
-**Initiative Exchange** — At the start of each Round, convert Initiative into Colorless Stones at 4 × MR per Stone. *(p. 195)*
+**Initiative Exchange** — At the start of each Round, convert Initiative into Colorless Stones at 4 × MR per Stone. *(p. 196)*
 
-**Inventory Grid** — The zoned grid that tracks what you carry. Items in Zones 2 and 3 slow you down. *(p. 147)*
+**Inventory Grid** — The zoned grid that tracks what you carry. Items in Zones 2 and 3 slow you down. *(p. 148)*
 
-**Keep** — How many rolled dice count; equal to your Mastery Rank. 6k2 means roll six dice, keep the best two. *(p. 164)*
+**Keep** — How many rolled dice count; equal to your Mastery Rank. 6k2 means roll six dice, keep the best two. *(p. 165)*
 
-**Last Flare** — Death Move: one last action the Architect approves; automatic, maximized; then death. *(p. 228)*
+**Last Flare** — Death Move: one last action the Architect approves; automatic, maximized; then death. *(p. 229)*
 
-**Lifetime Experience** — All XP ever earned. It grants one Stone per 20 XP and determines Mastery Rank. *(p. 239)*
+**Lifetime Experience** — All XP ever earned. It grants one Stone per 20 XP and determines Mastery Rank. *(p. 240)*
 
-**Limited Power** — A Power with one charge per character per Safe Haven Rest, shared by all Limited sources. *(p. 329)*
+**Limited Power** — A Power with one charge per character per Safe Haven Rest, shared by all Limited sources. *(p. 330)*
 
 **Mark** — The brand by which a demon binds a fragment of itself to a living host. Also the name of a Special. *(p. 27)*
 
-**Mastery Rank (MR)** — Your overall tier, normally 2 to 8 for heroes. It sets Keep, Base Evade, the Power Level cap and Passive Slots, and rises with Lifetime Experience. *(p. 241)*
+**Mastery Rank (MR)** — Your overall tier, normally 2 to 8 for heroes. It sets Keep, Base Evade, the Power Level cap and Passive Slots, and rises with Lifetime Experience. *(p. 242)*
 
-**Maximization** — Every die of a Damage or Healing Roll counts as an 8, without explosions; numeric Specials of the same attack are doubled. *(p. 173)*
+**Maximization** — Every die of a Damage or Healing Roll counts as an 8, without explosions; numeric Specials of the same attack are doubled. *(p. 174)*
 
-**Memory (character)** — Optional module. Something that changed your character for good; the first is the Background Story. Once per Safe Haven Rest, each grants 1 Free Raise on a trained Profession Check outside combat. Memories stack. *(p. 72)*
+**Memory (character)** — Optional module. Something that changed your character for good; the first is the Background Story. Once per Safe Haven Rest, each grants 1 Free Raise on a trained Profession Check or a combat roll with Raises. Memories stack. *(p. 73)*
 \page
 {{pageNumber,auto}}
 
-**Mount** — A creature you ride. It has a simple profile and moves on your Turn. *(p. 152)*
+**Mount** — A creature you ride. It has a simple profile and moves on your Turn. *(p. 153)*
 
-**Movement Event** — Any change of position: Move, Dash, Push, Pull, a Movement Power. It triggers Lacerate. *(p. 216)*
+**Movement Event** — Any change of position: Move, Dash, Push, Pull, a Movement Power. It triggers Lacerate. *(p. 217)*
 
-**Movement** — Your one move per Round, up to your Speed. *(p. 220)*
+**Movement** — Your one move per Round, up to your Speed. *(p. 221)*
 
-**Natural Special Recovery** — At the start of your Turn, eligible negative Specials on you decrease by an amount based on your MR. *(p. 193)*
+**Natural Special Recovery** — At the start of your Turn, eligible negative Specials on you decrease by an amount based on your MR. *(p. 194)*
 
-**Night Rest** — One Watch of sleep. It refills your active Health Bar. *(p. 233)*
+**Night Rest** — One Watch of sleep. It refills your active Health Bar. *(p. 234)*
 
-**Parry** — A Primary Defense Pillar: spend an Attack Action to gain a Parry Pool and remove dice from incoming Attack or Casting Pools. *(p. 204)*
+**Parry** — A Primary Defense Pillar: spend an Attack Action to gain a Parry Pool and remove dice from incoming Attack or Casting Pools. *(p. 205)*
 
-**Passive** — An always-on Power in a Passive Slot. Normally one per Passive Category. *(p. 188)*
+**Passive** — An always-on Power in a Passive Slot. Normally one per Passive Category. *(p. 189)*
 
-**Passive Slot** — How many Passives you can slot. It depends on your MR. *(p. 243)*
+**Passive Slot** — How many Passives you can slot. It depends on your MR. *(p. 244)*
 
-**Penetration(X)** — Ignores X points of the target's Armor. *(p. 163)*
+**Penetration(X)** — Ignores X points of the target's Armor. *(p. 164)*
 
-**Persistent Zone** — A stationary area effect placed with an Attack Action and sustained with one Attack Action per Turn. *(p. 215)*
+**Persistent Zone** — A stationary area effect placed with an Attack Action and sustained with one Attack Action per Turn. *(p. 216)*
 
-**Phasing** — A premium defense: ignore one complete hit. *(p. 204)*
+**Phasing** — A premium defense: ignore one complete hit. *(p. 205)*
 
-**Pool** — The number of d8s you roll, usually your Attribute value after penalties. *(p. 164)*
+**Pool** — The number of d8s you roll, usually your Attribute value after penalties. *(p. 165)*
 
-**Power** — A purchased ability: Active, Passive, Reaction, Active Buff or Movement Power. *(p. 184)*
+**Power** — A purchased ability: Active, Passive, Reaction, Active Buff or Movement Power. *(p. 185)*
 
-**Power Level (PL)** — The strength of a Power, 1 to 16. Your maximum is MR × 2. *(p. 242)*
+**Power Level (PL)** — The strength of a Power, 1 to 16. Your maximum is MR × 2. *(p. 243)*
 
-**Preparation Phase** — The step before each Round: prepare Stones, activate Buffs, resolve the Initiative Exchange. *(p. 192)*
+**Preparation Phase** — The step before each Round: prepare Stones, activate Buffs, resolve the Initiative Exchange. *(p. 193)*
 
-**Profession** — A concrete occupation or life path used for Profession Checks, with Ranks 1 to 8. *(p. 63)*
+**Profession** — A concrete occupation or life path used for Profession Checks, with Ranks 1 to 8. *(p. 64)*
 
-**Profession Advantage / Crit** — Profession Ranks reroll low dice; Ranks 7 and 8 add Profession Crit uses per Safe Haven Rest. *(p. 63)*
+**Profession Advantage / Crit** — Profession Ranks reroll low dice; Ranks 7 and 8 add Profession Crit uses per Safe Haven Rest. *(p. 64)*
 
-**Profession Check** — Attribute k MR with a fitting Profession, against a Task TN (Standard) or an opponent's roll (Comparative). Untrained: no rerolls, no Raises. *(p. 63)*
+**Profession Check** — Attribute k MR with a fitting Profession, against a Task TN (Standard) or an opponent's roll (Comparative). Untrained: no rerolls, no Raises. *(p. 64)*
 
-**Prone** — Knocked down. Defined once, in the Appendix. *(p. 324)*
+**Prone** — Knocked down. Defined once, in the Appendix. *(p. 325)*
 
-**Raise** — Declared before rolling; +4 TN each for a better result, more damage or a stronger Special. *(p. 64)*
+**Raise** — Declared before rolling; +4 TN each for a better result, more damage or a stronger Special. *(p. 65)*
 
-**Reaction** — A response outside your Turn, used when its trigger occurs. Normally one per Round. *(p. 189)*
+**Reaction** — A response outside your Turn, used when its trigger occurs. Normally one per Round. *(p. 190)*
 
-**Ready Stone** — A Stone available to spend. *(p. 173)*
+**Ready Stone** — A Stone available to spend. *(p. 174)*
 
-**Relic** — A rare Artifact with two Stone Functions and one Power. *(p. 275)*
+**Relic** — A rare Artifact with two Stone Functions and one Power. *(p. 276)*
 
-**Reroll Points** — Points to reroll dice. Your maximum equals your Disadvantage Points; a Safe Haven Rest refills them. *(p. 143)*
+**Reroll Points** — Points to reroll dice. Your maximum equals your Disadvantage Points; a Safe Haven Rest refills them. *(p. 144)*
 
-**Resistance / Immunity / Recovery (NPC)** — NPC traits against one named Special: its value drops by X, it never applies, or it fades X faster. *(p. 217)*
+**Resistance / Immunity / Recovery (NPC)** — NPC traits against one named Special: its value drops by X, it never applies, or it fades X faster. *(p. 218)*
 
-**Restoration** — An effect that returns a Scarred Bar to full HP. Ordinary healing cannot do this. *(p. 226)*
+**Restoration** — An effect that returns a Scarred Bar to full HP. Ordinary healing cannot do this. *(p. 227)*
 
-**Ritual** — A non-combat magical rite. Every character knows the 16 Core Rituals and pays with Sealed Stones. *(p. 244)*
+**Ritual** — A non-combat magical rite. Every character knows the 16 Core Rituals and pays with Sealed Stones. *(p. 245)*
 
-**Round** — One cycle of combat: Preparation Phase, every creature's Turn, Round End. *(p. 192)*
+**Round** — One cycle of combat: Preparation Phase, every creature's Turn, Round End. *(p. 193)*
 
-**Safe Haven Rest** — A Night Rest in a secure, comfortable and uninterrupted place. It refreshes most limited resources and clears Fear. *(p. 234)*
 \page
 {{pageNumber,auto}}
 
-**Scarred** — A Health Bar that has lost all its HP. Only Restoration-type effects or rest bring it back. *(p. 225)*
-**Schtick** — A cosmetic signature of your power; one per MR. *(p. 133)*
 
-**Sealed Stone** — A Stone locked by a Ritual or Ability. It returns only after a Safe Haven Rest. *(p. 173)*
 
-**Spark Roll** — Mastery Rank d8 without explosions or rerolls; each 4 and 8 is a success. Used for Death Moves and Memories. *(p. 228)*
+**Safe Haven Rest** — A Night Rest in a secure, comfortable and uninterrupted place. It refreshes most limited resources and clears Fear. *(p. 235)*
 
-**Special-only Attack** — An attack that applies only its Special and deals no direct damage. *(p. 163)*
+**Scarred** — A Health Bar that has lost all its HP. Only Restoration-type effects or rest bring it back. *(p. 226)*
+**Schtick** — A cosmetic signature of your power; one per MR. *(p. 134)*
 
-**Special(X)** — A numeric effect delivered by attacks, such as Ruin, Lacerate, Slow, Corrode, Expose or Weaken. Damaging Specials use their printed damage rates: Ruin deals 2 per point, while Lacerate and Slow can deal 4 per point. *(p. 216)*
+**Sealed Stone** — A Stone locked by a Ritual or Ability. It returns only after a Safe Haven Rest. *(p. 174)*
 
-**Speed** — Your Movement distance in meters, 8 m for most Echoes. *(p. 220)*
+**Spark Roll** — Mastery Rank d8 without explosions or rerolls; each 4 and 8 is a success. Used for Death Moves and Memories. *(p. 229)*
 
-**Spell Base TN** — 4 × the used PL for a Spell Power; fixed at 4 for a Standard Spell Attack. *(pp. 185, 213)*
+**Special-only Attack** — An attack that applies only its Special and deals no direct damage. *(p. 164)*
 
-**Spell Focus** — A Wand or Runestaff. It adds Spell Focus Damage to damaging Spells. *(p. 149)*
+**Special(X)** — A numeric effect delivered by attacks, such as Ruin, Lacerate, Slow, Corrode, Expose or Weaken. Damaging Specials use their printed damage rates: Ruin deals 2 per point, while Lacerate and Slow can deal 4 per point. *(p. 217)*
 
-**Spell Resistance** — Raises the Final Spell TN against a creature. It is 0 unless explicitly granted. *(p. 204)*
+**Speed** — Your Movement distance in meters, 8 m for most Echoes. *(p. 221)*
 
-**Spell** — Magical delivery of a Spell Power or Standard Spell Attack: a Casting Roll against Spell TN instead of Evade. *(pp. 185, 211)*
+**Spell Base TN** — 4 × the used PL for a Spell Power; fixed at 4 for a Standard Spell Attack. *(pp. 186, 214)*
 
-**Stable** — Emergency care controlled an immediate danger. The patient remains Incapacitated. *(p. 227)*
+**Spell Focus** — A Wand or Runestaff. It adds Spell Focus Damage to damaging Spells. *(p. 150)*
 
-**Standard Attack** — One Attack Action against one target, available to everyone. Martial uses Weapon Damage; Spell uses Spell Focus Damage. No Power Damage or Power Level. *(p. 185)*
+**Spell Resistance** — Raises the Final Spell TN against a creature. It is 0 unless explicitly granted. *(p. 205)*
 
-**Standard Profession Check** — A trained roll against a Task TN, with optional Raises. *(p. 63)*
+**Spell** — Magical delivery of a Spell Power or Standard Spell Attack: a Casting Roll against Spell TN instead of Evade. *(pp. 186, 212)*
 
-**Starting Equipment** — Mundane gear chosen freely at creation; there is no starting wealth. *(p. 146)*
+**Stable** — Emergency care controlled an immediate danger. The patient remains Incapacitated. *(p. 228)*
 
-**Stone Ability** — An effect paid with Stones. Each Attribute with a Stone unlocks four general and four Attribute-specific Abilities, each with four Tiers (T1–T4). *(p. 173)*
+**Standard Attack** — One Attack Action against one target, available to everyone. Martial uses Weapon Damage; Spell uses Spell Focus Damage. No Power Damage or Power Level. *(p. 186)*
 
-**Stone** — A unit of supernatural affinity, earned every 20 Lifetime XP and spent on Stone Abilities. *(p. 173)*
+**Standard Profession Check** — A trained roll against a Task TN, with optional Raises. *(p. 64)*
 
-**Stone Recovery** — At Round End, spend MR Recovery points: 1 per Attribute Stone, 2 per Colorless Stone. *(p. 233)*
+**Starting Equipment** — Mundane gear chosen freely at creation; there is no starting wealth. *(p. 147)*
 
-**Summon Bond** — A bound creature or force, created by binding Stones and improved with Summon Tokens. *(p. 262)*
+**Stone Ability** — An effect paid with Stones. Each Attribute with a Stone unlocks four general and four Attribute-specific Abilities, each with four Tiers (T1–T4). *(p. 174)*
 
-**Target Number (TN)** — The value a roll must reach. *(p. 163)*
+**Stone** — A unit of supernatural affinity, earned every 20 Lifetime XP and spent on Stone Abilities. *(p. 174)*
 
-**Task Level** — The difficulty of a task. Base TN = Task Level × 4. *(p. 64)*
+**Stone Recovery** — At Round End, spend MR Recovery points: 1 per Attribute Stone, 2 per Colorless Stone. *(p. 234)*
 
-**Threatened** — A ranged attack or Spell declared within an enemy's Melee Reach has Disadvantage. *(p. 220)*
+**Summon Bond** — A bound creature or force, created by binding Stones and improved with Summon Tokens. *(p. 263)*
 
-**Turn** — Your part of the Round: Movement and Attack Action, plus Reactions outside it. *(p. 192)*
+**Target Number (TN)** — The value a roll must reach. *(p. 164)*
 
-**Two-Weapon Fighting** — With a one-handed weapon in each hand, the weapon you attack with adds half the other weapon's Weapon Damage dice, rounded up. *(p. 150)*
+**Task Level** — The difficulty of a task. Base TN = Task Level × 4. *(p. 65)*
+
+**Threatened** — A ranged attack or Spell declared within an enemy's Melee Reach has Disadvantage. *(p. 221)*
+
+**Turn** — Your part of the Round: Movement and Attack Action, plus Reactions outside it. *(p. 193)*
+
+**Two-Weapon Fighting** — With a one-handed weapon in each hand, the weapon you attack with adds half the other weapon's Weapon Damage dice, rounded up. *(p. 151)*
 
 **Tyhran Day** — Four Watches, or 40 Tyhran Hours. *(p. 17)*
 
-**Untrained** — No fitting Profession applies: roll Attribute k MR without rerolls or Raises. *(p. 63)*
+**Untrained** — No fitting Profession applies: roll Attribute k MR without rerolls or Raises. *(p. 64)*
 
-**Upgrade Step** — A moment the Architect allows for spending Banked XP. *(p. 237)*
-
-**Vehicle** — A cart or wagon with Structure Bars instead of Health Bars. *(p. 152)*
+**Upgrade Step** — A moment the Architect allows for spending Banked XP. *(p. 238)*
+\page
+{{pageNumber,auto}}
+**Vehicle** — A cart or wagon with Structure Bars instead of Health Bars. *(p. 153)*
 
 **Watch** — A quarter of a Tyhran Day (10 Tyhran Hours); the unit for rests and travel. *(p. 17)*
 
-**Weapon Damage** — A mundane weapon's Damage Dice, used by Standard Martial Attacks and eligible Powers. *(p. 149)*
+**Weapon Damage** — A mundane weapon's Damage Dice, used by Standard Martial Attacks and eligible Powers. *(p. 150)*
 
-**XP** — Experience Points; 6–10 per session is recommended. *(p. 237)*
+**XP** — Experience Points; 6–10 per session is recommended. *(p. 238)*
 \page
 {{pageNumber,auto}}
 
@@ -1835,65 +1839,65 @@ The world of Destroyed Faith is harsh and uncertain. Resources are scarce, allie
 
 ### **Character Creation - Quick Reference**
 
-Create your hero step by step, in the order of this chapter. **New to the game?** Play a **Pregenerated Character** *(p. 161)* or start from one of the thirteen Character Concepts (p. 45).
+Create your hero step by step, in the order of this chapter. **New to the game?** Play a **Pregenerated Character** *(p. 162)* or start from one of the thirteen Character Concepts (p. 46).
 
 ---
 
-#### Step 1 - Choose Attributes and Starting Stones *(p. 59)*
+#### Step 1 - Choose Attributes and Starting Stones *(p. 60)*
 
 > Assign **4, 4, 3, 3, 2, 2, 2** across the seven Attributes. Assign the **2 starting Stones** to Attributes; neither may be Colorless. Both may go to one Attribute or to two different Attributes. Stone placement is independent of Attribute values. At MR 2, an Attribute may hold no more than **4 Attribute Stones**. After creation, **two** newly earned Stones may instead become one permanent Colorless Stone (2:1) during an Upgrade Step.
 
 ---
 
-#### Step 2 - Choose Echo Imprints *(p. 61; catalogue p. 330)*
+#### Step 2 - Choose Echo Imprints *(p. 62; catalogue p. 331)*
 
 > **Immediately after Attributes**, select **up to MR** free Echo Imprints (normally 2), each tied to an **Attribute 4+**. They progress at Attribute 4/8/12/16/20. They create minor supernatural effects and Echo Memories, never Profession or Combat bonuses.
 
 ---
 
-#### Step 3 - Choose Four Professions *(p. 63)*
+#### Step 3 - Choose Four Professions *(p. 64)*
 
-> Choose **exactly four distinct Professions**, each at **Rank 2**. A Profession represents a concrete occupation, apprenticeship or formative life path. Give each one a name and a short description of how the character acquired it and what experience it covers; agree the scope with the GM. Professions also cover noticing things; there is no separate Perception check. No separate creation-point pool is used. Additional Professions can be learned later through the existing XP advancement costs. See **Professions** *(p. 63)*.
+> Choose **exactly four distinct Professions**, each at **Rank 2**. A Profession represents a concrete occupation, apprenticeship or formative life path. Give each one a name and a short description of how the character acquired it and what experience it covers; agree the scope with the GM. Professions also cover noticing things; there is no separate Perception check. No separate creation-point pool is used. Additional Professions can be learned later through the existing XP advancement costs. See **Professions** *(p. 64)*.
 
 ---
 
-#### Step 4 - Choose Your Echo *(p. 74)*
+#### Step 4 - Choose Your Echo *(p. 75)*
 
 > Choose your **Echo**. Record its origin, traits, any starting **Echo Artifacts** you choose (all optional), their occupied equipment slots, and any other structural limitations. Resolve the Echo's starting choices before planning incompatible equipment or Powers. Note any language fixed by the Echo.
 
 ---
 
-#### Step 5 - Choose Powers *(p. 125)*
+#### Step 5 - Choose Powers *(p. 126)*
 
-> Choose **two Active Powers at PL 2**, plus Passives equal to available Passive Slots, **one Reaction** and **one Active Buff at PL 4**. MR 2 grants two Passive Slots (table p. 243). Observe Echo Artifact and equipment restrictions.
+> Choose **two Active Powers at PL 2**, plus Passives equal to available Passive Slots, **one Reaction** and **one Active Buff at PL 4**. MR 2 grants two Passive Slots (table p. 244). Observe Echo Artifact and equipment restrictions.
 
 ---
 
-#### Step 6 - Languages *(p. 132)*
+#### Step 6 - Languages *(p. 133)*
 
 > Everyone speaks **Common Tongue** and has one additional language. Use the Echo-mandated origin language if applicable; otherwise choose the additional language.
 
 ---
 
-#### Step 7 - Schticks *(p. 133)*
+#### Step 7 - Schticks *(p. 134)*
 
 > Choose **one Schtick per MR**. Schticks are cosmetic signatures, not Echo Imprints or Powers.
 
 ---
 
-#### Step 8 - Disadvantages and Reroll Points *(p. 137)*
+#### Step 8 - Disadvantages and Reroll Points *(p. 138)*
 
-> Choose up to **8 Disadvantage Points**. Their total sets your **maximum Reroll Points**. Write your **Background Story** *(p. 72)*.
+> Choose up to **8 Disadvantage Points**. Their total sets your **maximum Reroll Points**. Write your **Background Story** *(p. 73)*.
 
 ---
 
-#### Step 9 - Starting Equipment *(p. 146)*
+#### Step 9 - Starting Equipment *(p. 147)*
 
 > Choose your **standard equipment** freely: any armor; one weapon and a shield, two one-handed weapons, or one two-handed weapon; and a pack filled up to **Zone 1**. There is no starting wealth.
 
 ---
 
-#### Step 10 - Finalize Your Hero *(p. 160)*
+#### Step 10 - Finalize Your Hero *(p. 161)*
 
 > Record Health (**Vitality x 4** HP per Bar), Fear (starts at 0), Defense, Initiative, gear, appearance, background, and motivations. **All 16 Core Rituals are automatically available**; do not select, purchase, or study them at creation. Verify your Echo Artifact capacity, equipment slots, and Power choices together with the GM.
 \page
@@ -1911,7 +1915,7 @@ Create your hero step by step, in the order of this chapter. **New to the game?*
 
 **3. Follow the MR 2 starting package exactly.** Assign **4 / 4 / 3 / 3 / 2 / 2 / 2** across the seven Attributes. Assign **two permanent Attribute Stones** (not Colorless). Take **four distinct Rank-2 Professions**, with concrete histories/scopes. Choose **two eligible Echo Imprints** from Attributes **4+**; they are narrative/exploration effects, not free combat Powers. All sixteen Core Rituals are already known.
 
-**4. Choose exactly the starting Power slots.** **Two Actives at PL 2**, **two Passives at PL 4**, **one Reaction at PL 4**, and **one Active Buff at PL 4**. These are real catalogue technical names, not examples of free class features. One Buff may be maintained; Reactions use their normal trigger and economy. Every character already has Standard Attacks (p. 185), so both starting Actives may be support Powers.
+**4. Choose exactly the starting Power slots.** **Two Actives at PL 2**, **two Passives at PL 4**, **one Reaction at PL 4**, and **one Active Buff at PL 4**. These are real catalogue technical names, not examples of free class features. One Buff may be maintained; Reactions use their normal trigger and economy. Every character already has Standard Attacks (p. 186), so both starting Actives may be support Powers.
 
 **5. Plan the first Round, then your progression.** Identify the Preparation choice, Movement, how you spend your legal Attack Actions and when your Reaction triggers. Optional **All-Out Attack**, shared Intellect Free Raises and **Regular Attack Action Transfer** modify existing combat choices. Two development directions illustrate different future XP purchases, not entitlements at MR 2. A learned Power upgraded from **PL 2 to PL 3 costs 6 XP**; PL 4 to PL 5 requires **MR 3** and costs **10 XP**. Purchase new Powers and any missing intermediate Levels normally.
 
@@ -2509,7 +2513,7 @@ Every use should feel like a trace of another existence, even if it is only a qu
 
 ### The Imprint Catalogue
 
-Pick your Imprints from the **Echo Imprint Catalogue** in the Appendix (p. 330). Each entry gives the **effect**, five Attribute **tiers**, and a short **GM - Echo Memory**. Higher tiers increase only the effect's subtlety, range, number of trivial objects, or duration. They never turn an Imprint into a Power, Profession, or Ritual. The listed effects and limits are rules; the memory is an illustrative prompt.
+Pick your Imprints from the **Echo Imprint Catalogue** in the Appendix (p. 331). Each entry gives the **effect**, five Attribute **tiers**, and a short **GM - Echo Memory**. Higher tiers increase only the effect's subtlety, range, number of trivial objects, or duration. They never turn an Imprint into a Power, Profession, or Ritual. The listed effects and limits are rules; the memory is an illustrative prompt.
 
 ---
 \page
@@ -2524,7 +2528,7 @@ A **Profession** describes work, training, or a formative period of life: Burgla
 
 Describe your method and how your Profession helps. The GM approves a credible link and selects the relevant **Attribute** for the task. A broad title must have an agreed concrete scope: *Assassin - worked as a quiet contract killer in Karaveth* is useful; *Good at Everything* is not.
 
-**No additional combat permissions:** Professions do not grant Powers, combat bonuses, Stone Abilities, extra Actions, or impossible capabilities. Standard Attacks are available independently of Professions (p. 185). Someone with no suitable Profession may still try an ordinary feasible task as **untrained**. Only a task that truly requires particular knowledge, tools, or access may be unavailable without a credible alternative method.
+**No additional combat permissions:** Professions do not grant Powers, combat bonuses, Stone Abilities, extra Actions, or impossible capabilities. Standard Attacks are available independently of Professions (p. 186). Someone with no suitable Profession may still try an ordinary feasible task as **untrained**. Only a task that truly requires particular knowledge, tools, or access may be unavailable without a credible alternative method.
 
 ### One Roll, Two Comparisons
 
@@ -2565,7 +2569,7 @@ Choose **Standard** if no capable active opponent contests the task. Choose **Co
 ### Standard Profession Checks and Raises
 
 1. **Describe the task:** The player explains the intended outcome and method. The GM chooses a fitting Attribute, the relevant Profession (if any), and the **Base TN = Task Level x 4** based on the task, not the actor's MR.
-2. **Declare Raises (optional):** The player declares additional feasible effects **before rolling**. Each Raise increases the Task TN by **+4**. Profession Rank grants **no Free Raises**, and there is no Rank-based Raise allowance or cap. Free Raises on Profession Checks come from **Memories** *(p. 72)*.
+2. **Declare Raises (optional):** The player declares additional feasible effects **before rolling**. Each Raise increases the Task TN by **+4**. Profession Rank grants **no Free Raises**, and there is no Rank-based Raise allowance or cap. Free Raises on Profession Checks come from **Memories** *(p. 73)*.
 3. **Roll:** Use **Attribute k MR** with any applicable Profession Advantage and declared Profession Crit. Meet or exceed **Final TN = Base TN + (4 x declared Raises)**.
 4. **Resolve:** On success, apply the basic outcome plus exactly the declared feasible additional effects. On failure, none of those effects is achieved. A high roll never grants undeclared Raises.
 
@@ -2998,7 +3002,7 @@ You know the records, formulas, and terminology used by Red Priest scribes, and 
 
 ## Memories
 
-*Optional module: Memories and Death Moves (p. 228) belong together. Your table may play without them.*
+*Optional module: Memories and Death Moves (p. 229) belong together. Your table may play without them.*
 
 Your Professions show what your character can do. **Memories** record what has shaped them: what they lived through and carry with them. A Memory can be warm or painful. What matters is that it changed your character for good.
 
@@ -3017,7 +3021,7 @@ You gain a new Memory **only when an adventure ends**. The Architect decides whe
 Give it a short title and a line or two: what stayed with you, not a record of the adventure.
 
 ### Using Memories
-Once per **Safe Haven Rest**, each Memory can grant **1 Free Raise** on any **trained Profession Check outside combat**: Standard and Comparative checks, Detection Checks, Rituals and Challenge Rolls.
+Once per **Safe Haven Rest**, each Memory can grant **1 Free Raise**, either on a **trained Profession Check** (Standard and Comparative checks, Detection Checks, Rituals and Challenge Rolls) or **in combat** on any Attack or Casting Roll that allows Raises. Both draw on the same Memories.
 1. **Before rolling,** name each Memory you use and say in one sentence how it fits the Raise.
 2. **Mark the Memory.** It is available again after your next Safe Haven Rest.
 3. **Resolve the check** normally. Free Raises add no TN and are spent even if the check fails.
@@ -3025,10 +3029,10 @@ Once per **Safe Haven Rest**, each Memory can grant **1 Free Raise** on any **tr
 - **Comparative checks:** Memory Free Raises work here although these checks allow no other Raises. You gain the declared effects if you win.
 - **Untrained checks** allow no Raises, not even from Memories.
 - **Challenge Rolls:** Memory Free Raises count toward the four Raises for a second Success.
-- **Not in combat.** There, Free Raises come from Intellect Stone Abilities.
+- **In combat:** commit Memory Free Raises before rolling, like Intellect Free Raises, and allocate them after the hit to Damage or Specials. Name the Memory and say in one sentence how it drives you in this moment, such as *"I think of the burning house."* Faded Memories grant nothing.
 
 ### Faded Memories
-A Memory **fades** through Hold Fast or when a character dies *(p. 228)*. No Memory is ever lost for good. Cross it out; it grants nothing until you recover it. **To recover it**, return to the places, seek out the people and face what happened. When the Architect decides you have done enough, make a **Spark Roll** *(p. 228)*: with **at least one 4 or 8**, the Memory returns. You may try **at most once per Safe Haven Rest**, and each attempt must be earned anew in play.
+A Memory **fades** through Hold Fast or when a character dies *(p. 229)*. No Memory is ever lost for good. Cross it out; it grants nothing until you recover it. **To recover it**, return to the places, seek out the people and face what happened. When the Architect decides you have done enough, make a **Spark Roll** *(p. 229)*: with **at least one 4 or 8**, the Memory returns. You may try **at most once per Safe Haven Rest**, and each attempt must be earned anew in play.
 \page
 {{pageNumber,auto}}
 ### Fractured Self
@@ -3108,7 +3112,7 @@ Echo Artifacts follow the normal Artifact rules:
 - They progress through Artifact Levels like other Artifacts.
 - They may grant Base Values, Artifact Functions, Stone Power Support, Active Buffs, Reactions, Movement Powers, Sense Options, or other written effects if the Artifact says so.
 - A Sense Option is listed separately and never consumes Base Value A, B, or C.
-- They may exceed the normal **Function Budget** (p. 275), for example with two Stone Power Supports, if the Echo Artifact says so.
+- They may exceed the normal **Function Budget** (p. 276), for example with two Stone Power Supports, if the Echo Artifact says so.
 
 A character normally has **4 Artifact Capacity**.
 
@@ -4695,7 +4699,7 @@ All Deathless hear the call. It is not always a voice. Sometimes it is a road se
 
 ## Choose your Powers
 
-Every character can make a **Standard Attack** (p. 185). **Powers** expand those options with their printed Damage, Specials, targeting, defenses, movement and reactions. Build your own role by combining Powers freely from the five catalogues.
+Every character can make a **Standard Attack** (p. 186). **Powers** expand those options with their printed Damage, Specials, targeting, defenses, movement and reactions. Build your own role by combining Powers freely from the five catalogues.
 
 ---
 
@@ -4711,7 +4715,7 @@ At character creation, choose the following Powers:
 | **Active Buff** | 1 | **4** | Activated in the Preparation Phase for MR Rounds; once per Combat each, one at a time. |
 | **Movement Power** | — | — | Not part of the starting package; learn them later with XP. |
 
-Passive Slots grow with your Mastery Rank (table p. 243).
+Passive Slots grow with your Mastery Rank (table p. 244).
 
 ---
 
@@ -4743,11 +4747,11 @@ Every Active Power is delivered in one of two ways. The choice changes **how you
 | **Limit** | none | at most **MR** Spell Powers without a Special |
 | **Choose it if** | your hero fights with weapon and body | your hero shapes the Veil |
 
-You may mix both: a sword fighter can use a Spell Focus, and a caster can carry a dagger. Standard Attacks are available to everyone (p. 185); each learned Power's delivery is chosen when you learn it.
+You may mix both: a sword fighter can use a Spell Focus, and a caster can carry a dagger. Standard Attacks are available to everyone (p. 186); each learned Power's delivery is chosen when you learn it.
 
 {{note
 ##### Full Rules
-Attacks and defenses: p. 204. Spell delivery, Casting Roll and Spell TN: p. 211. All Specials: p. 216.
+Attacks and defenses: p. 205. Spell delivery, Casting Roll and Spell TN: p. 212. All Specials: p. 217.
 }}
 \page
 {{pageNumber,auto}}
@@ -4821,7 +4825,7 @@ You benefit from only **one Passive per Category**: Health and Fortitude, for ex
 
 If you are unsure where to begin, choose in this order:
 
-1. **Choose your defense.** Pick a Passive for your main Defense Pillar: **Armor**, **Evade** or **Parry** (p. 205). Most characters build around one of them.
+1. **Choose your defense.** Pick a Passive for your main Defense Pillar: **Armor**, **Evade** or **Parry** (p. 206). Most characters build around one of them.
 2. **Choose your role.** Your second Passive supports what you want to do: **Damage** for damage dealers, **Special Amplification** for Special specialists, **Health** or **Fortitude** to endure, **Initiative** or **Speed** for tempo.
 3. **Choose a Reaction that protects your plan.** For example **Reaction: Armor**, **Reaction: Evade**, **Reaction: Phasing**, **Reaction: Ally Armor** for protectors, **Reaction: Cleanse** or **Reaction: Reposition**.
 4. **Choose two Actives.** Usually one that deals damage and one that prepares or supports: a Special, Restoration, Cleanse, a Barrier, or Push / Pull. Two support Actives are just as legal.
@@ -4838,7 +4842,7 @@ If you are unsure where to begin, choose in this order:
 | **AoE Attack** | Damage to every creature in an area with one shared roll. |
 | **Split Attack / Autofire** | Several targets or several hits from one Attack Pool. |
 | **Special** (Single Target / AoE) | Applies one Special, such as Ruin, Slow, Expose, Hex or Weaken; no direct damage. |
-| **Limited Attack** | A very strong attack with one shared use per Safe Haven Rest (p. 329). |
+| **Limited Attack** | A very strong attack with one shared use per Safe Haven Rest (p. 330). |
 | **Damage Transfer** | A weapon attack that heals you by the HP your target actually loses. |
 | **Push / Pull** | Forced movement without direct damage. |
 | **Restoration** | Returns Scarred Health Bars to full HP. |
@@ -4850,7 +4854,7 @@ If you are unsure where to begin, choose in this order:
 
 {{note
 ##### Ready-Made Combinations
-Each of the thirteen Character Concepts (p. 45) shows a complete and legal set of all six starting Powers. Use them as they are or as a starting point for your own choices. The **Starter Powers** *(p. 130)* list simple choices with their values.
+Each of the thirteen Character Concepts (p. 46) shows a complete and legal set of all six starting Powers. Use them as they are or as a starting point for your own choices. The **Starter Powers** *(p. 131)* list simple choices with their values.
 }}
 \page
 {{pageNumber,auto}}
@@ -4880,7 +4884,7 @@ Each of the thirteen Character Concepts (p. 45) shows a complete and legal set o
 | **Single Target Cleanse** (Melee / Ranged) | Touch / 12 m | Remove up to **Cleanse(5)** from one creature |
 | **Ranged Barrier** | 12 m, Radius 2 m | A Barrier with **10 HP** for 4 Rounds |
 
-Martial attacks use **Might or Agility** against Evade. Eligible Spell Powers use **Vitality, Intellect, Resolve, Influence or Wits** against **4 × used PL + Spell Resistance**. Everyone also has Standard Attacks without a Power (p. 185).
+Martial attacks use **Might or Agility** against Evade. Eligible Spell Powers use **Vitality, Intellect, Resolve, Influence or Wits** against **4 × used PL + Spell Resistance**. Everyone also has Standard Attacks without a Power (p. 186).
 
 #### Reactions at PL 4
 
@@ -4902,7 +4906,7 @@ Martial attacks use **Might or Agility** against Evade. Eligible Spell Powers us
 | **Active Buff: Temporary HP** | **32 Temporary HP**, refilled each Preparation Phase |
 | **Active Buff: Critical** | **Critical(1)**: one designated Attack or Casting Pool explodes on 4s and 8s |
 
-For Passives, see **Your First Passives** *(p. 128)*.
+For Passives, see **Your First Passives** *(p. 129)*.
 \page
 {{pageNumber,auto}}
 
@@ -5494,9 +5498,9 @@ A useful Disadvantage creates decisions and story pressure. It should not exist 
 
 Destroyed Faith uses no starting money and no equipment points. Every hero begins with ordinary, mundane **standard equipment** that the player chooses freely. Everything on this page is permission, never obligation: you **may** take it, you never have to.
 
-- **Armor:** one mundane armor of any type: Light, Medium or Heavy (p. 151), or none.
-- **Hands:** one of these combinations from the Weapons table (p. 149): a one-handed weapon and a shield; two one-handed weapons (p. 150); or one two-handed weapon. A Wand or Runestaff counts as a weapon for this choice.
-- **Pack:** fill your **Inventory Grid up to Zone 1** (Normal load, p. 147) with ordinary gear: rope, bedroll, rations, waterskin, ammunition, the tools of your Professions, and similar mundane items.
+- **Armor:** one mundane armor of any type: Light, Medium or Heavy (p. 152), or none.
+- **Hands:** one of these combinations from the Weapons table (p. 150): a one-handed weapon and a shield; two one-handed weapons (p. 151); or one two-handed weapon. A Wand or Runestaff counts as a weapon for this choice.
+- **Pack:** fill your **Inventory Grid up to Zone 1** (Normal load, p. 148) with ordinary gear: rope, bedroll, rations, waterskin, ammunition, the tools of your Professions, and similar mundane items.
 - **Echo Artifacts first:** a chosen Echo Artifact occupies its slot. You cannot wear mundane equipment in an occupied slot; for example, Titan Scars occupy Body, so a Titanborn wears no Body Armor.
 
 The Architect confirms that the chosen items suit the character and the setting. **Not included** are Artifacts other than Echo Artifacts, magic items, mounts, wagons, poisons, Bloodsilver, and rare or forbidden goods. Those are found, earned, stolen, or traded for in play.
@@ -5518,7 +5522,7 @@ A heavily armored Dwarf, a Halfling with only a dagger and a full pack, or a Hum
 
 ## Equipment
 
-Equipment is tracked through the **Inventory Grid**. This is not a weight system. It is a **space and load system** that shows how much gear a character can carry while still moving and reacting cleanly. Each item occupies a number of squares in the grid based on its listed size. All items are shown with pictures and sizes in the **Equipment Catalogue** (p. 154).
+Equipment is tracked through the **Inventory Grid**. This is not a weight system. It is a **space and load system** that shows how much gear a character can carry while still moving and reacting cleanly. Each item occupies a number of squares in the grid based on its listed size. All items are shown with pictures and sizes in the **Equipment Catalogue** (p. 155).
 
 ---
 
@@ -5849,7 +5853,7 @@ Vehicles are objects. They use **Structure Bars** instead of Health Bars: they s
 
 **Driving:** The driver spends their Movement to move the vehicle on their own Turn. Ordinary driving needs no roll. Difficult maneuvers, such as a narrow gate at full speed, a flooded ford or a chase through a market, use a Standard Profession Check with a fitting Profession (Teamster, Carter, Caravan Guard, Smuggler); without one, roll untrained. If the draft animals are Incapacitated or bolt, the vehicle stops or drifts as the Architect decides.
 
-**Chases** follow the normal Pursuit rules (p. 224).
+**Chases** follow the normal Pursuit rules (p. 225).
 
 ---
 
@@ -5869,7 +5873,7 @@ Journeys are measured in **travel Watches**. The Architect sets how far a group 
 
 **Load** multiplies with the other travel factors. **Rough terrain** halves every travel distance; for carts and wagons it may be impassable.
 
-A normal travel day has **two travel Watches**; the remaining Watches belong to camp, rest and watch duty. Every further travel Watch counts as a **forced march** and causes Exposure Stages for travelers and their animals (p. 231). A group always moves at the pace of its slowest member.
+A normal travel day has **two travel Watches**; the remaining Watches belong to camp, rest and watch duty. Every further travel Watch counts as a **forced march** and causes Exposure Stages for travelers and their animals (p. 232). A group always moves at the pace of its slowest member.
 \page
 {{pageNumber,auto}}
 <style>
@@ -5888,7 +5892,7 @@ A normal travel day has **two travel Watches**; the remaining Watches belong to 
 
 ## Equipment Catalogue
 
-Pictures, values and Inventory Grid sizes of all mundane standard equipment. **Size** is width × height in squares of the Inventory Grid (p. 147); the grid behind each picture shows that footprint. Rules: Weapons (p. 149), Armor and Shields (p. 151). A printable Inventory Sheet with cut-out item cards in the same sizes is available as a free download on destroyedfaith.com.
+Pictures, values and Inventory Grid sizes of all mundane standard equipment. **Size** is width × height in squares of the Inventory Grid (p. 148); the grid behind each picture shows that footprint. Rules: Weapons (p. 150), Armor and Shields (p. 152). A printable Inventory Sheet with cut-out item cards in the same sizes is available as a free download on destroyedfaith.com.
 
 #### Armor
 
@@ -6059,7 +6063,7 @@ The final character should read as one connected plan rather than a collection o
 A strong Mastery character does not need to cover every role. Alaris has a clear offensive purpose, a clear defensive plan, and several supporting choices that express the same identity.
 }}
 
-*See this rhythm in play in **Alaris' First Fight** on p. 235, after the combat rules.*
+*See this rhythm in play in **Alaris' First Fight** on p. 236, after the combat rules.*
 \page
 {{pageNumber,auto}}
 
@@ -6132,7 +6136,7 @@ Alaris begins with the **Moonlight Greatsword**, Sjossfur with **Heartseeker** a
 
 - **Make it yours.** Change the name, the look and the Background Story as you like. Keep the numbers for your first session.
 - **Swap carefully.** You may exchange a Profession or a Schtick for one that fits you better. Change Powers only after your first session, using the normal rules.
-- **Background Stories** are on page 5 of each sheet. If your table uses Memories *(p. 72)*, each one is that character's first Memory.
+- **Background Stories** are on page 5 of each sheet. If your table uses Memories *(p. 73)*, each one is that character's first Memory.
 - **Mixing works.** Pregenerated characters and characters built from scratch can play side by side.
 
 {{note
@@ -6159,7 +6163,7 @@ Together they cover every role a first group needs: a mobile striker (Alaris), a
 
 > **Autofire:** Declare an ordered series of attacks up to the Power's printed capacity; the same target may appear repeatedly. Make **one** Attack or Casting Roll. Attack number 1 uses the target's normal TN; each later attack adds a cumulative **+4** to its own target TN. The first miss or resistance ends the chain. Roll the complete eligible mundane Weapon/Spell Focus or single chosen Artifact Damage plus Power Damage Pool **once** and reuse it for each successful hit; defend against each hit separately.
 
-> **Combat Raises:** **Before rolling**, declare the **number** of Paid Raises (+4 TN each) and commit the **number** of eligible Intellect Free Raises (+0 TN). **After the Attack/Casting Roll and hit checks**, choose how to allocate those declared Raises between Damage and an existing numeric Special; the number of Raises cannot be changed. **Special-only Attacks (Single Target or AoE)** may allocate Raises only to their printed Special and cannot gain Damage Raises. On a successful hit, each Damage Raise adds +MR d8 (AoE: +ceil(MR/2) d8), or each Special Raise adds +MR to that Special. An AoE, Split Attack or Autofire Power use makes **one shared after-roll allocation** for all its successful targets or hits.
+> **Combat Raises:** **Before rolling**, declare the **number** of Paid Raises (+4 TN each) and commit the **number** of eligible Free Raises from Intellect or Memories (+0 TN). **After the Attack/Casting Roll and hit checks**, choose how to allocate those declared Raises between Damage and an existing numeric Special; the number of Raises cannot be changed. **Special-only Attacks (Single Target or AoE)** may allocate Raises only to their printed Special and cannot gain Damage Raises. On a successful hit, each Damage Raise adds +MR d8 (AoE: +ceil(MR/2) d8), or each Special Raise adds +MR to that Special. An AoE, Split Attack or Autofire Power use makes **one shared after-roll allocation** for all its successful targets or hits.
 
 > **Penetration(X):** Ignores X points of the target’s Armor.
 
@@ -6167,7 +6171,7 @@ Together they cover every role a first group needs: a mobile striker (Alaris), a
 
 > **Damage Reduction (DR):** Reduces the damage left after Armor by a percentage.
  
-> **Attack Action:** You normally have one per Turn. Spend it on a **Standard Attack** without a Power purchase, an eligible Active Power, or an available Combat Maneuver. Standard Attacks use matching Weapon or Spell Focus Damage (p. 185).
+> **Attack Action:** You normally have one per Turn. Spend it on a **Standard Attack** without a Power purchase, an eligible Active Power, or an available Combat Maneuver. Standard Attacks use matching Weapon or Spell Focus Damage (p. 186).
 
 > **Reaction:** Trigger-based responses outside your Turn, such as Dive for Cover or an eligible Reaction Power.  
 \page
@@ -6250,7 +6254,7 @@ Example: Resolve 2, MR 4 normally rolls **2k2**. Even if Fear would remove both 
 
 **One Raise catalog for every delivery.** Standard Attacks and Power attacks, Martial or Spell, use the same Raise values.
 
-1. **Before rolling**, declare the **number** of Paid Raises and commit the **number** of eligible Intellect Free Raises for this attack or Power use. **Do not declare their Damage/Special allocation yet.** Each Paid Raise adds **+4 TN**; Free Raises add **+0 TN**. The chosen counts are locked before the roll. A Raise may later modify only an effect already present on the attack or Power; neither type can be added retroactively after rolling.
+1. **Before rolling**, declare the **number** of Paid Raises and commit the **number** of eligible Free Raises (Intellect or Memories) for this attack or Power use. **Do not declare their Damage/Special allocation yet.** Each Paid Raise adds **+4 TN**; Free Raises add **+0 TN**. The chosen counts are locked before the roll. A Raise may later modify only an effect already present on the attack or Power; neither type can be added retroactively after rolling.
 2. Roll against the single raised TN. An instant AoE Attack uses one roll and checks each valid non-excluded target separately. A Persistent Special Zone instead uses an Attack Action to place its area and **makes no Attack or Casting Roll, even on Spell delivery**; its Special automatically affects all creatures present, including allies.
 3. **After the Attack/Casting Roll and hit checks**, if at least one target is hit, allocate the already-declared Paid and Free Raises to legal Damage or existing numeric Special effects. Choose the exact split **after seeing the roll**, but **before resolving any hit payload**. Use **one allocation for the complete Power use**, including AoE, Split Attack and Autofire; it applies to each successful hit. Failed uses gain no Raise effects. Intellect Free Raises committed to a failed use are still spent. **Special-only Attacks** cannot select Damage Raises.
 
@@ -6497,7 +6501,7 @@ Use an ordinary **Standard Profession Check** for a task one person can settle w
 4. **Count progress.** If the Profession Check meets the **Final TN**, add **1 Challenge Success**. If the successful participant also declared **at least four eligible Raises toward Challenge Progress**, add **one further Success**, for **2 total**. A check can never grant more than **2 Challenge Successes**, no matter how many Raises were declared. If the roll fails, add **0 Successes**, including no bonus Success. A high roll never creates undeclared Raises.
 5. **Resolve.** The group completes the stated objective when its accumulated Challenge Successes reach the announced target. Each participant ordinarily rolls **once per Challenge**; repeating an identical action does not grant another attempt. If the group falls short, the objective is not yet achieved; the GM describes the consequences and remaining possibilities according to the fiction. There is **no automatic failure counter or mandatory phase structure**.
 
-**Free Raises:** Any Free Raise from a source that **explicitly permits its use on a Challenge Roll** can count toward the four-Raise threshold, without adding TN. **Memories** permit this *(p. 72)*. Profession Rank itself never grants Free Raises. The existing **Intellect Stone Free Raises are Combat-only** and therefore **do not** apply to Challenge Rolls or other Profession Checks. Do not silently convert those Combat resources into noncombat Raises.
+**Free Raises:** Any Free Raise from a source that **explicitly permits its use on a Challenge Roll** can count toward the four-Raise threshold, without adding TN. **Memories** permit this *(p. 73)*. Profession Rank itself never grants Free Raises. The existing **Intellect Stone Free Raises are Combat-only** and therefore **do not** apply to Challenge Rolls or other Profession Checks. Do not silently convert those Combat resources into noncombat Raises.
 
 **Social agency and plausibility:** Challenge Successes never compel impossible agreements, mind control another character, erase core loyalties, or grant tools, knowledge, Powers, or access that the characters do not have. Each declared contribution must plausibly advance the stated objective.
 \page
@@ -6650,7 +6654,7 @@ Stone Ability costs reset each **Preparation Phase** unless an Ability explicitl
 
 **Round duration:** Unless expressly stated otherwise, Stone Abilities are prepared and paid for in the **Preparation Phase**. Round-based effects apply throughout the upcoming Round and end at **Round End**, not at the start of the user's next Turn. Triggered effects resolve at their stated timing. Combat-long allowances and lasting results follow their own rules.
 
-**Power Weaving:** Weave several learned Actives into one attack with one Attack Action; choose which attack when you make it. The full rules are under **Power Weaving** *(p. 210)*. Normal Stone costs: **1 / 3 / 7 / 15**.
+**Power Weaving:** Weave several learned Actives into one attack with one Attack Action; choose which attack when you make it. The full rules are under **Power Weaving** *(p. 211)*. Normal Stone costs: **1 / 3 / 7 / 15**.
 
 **Additional Attack Action Limit:** Extra Attack Actions from different sources do **not stack** unless explicitly allowed; use the highest single grant. Stone Power Support modifies the same Extra Attack activation, not a separate source. Your normal Attack Action remains available.
 
@@ -6906,7 +6910,7 @@ Actives may include:
 
 See: **Power Compendium — Actives, p. 6**
 
-**Woven Powers:** With the General Stone Ability **Power Weaving**, several Actives can be woven into one named attack for one Attack Action. Note your favorite weaves on your sheet as presets. See **Power Weaving** *(p. 210)*.
+**Woven Powers:** With the General Stone Ability **Power Weaving**, several Actives can be woven into one named attack for one Attack Action. Note your favorite weaves on your sheet as presets. See **Power Weaving** *(p. 211)*.
 
 #### Autofire — Stepped Attack Chain
 
@@ -7178,7 +7182,7 @@ During your Turn, you may use:
 You may use them in either order unless a rule says otherwise. A Movement may be normal Movement or a Movement Power.
 An available **Attack Action** may be spent to:
 
-- make a **Standard Attack** without purchasing a Power (p. 185),
+- make a **Standard Attack** without purchasing a Power (p. 186),
 - activate a **purchased or granted Active Power** from the Actives Catalogue (including a Martial Attack, Spell, Special, Restoration, Support, or placed effect),
 - perform an **available Combat Maneuver** that costs an Attack Action (such as Grapple or Stand Up), or
 - activate an **item or Artifact effect** whose printed rules require an Attack Action.
@@ -7188,7 +7192,7 @@ An available **Attack Action** may be spent to:
 {{pageNumber,auto}}
 
 
-**Spend an Attack Action on a Standard Attack, an eligible Active Power, or a Combat Maneuver.** Standard Attacks need no Power purchase and use Weapon or Spell Focus Damage (p. 185). NPCs and Summons use their printed attack profiles where provided. Every attack still requires its normal roll and resolution.
+**Spend an Attack Action on a Standard Attack, an eligible Active Power, or a Combat Maneuver.** Standard Attacks need no Power purchase and use Weapon or Spell Focus Damage (p. 186). NPCs and Summons use their printed attack profiles where provided. Every attack still requires its normal roll and resolution.
 
 **Active Buffs activate only in Preparation**, never through a Turn Attack Action. An **Attack Action transferred during Preparation** belongs to its recipient for this Round and follows the normal Standard Attack, Active Power and Combat Maneuver choices; it cannot be transferred again.
 
@@ -7486,7 +7490,7 @@ A group may attempt **one coordinated Comparative concealment Check** to approac
 
 ## Attacks
 
-An attack uses an **Attack or Casting Roll**. Every creature can make a **Standard Attack** (p. 185); Active Powers add their printed effects. A successful **Martial Damage Attack** adds eligible Weapon Damage, while a **damaging Spell** adds Spell Focus Damage. An equipped damaging Artifact can supply **one complete Artifact Damage source** to either legal Delivery (see *Artifact Delivery Support*). **Instant Damage AoEs** use one shared Damage Roll. **Special-only Attacks** apply their Special without direct Attack Damage; non-attack Support Powers use their printed effects. Spells follow normal Casting Rolls and defenses.
+An attack uses an **Attack or Casting Roll**. Every creature can make a **Standard Attack** (p. 186); Active Powers add their printed effects. A successful **Martial Damage Attack** adds eligible Weapon Damage, while a **damaging Spell** adds Spell Focus Damage. An equipped damaging Artifact can supply **one complete Artifact Damage source** to either legal Delivery (see *Artifact Delivery Support*). **Instant Damage AoEs** use one shared Damage Roll. **Special-only Attacks** apply their Special without direct Attack Damage; non-attack Support Powers use their printed effects. Spells follow normal Casting Rolls and defenses.
 
 ---
 :
@@ -7553,7 +7557,7 @@ AoE targets are checked separately. **Passive: Enemy Evade Reduction** and **Pas
 
 #### 3. Declare Raises
 
-**Before rolling**, declare only the **number** of Paid Raises and commit the **number** of eligible Intellect Free Raises. Every Paid Raise adds **+4** to each applicable target TN; Free Raises do not increase TN. **Do not choose Damage or Special Raise effects yet.** For an AoE, check each target separately against the raised TN and use the halved, rounded-up Damage Raise dice if Damage Raises are legally chosen afterward. Split Attack and Autofire commit one shared Raise count for their entire Power use, then make one shared effect allocation **after their rolls and hit checks**. **Special-only Attacks (Single Target or AoE)** may allocate Raises only to their printed Special, never to Damage. **Autofire's +4 per later attack is a separate cumulative hit threshold**, not a Paid Raise or a Raise effect.
+**Before rolling**, declare only the **number** of Paid Raises and commit the **number** of eligible Free Raises (Intellect or Memories). Every Paid Raise adds **+4** to each applicable target TN; Free Raises do not increase TN. **Do not choose Damage or Special Raise effects yet.** For an AoE, check each target separately against the raised TN and use the halved, rounded-up Damage Raise dice if Damage Raises are legally chosen afterward. Split Attack and Autofire commit one shared Raise count for their entire Power use, then make one shared effect allocation **after their rolls and hit checks**. **Special-only Attacks (Single Target or AoE)** may allocate Raises only to their printed Special, never to Damage. **Autofire's +4 per later attack is a separate cumulative hit threshold**, not a Paid Raise or a Raise effect.
 
 #### 4. Build the Attack or Spell Pool
 
@@ -7655,12 +7659,13 @@ After resolving damage, count **Health Bars newly Scarred by eligible hostile da
 
 ### Power Weaving
 
-**Power Weaving** is a General Stone Ability *(p. 176)*: its Tier sets how many Powers one attack may weave. A weave is **not bought or bound**: combine any eligible learned Actives anew each time. Each Power keeps its own Level and progression and its normal resources. Favorite weaves may be noted on the sheet under a name of their own.
+**Power Weaving** is a General Stone Ability *(p. 177)*: its Tier sets how many Powers one attack may weave. A weave is **not bought or bound**: combine any eligible learned Actives anew each time. Each Power keeps its own Level and progression and its normal resources. Favorite weaves may be noted on the sheet under a name of their own.
 
-- **Requirement:** the same Delivery (Spell or Martial), the same Range and the same Area.
+- **Requirement:** the same Delivery (Spell or Martial), the same Range, the same Area and **the same target(s)**. A **Standard Attack** counts as one woven Power.
 - **Each effect only once:** one Damage part, and each Special or other effect at most once per weave.
-- **One Attack Roll** against the target's current values: on a hit, every part hits; on a miss, every part misses.
+- **One Attack Roll** against the target's current values: on a hit, every part hits; on a miss, every part misses. If no part needs an Attack Roll, such as Support on a willing ally, none is made.
 - **Order:** first apply the Specials of all parts, then roll Damage. A Hex from the weave already counts for the weave's own Damage. The target reacts to **one** attack.
+- **Raises:** declare Paid Raises and Free Raises (Intellect or Memories) **once** for the whole weave before rolling. After the hit, allocate them freely to its Damage and to any of its Specials.
 
 > **Example:** Mira pays **1 Stone** for Power Weaving Tier 1 and weaves **Ranged Single Target Special: Hex** with **Ranged Single Target Attack** into *Soulfire*. One Casting Roll hits; Hex is applied first, then the Damage Roll gains its Hex bonus.
 
@@ -7669,7 +7674,7 @@ After resolving damage, count **Health Bars newly Scarred by eligible hostile da
 
 ## Magic: Spell Delivery
 
-Spells reach through the **Veil**, the boundary between matter and will. **Spell** is a delivery method used by Spell Powers and the universal **Standard Spell Attack** (p. 185). A Spell Power uses an eligible Power template and keeps its underlying effects. A Standard Spell Attack needs no Power: it has **Base TN 4, Range 8 m**, and deals Spell Focus Damage without Power Damage Dice.
+Spells reach through the **Veil**, the boundary between matter and will. **Spell** is a delivery method used by Spell Powers and the universal **Standard Spell Attack** (p. 186). A Spell Power uses an eligible Power template and keeps its underlying effects. A Standard Spell Attack needs no Power: it has **Base TN 4, Range 8 m**, and deals Spell Focus Damage without Power Damage Dice.
 
 A Spell Power keeps its template's:
 
@@ -7928,7 +7933,7 @@ Choose one creature. Remove up to **X total points** from one or more ongoing ne
 |:--|:--|:--:|:--:|:--:|
 | **Blight(X)** | While affected, all your **Attribute-based dice pools** have **Disadvantage**. X is the remaining number of your Turns; reduce it by 1 at the end of each Turn. | X Turns | No; reapplication refreshes to the higher remaining duration | Yes |
 | **Brace(X)** | Your **Speed becomes 0 m**. While Braced, your **Shield value is doubled** for Armor calculation. At the end of each of your turns, reduce **Brace by 1**. | Until X reaches 0 | No | No |
-| **Prone** | Knocked down. See **Prone** in the *Appendix — Special Descriptions* (p. 324). | Until you stand | No | No |
+| **Prone** | Knocked down. See **Prone** in the *Appendix — Special Descriptions* (p. 325). | Until you stand | No | No |
 
 #### Until Broken / Until Used Effects
 
@@ -7979,7 +7984,7 @@ Every character normally has:
 * **1 Attack Action**
 * **1 Reaction**
 
-per Round, unless another rule grants additional uses. Spend an **Attack Action** on a **Standard Attack**, a legal Combat Maneuver, or an eligible learned/granted Active Power. Standard Attacks are available without a Power (p. 185). NPCs and Summons use their printed attack profiles where provided.
+per Round, unless another rule grants additional uses. Spend an **Attack Action** on a **Standard Attack**, a legal Combat Maneuver, or an eligible learned/granted Active Power. Standard Attacks are available without a Power (p. 186). NPCs and Summons use their printed attack profiles where provided.
 
 Universal Combat Maneuvers are not Powers and have no per-Power use counter. With sufficient legal Actions or Movements, the same maneuver may be performed again, unless its own rules prohibit it. **Basic Reactions** are also available without buying a Reaction Power and follow the normal Reaction economy.
 
@@ -8048,13 +8053,13 @@ Convert Movement into reloading. Instead of moving, spend your Movement to perfo
 
 ### Attack Actions and Available Maneuvers
 
-Spend an **Attack Action** on a **Standard Attack** (p. 185), an eligible **Active Power**, a universal **Combat Maneuver**, or an item activation with that cost. Standard Attacks use matching Weapon or Spell Focus Damage, with no Power purchase. Repeat any option with another available Attack Action, subject to its printed requirements and limits.
+Spend an **Attack Action** on a **Standard Attack** (p. 186), an eligible **Active Power**, a universal **Combat Maneuver**, or an item activation with that cost. Standard Attacks use matching Weapon or Spell Focus Damage, with no Power purchase. Repeat any option with another available Attack Action, subject to its printed requirements and limits.
 
 **Standard Attacks add no automatic MR-based or Power Damage.** Their normal equipment contribution, legal modifiers and declared Raises determine damage.
 
 #### Stand Up
 
-Spend **1 Attack Action** to stand up from **Prone** (p. 324). Your Movement remains available. Standing up itself does not provoke Reactions; movement taken afterward may provoke normally.
+Spend **1 Attack Action** to stand up from **Prone** (p. 325). Your Movement remains available. Standing up itself does not provoke Reactions; movement taken afterward may provoke normally.
 \page
 {{pageNumber,auto}}
 
@@ -8203,7 +8208,7 @@ Someone with **Vitality 2** has five normal Health Bars of **Vitality × 4 = 8 H
 
 ![KristinTheHealer](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Sheet-Health-Vitality-2.webp){top:400px,right:160px,width:500px}
 
-When the last Bar is **Scarred**, the character is **Incapacitated** or, with Death Moves, chooses a **Death Move** *(p. 228)*.
+When the last Bar is **Scarred**, the character is **Incapacitated** or, with Death Moves, chooses a **Death Move** *(p. 229)*.
 
 #### Pool Reduction Example
 
@@ -8235,9 +8240,9 @@ Healing has two distinct jobs: **restore HP in the current active Health Bar** o
 
 ### Incapacitation & Death
 
-**Incapacitated is defeat in combat, not automatic death.** For a player character at a table using the optional Death Moves, a **Death Move** comes first *(p. 228)*; Incapacitated follows from Hold Fast. When all available Health Bars are Scarred, the creature falls **Prone** and unconscious. It cannot act, move, spend Stones, or deliberately activate Powers, Reactions or other abilities. Existing effects expire or persist according to their printed rules. No additional negative HP is tracked. There are **no Death Checks, Death Marks, success counters or death countdown**. More hits against an Incapacitated target cannot Scar an imaginary extra Bar and do not, by themselves, trigger an automatic death rule. However, the body remains vulnerable: further harm may worsen injuries, require extended recovery or specialized care before rest can help, or cause a genuinely fatal outcome.
+**Incapacitated is defeat in combat, not automatic death.** For a player character at a table using the optional Death Moves, a **Death Move** comes first *(p. 229)*; Incapacitated follows from Hold Fast. When all available Health Bars are Scarred, the creature falls **Prone** and unconscious. It cannot act, move, spend Stones, or deliberately activate Powers, Reactions or other abilities. Existing effects expire or persist according to their printed rules. No additional negative HP is tracked. There are **no Death Checks, Death Marks, success counters or death countdown**. More hits against an Incapacitated target cannot Scar an imaginary extra Bar and do not, by themselves, trigger an automatic death rule. However, the body remains vulnerable: further harm may worsen injuries, require extended recovery or specialized care before rest can help, or cause a genuinely fatal outcome.
 
-**For non-player characters, death follows the fiction.** Execution, being devoured, destruction of the body, or an unresolved lethal situation can kill a helpless creature. The GM determines fatal outcomes from what actually happens in the scene, not from failed Death Saves or a fixed damage threshold. Where reasonably possible, make an avoidable lethal threat clear before it becomes irreversible. Incapacitated never grants immunity to death. This also applies to player characters at tables without Death Moves. **With Death Moves**, a player character who chose **Hold Fast** bears the consequences of defeat but does not die from that fight; only an ongoing hazard (p. 231) or a situation that kills outright, made clear before it becomes irreversible, ends a player character's life without a Death Move. The Spark then returns as described under **When a Character Dies** *(p. 228)*.
+**For non-player characters, death follows the fiction.** Execution, being devoured, destruction of the body, or an unresolved lethal situation can kill a helpless creature. The GM determines fatal outcomes from what actually happens in the scene, not from failed Death Saves or a fixed damage threshold. Where reasonably possible, make an avoidable lethal threat clear before it becomes irreversible. Incapacitated never grants immunity to death. This also applies to player characters at tables without Death Moves. **With Death Moves**, a player character who chose **Hold Fast** bears the consequences of defeat but does not die from that fight; only an ongoing hazard (p. 232) or a situation that kills outright, made clear before it becomes irreversible, ends a player character's life without a Death Move. The Spark then returns as described under **When a Character Dies** *(p. 229)*.
 
 ### Returning from Incapacitated
 
@@ -8259,16 +8264,16 @@ Successful emergency care by a relevant medical Profession (or an explicitly leg
 When a **player character's Broken Health Bar becomes Scarred**, the player chooses one **Death Move** at once: **Last Flare**, **Hold Fast** or **All In**. Non-player characters, and player characters at tables without this module, become Incapacitated as usual. A situation that kills outright, such as a plunge into a bottomless chasm, allows no Death Move; the Architect makes such a threat clear before it becomes irreversible.
 
 ### The Spark Roll
-Death Moves and Memories use the **Spark Roll**: roll **Mastery Rank d8**. The dice do not explode, and no rerolls apply, including Reroll Points. **Each 4 and each 8 is a success**; every other face is a failure. The same roll also recovers Memories *(p. 72)*.
+Death Moves and Memories use the **Spark Roll**: roll **Mastery Rank d8**. The dice do not explode, and no rerolls apply, including Reroll Points. **Each 4 and each 8 is a success**; every other face is a failure. The same roll also recovers Memories *(p. 73)*.
 
 ### Last Flare
 Your Spark flares up one last time before it goes out. Act **at once**, outside the normal order, with **one last action** the Architect approves: an Attack, a Special, another Power or a heroic deed, such as holding a gate. The Architect decides what it can achieve.
 - It **succeeds automatically**. Make no roll and declare no Raises.
-- It is **maximized**: every Damage or Healing Die counts as 8 and every numeric Special is doubled, as with Maximization *(p. 179)*. The targets' defenses apply normally.
+- It is **maximized**: every Damage or Healing Die counts as 8 and every numeric Special is doubled, as with Maximization *(p. 180)*. The targets' defenses apply normally.
 - Then your character **dies**.
 
 ### Hold Fast
-You cling to life and lose the fight. Your character becomes **Incapacitated** *(p. 227)* and bears the consequences of the lost fight, whatever they are. Make a **Spark Roll**: **each die without a 4 or 8 makes one Memory fade**. You choose which; if you have fewer, all of them fade. A faded Memory grants nothing until you recover it.
+You cling to life and lose the fight. Your character becomes **Incapacitated** *(p. 228)* and bears the consequences of the lost fight, whatever they are. Make a **Spark Roll**: **each die without a 4 or 8 makes one Memory fade**. You choose which; if you have fewer, all of them fade. A faded Memory grants nothing until you recover it.
 
 ### All In
 You stake everything on your Spark. Make a **Spark Roll**. **Each 4 and each 8 clears one Scar**: one Scarred Health Bar returns at full HP, starting with Broken. With at least one success you stay on your feet and fight on. With **no 4 or 8**, your character **dies**.
@@ -8289,12 +8294,12 @@ Then build your returning character. When and in what form the Spark appears is 
 \page
 {{pageNumber,auto}}
 ### Your Returning Character
-Build the character with the normal creation rules *(p. 44)*, with these exceptions:
+Build the character with the normal creation rules *(p. 45)*, with these exceptions:
 - **Lifetime XP stays.** Your Mastery Rank does not change. Spend your entire Lifetime XP anew, as you see fit.
 - **Echo:** Keep your Echo or choose a new one. Every Echo you have been stays part of your Spark, so you can **combine** them: a dwarven Dragonborn is possible. Size, Speed and creature type come from your current Echo. You may take Echo Artifacts from every Echo you carry, now or later when the story lets them awaken. Your **Artifact Capacity stays 4**.
 - **Professions** are chosen anew.
 - **Artifacts:** You decide which of your Artifacts return with you. Pay their Levels again from your Lifetime XP. Artifacts you leave behind remain in the world, where others can find and bind them.
-- **Memories:** Those you kept stay active. The others are faded and can be recovered as usual. You are a **Fractured Self** *(p. 73)*.
+- **Memories:** Those you kept stay active. The others are faded and can be recovered as usual. You are a **Fractured Self** *(p. 74)*.
 
 
 ### Healing & Assistance
@@ -8376,7 +8381,7 @@ Continue this progression for greater distances.
 
 ### Hazards and Environment
 
-Not every danger attacks. Hunger, cold, bad air and sleepless nights grind characters down slowly. Use **Exposure Stages** for every prolonged hazard. Sudden dangers keep their own rules: Falling Damage (p. 230), poisons and diseases resisted with an Attribute Check against **Task Level × 4** (p. 170), and ordinary damage.
+Not every danger attacks. Hunger, cold, bad air and sleepless nights grind characters down slowly. Use **Exposure Stages** for every prolonged hazard. Sudden dangers keep their own rules: Falling Damage (p. 231), poisons and diseases resisted with an Attribute Check against **Task Level × 4** (p. 171), and ordinary damage.
 
 #### Exposure Stages
 
@@ -8389,7 +8394,7 @@ When a character stays exposed to a hazard for longer than they can bear, they g
 | **3** | **−4 × MR d8** |
 | **Beyond 3** | Each further interval **Scars your active Health Bar**, ignoring Armor and every defense. A character Incapacitated this way dies if the hazard continues and no one intervenes, even after **Hold Fast**. |
 
-Apply the penalty like Fear: as a flat Pool reduction before Health Penalties, respecting the two-dice floor (p. 225). Evade, Armor, Keep and Damage Dice are not Pools and do not change.
+Apply the penalty like Fear: as a flat Pool reduction before Health Penalties, respecting the two-dice floor (p. 226). Evade, Armor, Keep and Damage Dice are not Pools and do not change.
 
 **Resisting:** When a new Stage would be gained, the Architect may allow a **Vitality Attribute Check** against **Task Level × 4**. On a success, no Stage is gained for this interval. Sleep deprivation allows no check. Rules such as the Deathless' Hollow Stillness or the Disadvantage *Damaged Lungs* apply as written.
 
@@ -8526,7 +8531,7 @@ A completed Safe Haven Rest refreshes everything that is limited **per Safe Have
 
 ### Alaris' First Fight
 
-*All the pieces of the last chapters in one Round, read straight from Alaris' character sheet (p. 160). Every value is the one she received in Character Creation.*
+*All the pieces of the last chapters in one Round, read straight from Alaris' character sheet (p. 161). Every value is the one she received in Character Creation.*
 
 **The opponent.** An **Acolyte Enforcer (MR 2)** blocks the passage: **120 HP, Evade 12, Armor 5, Attack 6k2, Damage 3d8, Initiative 9.**
 
@@ -9618,13 +9623,13 @@ Choose **Walking** or **Flying**: one mode, starting at 8 m and improving to 16 
 
 | **Special** | **Role** | **Core Page** |
 |---|---|:--:|
-| **Challenge** | Reduces Attack Pools for attacks that do not include the Summon. | p. 319 |
-| **Lacerate** | Deals damage when the target changes position. | p. 320 |
-| **Slow** | Reduces Speed; may deal damage at Turn start if the target cannot move voluntarily. | p. 322 |
-| **Blight** | Imposes Disadvantage on Attribute-based Pools for its remaining Turns. | p. 319 |
-| **Mark** | Stores a Damage Floor for a later hit, e.g. the owner's. | p. 321 |
-| **Corrode** | Reduces the target's Armor. | p. 319 |
-| **Push / Pull** | Moves the target X m; choose Push or Pull at the Bond. | p. 327 |
+| **Challenge** | Reduces Attack Pools for attacks that do not include the Summon. | p. 320 |
+| **Lacerate** | Deals damage when the target changes position. | p. 321 |
+| **Slow** | Reduces Speed; may deal damage at Turn start if the target cannot move voluntarily. | p. 323 |
+| **Blight** | Imposes Disadvantage on Attribute-based Pools for its remaining Turns. | p. 320 |
+| **Mark** | Stores a Damage Floor for a later hit, e.g. the owner's. | p. 322 |
+| **Corrode** | Reduces the target's Armor. | p. 320 |
+| **Push / Pull** | Moves the target X m; choose Push or Pull at the Bond. | p. 328 |
 
 \page
 {{pageNumber,auto}}
@@ -9662,12 +9667,12 @@ For a natural noncombat task, roll **the owner's relevant Attribute Pool k the o
 Use normal Profession Advantage, eligible Raises and the owner's Profession Crit. **One task permits one check per Bond**, whether attempted by owner or Summon. This covers natural tasks within the Summon's physical capabilities and requires no separate Summon training purchase.
 
 **Detection** uses the same check, with a fitting Profession or untrained, limited to the creature's actual senses. Comparative Detection permits no Raises. Independent observation needs no Shared Sense; remote perception through the Summon does.
-
+\page
+{{pageNumber,auto}}
 ### Shared Senses
 
 Each purchase lets the owner perceive through one Sense Group: **Sight**, **Hearing**, **Taste / Smell**, or **Touch / Pressure**. Each costs **2 Tokens**. Use the Detection rules above from the Summon's position. Switching between your senses and the Summon's costs **1 Movement in combat**, and no action outside it. Shared Senses give remote access to the purchased channels; Detection still requires the normal checks and active senses.
-\page
-{{pageNumber,auto}}
+
 
 ### Bond Ritual and Recovery
 
@@ -9679,8 +9684,9 @@ At **0 HP**, the Summon becomes **Dormant** and leaves play. Its upgrades remain
 
 **Passive: Summon Tokens** belongs to the owner and grants **+2 Tokens per PL**: for example, **+8 at PL 4**. This is one bonus budget, not a separate grant for every Bond. Use its eligible upgrades: HP, Armor, Evade, Attack, Damage, Movement, Shared Senses, or increases to an already purchased allowed Special. The first Special point is paid from the Bound-Stone budget; later points cost 4 Tokens each, up to the Special maximum in your MR band. Bonus purchases obey the same maxima, including Shared Defense. These bonus Tokens cannot buy Extra Attacks.
 
-Another creature's Power may affect a Summon when it is a legal recipient and all requirements are met. The owner's other Passives and Stones do not automatically transfer to it. Passive rules: p. 188; **Passive: Summon Tokens:** Power Compendium, p. 91.
-
+Another creature's Power may affect a Summon when it is a legal recipient and all requirements are met. The owner's other Passives and Stones do not automatically transfer to it. Passive rules: p. 189; **Passive: Summon Tokens:** Power Compendium, p. 91.
+\page
+{{pageNumber,auto}}
 ## Summon Examples
 
 These profiles use only Bound-Stone Tokens unless a bonus is explicitly listed. Attack is the number of d8 rolled; Keep is the owner's MR, up to that Pool. All begin with one attack per Round.
@@ -9712,8 +9718,7 @@ These profiles use only Bound-Stone Tokens unless a bonus is explicitly listed. 
 | **Spent / Unspent** | **12 / 4** |
 
 **Profile:** 50 HP, Armor 0, Evade 8, Attack 4d8, Damage 3d8, Walking 12 m. Tracking, stalking and quiet movement use a fitting owner Profession. Its Damage comes entirely from its native profile and Token upgrades.
-\page
-{{pageNumber,auto}}
+
 
 ### Guardian Bear — Protection
 
@@ -9740,7 +9745,8 @@ The Guardian uses **one attack per Round** and invests in HP, Armor and Challeng
 | Attack | 6 | 10 | 16 |
 | Challenge | 16 | 24 | 32 |
 | **Spent / Unspent** | **30 / 2** | **48 / 0** | **80 / 0** |
-
+\page
+{{pageNumber,auto}}
 A hit deals the Bear's **1d8 direct Damage** and may also apply its chosen Special. Challenge reduces an enemy's Attack Pool when its attack does not include the Bear; it does not force the enemy's target choice or movement.
 
 For the same Special cost, choose **Lacerate** at that value to punish movement or **Slow** at that value to reduce Speed. Choose one during a Bond Ritual. The remaining profile stays the same.
@@ -9748,8 +9754,7 @@ For the same Special cost, choose **Lacerate** at that value to punish movement 
 **Recovery matters:** A target may spend its Natural Special Recovery on Challenge before acting. An MR-6 Bear's Special Raise increases Challenge(8) to **Challenge(14)**; against an MR-6 target, full recovery and one point of decay leave **Challenge(7)**, before other modifiers.
 
 The MR-6 Guardian's Attack cap is 40d8, but this allocation buys 18d8. At MR 7–8 the purchase caps stay the same; rolls and other MR-based rules continue to use the owner's actual MR.
-\page
-{{pageNumber,auto}}
+
 
 ### Damage Wolf — Direct Offense
 
@@ -10012,7 +10017,7 @@ The Artifact's occupied Slot determines how many Base Values its Base Item may h
 | **Ring** | 3 |
 | **Amulet** | 3 |
 
-A Body Artifact's single Base Value is either **Armor** or **Evade** (*Building Body Armor Artifacts*).
+A Body Artifact's single Base Value is **Armor**, or **Evade** for Light Armor and Veil (*Building Body Armor Artifacts*).
 
 **Ring and Amulet together:** a character's equipped Ring and Amulet may have up to **four printed Base Values** combined, including values that unlock at higher Artifact Levels. Each stays individually capped at three. The legal distributions are:
 
@@ -10031,11 +10036,11 @@ Echo Artifacts follow the same Slot limits. Additional functions belong in the *
 |---|---|
 | **Damage** | Weapon Damage, Bite Damage, Claw Damage, Tail Damage |
 | **Armor** | Body Armor or Shield (+1 per Level); Head, Feet, Ring or Amulet (+1 every two Levels) |
-| **Evade** | Body Armor or Shield (+1 per Level); Head, Feet, Ring or Amulet (+1 every two Levels) |
+| **Evade** | Light Armor, Veil or Shield (+1 per Level); Head, Feet, Ring or Amulet (+1 every two Levels) |
 | **Movement** | walking, climbing, swimming, tunneling, flying; **Immovable on Feet Base Value B only** (declare during Stone allocation; lasts 1 Round) |
 | **Weapon Special** | Penetration, Precision, Blight, Challenge, Corrode, Disoriented, Expose, Hex, Lacerate, Mark, Ruin, Slow, Soulburn, Sundered, Weaken, Push, Pull |
 
-A Base Value must fit the Artifact's Slot. **Ring and Amulet** may take any type: Damage, Armor, Evade, Movement or Weapon Special. Their Armor and Evade use the Head / Feet tables.
+A Base Value must fit the Artifact's Slot. **Ring and Amulet** may take any type: Damage, Armor, Evade, Movement or Weapon Special. Their Armor and Evade use the *Head / Feet Armor and Evade Baseline*.
 
 Write actions, reactions, maintained effects, and resource-based functions in the **Level Progression**. Reserve Base Values for inherent traits.
 
@@ -10159,7 +10164,7 @@ Hand Artifacts cover weapons, shields, natural weapons, claws, gauntlets and foc
 
 #### Damage Baseline
 
-If an Artifact grants a printed Damage value (Weapon Damage, Natural Weapon Damage, Bite, Claw, Tail, or another eligible direct attack value), use this default scaling unless the Artifact prints a different full progression. This value is **Artifact Damage** under *Artifact Delivery and Damage* (p. 270), regardless of its original weapon or focus label.
+If an Artifact grants a printed Damage value (Weapon Damage, Natural Weapon Damage, Bite, Claw, Tail, or another eligible direct attack value), use this default scaling unless the Artifact prints a different full progression. This value is **Artifact Damage** under *Artifact Delivery and Damage* (p. 271), regardless of its original weapon or focus label.
 
 | Artifact Level | Damage |
 |---:|---:|
@@ -10174,7 +10179,7 @@ If an Artifact grants a printed Damage value (Weapon Damage, Natural Weapon Dama
 | Level 9 | 9d8 |
 | Level 10 | 10d8 |
 
-The table lists **complete, unconverted Artifact Damage**, unless the Artifact has its own printed progression. Subtract **1d8 per Special Investment** made at eligible Levels 2–10 (p. 271); its Special bonus follows the **number of Investments**, reaching **+5** only with full Level-10 specialization. Select the resulting complete Artifact Damage as one source on a legal direct Damage Attack, without adding base weapon dice or separate Spell Focus Damage again.
+The table lists **complete, unconverted Artifact Damage**, unless the Artifact has its own printed progression. Subtract **1d8 per Special Investment** made at eligible Levels 2–10 (p. 272); its Special bonus follows the **number of Investments**, reaching **+5** only with full Level-10 specialization. Select the resulting complete Artifact Damage as one source on a legal direct Damage Attack, without adding base weapon dice or separate Spell Focus Damage again.
 
 \page
 {{pageNumber,auto}}
@@ -10308,10 +10313,10 @@ Apply the chosen Armor type's printed benefits and drawbacks to every Body Armor
 
 #### Building Body Armor Artifacts
 
-A Body Armor Artifact **keeps its Armor type**: its starting Armor, Evade modifier, Initiative and Profession penalties stay as listed above. Its single Base Value is either **Armor** or **Evade**, chosen when the Artifact is created:
+A Body Armor Artifact **keeps its Armor type**: its starting Armor, Evade modifier, Initiative and Profession penalties stay as listed above. Its single Base Value grows **Armor**; **Light Armor** and **Veil** may grow **Evade** instead, chosen when the Artifact is created:
 
 - **Armor:** +1 Armor per Artifact Level, from **+1 at Level 1 to +10 at Level 10**.
-- **Evade:** +1 Evade per Artifact Level, from **+1 at Level 1 to +10 at Level 10**.
+- **Evade** (Light Armor and Veil only): +1 Evade per Artifact Level, from **+1 at Level 1 to +10 at Level 10**.
 
 The bonus adds to the Armor type's starting values; the other value stays at its base. **Shields** follow the same rule. **Head, Feet, Ring and Amulet** grow more slowly, +1 every two Artifact Levels, so they never replace Body Armor.
 
@@ -10335,7 +10340,7 @@ The bonus adds to the Armor type's starting values; the other value stays at its
 
 Light Armor starts at **4 Armor** and **+0 Evade**. Initiative and Physical Profession Checks are unmodified.
 
-| Artifact Level | Armor path: Armor | Evade path: Evade modifier |
+| Artifact Level | Growing Armor: Armor | Growing Evade: Evade |
 |---:|---:|---:|
 | Level 1 | 5 | +1 Evade |
 | Level 2 | 6 | +2 Evade |
@@ -10352,42 +10357,43 @@ Light Armor starts at **4 Armor** and **+0 Evade**. Initiative and Physical Prof
 
 #### Medium Armor Artifact
 
-Medium Armor starts at **8 Armor** and **-2 Evade**. It applies **-4 Initiative** and **-1d8 Physical Profession Checks** at every Artifact Level, subject to printed Artifact exceptions.
+Medium Armor starts at **8 Armor** and **-2 Evade**. Its Base Value is always **Armor**; the Evade penalty stays. It applies **-4 Initiative** and **-1d8 Physical Profession Checks** at every Artifact Level, subject to printed Artifact exceptions.
 
-| Artifact Level | Armor path: Armor | Evade path: Evade modifier |
-|---:|---:|---:|
-| Level 1 | 9 | -1 Evade |
-| Level 2 | 10 | +0 Evade |
-| Level 3 | 11 | +1 Evade |
-| Level 4 | 12 | +2 Evade |
-| Level 5 | 13 | +3 Evade |
-| Level 6 | 14 | +4 Evade |
-| Level 7 | 15 | +5 Evade |
-| Level 8 | 16 | +6 Evade |
-| Level 9 | 17 | +7 Evade |
-| Level 10 | 18 | +8 Evade |
+| Artifact Level | Armor |
+|---:|---:|
+| Level 1 | 9 |
+| Level 2 | 10 |
+| Level 3 | 11 |
+| Level 4 | 12 |
+| Level 5 | 13 |
+| Level 6 | 14 |
+| Level 7 | 15 |
+| Level 8 | 16 |
+| Level 9 | 17 |
+| Level 10 | 18 |
 
-\page
-{{pageNumber,auto}}
+
 
 #### Heavy Armor Artifact
 
-Heavy Armor starts at **12 Armor** and **-4 Evade**. It applies **-8 Initiative** and **-2d8 Physical Profession Checks** at every Artifact Level, subject to printed Artifact exceptions.
+Heavy Armor starts at **12 Armor** and **-4 Evade**. Its Base Value is always **Armor**; the Evade penalty stays. It applies **-8 Initiative** and **-2d8 Physical Profession Checks** at every Artifact Level, subject to printed Artifact exceptions.
 
-| Artifact Level | Armor path: Armor | Evade path: Evade modifier |
-|---:|---:|---:|
-| Level 1 | 13 | -3 Evade |
-| Level 2 | 14 | -2 Evade |
-| Level 3 | 15 | -1 Evade |
-| Level 4 | 16 | +0 Evade |
-| Level 5 | 17 | +1 Evade |
-| Level 6 | 18 | +2 Evade |
-| Level 7 | 19 | +3 Evade |
-| Level 8 | 20 | +4 Evade |
-| Level 9 | 21 | +5 Evade |
-| Level 10 | 22 | +6 Evade |
+| Artifact Level | Armor |
+|---:|---:|
+| Level 1 | 13 |
+| Level 2 | 14 |
+| Level 3 | 15 |
+| Level 4 | 16 |
+| Level 5 | 17 |
+| Level 6 | 18 |
+| Level 7 | 19 |
+| Level 8 | 20 |
+| Level 9 | 21 |
+| Level 10 | 22 |
 
 ---
+\page
+{{pageNumber,auto}}
 
 #### Veil Artifact
 
@@ -10428,7 +10434,7 @@ A printed **Bite or Horns attack** may include its own damage progression.
 
 #### Head Armor and Evade
 
-Head Armor and Head Evade use the **Head / Feet Armor Baseline** and the **Head / Feet Evade Baseline**: **+1 every two Artifact Levels**, from +1 at Level 1 to +5 at Level 10. They stay deliberately below Body Armor, so a helmet never replaces armor. Each Base Value carries one value, as on Feet. The helmet's form, such as circlet, helm or war mask, is descriptive.
+Head Armor and Head Evade use the **Head / Feet Armor and Evade Baseline**: **+1 every two Artifact Levels**, from +1 at Level 1 to +5 at Level 10. They stay deliberately below Body Armor, so a helmet never replaces armor. Each Base Value carries one value, as on Feet. The helmet's form, such as circlet, helm or war mask, is descriptive.
 
 Shields use their own Shield profile.
 
@@ -10536,43 +10542,26 @@ Feet Artifacts may grant Movement Powers or movement qualities.
 
 Feet Artifacts may grant Tremor Sense as a separate Sense Option.
 
-Feet Artifacts may grant **Armor** through the Head / Feet Armor Baseline below and **Evade** through the Head / Feet Evade Baseline. **Each Base Value carries exactly one value:** choose which value is Base Value A and which is Base Value B, for example Armor as A and Evade as B, or the reverse. One Base Value can never hold both. A value on Base Value B follows its table shifted to start at Artifact Level 4 (see *Base Item Values*).
+Feet Artifacts may grant **Armor** and **Evade** through the *Head / Feet Armor and Evade Baseline* below. **Each Base Value carries exactly one value:** choose which value is Base Value A and which is Base Value B, for example Armor as A and Evade as B, or the reverse. One Base Value can never hold both. A value on Base Value B follows its table shifted to start at Artifact Level 4 (see *Base Item Values*).
 
 ---
 
-#### Head / Feet Evade Baseline
+#### Head / Feet Armor and Evade Baseline
 
-Head and Feet Evade increase by +1 Evade every two Artifact Levels and cap at +5 Evade.
+Armor and Evade on **Head, Feet, Ring and Amulet** increase by +1 every two Artifact Levels and cap at +5. Both use the same table.
 
-| Artifact Level | Evade (as Base Value A) |
+| Artifact Level | Armor or Evade (as Base Value A) |
 |---:|---:|
-| Level 1 | +1 Evade |
-| Level 2 | +1 Evade |
-| Level 3 | +2 Evade |
-| Level 4 | +2 Evade |
-| Level 5 | +3 Evade |
-| Level 6 | +3 Evade |
-| Level 7 | +4 Evade |
-| Level 8 | +4 Evade |
-| Level 9 | +5 Evade |
-| Level 10 | +5 Evade  |
-
----
-
-#### Head / Feet Armor Baseline
-
-| Artifact Level | Armor (as Base Value A) |
-|---:|---:|
-| Level 1 | +1 Armor |
-| Level 2 | +1 Armor |
-| Level 3 | +2 Armor |
-| Level 4 | +2 Armor |
-| Level 5 | +3 Armor |
-| Level 6 | +3 Armor |
-| Level 7 | +4 Armor |
-| Level 8 | +4 Armor |
-| Level 9 | +5 Armor |
-| Level 10 | +5 Armor |
+| Level 1 | +1 |
+| Level 2 | +1 |
+| Level 3 | +2 |
+| Level 4 | +2 |
+| Level 5 | +3 |
+| Level 6 | +3 |
+| Level 7 | +4 |
+| Level 8 | +4 |
+| Level 9 | +5 |
+| Level 10 | +5 |
 
 \page
 {{pageNumber,auto}}
@@ -10784,13 +10773,13 @@ An Amulet or Ring may reinforce one chosen Passive.
 Reinforce the chosen **Passive** up to its normal maximum PL, using the character's existing Passive Slot.
 
 ---
+\page
+{{pageNumber,auto}}
 
 ### Stone Functions
 
-**Stone Functions** interact with Stones and other Artifact resources. An Artifact provides at most **one Stone Function** fitting its Slot; Relics, Divinities and Echo Artifacts may provide more (**Function Budget**, p. 275). When multiple Artifacts provide the **same function** for the same Stone Ability, Attribute or resource, choose **one** active source after a Safe Haven Rest.
+**Stone Functions** interact with Stones and other Artifact resources. An Artifact provides at most **one Stone Function** fitting its Slot; Relics, Divinities and Echo Artifacts may provide more (**Function Budget**, p. 276). When multiple Artifacts provide the **same function** for the same Stone Ability, Attribute or resource, choose **one** active source after a Safe Haven Rest.
 
-\page
-{{pageNumber,auto}}
 
 #### Stone Power Support
 
@@ -10895,7 +10884,7 @@ Battery Stones power the **Artifact's own functions**, subject to any printed ex
 
 ## Artifact Examples
 
-Artifact tables show **unconverted Damage**. At eligible Levels **2–10**, exchange one printed +1d8 increase for a Special Investment (p. 271). Investment totals **1 / 3 / 6 / 9** grant **+1 / +2 / +3 / +4**; investing all nine grants **+5 total at Level 10**. Other Base Values, Functions and Technical References remain unchanged.
+Artifact tables show **unconverted Damage**. At eligible Levels **2–10**, exchange one printed +1d8 increase for a Special Investment (p. 272). Investment totals **1 / 3 / 6 / 9** grant **+1 / +2 / +3 / +4**; investing all nine grants **+5 total at Level 10**. Other Base Values, Functions and Technical References remain unchanged.
 
 ### Moonlight Greatsword
 
@@ -10964,7 +10953,7 @@ The Sigil forms a thin silver soul-shell around the wearer. It turns impacts asi
 | Body | Soul Sigil / Veil | Evade / Temporary HP Stone Support / Reaction: Temporary HP / Resolve: Healing Stone Support | Bound |
 
 For rules purposes, its Silver Veil is a **Veil** with **Evade** as its Base Value.
-The Soul Sigil occupies the **Body Slot exclusively**. **Relic** (p. 275): It grants one Power and two Stone Power Supports (Soul Shell: Temporary HP; Resting Soul: Resolve: Healing). The wearer must have Healing unlocked and pays its lower Tiers normally.
+The Soul Sigil occupies the **Body Slot exclusively**. **Relic** (p. 276): It grants one Power and two Stone Power Supports (Soul Shell: Temporary HP; Resting Soul: Resolve: Healing). The wearer must have Healing unlocked and pays its lower Tiers normally.
 
 ---
 
@@ -11389,7 +11378,7 @@ Shield Value stacks with Armor Value as normal Armor resolution.
 
 The Lantern of the Hollow Star is a bound Amulet Artifact shaped like a black lantern filled with pale inner fire.
 
-It is the **Divinity of Nethrion** (p. 275), one of the eight Artifacts that each belonged to a god. The Lantern is a **Stone-resource and light Artifact**, with its effects granted through Level Progression.
+It is the **Divinity of Nethrion** (p. 276), one of the eight Artifacts that each belonged to a god. The Lantern is a **Stone-resource and light Artifact**, with its effects granted through Level Progression.
 
 | Slot | Base Type | Artifact Functions | Binding |
 | --- | --- | --- | --- |
@@ -11494,7 +11483,7 @@ The Staff occupies **both hand Slots**. Like all Artifacts, it supports any lega
 
 #### **3) Raises**
 
-**Combat Raises:** Before rolling, declare Paid Raises (**+4 TN each**) and commit eligible Intellect Free Raises (**+0 TN**); allocate effects **after** hit checks. Damage Raise = **+MR d8** (AoE: **+ceil(MR/2) d8**); Special Raise = **+MR** to an existing numeric Special. Special-only Attacks use Special Raises only. AoE, Split Attack and Autofire share one allocation per Power use; automatic Zones and Auras use no Raises. **Spell Base TN:** Power = **cast PL × 4**; Standard Spell Attack = **4**. Direct Spells add effective Spell Resistance and Paid Raises; placed Spells use Creation TN.
+**Combat Raises:** Before rolling, declare Paid Raises (**+4 TN each**) and commit eligible Free Raises from Intellect or Memories (**+0 TN**); allocate effects **after** hit checks. Damage Raise = **+MR d8** (AoE: **+ceil(MR/2) d8**); Special Raise = **+MR** to an existing numeric Special. Special-only Attacks use Special Raises only. AoE, Split Attack and Autofire share one allocation per Power use; automatic Zones and Auras use no Raises. **Spell Base TN:** Power = **cast PL × 4**; Standard Spell Attack = **4**. Direct Spells add effective Spell Resistance and Paid Raises; placed Spells use Creation TN.
 
 **Rituals:** All **16 Core Rituals** are known. Choose a method and fitting Attribute; spend **1 Tyhran Hour** and Seal Stones. A credible approved Profession adds its Advantage and available Crit; otherwise roll the full Attribute Pool. **Base TN = 4 × max(3, Task Level)**; up to **8 Raises** across named tiers 0–4 and eligible generic effects, each **+4 TN**; Memories may grant Free Raises. Seal **1 Stone for 0–1 Raises; 2 for 2–3; 3 for 4–8**. Failure keeps them Sealed.
 
@@ -11621,7 +11610,7 @@ Restore **Reroll Points, Sealed and eligible spent Stones, the active Health Bar
 - **Passive Profession Value:** 2 × Attribute for calm, familiar tasks.
 - **Comparative:** the higher roll wins; ties favor the defender; only Memory Raises.
 - **Challenge Roll:** the group needs an announced number of Successes; a success adds 1, a success with four declared Raises adds 2.
-- **Memories** (optional): each grants **1 Free Raise** per Safe Haven Rest on a trained check outside combat; they stack.
+- **Memories** (optional): each grants **1 Free Raise** per Safe Haven Rest on a trained check or a combat roll; they stack.
 
 </div>
 

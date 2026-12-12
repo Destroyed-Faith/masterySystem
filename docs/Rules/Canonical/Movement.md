@@ -122,7 +122,7 @@ A normal character can move **8 m** with their normal Movement, unless their Spe
 
 When you use a Movement Power that lists a distance, that distance is your **total Movement for that Movement Power**.
 
-It is not added on top of your normal Speed unless an entry explicitly says otherwise. **Phase Passage** is the exception to the printed-distance format: use your normal Speed for the total route, with a separate cap on material thickness. Stone **Movement Enhancement** adds to a Movement Power's travel distance as described in the Core; printed PL distance caps do not limit those separate bonuses. Movement Enhancement does not increase the Phase Passage material-thickness limit.
+It is not added on top of your normal Speed unless an entry explicitly says otherwise. **Phase Passage** is the exception to the printed-distance format: use your normal Speed for the total route, with a separate cap on material thickness. Eligible stone or other distance bonuses may add to a Movement Power's travel distance as described in the Core; printed PL distance caps do not limit those separate bonuses. Such bonuses do not increase the Phase Passage material-thickness limit.
 
 ---
 

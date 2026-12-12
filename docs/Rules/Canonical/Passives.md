@@ -1542,7 +1542,7 @@ Apply this Cleanse using the Core's normal eligible-negative-Special rules. You 
 
 You are intrinsically faster in combat, without gaining a new movement mode.
 
-While slotted, gain **+1 m normal Speed per Power Level**. This modifies your **Speed statistic**, not a separate distance bonus per action. A normal Move or Disengage uses your increased Speed; **Dash doubles the increased Speed**. A Stone Movement Enhancement bonus is then added once to each eligible Movement Action according to its own rules.
+While slotted, gain **+1 m normal Speed per Power Level**. This modifies your **Speed statistic**, not a separate distance bonus per action. A normal Move or Disengage uses your increased Speed; **Dash doubles the increased Speed**. Other eligible distance bonuses are then added once to each eligible Movement Action according to their own rules.
 
 Apply Slow, Root, Immovable, terrain, and other Movement rules normally. The Passive increases your **normal Speed statistic**; Powers with a fixed printed distance keep their own distance.
 

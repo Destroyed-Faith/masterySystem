@@ -108,10 +108,12 @@ A legal **Ranged Active** may use **Martial or Spell delivery** as described in 
 - Paid in the **Preparation Phase** like other Stone Abilities. Normal costs: **1 / 3 / 7 / 15**.
 - **Tier 1:** 1 attack weaving **2** Powers. **Tier 2:** 1 attack weaving **3** Powers. **Tier 3:** 1 attack weaving **4** Powers. **Tier 4:** every attack this Round weaving up to **4** Powers.
 - Choose which attack is woven when you attack. No separate Mastery Rank cap.
-- **Requirement:** the same Delivery (Spell or Martial), the same Range and the same Area.
+- **Requirement:** the same Delivery (Spell or Martial), the same Range, the same Area, and **the same target(s)**. A **Standard Attack** counts as one woven Power (and is the Damage part when included).
+- **Split Attack** and **Autofire** are not legal weave parts (they need multiple rolls; a weave has exactly one).
 - **Each effect only once:** one Damage part, and each Special or other effect at most once per weave.
-- **One Attack Roll** against the target's current values: on a hit, every part hits; on a miss, every part misses.
+- **One Attack Roll** against the target's current values: on a hit, every part hits; on a miss, every part misses. If no part needs an Attack Roll (e.g. Support on a willing ally), none is made.
 - **Order:** first apply the Specials of all parts, then roll Damage. A Hex from the weave already counts for the weave's own Damage. The target reacts to **one** attack.
+- **Raises:** Paid Raises and Free Raises (Intellect or Memories) are declared **once** for the whole weave, then allocated after the hit.
 - **Movement Enhancement** is removed; Power Weaving replaces it among General Stone Abilities.
 - Stone Power Support through Artifacts works as for any Stone Ability.
 

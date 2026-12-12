@@ -103,3 +103,32 @@ Jeder Punkt hat eine ID, damit die Analyse sich darauf beziehen kann.
 ## D. Power Compendium
 
 **D1 – Parry + Attack Reflection.** Die MR1-Zeile ist gelöscht. Die Fähigkeit beginnt bei MR 2.
+
+---
+
+## E. Neu (12.12.2026)
+
+**E1 – Power Weaving ist eine General Stone Ability und ersetzt Movement Enhancement (S. 176, Regeln S. 210, Verweis bei Actives).**
+- **Movement Enhancement entfällt komplett.**
+- **Power Weaving** ist eine General Stone Ability, die jedes Attribut freischaltet. Normale Kosten: 1 / 3 / 7 / 15.
+  - Tier 1: **1 Angriff** verwebt **2 Powers**.
+  - Tier 2: 1 Angriff verwebt 3 Powers.
+  - Tier 3: 1 Angriff verwebt 4 Powers.
+  - Tier 4: **jeder Angriff** dieser Runde verwebt bis zu 4 Powers.
+- Wie jede Stone Ability wird sie in der Preparation Phase bezahlt. Welcher Angriff verwoben wird, wählt man beim Angreifen.
+- **Keine MR-Grenze** mehr. Die Stones begrenzen das von selbst, weil ein Attribut höchstens MR × 2 Stones hat.
+- **Voraussetzung:** gleiche Delivery (Spell oder Martial), gleiche Reichweite, gleiche Area und **dieselben Ziele**. Ein **Standard Attack** zählt als eine verwobene Power.
+- **Jeder Effekt nur einmal:** ein Schadensteil, jeder Special bzw. Effekt höchstens einmal pro Gewebe.
+- **Ein Trefferwurf** gegen die aktuellen Werte des Ziels: Trifft er, treffen alle Teile, sonst verfehlen alle. Braucht kein Teil einen Trefferwurf (z. B. Support auf einen willigen Verbündeten), entfällt er.
+- **Reihenfolge:** Erst wirken die Specials, dann wird Schaden gewürfelt. Ein Hex aus dem Gewebe zählt schon für den Schaden desselben Gewebes. Das Ziel reagiert auf **einen** Angriff.
+- **Raises:** Paid Raises und Free Raises (Intellect oder Memories) werden **einmal für das ganze Gewebe** angesagt. Nach dem Treffer werden sie frei auf den Schaden und auf jeden Special des Gewebes verteilt.
+- **Nicht gekauft, nicht gebunden:** Man kombiniert bei jedem Einsatz neu, jede Power behält ihr Level und ihre normalen Ressourcen.
+- **Stone Power Support** durch Artefakte funktioniert wie bei jeder Stone Ability.
+- **Foundry-Wunsch:** Im Powers-Tab lassen sich Gewebe als **Presets mit eigenem Namen** speichern (z. B. „Soulfire“ = Hex + Ranged Single Target Attack). Ein Preset prüft beim Einsatz die Voraussetzungen, das bezahlte Tier und „jeder Effekt nur einmal“ und würfelt dann einen Angriff.
+
+**E2 – Memories geben Free Raises auch im Kampf (S. 72 und Raise-Regeln).**
+- Jede aktive Memory gibt weiterhin **einmal pro Safe Haven Rest 1 Free Raise**, jetzt entweder auf einen trainierten Profession Check **oder im Kampf** auf jeden Attack- oder Casting-Roll, der Raises erlaubt. Beides zieht aus denselben Memories.
+- Memory Free Raises werden wie Intellect Free Raises **vor dem Wurf** gebunden (+0 TN) und **nach dem Treffer** auf Schaden oder Specials verteilt. Sie sind auch verbraucht, wenn der Angriff verfehlt.
+- Mehrere Memories auf einen Wurf sind erlaubt (stapeln). **Verblasste Memories** geben nichts.
+- Der Spieler nennt die Memory und sagt in einem Satz, wie sie ihn antreibt. In Foundry heißt das: Beim Einsetzen wird die Memory ausgewählt, und ihr Name erscheint in der Chat-Karte.
+- **Foundry:** Im Angriffs- und Casting-Dialog gibt es neben den Intellect Free Raises eine Auswahl „Memories einsetzen“. Sie zeigt nur aktive, in dieser Rast noch unbenutzte Memories und markiert sie nach dem Einsatz als benutzt bis zur nächsten Safe Haven Rest.
