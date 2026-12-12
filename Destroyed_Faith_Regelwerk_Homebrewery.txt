@@ -10917,6 +10917,8 @@ Moonlight Greatsword occupies **both hand Slots**, retaining **Heavy, Balanced a
 
 **Artifact-only Delivery and damage:** Moonlight Greatsword provides **one complete Base Value A Damage total** for any legal direct Martial or Spell Damage Attack made by its wielder. It has **no additional Spell Focus Damage** and does not stack with a mundane weapon/focus or a second Artifact Damage source. **Moonlight Judgment** multiplies only its printed **Power Damage** through Limited; the Greatsword's full Damage is added once to the shared roll. **Expose** is Base Value B: Expose(1) at Levels 4–6, Expose(2) at Levels 7–9 and Expose(4) at Level 10.
 
+
+![MoonlightGreatsword](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Artefacts/moonsword%20(1).png)  {position:absolute,top:700px,right:295px,width:200px}
 \page
 {{pageNumber,auto}}
 
@@ -10976,7 +10978,7 @@ Silver Veil is a **Veil** with **Evade** as its Base Value: **0 Armor**, and Eva
 
 The Soul Sigil's protective soul-shell turns blows aside rather than absorbing them.
 
-
+![Soul Sigil](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Artefacts/Icons/SilverTattooElvenIcon.jpg)  {position:absolute,top:600px,right:295px,width:300px}
 
 \page
 {{pageNumber,auto}}
@@ -11027,7 +11029,7 @@ When thrown, it cuts through the air and returns to the wielder's hand after the
 | Level 10 | 11d8 | 24 m | Slow(6) |
 
 As a **Handaxe**, this Artifact has **Thrown (16 m)**, rising with the Artifact Thrown scaling from Level 8. Like every thrown Artifact Weapon it has **Returning** at every Level. **Frost Throw** uses its own printed Power Range. From Level 4, its attacks carry **Slow** as Weapon Special. All attacks use their normal Action costs.
-
+![Frostbound Returning Axe](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Artefacts/Magicam_Axe_Render_Revision.png)  {position:absolute,top:600px,right:295px,width:300px}
 \page
 {{pageNumber,auto}}
 
@@ -11081,6 +11083,8 @@ The Heart of Winter occupies **one hand Slot exclusively**.
 The listed Armor is the Medium Shield's **+4 Shield Value** plus Base Value A: Armor (+1 per Artifact Level).
 
 Shield Armor stacks with other Armor as normal.
+
+
 
 \page
 {{pageNumber,auto}}
@@ -11145,6 +11149,7 @@ The Precision reinforcement from Base Value B **combines with the normal Precisi
 
 Penetration and Precision apply only to attacks made with Heartseeker.
 
+![Heartseeker](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Artefacts/Ancient%20Divine%20Mechanical%20Crossbow_render.jpg) {position:absolute,top:750px,right:295px,width:280px}
 \page
 {{pageNumber,auto}}
 
@@ -11301,6 +11306,9 @@ The Staff of the Dark occupies **one hand Slot**. Its Spell functions use **Reso
 | Level 9 | 10d8 | Hex(3) |
 | Level 10 | 11d8 | Hex(4) |
 
+
+![StaffOfTheDark](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Artefacts/StaffOfNethrion_Render.png) {position:absolute,top:450px,right:200px,width:400px}
+
 \page
 {{pageNumber,auto}}
 
@@ -11396,6 +11404,8 @@ The Lantern occupies the **Amulet Slot exclusively**.
 | Level 10 | — |
 
 The Lantern's functions are listed in its **Level Progression**.
+
+![Lantern of the Hollow Star](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Artefacts/Lantern%20of%20Nethrion.png) {position:absolute,top:450px,right:200px,width:400px}
 
 \page
 {{pageNumber,auto}}
