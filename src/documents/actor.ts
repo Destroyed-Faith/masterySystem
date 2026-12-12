@@ -1186,7 +1186,7 @@ export class MasteryActor extends Actor {
       for (const row of artifactBv.rows.minorArmor) {
         (system.combat.armorBreakdownRows as any[]).push({
           label: row.source,
-          detail: `Head/Feet Armor · ${row.label ?? row.type}`,
+          detail: `Head/Feet Armor and Evade · ${row.label ?? row.type}`,
           value: row.value,
           display: fmtArtifact(row.value),
         });

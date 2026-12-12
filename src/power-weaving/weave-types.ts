@@ -1,6 +1,6 @@
 /**
  * Power Weaving — types (General Stone Ability).
- * Homebrewery § Power Weaving (p. 210) / General Stone Abilities (p. 176).
+ * Homebrewery § Power Weaving (p. 211) / General Stone Abilities (p. 177).
  */
 
 export type WeaveDelivery = 'spell' | 'martial';
