@@ -67,18 +67,7 @@
           </div>
         </div>
 
-        <div class="emr-field emr-checkbox-field">
-          <label>
-            <input type="checkbox" name="emr-perception-check" {{#if perceptionCheck}}checked{{/if}} />
-            Detection Check
-          </label>
-        </div>
-
-        {{#if perceptionCheck}}
-        <p class="emr-hint">Players join by choosing a Profession (or Untrained) and Attribute, then roll Detection right away. No proposal or approval.</p>
-        {{else}}
-        <p class="emr-hint">Players propose Skill and Attribute in chat. You approve each approach (and may override TN) before they roll.</p>
-        {{/if}}
+        <p class="emr-hint">Players propose Skill and Attribute in chat. You approve each approach (and may override TN) before they roll. Put noticing / Detection in the task description — it is a normal Profession Check.</p>
       </div>
       {{/if}}
 

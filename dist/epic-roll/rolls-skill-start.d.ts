@@ -15,7 +15,7 @@ export interface RollsSkillStartInput {
     /** Optional audience restriction; empty = open join. */
     invitedActorIds: string[];
     comparative: RollsComparativeConfig;
-    /** Detection Check: players pick a Profession (or Untrained) and Attribute. */
+    /** @deprecated Ignored — Detection is a normal Profession Check. */
     perceptionCheck?: boolean;
 }
 export declare function startSkillWorkflowFromRolls(input: RollsSkillStartInput): Promise<{

@@ -43,7 +43,6 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
     taskDescription = '';
     skillMode = 'standard';
     skillBaseTn = 12;
-    perceptionCheck = false;
     comparative = defaultComparativeConfig();
     static DEFAULT_OPTIONS = {
         id: 'mastery-epic-roll-config',
@@ -145,7 +144,6 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
             taskDescription: this.taskDescription,
             skillMode: this.skillMode,
             skillBaseTn: this.skillBaseTn,
-            perceptionCheck: this.perceptionCheck,
             skillTnCustom: !taskLevelTnValues.includes(this.skillBaseTn),
             comparative: this.comparative,
             npcActors: this.listNpcActors(),
@@ -212,13 +210,6 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
         });
         bindInput('[name="emr-skill-tn-custom"]', (el) => {
             this.skillBaseTn = Math.max(0, parseInt(el.value) || 0);
-        });
-        bindInput('[name="emr-perception-check"]', (el) => {
-            const checked = el.checked;
-            if (checked === this.perceptionCheck)
-                return;
-            this.perceptionCheck = checked;
-            this.render(false);
         });
         bindInput('[name="emr-roll-kind"]', (el) => {
             this.rollKind = el.value;
@@ -345,9 +336,8 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
     async startSession() {
         if (this.rollKind === 'skill') {
             this.readCustomTnFromDom();
-            const perception = this.perceptionCheck && !this.comparative.groupAmbush;
-            const label = perception ? 'Detection Check' : 'Profession Check';
-            const task = this.taskDescription.trim() || this.sceneTitle.trim() || (perception ? label : '');
+            const label = 'Profession Check';
+            const task = this.taskDescription.trim() || this.sceneTitle.trim() || '';
             if (!task) {
                 ui.notifications?.warn('Describe the Task / Obstacle first.');
                 return;
@@ -361,7 +351,6 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
                 baseTn: this.skillBaseTn,
                 invitedActorIds: [...this.selectedIds],
                 comparative: this.comparative,
-                perceptionCheck: perception,
             });
             if (!result.ok) {
                 ui.notifications?.warn(result.error || `Failed to publish ${label}.`);

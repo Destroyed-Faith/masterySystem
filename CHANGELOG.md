@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.906] - 2026-12-16
+
+### Fixed
+
+- **Profession Checks:** Removed the special Detection Check chat mode (auto-approve + dropped Profession → always Untrained). Noticing is a normal Profession Check again: propose → GM approve/Modify TN → roll. Rolls dialog no longer has a Detection checkbox; sheet Detection button removed.
+
 ## [0.9.905] - 2026-12-16
 
 ### Fixed

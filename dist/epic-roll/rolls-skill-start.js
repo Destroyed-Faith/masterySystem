@@ -17,14 +17,13 @@ function toComparativeMeta(cfg) {
     };
 }
 export async function startSkillWorkflowFromRolls(input) {
-    const label = input.perceptionCheck ? 'Detection Check' : 'Profession Check';
+    const label = 'Profession Check';
     const task = input.taskDescription.trim() || input.title?.trim() || label;
     if (!task) {
         return { ok: false, error: 'Describe the Task / Obstacle first.' };
     }
     const msg = await createSkillCheckRequest({
         title: input.title?.trim() || label,
-        perceptionCheck: !!input.perceptionCheck,
         taskDescription: task,
         note: input.note.trim(),
         baseTn: Math.max(0, Math.floor(Number(input.baseTn) || 12)),

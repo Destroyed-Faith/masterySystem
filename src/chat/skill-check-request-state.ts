@@ -106,29 +106,33 @@ export interface SkillCheckRequestPayload {
   resultsPublished?: boolean;
   createdBy: string;
   /**
-   * GM-requested Detection Check: participants pick a Profession (or Untrained)
-   * and Attribute; joining needs no proposal or GM approval.
-   * Flag name kept for world/API compat.
+   * @deprecated Legacy flag from retired Detection-Check auto-approve mode.
+   * New requests never set this. Old world cards with the flag still use the
+   * normal Profession Check propose → GM approve → roll flow.
    */
   perceptionCheck?: boolean;
 }
 
-/** @deprecated Legacy Perception ref — Detection resolves this as Untrained. */
+/** @deprecated Legacy Perception ref — resolves as Untrained. */
 export const PERCEPTION_SKILL_REF: SkillCheckSkillRef = { kind: 'perception' };
 
-/** Join a Detection Check: approved at once with Profession/Untrained + Attribute. */
+/**
+ * @deprecated Detection is no longer a special chat mode.
+ * Kept as a thin wrapper that only submits a normal proposal (no auto-approve).
+ */
 export function applyPerceptionJoin(
   payload: SkillCheckRequestPayload,
   actorId: string,
   attributeKey: string,
   skill: SkillCheckSkillRef = { kind: 'untrained' },
 ): SkillCheckRequestPayload | null {
-  if (!payload.perceptionCheck || !String(attributeKey || '').trim()) return null;
-  if (!canActorJoinRequest(payload, actorId)) return null;
+  if (!String(attributeKey || '').trim()) return null;
+  if (!canActorJoinRequest(payload, actorId) && payload.participants[actorId]?.status !== 'rejected') {
+    return null;
+  }
   const skillRef: SkillCheckSkillRef =
     skill?.kind === 'perception' ? { kind: 'untrained' } : skill;
-  const proposed = applyProposal(payload, actorId, { skill: skillRef, attributeKey });
-  return applyApprove(proposed, actorId, { skill: skillRef, attributeKey });
+  return applyProposal(payload, actorId, { skill: skillRef, attributeKey });
 }
 
 export function canActorJoinRequest(
@@ -315,23 +319,17 @@ export function applyResponse(
   if (response.action === 'decline') return applyDecline(payload, actorId);
   if (response.action === 'propose') {
     if (!response.skill || !response.attributeKey) return null;
-    if (payload.perceptionCheck) {
-      return applyPerceptionJoin(payload, actorId, response.attributeKey);
-    }
     if (!canActorJoinRequest(payload, actorId) && current?.status !== 'rejected') return null;
+    const skill: SkillCheckSkillRef =
+      response.skill.kind === 'perception' ? { kind: 'untrained' } : response.skill;
     return applyProposal(payload, actorId, {
-      skill: response.skill,
+      skill,
       attributeKey: response.attributeKey,
     });
   }
   if (response.action === 'rolled') {
     if (current?.status === 'approved') {
       return applyRollResult(payload, actorId, response.patch || {});
-    }
-    // The roll replaced the join response on the actor before the GM folded it in.
-    if (payload.perceptionCheck && response.attributeKey) {
-      const joined = applyPerceptionJoin(payload, actorId, response.attributeKey);
-      return joined ? applyRollResult(joined, actorId, response.patch || {}) : null;
     }
     return null;
   }

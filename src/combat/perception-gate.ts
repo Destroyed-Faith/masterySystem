@@ -374,8 +374,7 @@ async function promptPerceptionCheck(
                     },
                     lockGmFields: true,
                     allowedSkills,
-                    detectionCheck: true,
-                    title: 'Detection Check',
+                    title: 'Profession Check',
                   });
                   if (!choice) {
                     resolve({ success: false, total: 0, tn, cancelled: true });

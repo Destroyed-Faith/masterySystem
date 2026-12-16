@@ -2,7 +2,7 @@
  * Character Sheet for Mastery System
  * Main player character sheet with tabs for attributes, skills, powers, etc.
  */
-import { buildSpecializationSheetRows, canShowProfessionDelete, canShowProfessionRespec, ensureStartingProfessionSlots, findSpecializationById, isCharacterPerceptionSpec, isLegacyFieldSpecialization, isProfessionRespecEnabled, listDetectionSkillRefs, readSpecializations, specializationRankUpCost, STARTING_SPECIALIZATION_COUNT, STARTING_SPECIALIZATION_RANK, validateSpecializationList, ensureCharacterMemories, createAdventureMemory, hasPendingAdventureMemory, setPendingAdventureMemory, countMissingMemories, flashbacksRemaining, memoryRecoveryUsedThisRest, isCharacterDead, isMemoriesDeathMovesModuleEnabled, } from '../rules/index.js';
+import { buildSpecializationSheetRows, canShowProfessionDelete, canShowProfessionRespec, ensureStartingProfessionSlots, findSpecializationById, isCharacterPerceptionSpec, isLegacyFieldSpecialization, isProfessionRespecEnabled, readSpecializations, specializationRankUpCost, STARTING_SPECIALIZATION_COUNT, STARTING_SPECIALIZATION_RANK, validateSpecializationList, ensureCharacterMemories, createAdventureMemory, hasPendingAdventureMemory, setPendingAdventureMemory, countMissingMemories, flashbacksRemaining, memoryRecoveryUsedThisRest, isCharacterDead, isMemoriesDeathMovesModuleEnabled, } from '../rules/index.js';
 import { bindCheckContestMode, buildCheckContestSwitchHtml, buildContestSectionHtml, listContestOpponents, readCheckContestMode, readContestDialogChoice, runSheetAttributeContest, } from '../contests/contest-dialog-section.js';
 import { isContestAttributeKey } from '../contests/opposed-attribute-contest.js';
 import { DISADVANTAGES, getDisadvantageDefinition, calculateDisadvantagePoints, validateDisadvantageSelection, detailsForMentalRestrictionsDialog, detailsForPhysicalScarsDialog } from '../system/disadvantages.js';
@@ -2516,7 +2516,6 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         // Roll buttons work for everyone
         bindReliableControlClick(html, '.attribute-roll', this.#onAttributeRoll.bind(this));
         bindReliableControlClick(html, '.spec-roll', this.#onSpecializationRoll.bind(this));
-        bindReliableControlClick(html, '.spec-detection-check', this.#onDetectionCheck.bind(this));
         bindReliableControlClick(html, '.spec-add', this.#onSpecializationAdd.bind(this));
         bindReliableControlClick(html, '.spec-add-learn', this.#onSpecializationLearn.bind(this));
         bindReliableControlClick(html, '.spec-grant', this.#onSpecializationGrant.bind(this));
@@ -5284,39 +5283,6 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         });
         if (!result.ok) {
             ui.notifications?.warn(result.error || 'Invalid Skill Check.');
-        }
-    }
-    /**
-     * Detection Check (v0.9.9.8): a Profession Check to notice something.
-     * One dialog asks for Profession (own Professions or Untrained) and Attribute,
-     * then the usual GM-announced Task / Base TN. Trained = that Profession's
-     * Advantage / Crit; untrained = Attribute k MR with no rerolls and no Raises.
-     */
-    async #onDetectionCheck(event) {
-        event.preventDefault();
-        const { promptSkillCheckRollDialog } = await import('./skill-check-roll-dialog.js');
-        const { executeSkillCheck } = await import('./skill-check-execute.js');
-        const allowedSkills = listDetectionSkillRefs(this.actor.system);
-        const choice = await promptSkillCheckRollDialog({
-            actor: this.actor,
-            source: {
-                kind: 'sheet-verbal',
-                gmVerified: false,
-                taskDescription: 'Detection Check',
-                attributeKey: '',
-                baseTn: Number.NaN,
-                skill: allowedSkills[0] ?? { kind: 'untrained' },
-            },
-            lockGmFields: false,
-            allowedSkills,
-            detectionCheck: true,
-            title: 'Detection Check',
-        });
-        if (!choice)
-            return;
-        const result = await executeSkillCheck({ actor: this.actor, draft: choice.draft });
-        if (!result.ok) {
-            ui.notifications?.warn(result.error || 'Invalid Detection Check.');
         }
     }
     /**

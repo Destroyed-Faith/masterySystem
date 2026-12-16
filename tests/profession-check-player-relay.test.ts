@@ -85,57 +85,69 @@ describe('Profession Check player responses (merge rules)', () => {
   });
 });
 
-describe('Perception Check (GM-requested, no approval)', () => {
-  const perceptionPayload = (): SkillCheckRequestPayload => ({
+describe('Legacy Detection flag is a normal Profession Check proposal', () => {
+  const legacyDetectionPayload = (): SkillCheckRequestPayload => ({
     ...basePayload(),
-    title: 'Perception Check',
+    title: 'Notice the ambush',
     perceptionCheck: true,
   });
-  const join = (attributeKey: string, at: number): ProfessionCheckResponse => ({
+  const joinWoodcutter = (attributeKey: string, at: number): ProfessionCheckResponse => ({
     requestId: 'req1',
     messageId: 'msg1',
     action: 'propose',
-    skill: PERCEPTION_SKILL_REF,
+    skill: { kind: 'specialization', id: 'spec-tracking' },
     attributeKey,
     at,
   });
 
-  it('joining approves Perception with the chosen Focus Attribute at once', () => {
-    const view = mergePendingResponses(perceptionPayload(), [{ actorId: 'a1', response: join('intellect', 100) }]);
+  it('legacy Detection cards stay pending until GM approval (no auto-approve)', () => {
+    const view = mergePendingResponses(legacyDetectionPayload(), [
+      { actorId: 'a1', response: joinWoodcutter('intellect', 100) },
+    ]);
     expect(view.participants.a1).toMatchObject({
-      status: 'approved',
-      skill: { kind: 'perception' },
-      attributeKey: 'intellect',
-      baseTn: 12,
+      status: 'proposed',
+      proposedSkill: { kind: 'specialization', id: 'spec-tracking' },
+      proposedAttributeKey: 'intellect',
     });
   });
 
-  it('rejects Attributes outside the Perception Focus list', () => {
-    expect(applyPerceptionJoin(perceptionPayload(), 'a1', 'might')).toBeNull();
-    const view = mergePendingResponses(perceptionPayload(), [{ actorId: 'a1', response: join('might', 100) }]);
-    expect(view.participants).toEqual({});
+  it('applyPerceptionJoin only proposes and keeps the chosen Profession', () => {
+    const next = applyPerceptionJoin(
+      legacyDetectionPayload(),
+      'a1',
+      'intellect',
+      { kind: 'specialization', id: 'woodcutter' },
+    );
+    expect(next?.participants.a1).toMatchObject({
+      status: 'proposed',
+      proposedSkill: { kind: 'specialization', id: 'woodcutter' },
+      proposedAttributeKey: 'intellect',
+    });
   });
 
-  it('a roll that replaced the unabsorbed join still shows as rolled', () => {
+  it('legacy Perception skill refs normalize to Untrained proposals', () => {
+    const next = applyPerceptionJoin(legacyDetectionPayload(), 'a1', 'wits', PERCEPTION_SKILL_REF);
+    expect(next?.participants.a1).toMatchObject({
+      status: 'proposed',
+      proposedSkill: { kind: 'untrained' },
+      proposedAttributeKey: 'wits',
+    });
+  });
+
+  it('rolls still require approval even on legacy Detection cards', () => {
     const roll: ProfessionCheckResponse = {
-      ...join('wits', 200),
+      ...joinWoodcutter('wits', 200),
       action: 'rolled',
       patch: { rollTotal: 19, finalTn: 12, success: true },
     };
-    const view = mergePendingResponses(perceptionPayload(), [{ actorId: 'a1', response: roll }]);
-    expect(view.participants.a1).toMatchObject({
-      status: 'rolled',
-      skill: { kind: 'perception' },
-      attributeKey: 'wits',
-      rollTotal: 19,
-      success: true,
-    });
-  });
-
-  it('ordinary Profession Checks still need approval', () => {
-    expect(applyPerceptionJoin(basePayload(), 'a1', 'wits')).toBeNull();
-    const view = mergePendingResponses(basePayload(), [{ actorId: 'a1', response: join('wits', 100) }]);
-    expect(view.participants.a1.status).toBe('proposed');
+    const view = mergePendingResponses(legacyDetectionPayload(), [{ actorId: 'a1', response: roll }]);
+    expect(view.participants).toEqual({});
+    const proposed = mergePendingResponses(legacyDetectionPayload(), [
+      { actorId: 'a1', response: joinWoodcutter('wits', 100) },
+    ]);
+    const approved = applyApprove(proposed, 'a1');
+    const rolled = mergePendingResponses(approved, [{ actorId: 'a1', response: roll }]);
+    expect(rolled.participants.a1).toMatchObject({ status: 'rolled', rollTotal: 19, success: true });
   });
 });
 

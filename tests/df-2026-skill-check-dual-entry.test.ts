@@ -225,7 +225,7 @@ describe('DF 2026 GM-defined check — Tracking / Wits / TN 12', () => {
   });
 });
 
-describe('DF 2026 GM-defined — multi-PC + Perception', () => {
+describe('DF 2026 GM-defined — multi-PC Profession Checks', () => {
   it('two PCs share Base TN 12 with independent Paid / Final TN', () => {
     const mira = planSkillCheckDraft({
       system: trackingSystem,
@@ -235,11 +235,20 @@ describe('DF 2026 GM-defined — multi-PC + Perception', () => {
       ...trackingSystem,
       mastery: { rank: 2 },
       attributes: { ...trackingSystem.attributes, wits: { value: 4 } },
+      specializations: [
+        {
+          id: 'physical:tracking',
+          name: 'Tracking',
+          field: 'physical',
+          scope: 'Following trails',
+          rank: 2,
+        },
+      ],
     };
     const evarrDraft: SkillCheckDraft = {
       actorId: 'evarr',
       paidRaises: 2,
-      skill: { kind: 'perception' },
+      skill: { kind: 'specialization', id: 'physical:tracking' },
       attributeKey: 'wits',
       baseTn: 12,
       taskDescription: 'Examine tracks at the north gate',
@@ -250,7 +259,7 @@ describe('DF 2026 GM-defined — multi-PC + Perception', () => {
         taskDescription: 'Examine tracks at the north gate',
         attributeKey: 'wits',
         baseTn: 12,
-        skill: { kind: 'perception' },
+        skill: { kind: 'specialization', id: 'physical:tracking' },
       },
     };
     const evarr = planSkillCheckDraft({ system: evarrSystem, draft: evarrDraft });
@@ -258,13 +267,13 @@ describe('DF 2026 GM-defined — multi-PC + Perception', () => {
     expect(mira.finalTn).toBe(20);
     expect(evarr.baseTn).toBe(12);
     expect(evarr.finalTn).toBe(20);
-    expect(evarr.skillName).toBe('Perception');
+    expect(evarr.skillName).toBe('Tracking');
     expect(evarr.showFreeBanner).toBe(false);
     expect(mira.rank).toBe(4);
     expect(evarr.rank).toBe(2);
   });
 
-  it('Perception request cannot be substituted with Alchemy via draft forge', () => {
+  it('approved Tracking request cannot be substituted with Alchemy via draft forge', () => {
     const draft: SkillCheckDraft = {
       actorId: 'mira',
       paidRaises: 0,
@@ -278,18 +287,18 @@ describe('DF 2026 GM-defined — multi-PC + Perception', () => {
         taskDescription: 'Notice the ambush',
         attributeKey: 'wits',
         baseTn: 12,
-        skill: { kind: 'perception' },
+        skill: { kind: 'specialization', id: 'physical:tracking' },
       },
     };
     const plan = planSkillCheckDraft({ system: trackingSystem, draft });
-    expect(plan.skillName).toBe('Perception');
+    expect(plan.skillName).toBe('Tracking');
     expect(plan.attributeKey).toBe('wits');
     expect(plan.baseTn).toBe(12);
     expect(
       validateAgainstGmAssignment(draft, {
         attributeKey: 'wits',
         baseTn: 12,
-        skill: { kind: 'perception' },
+        skill: { kind: 'specialization', id: 'physical:tracking' },
       }).ok,
     ).toBe(false);
   });

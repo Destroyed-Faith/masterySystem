@@ -92,15 +92,18 @@ export interface SkillCheckRequestPayload {
     resultsPublished?: boolean;
     createdBy: string;
     /**
-     * GM-requested Detection Check: participants pick a Profession (or Untrained)
-     * and Attribute; joining needs no proposal or GM approval.
-     * Flag name kept for world/API compat.
+     * @deprecated Legacy flag from retired Detection-Check auto-approve mode.
+     * New requests never set this. Old world cards with the flag still use the
+     * normal Profession Check propose → GM approve → roll flow.
      */
     perceptionCheck?: boolean;
 }
-/** @deprecated Legacy Perception ref — Detection resolves this as Untrained. */
+/** @deprecated Legacy Perception ref — resolves as Untrained. */
 export declare const PERCEPTION_SKILL_REF: SkillCheckSkillRef;
-/** Join a Detection Check: approved at once with Profession/Untrained + Attribute. */
+/**
+ * @deprecated Detection is no longer a special chat mode.
+ * Kept as a thin wrapper that only submits a normal proposal (no auto-approve).
+ */
 export declare function applyPerceptionJoin(payload: SkillCheckRequestPayload, actorId: string, attributeKey: string, skill?: SkillCheckSkillRef): SkillCheckRequestPayload | null;
 export declare function canActorJoinRequest(payload: SkillCheckRequestPayload, actorId: string): boolean;
 export declare function applyDecline(payload: SkillCheckRequestPayload, actorId: string): SkillCheckRequestPayload;
