@@ -27,6 +27,11 @@ export interface SkillCheckDialogOptions {
     allowedSkills?: SkillCheckSkillRef[];
     initialPaidRaises?: number;
     title?: string;
+    /**
+     * Detection Check: Profession (from `allowedSkills`: the actor's own Professions
+     * plus Untrained) and any Attribute. Untrained gets no rerolls and no Raises.
+     */
+    detectionCheck?: boolean;
     /** Hide TN / Paid Raises — Comparative Skill Check. */
     comparative?: boolean;
     /** NPC situational pool — Attribute optional; pool from entry, not Attribute. */

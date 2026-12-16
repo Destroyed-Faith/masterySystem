@@ -17,9 +17,9 @@
  * Also scans world actors: on deleteCombat combatant.actor is often already null.
  */
 export declare function resetTempHpAfterCombat(combat: any): Promise<void>;
-/** Initiative Colorless Stones (Ready or Exhausted) vanish when the encounter ends. */
+/** Initiative + Inspired Colorless Stones vanish when the encounter ends. */
 export declare function clearColorlessStonesAfterCombat(combat: any): Promise<void>;
-/** No-GM / player client: drop leftover Initiative stones on owned actors only. */
+/** No-GM / player client: drop leftover Initiative/Inspired stones on owned actors only. */
 export declare function clearOwnedInitiativeColorlessAfterCombat(combat: any): Promise<void>;
 /**
  * Drop ongoing Special Effects from everyone who was in the fight.

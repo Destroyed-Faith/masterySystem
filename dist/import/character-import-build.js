@@ -240,7 +240,7 @@ export function buildActorSystemFromPayload(payload) {
     const attrs = normalizeImportAttributes(payload.attributes);
     const stoneAssignments = normalizeImportStoneAssignments(payload.stones);
     const permanentColorless = normalizeImportPermanentColorless(payload.permanentColorless);
-    const masteryRank = Math.max(1, Math.min(8, Math.floor(Number(payload.masteryRank) || CREATION_MASTERY_RANK)));
+    const masteryRank = Math.max(2, Math.min(8, Math.floor(Number(payload.masteryRank) || CREATION_MASTERY_RANK)));
     const echo = payload.echo ?? { key: '' };
     const attributeBlock = Object.fromEntries(CHARACTER_IMPORT_ATTRIBUTE_KEYS.map((key) => [
         key,

@@ -65,8 +65,11 @@ export interface RaiseAllocationCheck {
 export declare function validateSkillRaiseAllocation(rank: number, paid: number, free: number): RaiseAllocationCheck;
 /** Validate only the pre-roll Paid declaration. */
 export declare function validatePaidRaisesDeclaration(rank: number, paid: number): RaiseAllocationCheck;
-/** Raise budget after success — Paid only (Free retired). */
-export declare function skillCheckSuccessRaiseBudget(skillRankAtRoll: number, paidRaisesDeclared: number): {
+/**
+ * Raise budget after success — Paid Raises + Memory Free Raises (when provided).
+ * Skill-Rank Free Raises stay retired (`memoryFreeRaises` is the only Free source).
+ */
+export declare function skillCheckSuccessRaiseBudget(skillRankAtRoll: number, paidRaisesDeclared: number, memoryFreeRaises?: number): {
     available: number;
     paid: number;
     free: number;

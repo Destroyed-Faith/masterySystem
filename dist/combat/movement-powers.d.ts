@@ -4,7 +4,7 @@
  * A successful use spends one Movement and replaces that Movement's distance
  * and mode. The same technical Power cannot be used twice in one round.
  * Other Movements stay available. Phase Passage travels at Speed; its printed
- * number is material thickness and is not increased by Movement Enhancement.
+ * number is material thickness and is not increased by stone move-distance bonuses.
  *
  * Flight, Leap, Wall Walk, Burrow, and Phase Passage need a player or GM
  * confirmation for height, surface, or material. That confirmation is not an

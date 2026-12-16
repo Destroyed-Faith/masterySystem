@@ -1,5 +1,5 @@
 /**
- * Challenge Rolls — universal group progress over Standard Training Checks.
+ * Challenge Rolls — universal group progress over Standard Profession Checks.
  *
  * Not a separate dice system. Combat Special Challenge(X) is unrelated.
  * Intellect Stone Free Raises remain Combat-only and never count here.
@@ -13,7 +13,7 @@ export const MAX_CHALLENGE_SUCCESSES_PER_CONTRIBUTION = 2;
 export const TYPICAL_COMPLEX_CHALLENGE_TARGET = 2;
 export const TYPICAL_VERY_COMPLEX_CHALLENGE_TARGET = 3;
 export function isEligibleChallengeFreeRaise(source) {
-    return source === 'explicit-challenge-roll';
+    return source === 'explicit-challenge-roll' || source === 'memory';
 }
 /** Paid Raises always count toward the four-Raise progress threshold when declared for it. */
 export function eligibleRaisesTowardChallengeProgress(input) {

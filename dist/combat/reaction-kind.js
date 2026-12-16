@@ -53,6 +53,8 @@ export function reactionMayRepeatThisRound(item) {
         mechanicsOf(item)?.repeatable === true, () => {
         if (tid === 'reaction-riposte')
             return true;
+        if (tid === 'reaction-parry-reflection')
+            return true;
         if (mechanicsOf(item)?.repeatable === true)
             return true;
         if (!tid)

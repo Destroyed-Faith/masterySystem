@@ -22,26 +22,20 @@ export const MOVEMENT_PER_TURN = 1;
 /** Normal base Speed in meters (Players Guide / agent.md v0.9.8). */
 export const BASE_SPEED_M = 8;
 // Health bars
-// Six health levels:
-//   Healthy → Bruised → Injured → Wounded → Broken → Incapacitated.
-// Each non-Incapacitated bar holds `Vitality × 4` boxes; Incapacitated is a
-// single-box "you go down at 0" state. Healthy carries no penalty; the other
-// broken levels apply a dice-pool penalty that scales as a percentage of the
-// active (already-reduced) pool, floored and never below a 1-die minimum:
-//   −10% (Bruised), −20% (Injured), −40% (Wounded), −50% (Broken),
-//   out cold (Incapacitated).
-// `getCurrentPenalty` resolves the percentage against the active pool;
-// HEALTH_PENALTIES is kept as a legacy fallback for code paths that need a
-// flat per-bar dice penalty (the new percentage helper supersedes it).
-export const HEALTH_BARS_COUNT = 6;
-export const HEALTH_PENALTIES = [0, -1, -2, -4, -5, -6];
+// Five Health Bars (Homebrewery):
+//   Healthy → Bruised → Injured → Wounded → Broken.
+// Incapacitated is a state when all bars are Scarred/empty — not a sixth bar.
+// Each bar holds `Vitality × 4` boxes (Passive: Fortitude may raise the multiplier).
+// Broken levels apply a dice-pool penalty as a percentage of the active pool:
+//   −10% (Bruised), −20% (Injured), −40% (Wounded), −50% (Broken).
+export const HEALTH_BARS_COUNT = 5;
+export const HEALTH_PENALTIES = [0, -1, -2, -4, -5];
 /**
  * Percentage-of-pool dice penalties per broken health bar. Index = bar index
  * (0 = Healthy ⇒ 0 penalty). Each value is the *fraction* of the rolled pool
- * to subtract (floored, never below 0). Incapacitated (index 5) zeroes the
- * pool — the character is down and effectively cannot act.
+ * to subtract (floored, never below 0).
  */
-export const HEALTH_PENALTY_FRACTIONS = [0, 0.1, 0.2, 0.4, 0.5, 1];
+export const HEALTH_PENALTY_FRACTIONS = [0, 0.1, 0.2, 0.4, 0.5];
 // Mastery ranks
 export const MAX_MASTERY_RANK = 8;
 /** Initiative spent per Temporary Colorless Stone = this × Mastery Rank. */
@@ -207,9 +201,10 @@ export function getDivineScale(totalStones) {
     return 'System Limit';
 }
 /**
- * Standard Target Number for a Challenge / source Mastery Rank (DF Core v0.9.9.1):
- * `TN = (8 × MR) − 2`. Spell Base TN, Attribute Checks, Death Checks,
- * Stress Breakdown, and Ritual base TN all use this value.
+ * Standard Target Number for a Challenge / source Mastery Rank:
+ * `TN = (8 × MR) − 2`. Used for Spell Base TN, Attribute Checks, and similar
+ * MR-scaled challenges. Ritual base TN is separate (`4 × max(3, Task Level)`
+ * in `rules/ritual-tn.ts`) and must not use this helper.
  */
 export function standardTnForMasteryRank(masteryRank) {
     const mr = Math.max(1, Math.floor(Number(masteryRank) || 1));
@@ -234,6 +229,8 @@ export const ECHO_SPEEDS = {
     elf: 8,
     elorian: 8,
     elorians: 8,
+    lyrian: 8,
+    lyrians: 8,
     sentinel: 8,
     sentinels: 8,
     titanborn: 8,

@@ -177,7 +177,7 @@ export function sanitizeNpcAttackTargetingFields(row) {
         out.npcAoeRadiusM = 0;
         out.npcAoeShape = 'none';
     }
-    if (npcAttackExplodesOn7(out))
+    if (npcAttackExplodesOnCrit(out))
         out.npcCrit = true;
     else
         delete out.npcCrit;
@@ -713,11 +713,13 @@ export function npcAttackDiceCountIsBlank(attack) {
         return false;
     return raw == null || raw === '' || !Number.isFinite(n);
 }
-/** True when this NPC power's attack dice explode on 7 and 8 (player Crit). */
-export function npcAttackExplodesOn7(attack) {
+/** True when this NPC power's attack dice explode on 4 and 8 (player Crit). */
+export function npcAttackExplodesOnCrit(attack) {
     const v = attack?.npcCrit;
     return v === true || v === 'true' || v === 'on' || v === 1 || v === '1';
 }
+/** @deprecated Prefer npcAttackExplodesOnCrit — Crit faces are now 4 and 8. */
+export const npcAttackExplodesOn7 = npcAttackExplodesOnCrit;
 /**
  * To-hit pool for an NPC or summon at click time.
  * The token row wins when it has a stored count (including 0 and 2).
@@ -751,7 +753,7 @@ export function resolveNpcSheetToHit(args) {
         dice: npcAttackDiceCount(row),
         keep: npcAttackKeepDice(row, args.masteryRank),
         name: String(row.name || '').trim(),
-        crit: npcAttackExplodesOn7(row),
+        crit: npcAttackExplodesOnCrit(row),
     };
 }
 /**

@@ -40,10 +40,12 @@ export interface StoneSlotProgress {
 }
 export declare function isColorlessSlot(choice: string | null | undefined): boolean;
 /**
- * Old saves stored one Permanent Colorless Stone as two linked boxes (`colorless#a-b`).
- * The current rule is 1:1, so the second box is released.
+ * Keep linked Colorless pairs (`colorless#a-b` on two boxes). Legacy single
+ * `colorless` markers stay as-is (2:1 accounting still charges two earned Stones).
  */
 export declare function normalizeColorlessSlotOrder(order: readonly (string | null)[]): (string | null)[];
+/** Count Permanent Colorless Stones in a slot order (one linked pair = one Stone). */
+export declare function countColorlessInOrder(order: readonly (string | null)[]): number;
 export declare function stoneSlotProgress(order: readonly (string | null)[]): StoneSlotProgress;
 export interface StoneSlotTally {
     ok: boolean;
@@ -51,7 +53,7 @@ export interface StoneSlotTally {
     assignments: Record<AttributeKeyName, number>;
     colorless: number;
 }
-/** A finished slot list: every box filled. Colorless is 1:1 and cannot use a starting Stone. */
+/** A finished slot list: every box filled. Colorless is 2:1 and cannot use a starting Stone. */
 export declare function tallyStoneSlotOrder(order: readonly (string | null)[]): StoneSlotTally;
 export interface StonePlacementOptions {
     attributes: AttributeKeyName[];
@@ -69,8 +71,10 @@ export declare function hydrateStoneSlotOrder(order: readonly (string | null)[],
 export declare function stoneOrderForActor(system: any, lifetimeXp: number): (string | null)[];
 /** Actor update that keeps assignments, pools and the clicked slot order together. */
 export declare function stoneOrderActorUpdate(system: any, order: readonly (string | null)[]): Record<string, unknown>;
-/** Drop one box. A legacy Colorless pair still drops both boxes, because they were one Stone. */
+/** Drop one box. A Colorless pair drops both boxes (one Permanent Colorless Stone). */
 export declare function releaseStoneSlot(order: readonly (string | null)[], index: number): (string | null)[];
+/** Place one Permanent Colorless Stone across two open boxes (2:1). */
+export declare function placeColorlessPair(order: readonly (string | null)[], index: number, otherIndex: number): (string | null)[] | null;
 /** Every earned box becomes empty again. Lifetime XP is untouched. */
 export declare function releaseAllStoneSlots(order: readonly (string | null)[]): (string | null)[];
 /**

@@ -16,8 +16,8 @@ import { getRoundState } from '../combat/action-economy.js';
 import { getWorldDefaultMasteryRank, suggestedMasteryRank, } from '../utils/mastery-rank-sync.js';
 import { getDivineScale } from '../utils/constants.js';
 import { coerceNpcPhasesArray, ensureNpcHealthState, resolveNpcAttackSlots, } from '../utils/npc-attack-model.js';
-import { ensureNpcHasPerception } from '../rules/npc-situational-skills.js';
-import { ensureCharacterHasPerceptionSpec } from '../rules/specializations.js';
+import { ensureNpcHasDetection } from '../rules/npc-situational-skills.js';
+import { ensureCharacterMemories } from '../rules/memories.js';
 import { quarantineLegacySkillWrites, LEGACY_SKILL_MIGRATION_OPTION, LEGACY_SKILL_QUARANTINE_FLAG, } from '../utils/legacy-skill-write-guard.js';
 import { isLifetimeStoneMode, resolvedPermanentStoneTotal, resolvedStonePoolMax, systemWithStoneProgression, usesV099Stones, } from '../progression/v099-rules.js';
 /**
@@ -292,8 +292,12 @@ export class MasteryActor extends Actor {
             const suggested = suggestedMasteryRank(system);
             system.mastery.suggestedRank = suggested;
             const storedRank = Math.floor(Number(system.mastery.rank) || 0);
-            if (storedRank < 1 || storedRank > 8) {
-                system.mastery.rank = suggested;
+            const minRank = this.type === 'character' ? 2 : 1;
+            if (storedRank < minRank || storedRank > 8) {
+                system.mastery.rank =
+                    storedRank < minRank && storedRank >= 1
+                        ? minRank
+                        : Math.max(minRank, Math.min(8, suggested));
             }
             else {
                 system.mastery.rank = storedRank;
@@ -301,10 +305,9 @@ export class MasteryActor extends Actor {
             // New spec — MR 8 Divine Scale (Lesser/True/High/Apex God) for display.
             // `null` when total Stones < 50 (i.e. the actor is below Godlevel).
             system.mastery.divineScale = getDivineScale(system.stones.total);
-            // Initialize health bars — 6 levels:
-            // Healthy → Bruised → Injured → Wounded → Broken → Incapacitated.
-            // Bars 0–4 each hold `Vitality × 4` boxes; the final bar (Incapacitated)
-            // is a fixed single box ("you go down at 0").
+            // Initialize health bars — 5 levels (Homebrewery):
+            // Healthy → Bruised → Injured → Wounded → Broken.
+            // Incapacitated is a state when all bars are Scarred, not a sixth bar.
             if (this.type === 'character') {
                 // Normalize player/GM-authored manual adjustments so the rest of
                 // prepareBaseData + prepareDerivedData can read `system.manual.*`
@@ -359,79 +362,45 @@ export class MasteryActor extends Actor {
                         system.health.bars = initializeHealthBars(vitality);
                     }
                     else {
-                        // Canonical six-level track:
-                        //   Healthy → Bruised → Injured → Wounded → Broken → Incapacitated.
-                        const allBarNames = ['Healthy', 'Bruised', 'Injured', 'Wounded', 'Broken', 'Incapacitated'];
-                        const penalties = [0, -1, -2, -4, -5, -6];
-                        // Migrate legacy 4-bar actors (Healthy…Wounded): append Broken +
-                        // Incapacitated.
+                        // Canonical five-bar track; strip legacy Incapacitated bar entries.
+                        const allBarNames = ['Healthy', 'Bruised', 'Injured', 'Wounded', 'Broken'];
+                        const penalties = [0, -1, -2, -4, -5];
+                        system.health.bars = system.health.bars.filter((b) => String(b?.name || '') !== 'Incapacitated');
                         if (system.health.bars.length === 4) {
                             system.health.bars.push({ name: 'Broken', max: maxHP, current: maxHP, penalty: -5 });
-                            system.health.bars.push({ name: 'Incapacitated', max: 1, current: 1, penalty: -6 });
                         }
-                        else if (system.health.bars.length === 5 &&
-                            system.health.bars[4]?.name === 'Incapacitated') {
-                            // Legacy 5-bar actors (…Wounded → Incapacitated): splice the new
-                            // Broken level in before Incapacitated.
-                            system.health.bars.splice(4, 0, { name: 'Broken', max: maxHP, current: maxHP, penalty: -5 });
+                        if (system.health.bars.length > 5) {
+                            system.health.bars = system.health.bars.slice(0, 5);
                         }
-                        // Trim accidental >6-bar histories.
-                        if (system.health.bars.length > 6) {
-                            system.health.bars = system.health.bars.slice(0, 6);
-                        }
-                        // Add missing bars if less than 6.
-                        for (let i = system.health.bars.length; i < 6; i++) {
-                            const isIncap = i === 5;
+                        for (let i = system.health.bars.length; i < 5; i++) {
                             system.health.bars.push({
                                 name: allBarNames[i],
-                                max: isIncap ? 1 : maxHP,
-                                current: isIncap ? 1 : maxHP,
-                                penalty: penalties[i]
+                                max: maxHP,
+                                current: maxHP,
+                                penalty: penalties[i],
                             });
                         }
-                        // Refresh names / max HP / penalties. Bars 0–4 scale with Vitality;
-                        // bar 5 (Incapacitated) is a fixed single box.
-                        for (let i = 0; i < system.health.bars.length && i < 6; i++) {
+                        for (let i = 0; i < system.health.bars.length && i < 5; i++) {
                             const bar = system.health.bars[i];
-                            const isIncap = i === 5 || bar.name === 'Incapacitated';
-                            const targetMax = isIncap ? 1 : maxHP;
                             const ratio = bar.max > 0 ? bar.current / bar.max : 1;
                             bar.name = allBarNames[i];
-                            bar.max = targetMax;
-                            bar.current = Math.min(Math.floor(targetMax * ratio), targetMax);
+                            bar.max = maxHP;
+                            bar.current = Math.min(Math.floor(maxHP * ratio), maxHP);
                             bar.penalty = penalties[i];
                         }
                     }
-                    // Update max HP for non-Incapacitated bars based on current Vitality.
                     if (Array.isArray(system.health.bars)) {
                         for (let i = 0; i < system.health.bars.length; i++) {
                             const bar = system.health.bars[i];
-                            const isIncap = i === 5 || bar.name === 'Incapacitated';
-                            if (isIncap) {
-                                bar.max = 1;
-                                bar.current = Math.min(bar.current ?? 1, 1);
-                                continue;
-                            }
                             const ratio = bar.max > 0 ? bar.current / bar.max : 1;
                             bar.max = maxHP;
                             bar.current = Math.min(Math.floor(maxHP * ratio), maxHP);
                         }
                     }
                 }
-                // Enforce the bonus-adjusted max HP on every bar regardless of
-                // which init/migration branch ran above. This makes the manual
-                // Health bar bonus apply even to freshly-initialized actors. The
-                // Incapacitated bar is exempt — it is always a single box.
+                // Enforce the bonus-adjusted max HP on every bar.
                 if (Array.isArray(system.health?.bars)) {
-                    const lastIdx = system.health.bars.length - 1;
-                    system.health.bars.forEach((bar, i) => {
-                        const isIncap = bar.name === 'Incapacitated' || i === lastIdx;
-                        if (isIncap) {
-                            bar.max = 1;
-                            bar.current = Math.min(bar.current ?? 1, 1);
-                            bar.scarred = isHealthBarScarred(bar);
-                            return;
-                        }
+                    system.health.bars.forEach((bar) => {
                         if (bar.max !== maxHP) {
                             const ratio = bar.max > 0 ? bar.current / bar.max : 1;
                             bar.max = maxHP;
@@ -556,19 +525,18 @@ export class MasteryActor extends Actor {
                 }
             }
         }
-        // NPC / Summon: every actor has Perception (Capable pool if newly seeded).
+        // NPC / Summon: every actor has Detection (Capable pool if newly seeded).
         if (this.type === 'npc' || this.type === 'summon') {
-            const ensured = ensureNpcHasPerception(system);
+            const ensured = ensureNpcHasDetection(system);
             if (ensured.added) {
                 system.situationalSkills = ensured.skills;
             }
         }
-        // Characters: free universal Perception Spec at Rank ≥ 2.
+        // Characters: seed Background Story Memory; no free Perception Spec.
         if (this.type === 'character') {
-            const ensured = ensureCharacterHasPerceptionSpec(system);
-            if (ensured.changed) {
-                system.specializations = ensured.specializations;
-            }
+            const ensured = ensureCharacterMemories(system);
+            if (ensured.changed)
+                system.memories = ensured.memories;
         }
     }
     /**
@@ -1058,7 +1026,7 @@ export class MasteryActor extends Actor {
             }
         }
         // Artifact Base Values (Artefacts.md spec) — equipped artifacts
-        // contribute armor / evade / minor armor / head armor / movement
+        // contribute armor / evade / head & feet armor / movement
         // numbers from their `system.baseValues` rows. Echo-bound artifacts
         // always contribute; other artifacts only contribute when equipped.
         const artifactBv = buildArtifactBaseValueBreakdown(this);
@@ -1097,7 +1065,7 @@ export class MasteryActor extends Actor {
             for (const row of artifactBv.rows.minorArmor) {
                 system.combat.armorBreakdownRows.push({
                     label: row.source,
-                    detail: `Minor Armor · ${row.label ?? row.type}`,
+                    detail: `Head/Feet Armor and Evade · ${row.label ?? row.type}`,
                     value: row.value,
                     display: fmtArtifact(row.value),
                 });

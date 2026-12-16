@@ -4,9 +4,8 @@
  */
 import { normalizeCreatureTypeValue } from '../utils/creature-type.js';
 import { applySustainedDelta, getActorPoolSpendable, } from './familiar-bind.js';
-import { BASE_SUMMON, BOND_STATUS_LABEL, MAX_ARTIFACT_BONUS_TOKENS, classifyBondStatus, computeSummonBond, emptyBondSpend, legacyMovementTypeToMode, normalizeMovementMode, } from './summon-bond-rules.js';
-import { inspectBondSpend, isIllegalBonusTokens, maxAssignableArtifactBonusTokens, safePurchaseInt, sanitizeBonusTokens, sanitizeSpendNumbers, } from './summon-bond-spend.js';
-import { evaluateSummonPower } from './summon-power-allowlist.js';
+import { BASE_SUMMON, BOND_STATUS_LABEL, classifyBondStatus, computeSummonBond, emptyBondSpend, isSummonEligibleSpecial, isSummonPushPullSpecial, legacyMovementTypeToMode, normalizeMovementMode, normalizeSummonPushPullMode, } from './summon-bond-rules.js';
+import { inspectBondSpend, safePurchaseInt, sanitizeSpendNumbers, } from './summon-bond-spend.js';
 export const DISSOLVE_BOND_CONFIRM = 'Dissolve this Summon Bond? Bound Stones return to the owner. Existing summon tokens will be removed. Body actors may be archived or deleted according to system settings.';
 export const STONE_POOL_ATTRS = [
     'might',
@@ -23,7 +22,10 @@ export function getSummonBondsFromActor(actor) {
         return [];
     return raw.map((bond) => {
         const creatureType = normalizeCreatureTypeValue(bond.creatureType || bond.expression);
-        return { ...bond, creatureType, expression: creatureType };
+        const pushPullMode = isSummonPushPullSpecial(bond.specialKey)
+            ? normalizeSummonPushPullMode(bond.pushPullMode)
+            : null;
+        return { ...bond, creatureType, expression: creatureType, pushPullMode };
     });
 }
 export function getFamiliarsFromActor(actor) {
@@ -59,7 +61,6 @@ export function createEmptyBond(opts) {
     const spend = emptyBondSpend(1);
     const computed = computeSummonBond({
         boundStoneCount: stones,
-        bonusTokens: 0,
         movementMode: opts.movementMode,
         spend,
     });
@@ -80,6 +81,7 @@ export function createEmptyBond(opts) {
         damageDice: computed.damageDice,
         summonAttacks: computed.summonAttacks,
         specialKey: null,
+        pushPullMode: null,
         specialValue: 0,
         spend,
         bodies: [body],
@@ -121,7 +123,6 @@ export function migrateFamiliarToBond(familiar, ownerActorId) {
 export function recomputeBondDerived(bond) {
     const computed = computeSummonBond({
         boundStoneCount: bond.boundStoneCount,
-        bonusTokens: bond.bonusTokens,
         skillDiceTokenCredit: bond.skillDiceTokenCredit,
         movementMode: bond.movementMode,
         spend: bond.spend,
@@ -174,7 +175,6 @@ export function tokensSummary(bond) {
     const credit = Math.max(0, Math.floor(Number(bond.skillDiceTokenCredit) || 0));
     const computed = computeSummonBond({
         boundStoneCount: bond.boundStoneCount,
-        bonusTokens: bond.bonusTokens,
         skillDiceTokenCredit: credit,
         movementMode: bond.movementMode,
         spend: bond.spend,
@@ -201,7 +201,6 @@ export function bondStoneAssignments(bond) {
 export function syncBodiesFromSpend(bond) {
     const computed = computeSummonBond({
         boundStoneCount: bond.boundStoneCount,
-        bonusTokens: bond.bonusTokens,
         skillDiceTokenCredit: bond.skillDiceTokenCredit,
         movementMode: bond.movementMode,
         spend: bond.spend,
@@ -238,67 +237,49 @@ export function syncBodiesFromSpend(bond) {
         bodies,
     };
 }
-export function validateBondPowers(bond, ownerMasteryRank = 1) {
+export function validateBondPowers(bond, _ownerMasteryRank = 1) {
     const errors = [];
     for (const body of bond.bodies || []) {
-        for (const p of body.powers || []) {
-            const ev = evaluateSummonPower(p.templateId, p.level, ownerMasteryRank);
-            if (!ev.legal) {
-                errors.push(`${body.id}: ${ev.name} L${p.level} — ${ev.reason}`);
-            }
+        if ((body.powers || []).length > 0) {
+            errors.push(`${body.id}: Summons cannot acquire catalogue Powers; remove ${(body.powers || []).length} purchased Power(s).`);
         }
     }
     return errors;
 }
-export function validateBondRitual(bond, ownerMasteryRank = 1, extras) {
+export function validateBondRitual(bond, ownerMasteryRank = 1) {
     const errors = [];
     const warnings = [];
     if (!bond.name?.trim())
         errors.push('Name is required.');
     if (bond.boundStoneCount < 1 || bond.stoneAttributes.length < 1) {
-        errors.push('A Summon Bond requires at least 1 Bound Stone. Artifact bonus Tokens cannot create a Bond.');
+        errors.push('A Summon Bond requires at least 1 Bound Stone.');
+    }
+    if (Math.max(0, Math.floor(Number(bond.bonusTokens) || 0)) > 0) {
+        warnings.push('Legacy Artifact bonus Tokens are ignored (Summon Tokens come from Bound Stones only).');
+        bond.bonusTokens = 0;
     }
     if (bond.stoneAttributes.length !== bond.boundStoneCount) {
         errors.push('stoneAttributes length must equal boundStoneCount.');
     }
     const rawMode = String(bond.movementMode || '');
-    if (/climb/i.test(rawMode)) {
-        warnings.push('Legacy Climbing mode was collapsed to Walking.');
+    if (/climb|swim/i.test(rawMode)) {
+        warnings.push('Legacy Swimming/Climbing mode was collapsed to Walking.');
     }
     bond.movementMode = normalizeMovementMode(bond.movementMode);
-    // Sync power token costs from allowlist evaluation (source of truth).
-    for (let i = 0; i < bond.spend.bodies.length; i++) {
-        const body = bond.bodies[i];
-        if (!body)
-            continue;
-        const costs = (body.powers || []).map((p) => {
-            const ev = evaluateSummonPower(p.templateId, p.level, ownerMasteryRank);
-            p.tokenCost = ev.tokenCost;
-            p.category = ev.category;
-            return ev.tokenCost;
-        });
-        bond.spend.bodies[i] = { ...bond.spend.bodies[i], powerTokenCosts: costs };
-    }
-    const maxBonus = extras?.maxBonusTokens ?? MAX_ARTIFACT_BONUS_TOKENS;
     const inspect = inspectBondSpend(bond.spend, {
         boundStoneCount: bond.boundStoneCount,
-        bonusTokens: bond.bonusTokens,
         skillDiceTokenCredit: bond.skillDiceTokenCredit,
         movementMode: bond.movementMode,
         selectedSkills: bond.selectedSkills,
         ownerMasteryRank,
-        maxBonusTokens: maxBonus,
         skillDiceAlloc: bond.skillDiceAlloc,
     });
-    if (isIllegalBonusTokens(bond.bonusTokens, maxBonus, bond.boundStoneCount)) {
-        errors.push('Artifact bonus Tokens are illegal (must be a multiple of 4 from Artifact Summon Stones, and cannot create a Bond).');
-    }
     const computed = computeSummonBond({
         boundStoneCount: bond.boundStoneCount,
-        bonusTokens: sanitizeBonusTokens(bond.bonusTokens, maxBonus),
         skillDiceTokenCredit: bond.skillDiceTokenCredit,
         movementMode: bond.movementMode,
         spend: sanitizeSpendNumbers(bond.spend),
+        ownerMasteryRank,
     });
     errors.push(...computed.errors);
     warnings.push(...computed.warnings);
@@ -309,6 +290,14 @@ export function validateBondRitual(bond, ownerMasteryRank = 1, extras) {
     }
     if (bond.spend.specialAccess && !bond.specialKey) {
         errors.push('Special Access requires selecting an eligible Special.');
+    }
+    if (bond.spend.specialAccess && bond.specialKey && !isSummonEligibleSpecial(bond.specialKey)) {
+        errors.push(`Special "${bond.specialKey}" is not on the Summon Bond whitelist.`);
+    }
+    if (bond.spend.specialAccess && isSummonPushPullSpecial(bond.specialKey)) {
+        if (!normalizeSummonPushPullMode(bond.pushPullMode)) {
+            errors.push('Push / Pull requires choosing Push or Pull at Bond time (X = meters).');
+        }
     }
     if (bond.spend.specialAccess && computed.summonAttacks < 1) {
         errors.push('Special Access requires at least 1 Bond Attack Action.');
@@ -363,7 +352,6 @@ export async function createSummonBondWithStones(actor, opts) {
         expression: opts.creatureType || opts.expression,
         creatureType: opts.creatureType || opts.expression,
     });
-    // Artifact bonus Tokens cannot create a Bond and are ignored at create.
     bond.bonusTokens = 0;
     bond.activationTiming = opts.activationTiming ?? 'after';
     bond.needsRedistribution = true;
@@ -398,40 +386,41 @@ export async function applyBondRitual(actor, bondDraft) {
         return { bond: null, errors: ['Progression locked on unlinked token.'], warnings: [] };
     }
     const mr = Math.max(1, Math.floor(Number(actor?.system?.mastery?.rank) || 1));
-    // Sync power token costs into spend before validate
+    // Clear retired catalogue Powers before validate
     const draft = foundryDuplicate(bondDraft);
-    const otherBonds = getSummonBondsFromActor(actor);
-    const maxBonus = maxAssignableArtifactBonusTokens(actor, draft.id, otherBonds);
-    draft.bonusTokens = sanitizeBonusTokens(draft.bonusTokens, maxBonus);
+    draft.bonusTokens = 0;
     draft.spend = sanitizeSpendNumbers(draft.spend);
-    if (draft.boundStoneCount < 1)
-        draft.bonusTokens = 0;
     for (let i = 0; i < draft.spend.bodies.length; i++) {
         const body = draft.bodies[i];
-        if (!body)
-            continue;
+        if (body)
+            body.powers = [];
         draft.spend.bodies[i] = {
             ...draft.spend.bodies[i],
-            powerTokenCosts: (body.powers || []).map((p) => safePurchaseInt(p.tokenCost)),
-            sharedSenses: (body.sharedSenses || []),
-            hpPurchases: safePurchaseInt(body.hpPurchases ?? draft.spend.bodies[i].hpPurchases),
-            armorPurchases: safePurchaseInt(body.armorPurchases ?? draft.spend.bodies[i].armorPurchases),
-            evadePurchases: safePurchaseInt(body.evadePurchases ?? draft.spend.bodies[i].evadePurchases),
+            powerTokenCosts: [],
+            sharedSenses: (body?.sharedSenses || []),
+            hpPurchases: safePurchaseInt(body?.hpPurchases ?? draft.spend.bodies[i].hpPurchases),
+            armorPurchases: safePurchaseInt(body?.armorPurchases ?? draft.spend.bodies[i].armorPurchases),
+            evadePurchases: safePurchaseInt(body?.evadePurchases ?? draft.spend.bodies[i].evadePurchases),
         };
     }
     if (!draft.spend.specialAccess) {
         draft.specialKey = null;
+        draft.pushPullMode = null;
         draft.spend.specialValuePurchases = 0;
     }
-    const validation = validateBondRitual(draft, mr, { maxBonusTokens: maxBonus });
+    else if (!isSummonPushPullSpecial(draft.specialKey)) {
+        draft.pushPullMode = null;
+    }
+    else {
+        draft.pushPullMode = normalizeSummonPushPullMode(draft.pushPullMode);
+    }
+    const validation = validateBondRitual(draft, mr);
     const inspect = inspectBondSpend(draft.spend, {
         boundStoneCount: draft.boundStoneCount,
-        bonusTokens: draft.bonusTokens,
         skillDiceTokenCredit: draft.skillDiceTokenCredit,
         movementMode: draft.movementMode,
         selectedSkills: draft.selectedSkills,
         ownerMasteryRank: mr,
-        maxBonusTokens: maxBonus,
         skillDiceAlloc: draft.skillDiceAlloc,
     });
     if (!validation.ok || inspect.illegal) {
@@ -444,7 +433,6 @@ export async function applyBondRitual(actor, bondDraft) {
     let bond = syncBodiesFromSpend(draft);
     const computed = computeSummonBond({
         boundStoneCount: bond.boundStoneCount,
-        bonusTokens: bond.bonusTokens,
         skillDiceTokenCredit: bond.skillDiceTokenCredit,
         movementMode: bond.movementMode,
         spend: bond.spend,
@@ -538,19 +526,15 @@ export async function removeBoundStonesFromBond(actor, bondId, indices) {
     });
     return { bond: bonds[idx], errors: [] };
 }
-/** Set Artifact-generated bonus Tokens on a Bond (not Bound Stones). */
-export async function setBondBonusTokens(actor, bondId, bonusTokens) {
+/** @deprecated Artifact Summon Token Generator removed — clears legacy bonus Tokens. */
+export async function setBondBonusTokens(actor, bondId, _bonusTokens) {
     const bonds = getSummonBondsFromActor(actor);
     const idx = bonds.findIndex((b) => b.id === bondId);
     if (idx < 0)
         return null;
-    const maxBonus = maxAssignableArtifactBonusTokens(actor, bondId, bonds);
-    let nextBonus = sanitizeBonusTokens(bonusTokens, maxBonus);
-    if (bonds[idx].boundStoneCount < 1)
-        nextBonus = 0;
     bonds[idx] = recomputeBondDerived({
         ...bonds[idx],
-        bonusTokens: nextBonus,
+        bonusTokens: 0,
         needsRedistribution: true,
     });
     await persistSummonBonds(actor, bonds);

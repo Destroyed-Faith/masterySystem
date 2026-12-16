@@ -6,12 +6,14 @@
  * Pools may receive Critical (Active Buff = per Combat while maintained;
  * Agility Stone Crit = per Round; Passive Critical = per Combat). Sources do
  * not stack on one roll. X is never an explode-threshold strength; the
- * threshold is always 7–8 on Attack Dice only. Damage Dice never explode
- * from Critical.
+ * faces are always natural 4 and 8 on Attack Dice only. Damage Dice never
+ * explode from Critical.
  */
 export type CriticalSource = 'active-buff' | 'stone-crit' | 'special-crit' | 'passive-crit';
-/** Fixed explode faces for every Critical application. */
-export declare const CRITICAL_ATTACK_EXPLODE_FACES: readonly [7, 8];
+/** Fixed explode faces for every Critical application (set membership, not a range). */
+export declare const CRITICAL_ATTACK_EXPLODE_FACES: readonly [4, 8];
+/** True when this d8 face triggers a Critical explosion chain. */
+export declare function isCriticalExplodeFace(face: number): boolean;
 /** Damage Dice are never exploded by Critical(X). */
 export declare const CRITICAL_DAMAGE_DICE_EXPLODE: false;
 /**
@@ -47,11 +49,11 @@ export type CriticalAttackModifier = {
     specialCritCharges: number;
     /** Passive: Critical charges remaining this Combat. */
     passiveCritCharges: number;
-    /** This attack receives Critical (Attack Dice explode on 7–8). */
+    /** This attack receives Critical (Attack Dice explode on 4 and 8). */
     applyCritical: boolean;
-    /** Always true iff applyCritical — threshold never changes with X. */
+    /** Always true iff applyCritical — faces never change with X. Flag name kept for save/API compat. */
     explodeOn78: boolean;
-    explodeFaces: readonly [7, 8];
+    explodeFaces: readonly [4, 8];
     damageDiceExplode: false;
     /** Which charge pool to decrement when Critical is applied. */
     consumeFrom: CriticalSource | null;
@@ -87,7 +89,7 @@ export declare function combatCriticalKey(combat: {
 } | null | undefined): string;
 /**
  * Resolve whether this attack receives Critical.
- * Multiple sources never improve the explode threshold — always 7–8 on Attack Dice.
+ * Multiple sources never improve the explode faces — always natural 4 and 8 on Attack Dice.
  * Prefer Active Buff quota, then stone Crit, then Passive Crit, then special Crit —
  * unless the player picks a preferred source that still has charges.
  */

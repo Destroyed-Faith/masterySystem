@@ -29,7 +29,11 @@ export interface NotATargetState {
     combatId: string;
     round: number;
 }
-/** Half a metre rounds up: 5 → 3, 7 → 4, 9 → 5. */
+/**
+ * Halve movement metres, always rounding up (Homebrewery: tunnel/flight halves,
+ * Movement Reduction, and artifact half-movement paths).
+ * 5 → 3, 7 → 4, 9 → 5.
+ */
 export declare function halveMovementMeters(meters: number): number;
 /** Every d8 in a damage/healing formula becomes 8. Flat bonuses stay. Forced 8s do not explode. */
 export declare function maximizeDamageFormula(formula: string): string;

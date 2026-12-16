@@ -1,17 +1,12 @@
 /**
- * Languages of the Known Realms — Players Guide 3100–3127 ("Choose a
- * Language"). Every character speaks the **Common Tongue** plus one
- * additional language reflecting their origin / training.
- *
- * The list is intentionally short and open. GMs may approve additional
- * world-specific languages by adding entries to a per-world setting; this
- * module only exposes the canon defaults.
+ * Languages of the Known Realms (Homebrewery "Choose a Language").
+ * Every character speaks the **Common Tongue** plus one additional language.
  */
 export const LANGUAGES = [
     {
         key: 'common',
         name: 'Common Tongue',
-        description: 'Spoken by all civilized nations; born from the Echoes of the First War.',
+        description: 'Spoken in all realms.',
         isCommon: true,
     },
     {
@@ -20,9 +15,9 @@ export const LANGUAGES = [
         description: 'Language of runes, sigils, and scholars of the old world.',
     },
     {
-        key: 'infernal',
-        name: 'Infernal',
-        description: 'The whispered bargains of hell.',
+        key: 'demonic',
+        name: 'Demonic',
+        description: 'The tongue of the demons and their pacts.',
     },
     {
         key: 'celestial',
@@ -40,29 +35,38 @@ export const LANGUAGES = [
         description: 'Ancient tongue of the Titan-born.',
     },
     {
-        key: 'elorian',
-        name: 'Elorian',
-        description: 'Fluid and timeless, carried by wind and memory of Eloria.',
+        key: 'lyrian',
+        name: 'Lyrian',
+        description: 'Fluid and timeless, carried by wind and memory.',
     },
     {
         key: 'draconic',
         name: 'Draconic',
         description: 'The primal roar of flame, wave, and storm.',
     },
+    {
+        key: 'mustelic',
+        name: 'Mustelic',
+        description: 'The precise command-tongue of Sentinels and divine law.',
+    },
 ];
 /** Legacy keys still stored on older actors. */
 const LANGUAGE_ALIASES = {
-    elvish: 'elorian',
+    elvish: 'lyrian',
+    elorian: 'lyrian',
+    infernal: 'demonic',
 };
 /**
  * Echoes whose extra language is fixed at creation and cannot be swapped.
  * Humans, Unbound, and Titanborn still pick freely.
  */
 export const ECHO_LOCKED_LANGUAGES = {
-    elorians: 'elorian',
+    elorians: 'lyrian',
+    lyrians: 'lyrian',
     dragonborn: 'draconic',
     dwarfs: 'dwarvish',
-    sentinels: 'celestial',
+    dwarves: 'dwarvish',
+    sentinels: 'mustelic',
 };
 /** Canonicalize a stored language key (aliases + lowercase). */
 export function resolveLanguageKey(key) {
@@ -88,13 +92,11 @@ export function getPickerOptions() {
     return common ? [common, ...rest] : [...LANGUAGES];
 }
 /**
- * The Common Tongue key — Players Guide 3102 declares it as the
- * universal language all characters speak.
+ * The Common Tongue key — universal language all characters speak.
  */
 export const COMMON_LANGUAGE_KEY = 'common';
 /**
- * Players Guide 3103: "choose **one other language**" beyond the Common
- * Tongue at character creation.
+ * Choose one other language beyond the Common Tongue at character creation.
  */
 export const STARTING_PICKED_LANGUAGES = 1;
 /**

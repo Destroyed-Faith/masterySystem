@@ -5,7 +5,7 @@
  *
  * Every character speaks the **Common Tongue**. At creation they pick
  * **one additional language** from the canon list — unless their Echo
- * locks that slot (Elorian, Dragonborn, Dwarf, Sentinel). After creation
+ * locks that slot (Lyrian, Dragonborn, Dwarf, Sentinel). After creation
  * the GM may grant extras; the locked Echo language still cannot be removed.
  */
 import { LANGUAGES, COMMON_LANGUAGE_KEY, STARTING_PICKED_LANGUAGES, getEchoLockedLanguage, getLanguage, getPickerOptions, normalizeKnownLanguages, } from '../utils/languages.js';

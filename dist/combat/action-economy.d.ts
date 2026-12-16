@@ -189,6 +189,11 @@ export interface RoundState {
         remaining: number;
         spent?: number;
     };
+    /** Parry + Attack Reflection uses spent this combat (persists across rounds). */
+    attackReflectionCombat?: {
+        combatKey: string;
+        spent: number;
+    };
     /**
      * Prep-scoped Active Buff resource ledger (Temp HP / DN).
      * Keys: `${combatId}:${prepRound}:${templateId}` — prevents A→B→A farm in one Prep.
@@ -218,6 +223,16 @@ export interface RoundState {
         extraAttacks: number;
         extraReactions: number;
         extraMoveMeters: number;
+        /** Power Weaving Stone Ability tier paid this Round (1–4). */
+        powerWeavingTier?: number;
+        /** Max Powers per woven attack from the chosen Tier option. */
+        powerWeavingMaxParts?: number;
+        /** Total woven attacks granted this Round (chosen option). */
+        powerWeavingWovenAttacks?: number;
+        /** Remaining woven attacks this Round. */
+        powerWeavingCharges?: number;
+        /** @deprecated Legacy Tier-4 “every attack”; migrated away on read. */
+        powerWeavingAllAttacks?: boolean;
         /** Generic per-hit damage-die bonus (legacy field — still consumed by damage-dialog). */
         damageBonus?: number;
         /** Might Martial Damage — bonus d8 on the next martial damage roll this turn (consumed on roll). */
@@ -620,10 +635,12 @@ export declare function spendGenericStoneAbilityWithPerAttributeDeductions(actor
  */
 export declare function applyAutomaticStoneRegen(actor: Actor): Promise<void>;
 /**
- * Apply a player-chosen regen allocation. Attribute Stones and designated
- * Colorless Stones share one limit when `recoveryLimit` is set (Mastery Rank).
- * Colorless Stones regenerate only by id, and only when Colorless Recovery
- * designated that Stone. The designation itself is not consumed.
+ * Apply a player-chosen regen allocation.
+ *
+ * Recovery points = Mastery Rank (`recoveryLimit`). Attribute Stones cost 1
+ * point each; Colorless Stones cost 2 each (permanent or Initiative). Inspired
+ * Stones cannot recover. Bound/Sealed stones stay out of the recoverable pool
+ * via reserved capacity / ledger state.
  */
 export declare function applyStoneRegenAllocation(actor: Actor, allocation: Partial<Record<AttributeKey | 'colorless', number>> & {
     colorlessIds?: string[];

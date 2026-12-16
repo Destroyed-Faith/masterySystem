@@ -3,7 +3,7 @@
  * Canonical workflow — do not use the legacy Familiar editor for creation.
  */
 import type { BoundFamiliarRecord } from '../types/actor.js';
-import { computeSummonBond, type BondValidityStatus, type SharedSenseGroup, type SummonBondUpgradeSpend, type SummonMovementMode } from './summon-bond-rules.js';
+import { computeSummonBond, type BondValidityStatus, type SharedSenseGroup, type SummonBondUpgradeSpend, type SummonMovementMode, type SummonPushPullMode } from './summon-bond-rules.js';
 export declare const DISSOLVE_BOND_CONFIRM = "Dissolve this Summon Bond? Bound Stones return to the owner. Existing summon tokens will be removed. Body actors may be archived or deleted according to system settings.";
 export type StonePoolAttr = 'might' | 'agility' | 'vitality' | 'intellect' | 'resolve' | 'influence' | 'wits';
 export declare const STONE_POOL_ATTRS: StonePoolAttr[];
@@ -45,6 +45,11 @@ export type SummonBondRecord = {
     damageDice: number;
     summonAttacks: number;
     specialKey?: string | null;
+    /**
+     * Bond-time Push vs Pull direction when `specialKey` is `push-pull`.
+     * X on the Special is meters. Cleared for other Specials.
+     */
+    pushPullMode?: SummonPushPullMode | null;
     specialValue: number;
     /** @deprecated Retired Summon Skills; archived and removed by the legacy-cleanup migration. */
     selectedSkills?: string[];
@@ -113,10 +118,8 @@ export type BondRitualValidation = {
     statusLabel: string;
     computed: ReturnType<typeof computeSummonBond>;
 };
-export declare function validateBondPowers(bond: SummonBondRecord, ownerMasteryRank?: number): string[];
-export declare function validateBondRitual(bond: SummonBondRecord, ownerMasteryRank?: number, extras?: {
-    maxBonusTokens?: number;
-}): BondRitualValidation;
+export declare function validateBondPowers(bond: SummonBondRecord, _ownerMasteryRank?: number): string[];
+export declare function validateBondRitual(bond: SummonBondRecord, ownerMasteryRank?: number): BondRitualValidation;
 /** Create a new Summon Bond, debit Bound Stones from the owner's pool, clear legacy familiars. */
 export declare function createSummonBondWithStones(actor: any, opts: {
     name: string;
@@ -125,7 +128,6 @@ export declare function createSummonBondWithStones(actor: any, opts: {
     creatureType?: string;
     movementMode: SummonMovementMode;
     stoneAttributes: StonePoolAttr[];
-    bonusTokens?: number;
     activationTiming?: 'before' | 'after';
 }): Promise<{
     bond: SummonBondRecord | null;
@@ -152,8 +154,8 @@ export declare function removeBoundStonesFromBond(actor: any, bondId: string, in
     bond: SummonBondRecord | null;
     errors: string[];
 }>;
-/** Set Artifact-generated bonus Tokens on a Bond (not Bound Stones). */
-export declare function setBondBonusTokens(actor: any, bondId: string, bonusTokens: number): Promise<SummonBondRecord | null>;
+/** @deprecated Artifact Summon Token Generator removed — clears legacy bonus Tokens. */
+export declare function setBondBonusTokens(actor: any, bondId: string, _bonusTokens: number): Promise<SummonBondRecord | null>;
 /**
  * Dissolve / release a Summon Bond via Bond Ritual: return Bound Stones, delete body actors.
  */

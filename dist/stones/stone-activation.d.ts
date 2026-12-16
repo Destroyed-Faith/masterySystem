@@ -51,6 +51,11 @@ export declare function activateStonePower(options: {
      * resolve from the post-commit queue.
      */
     deferApply?: boolean;
+    /** Power Weaving Tier option (attacks × powers). */
+    weavingOption?: {
+        attacks: number;
+        powers: number;
+    };
 }): Promise<boolean>;
 /**
  * General-Macht aktivieren, wenn die Zahlung über mehrere Stein-Pools verteilt ist (Dialog-Lanes).
@@ -66,6 +71,11 @@ export declare function activateGenericStonePowerMixed(options: {
     ranksGained?: number;
     /** See `activateStonePower`. Generic powers are not interactive today. */
     deferApply?: boolean;
+    /** Power Weaving Tier option (attacks × powers). */
+    weavingOption?: {
+        attacks: number;
+        powers: number;
+    };
 }): Promise<boolean>;
 /**
  * Get available stone powers for an actor

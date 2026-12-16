@@ -4,7 +4,7 @@
  */
 export interface ArmorDefinition {
     name: string;
-    type: 'light' | 'medium' | 'heavy';
+    type: 'light' | 'medium' | 'heavy' | 'veil';
     armorValue: number;
     evadeModifier: number;
     /** Initiative roll modifier; null = no penalty (—). */

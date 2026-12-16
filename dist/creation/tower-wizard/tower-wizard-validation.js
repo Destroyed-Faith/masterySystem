@@ -14,7 +14,7 @@ import { collectEchoAdvisorWarnings, } from './tower-wizard-echo-advisor.js';
 /* ------------------------------------------------------------------ */
 /** Starting Attribute Stones (permanent; independent of Attribute scores). */
 export const TOWER_WIZARD_STARTING_STONES = permanentStonesFromLifetimeXp(0);
-/** Starting Professions: four at Rank 2. Perception is free and not one of the four. */
+/** Starting Professions: four at Rank 2. Noticing is a Detection Check, not a fifth Profession. */
 export const TOWER_WIZARD_STARTING_SPECIALIZATIONS = 4;
 /** Standard starting Mastery Rank. */
 export const TOWER_WIZARD_DEFAULT_MASTERY_RANK = 2;
@@ -224,7 +224,7 @@ export function validateManualWizardSelection(selection) {
         return NO_ATTACK_POWER_MESSAGE;
     return null;
 }
-const NO_ATTACK_POWER_MESSAGE = 'Choose at least one Attack Power (Single Target, AoE, Split, Autofire, Single Target Special or AoE Special). There is no automatic Basic Attack.';
+const NO_ATTACK_POWER_MESSAGE = 'Choose at least one Attack Power (Single Target, AoE, Split, Autofire, Single Target Special or AoE Special). Standard Attack is always available in combat without a Power, but Starter packages still require one Attack Power.';
 export function validateTowerWizardSelection(selection, identityCtx) {
     // Combat Package Wizard never writes identity — skip unless a caller still opts in.
     if (selection.skipIdentitySteps !== true) {

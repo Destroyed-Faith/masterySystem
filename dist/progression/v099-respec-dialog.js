@@ -9,7 +9,7 @@
  */
 import { ATTRIBUTE_ABBREV, ATTRIBUTE_KEYS, stoneConcentrationCap, } from './v099-rules.js';
 import { planV099Respec, v099RespecUpdate } from './v099-respec.js';
-import { describeStartingPackage, emptyStoneSlotOrder, isColorlessSlot, migrationStoneSlotLabel, planFinalAttributes, slotAbbrev, stonePlacementOptions, stoneSlotProgress, } from './v099-respec-flow.js';
+import { describeStartingPackage, emptyStoneSlotOrder, isColorlessSlot, migrationStoneSlotLabel, placeColorlessPair, planFinalAttributes, slotAbbrev, stonePlacementOptions, stoneSlotProgress, } from './v099-respec-flow.js';
 function readField(html, name) {
     const jq = html?.find?.(`[name="${name}"]`);
     if (jq && typeof jq.val === 'function')
@@ -295,7 +295,7 @@ export function openStoneSlotChoice(args) {
         const dialog = new DialogCtor({
             title: args.label,
             content: `<form class="v099-respec-form" onsubmit="return false;">
-          <p class="v099-pick-intro">Choose where this Stone goes. One earned Stone becomes one Permanent Colorless Stone. The 2 starting Stones stay Attribute Stones.</p>
+          <p class="v099-pick-intro">Choose where this Stone goes. Two earned Stones become one Permanent Colorless Stone. The 2 starting Stones stay Attribute Stones.</p>
           <div class="v099-pick-list"><div class="v099-pick-attrs">${attrButtons}</div>${colorlessBtn}${clearBtn}</div>
         </form>`,
             buttons: {
@@ -328,7 +328,7 @@ export function openStoneSlotChoice(args) {
         dialog.render(true);
     });
 }
-function openPartnerChoice(label, partners) {
+export function openPartnerChoice(label, partners) {
     const DialogCtor = globalThis.Dialog;
     if (!DialogCtor || !partners.length)
         return Promise.resolve(null);
@@ -508,7 +508,22 @@ function openStoneStep(actor, draft, order) {
                 order[index] = choice.key;
             }
             else if (choice.kind === 'colorless' && index >= 2 && !order[index]) {
-                order[index] = 'colorless';
+                const eligible = partners.filter((p) => p.index >= 2);
+                if (!eligible.length)
+                    return;
+                let otherIndex = eligible[0].index;
+                if (eligible.length > 1) {
+                    const picked = await openPartnerChoice(migrationStoneSlotLabel(index), eligible);
+                    if (picked == null)
+                        return;
+                    otherIndex = picked;
+                }
+                const paired = placeColorlessPair(order, index, otherIndex);
+                if (!paired)
+                    return;
+                paired.forEach((entry, i) => {
+                    order[i] = entry;
+                });
             }
             paint();
         };

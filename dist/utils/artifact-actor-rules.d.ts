@@ -17,7 +17,7 @@
  *   • Bindings come in three flavors: `unbound`, `bound`, `echo`.
  *     `echo` bindings cannot be unbound through normal means.
  */
-import { type ArtifactSlot } from './artifact-rules.js';
+import { type ArtifactRank, type ArtifactSlot } from './artifact-rules.js';
 import { artifactLevelXpCost, totalArtifactXpToLevel } from './constants.js';
 export { artifactLevelXpCost, totalArtifactXpToLevel };
 export interface ArtifactStonePoolOption {
@@ -135,6 +135,13 @@ export declare function countBoundArtifacts(actor: any): number;
  * them as occupying a permanent capacity slot.
  */
 export declare function canBindMoreArtifacts(actor: any): boolean;
+export declare function getArtifactRank(item: any): ArtifactRank;
+/**
+ * Bound or echo artifacts with rank Divinity on this actor (excluding one item id when rebinding).
+ */
+export declare function countBoundDivinityArtifacts(actor: any, excludeItemId?: string): number;
+/** At most one Divinity may be bound per character (Artifacts.md C1). */
+export declare function canBindDivinityArtifact(actor: any, item: any): boolean;
 /**
  * True if the actor can equip an artifact that occupies the given slot keys
  * (paperdoll keys, e.g. `['mainhand','offhand']` for a two-handed weapon).

@@ -40,7 +40,6 @@ import { deriveArtifactWeaponDamage } from '../utils/artifact-base-derive.js';
 import { calculateDisadvantagePoints, getDisadvantageDefinition } from '../system/disadvantages.js';
 import { getPowerDefinitionRank } from '../utils/power-definition-rank.js';
 import { buildPrintCombatPreview, buildPrintCombatPreviewForArtifactRow, buildArtifactRowSpellPrintMeta, buildSpellPrintMeta } from './character-print-combat.js';
-import { resolvePerceptionRank, UNIVERSAL_PERCEPTION_RANK, } from '../rules/skill-check.js';
 import { buildCombatSensesDisplayContext } from '../combat/combat-sense-collection.js';
 import { basicCombatMrTimesTwo, buildBasicReactionItems, } from '../combat/basic-combat.js';
 import { buildConsumablePrintEntries, buildConsumablePrintSlots } from '../utils/consumable-slots.js';
@@ -192,19 +191,8 @@ const PRINT_SPEC_PIPS = Array.from({ length: SPECIALIZATION_MAX_RANK }, (_, i) =
 const PRINT_SPEC_MIN_ROWS = 4;
 /** DF 2026 Specializations grouped by Field, with Rank pips and Raise allowance. */
 function buildPrintSpecializations(system) {
-    const specs = [...readSpecializations(system)];
-    // Everyone receives Perception Rank 2 for free (not always stored as a Spec row).
-    const hasPerception = specs.some((s) => String(s.name || '').trim().toLowerCase() === 'perception');
-    if (!hasPerception) {
-        const rank = Math.max(UNIVERSAL_PERCEPTION_RANK, resolvePerceptionRank(system));
-        specs.push({
-            id: 'perception-gifted',
-            name: 'Perception',
-            field: 'perception',
-            scope: 'Notice, search, and read the scene',
-            rank,
-        });
-    }
+    // Core v0.9.9.8: no free Perception Spec — noticing is a Detection Check.
+    const specs = [...readSpecializations(system)].filter((s) => !isCharacterPerceptionSpec(s));
     const mapSpec = (s, gifted = false) => {
         const adv = skillAdvantageLabel(s.rank);
         const crit = skillCritDailyAllowance(s.rank);
@@ -217,9 +205,7 @@ function buildPrintSpecializations(system) {
             gifted,
         };
     };
-    // Perception is elevated above Spec groups (same R·paid / pips row as Specs).
     const paid = specs
-        .filter((s) => !isCharacterPerceptionSpec(s))
         .sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name))
         .map((s) => ({
         ...mapSpec(s),
@@ -228,10 +214,7 @@ function buildPrintSpecializations(system) {
     const groups = paid.length
         ? [{ key: 'professions', label: 'Professions', specs: paid }]
         : [];
-    const perceptionSpec = specs.find((s) => isCharacterPerceptionSpec(s));
-    const perceptionSpecialization = perceptionSpec
-        ? mapSpec(perceptionSpec, perceptionSpec.id === 'perception-gifted')
-        : null;
+    const perceptionSpecialization = null;
     const usesDf2026 = String(system?.progression?.rulesSchemaVersion ?? '') === DF_2026_RULES_SCHEMA_VERSION;
     return {
         specializationGroups: groups,

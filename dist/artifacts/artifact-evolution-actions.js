@@ -2,7 +2,7 @@
  * Shared artifact link / upgrade actions for the Evolution dialog and
  * Equipment-tab controls on the character sheet.
  */
-import { ARTIFACT_CAPACITY_DEFAULT, artifactExceedsMasteryRankCap, artifactLevelXpCost, canArtifactLink, canBindMoreArtifacts, countBoundArtifacts, getArtifactBindingKind, getMaxArtifactSystemLevelForMasteryRank, getArtifactStonePoolLabel, isArtifactLinkedOnActor, readActorArtifactProgress, refundArtifactLinkStone, serializeActorArtifactProgress, usesStonePoolEconomy, } from '../utils/artifact-actor-rules.js';
+import { ARTIFACT_CAPACITY_DEFAULT, artifactExceedsMasteryRankCap, artifactLevelXpCost, canArtifactLink, canBindMoreArtifacts, canBindDivinityArtifact, countBoundArtifacts, getArtifactBindingKind, getMaxArtifactSystemLevelForMasteryRank, getArtifactStonePoolLabel, isArtifactLinkedOnActor, readActorArtifactProgress, refundArtifactLinkStone, serializeActorArtifactProgress, usesStonePoolEconomy, } from '../utils/artifact-actor-rules.js';
 import { summarizeEmbeddedArtifactDisplay } from '../utils/artifact-echo-repair.js';
 import { buildArtifactDisplayLabels, collectArtifactNodeMeta, getChildWorldItemsForNode, getWorldArtifactItemsInFolder, resolveWorldItemByNodeId, } from '../utils/artifact-actor-tree.js';
 import { setRootActorLevels } from '../utils/world-artifact-flag-sync.js';
@@ -239,6 +239,10 @@ export async function linkArtifactForActor(actor, rootWorldId, embeddedId, _ston
         const currentKind = getArtifactBindingKind(emb);
         if (currentKind === 'unbound' && !canBindMoreArtifacts(actor)) {
             ui.notifications?.warn(`Artifact Capacity full (${countBoundArtifacts(actor)}/${ARTIFACT_CAPACITY_DEFAULT}). Unbind another Artifact first.`);
+            return false;
+        }
+        if (currentKind === 'unbound' && !canBindDivinityArtifact(actor, emb)) {
+            ui.notifications?.warn('A character may bind at most one Divinity Artifact at a time.');
             return false;
         }
     }

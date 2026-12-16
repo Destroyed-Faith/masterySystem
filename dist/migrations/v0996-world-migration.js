@@ -44,6 +44,7 @@ export const V0996_LAST_BREATH_CONVERTED_FLAG = 'v0996LastBreathConverted';
 export const V0996_CHANGED_ARTIFACT_KEYS = [
     'dragonHead',
     'elorianStride',
+    'lyrianStride',
     'ringchainOfKeptNames',
     'huntersScourge',
     'frostboundReturningAxe',

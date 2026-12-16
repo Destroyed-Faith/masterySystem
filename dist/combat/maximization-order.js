@@ -8,14 +8,21 @@
  *   4. If chosen and remainingDice > 0, spend exactly one charge
  *   5. Roll / resolve the remaining pool
  *
- * Maximization must never be spent before Negation, and never for a zero-dice pool.
- * Special-only Attacks have no Damage Pool and cannot use Maximization for direct damage.
+ * Maximization must never be spent before Negation for the damage pool.
+ * Special-only Attacks may still spend Maximization to double numeric Specials
+ * (and maximize any remaining damage dice on the same attack).
  */
 /** True when a Maximization charge may be spent after Negation for this roll. */
 export function shouldSpendMaximizationAfterNegation(opts) {
-    if (opts.specialOnly === true)
+    if (opts.wantMaximization !== true)
         return false;
-    return opts.wantMaximization === true && Math.floor(Number(opts.remainingDice) || 0) > 0;
+    const remaining = Math.floor(Number(opts.remainingDice) || 0);
+    if (remaining > 0)
+        return true;
+    // Special-only / emptied pool: still spend once to double numeric Specials.
+    if (opts.allowSpecialOnlySpend === true || opts.specialOnly === true)
+        return true;
+    return false;
 }
 /**
  * Pure: maximize a remaining d8 pool after Negation removed `removed` dice from `original`.

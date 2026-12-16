@@ -4,19 +4,19 @@
  * Initiative Exchange: convert remaining Initiative into Initiative Colorless
  * Stones at `4 × Mastery Rank` Initiative per Stone. They join the Colorless
  * Pool for the current combat and may pay any part of an unlocked Stone
- * Ability's normal cost. Spending one makes it Exhausted. Colorless Stones
- * are not recovered at the end of the Round unless Colorless Recovery has
- * designated them. They disappear when combat ends — Ready or Exhausted —
- * and can never be Burned, Sealed, or Bound.
+ * Ability's normal cost. Spending one makes it Exhausted. Round-End Recovery
+ * can return Exhausted Colorless Stones for **2 Recovery points** each (no
+ * designation required). They disappear when combat ends — Ready or Exhausted
+ * — and can never be Burned, Sealed, or Bound.
  *
  * Item-granted stones stay on the actor and follow that item's own rule
  * (Absorption: vanish when spent, gone at the end of the next turn). Combat
  * cleanup must not treat them as leftover Initiative.
  *
  * Permanent Colorless Stones (progression, `system.stonePools.colorless`)
- * are 1:1 after the 2 starting Attribute Stones. Spent Colorless Stones stay
- * Exhausted unless Colorless Recovery designated them. Permanent Colorless
- * Stones return Ready at the end of combat unless Sealed or Bound.
+ * cost **2 earned Stones each** after the 2 starting Attribute Stones. Spent
+ * Colorless Stones stay Exhausted until Round-End Recovery (2 points) or the
+ * end of combat, when permanent Colorless return Ready unless Sealed or Bound.
  */
 export const COLORLESS_STONE_ATTR = 'colorless';
 export const COLORLESS_RECOVERY_FLAG = 'colorlessRecovery';
@@ -44,6 +44,7 @@ export const COLORLESS_GEM_STYLE = { fill: '#eceff1', stroke: '#90a4ae' };
 const FLAG_COUNT = 'tempColorlessStones';
 const FLAG_INITIATIVE = 'initiativeColorlessStones';
 const FLAG_INITIATIVE_EXHAUSTED = 'initiativeColorlessExhausted';
+const FLAG_INSPIRED = 'inspiredColorlessStones';
 const FLAG_ABSORPTION_EXPIRY = 'absorptionStoneExpiry';
 const FLAG_ABSORPTION_PENDING = 'absorptionPendingStones';
 const FLAG_ABSORPTION_READY = 'absorptionReadyStones';
@@ -80,9 +81,62 @@ export function getExhaustedInitiativeColorlessStones(actor) {
 export function getInitiativeColorlessTotal(actor) {
     return getInitiativeColorlessStones(actor) + getExhaustedInitiativeColorlessStones(actor);
 }
-/** Colorless Stones that did not come from Initiative (Absorption / items). */
+function rawInspiredColorlessStones(actor) {
+    const raw = actor?.getFlag?.('mastery-system', FLAG_INSPIRED);
+    if (raw === undefined || raw === null)
+        return undefined;
+    return Math.max(0, Math.floor(Number(raw) || 0));
+}
+/** Ready Inspired Colorless Stones from Influence: Inspire (cannot Round-End recover). */
+export function getInspiredColorlessStones(actor) {
+    const tagged = rawInspiredColorlessStones(actor);
+    if (tagged === undefined)
+        return 0;
+    return Math.min(tagged, Math.max(0, getTempColorlessStones(actor) - getInitiativeColorlessStones(actor)));
+}
+async function setInspiredColorlessStones(actor, count) {
+    const next = Math.max(0, Math.floor(Number(count) || 0));
+    if (next <= 0) {
+        await actor?.unsetFlag?.('mastery-system', FLAG_INSPIRED);
+        return;
+    }
+    await actor?.setFlag?.('mastery-system', FLAG_INSPIRED, next);
+}
+/**
+ * Grant Ready Inspired Colorless Stones. They pay unlocked Stone Abilities,
+ * vanish when spent, never Round-End recover, and expire at combat end.
+ */
+export async function addInspiredColorlessStones(actor, amount) {
+    const add = Math.max(0, Math.floor(Number(amount) || 0));
+    if (add <= 0)
+        return getTempColorlessStones(actor);
+    const nextTotal = getTempColorlessStones(actor) + add;
+    const nextInspired = getInspiredColorlessStones(actor) + add;
+    await actor?.setFlag?.('mastery-system', FLAG_COUNT, nextTotal);
+    await setInspiredColorlessStones(actor, nextInspired);
+    return nextTotal;
+}
+/** End of combat: Inspired Colorless Stones disappear (Ready only; they never Exhaust). */
+export async function clearInspiredColorlessStones(actor) {
+    const inspired = getInspiredColorlessStones(actor);
+    if (inspired <= 0) {
+        await actor?.unsetFlag?.('mastery-system', FLAG_INSPIRED);
+        return;
+    }
+    const next = Math.max(0, getTempColorlessStones(actor) - inspired);
+    await actor?.unsetFlag?.('mastery-system', FLAG_INSPIRED);
+    if (next <= 0) {
+        await actor?.unsetFlag?.('mastery-system', FLAG_COUNT);
+        return;
+    }
+    await actor?.setFlag?.('mastery-system', FLAG_COUNT, next);
+}
+/**
+ * Colorless Stones that did not come from Initiative or Inspire
+ * (Absorption / other item grants).
+ */
 export function getItemColorlessStones(actor) {
-    return Math.max(0, getTempColorlessStones(actor) - getInitiativeColorlessStones(actor));
+    return Math.max(0, getTempColorlessStones(actor) - getInitiativeColorlessStones(actor) - getInspiredColorlessStones(actor));
 }
 function knownAbsorptionItemStones(actor) {
     const flag = actor?.getFlag?.('mastery-system', FLAG_ABSORPTION_EXPIRY);
@@ -101,12 +155,20 @@ export async function setTempColorlessStones(actor, count) {
     if (next <= 0) {
         await actor?.unsetFlag?.('mastery-system', FLAG_COUNT);
         await actor?.unsetFlag?.('mastery-system', FLAG_INITIATIVE);
+        await actor?.unsetFlag?.('mastery-system', FLAG_INSPIRED);
         return;
     }
     await actor?.setFlag?.('mastery-system', FLAG_COUNT, next);
     const tagged = rawInitiativeColorlessStones(actor);
     if (tagged !== undefined && tagged > next) {
         await setInitiativeColorlessStones(actor, next);
+    }
+    const inspired = rawInspiredColorlessStones(actor);
+    if (inspired !== undefined) {
+        const roomForInspired = Math.max(0, next - getInitiativeColorlessStones(actor));
+        if (inspired > roomForInspired) {
+            await setInspiredColorlessStones(actor, roomForInspired);
+        }
     }
 }
 /**
@@ -177,6 +239,7 @@ export async function copyColorlessPile(from, to) {
     }
     const total = getTempColorlessStones(from);
     const init = getInitiativeColorlessStones(from);
+    const inspired = getInspiredColorlessStones(from);
     const exhausted = getExhaustedInitiativeColorlessStones(from);
     if (total <= 0) {
         await setTempColorlessStones(to, 0);
@@ -184,13 +247,14 @@ export async function copyColorlessPile(from, to) {
     else {
         await to?.setFlag?.('mastery-system', FLAG_COUNT, total);
         await setInitiativeColorlessStones(to, init);
+        await setInspiredColorlessStones(to, inspired);
     }
     await setExhaustedInitiativeColorlessStones(to, exhausted);
 }
 /**
  * Permanent Colorless Stones live in `system.stonePools.colorless`.
- * They become Exhausted when spent and are not restored by Stone Recovery
- * unless Colorless Recovery designated them. They return Ready at combat end.
+ * They become Exhausted when spent and return through Round-End Recovery
+ * (2 Recovery points) or at combat end (unless Sealed or Bound).
  */
 export function getPermanentColorlessStones(actor) {
     const pool = actor?.system?.stonePools?.colorless ?? {};
@@ -258,9 +322,8 @@ export async function spendColorlessStones(actor, amount) {
     return true;
 }
 /**
- * Spend from the temporary pile: item-granted stones first (source rule —
- * they vanish when spent), then Ready Initiative Colorless Stones, which
- * become Exhausted instead of disappearing.
+ * Spend from the temporary pile: Absorption/item first (vanish), then Inspired
+ * (vanish; cannot recover), then Ready Initiative (Exhausted; may recover).
  */
 export async function spendTempColorlessStones(actor, amount) {
     const n = Math.max(0, Math.floor(Number(amount) || 0));
@@ -270,17 +333,22 @@ export async function spendTempColorlessStones(actor, amount) {
     if (have < n)
         return false;
     const init = getInitiativeColorlessStones(actor);
-    const item = Math.max(0, have - init);
+    const inspired = getInspiredColorlessStones(actor);
+    const item = Math.max(0, have - init - inspired);
     const fromItem = Math.min(n, item);
-    const fromInit = n - fromItem;
+    const afterItem = n - fromItem;
+    const fromInspired = Math.min(afterItem, inspired);
+    const fromInit = afterItem - fromInspired;
     const nextTotal = have - n;
     const nextInit = init - fromInit;
+    const nextInspired = inspired - fromInspired;
     if (nextTotal <= 0) {
         await setTempColorlessStones(actor, 0);
     }
     else {
         await actor?.setFlag?.('mastery-system', FLAG_COUNT, nextTotal);
         await setInitiativeColorlessStones(actor, nextInit);
+        await setInspiredColorlessStones(actor, nextInspired);
     }
     if (fromInit > 0) {
         await setExhaustedInitiativeColorlessStones(actor, getExhaustedInitiativeColorlessStones(actor) + fromInit);

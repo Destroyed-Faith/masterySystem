@@ -1235,7 +1235,22 @@ async function confirmUtilityTargets(state) {
             return;
         }
     }
-    if (state.option.source === 'power' && state.option.item?.id && actor && combat) {
+    // Support-only weave: mark individual parts inside resolveWeaveSupportOnTokens.
+    let weaveSupportHandled = false;
+    try {
+        const { isWeaveSupportOption } = await import('./power-weaving/weave-radial-option.js');
+        if (isWeaveSupportOption(state.option)) {
+            weaveSupportHandled = true;
+        }
+    }
+    catch {
+        /* optional */
+    }
+    if (!weaveSupportHandled &&
+        state.option.source === 'power' &&
+        state.option.item?.id &&
+        actor &&
+        combat) {
         // Prefer the radial option id for artifact rows (item is the artifact).
         const usageId = String(state.option.id || state.option.item.id);
         await markPowerUsedThisRound(actor, combat, usageId);
@@ -1245,6 +1260,36 @@ async function confirmUtilityTargets(state) {
     }
     const isHostileZone = state.option.aoePlacementProfile === 'hostile-zone';
     const isAttackZone = isHostileZone && state.option.slot === 'attack';
+    if (weaveSupportHandled) {
+        if (!targets.length) {
+            ui.notifications?.warn('Kein Support-Ziel ausgewählt.');
+            endUtilityTargeting(false);
+            return;
+        }
+        try {
+            const { resolveWeaveSupportOnTokens } = await import('./power-weaving/weave-support-resolve.js');
+            const spentAction = !!(state.option.costsAction && combat && actor);
+            const result = await resolveWeaveSupportOnTokens({
+                casterToken: state.casterToken,
+                option: state.option,
+                targetTokens: targets,
+                spentAction,
+            });
+            if (!result.ok) {
+                ui.notifications?.warn(result.reason || 'Support weave failed.');
+                endUtilityTargeting(false);
+                return;
+            }
+        }
+        catch (err) {
+            console.error('Mastery System | Support weave resolve failed', err);
+            ui.notifications?.error('Support weave konnte nicht angewendet werden.');
+            endUtilityTargeting(false);
+            return;
+        }
+        endUtilityTargeting(true);
+        return;
+    }
     if (isHealPlacement) {
         if (!targets.length) {
             ui.notifications?.warn('Kein Heilungsziel ausgewählt.');

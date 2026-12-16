@@ -11,6 +11,7 @@ import { clampAtZero, formatD8Count, parseD8Count } from '../utils/dice-formula.
 import { artifactLevelToTemplateRank } from '../utils/artifact-spell-pick.js';
 import { getEffect, getEffectBaseName, getEffectById } from '../utils/special-effects.js';
 import { bindPoolSpecialsOnRow } from '../utils/powers/pool-special-ranks.js';
+import { addCatalogSpecialRank } from '../utils/weapon-specials.js';
 function cloneSnapshot(s) {
     return {
         ...s,
@@ -405,10 +406,7 @@ export function buildPowerSnapshotFromLevelData(levelData, fallbackDamage, fallb
                 if (typeof s === 'string') {
                     const m = s.match(/^([^(]+)(?:\((\d+)\))?$/i);
                     if (m) {
-                        specials.push({
-                            key: m[1].trim().toLowerCase().replace(/\s+/g, '-'),
-                            rank: m[2] ? parseInt(m[2], 10) : 1,
-                        });
+                        addCatalogSpecialRank(specials, m[1].trim().toLowerCase().replace(/\s+/g, '-'), m[2] ? parseInt(m[2], 10) : 1);
                     }
                 }
                 else if (s && typeof s === 'object') {
@@ -417,7 +415,7 @@ export function buildPowerSnapshotFromLevelData(levelData, fallbackDamage, fallb
                         continue;
                     const rank = Number(s.rank ?? s.value ?? 1);
                     if (key)
-                        specials.push({ key, rank: Math.max(0, rank) });
+                        addCatalogSpecialRank(specials, key, rank);
                 }
             }
         }
@@ -426,10 +424,7 @@ export function buildPowerSnapshotFromLevelData(levelData, fallbackDamage, fallb
         for (const s of fallbackSpecials) {
             const m = String(s).match(/^([^(]+)(?:\((\d+)\))?$/i);
             if (m) {
-                specials.push({
-                    key: m[1].trim().toLowerCase().replace(/\s+/g, '-'),
-                    rank: m[2] ? parseInt(m[2], 10) : 1,
-                });
+                addCatalogSpecialRank(specials, m[1].trim().toLowerCase().replace(/\s+/g, '-'), m[2] ? parseInt(m[2], 10) : 1);
             }
         }
     }

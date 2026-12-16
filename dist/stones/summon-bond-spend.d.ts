@@ -7,30 +7,24 @@ export type BondSpendField = 'attackPurchases' | 'damagePurchases' | 'movementPu
 export type BodySpendField = 'hpPurchases' | 'armorPurchases' | 'evadePurchases';
 export type SpendClampContext = {
     boundStoneCount: number;
-    bonusTokens: number;
     /** Retired Skill Dice Token credit — counts toward remaining upgrade budget. */
     skillDiceTokenCredit?: number;
     movementMode: SummonMovementMode | string;
     /** Retired Summon Skill fields; any content makes the spend illegal until migrated. */
     selectedSkills?: string[];
     ownerMasteryRank?: number;
-    /** Detected Artifact Summon Stone bonus cap (multiple of 4). */
-    maxBonusTokens?: number;
     skillDiceAlloc?: Record<string, number>;
 };
 /** parseInt-safe: NaN, negative, Infinity, and non-numeric values become 0. */
 export declare function safePurchaseInt(raw: unknown, max?: number): number;
 export declare function isAbsurdPurchaseRaw(raw: unknown, max?: number): boolean;
-/** Artifact bonus is always a non-negative multiple of 4, capped. */
-export declare function sanitizeBonusTokens(raw: unknown, maxBonus?: number): number;
-export declare function isIllegalBonusTokens(raw: unknown, maxBonus: number, boundStoneCount: number): boolean;
 export declare function cloneSpend(spend: SummonBondUpgradeSpend): SummonBondUpgradeSpend;
 export declare function sanitizeSpendNumbers(spend: SummonBondUpgradeSpend): SummonBondUpgradeSpend;
 export declare function maxAffordablePurchases(remainingTokens: number, costPer: number, hardCap: number): number;
 export declare function ruleMaxForBondField(field: BondSpendField, ctx: SpendClampContext): number;
+export declare function ruleMaxForBodyField(field: BodySpendField, ctx: SpendClampContext): number;
 export declare function applyBondFieldDelta(spend: SummonBondUpgradeSpend, field: BondSpendField, delta: number, ctx: SpendClampContext): SummonBondUpgradeSpend | null;
 export declare function applyBodyFieldDelta(spend: SummonBondUpgradeSpend, bodyIndex: number, field: BodySpendField, delta: number, ctx: SpendClampContext): SummonBondUpgradeSpend | null;
-export declare function applyBonusTokenDelta(currentBonus: number, deltaStones: number, maxBonus: number, boundStoneCount: number): number | null;
 export type IllegalSpendReport = {
     illegal: boolean;
     reasons: string[];
@@ -51,13 +45,4 @@ export type StepperView = {
 };
 export declare function bondStepperView(spend: SummonBondUpgradeSpend, field: BondSpendField, ctx: SpendClampContext, effect: string): StepperView;
 export declare function bodyStepperView(spend: SummonBondUpgradeSpend, bodyIndex: number, field: BodySpendField, ctx: SpendClampContext, effect: string): StepperView;
-/**
- * Count Artifact Summon Stones on the owner (equipped/owned artifact items).
- * Looks at explicit numeric fields and names matching "Summon Stone".
- */
-export declare function countArtifactSummonStones(actor: any): number;
-export declare function maxAssignableArtifactBonusTokens(actor: any, bondId: string, otherBonds: Array<{
-    id: string;
-    bonusTokens?: number;
-}>): number;
 //# sourceMappingURL=summon-bond-spend.d.ts.map

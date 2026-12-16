@@ -23,6 +23,8 @@ export declare class RitualWorkshopController {
     /** Player explanation of how the Profession supports this Ritual method (GM adjudicates). */
     professionWhy: string;
     declareTrainingCrit: boolean;
+    /** Selected Memory ids for Free Raises (trained, out of combat). */
+    selectedMemoryIds: string[];
     placed: string[];
     uiScrollTop: number;
     private onRefresh;

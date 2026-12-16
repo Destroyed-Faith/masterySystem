@@ -14,6 +14,7 @@ import { isReflectionReaction, isRiposteReaction, } from './reaction-kind.js';
 import { getPrimaryTokenForActor } from '../utils/mechanics-adjacency.js';
 import { distanceBetweenTokensMeters } from './threatened-ranged.js';
 import { currentMeleeReachMeters } from './threat-zone.js';
+import { canSpendAttackReflectionUse } from './attack-reflection.js';
 export { reactionMayRepeatThisRound } from './reaction-kind.js';
 function mechanicsOf(item) {
     if (item?.mechanics && typeof item.mechanics === 'object') {
@@ -304,6 +305,15 @@ export function evaluateReactionEligibility(power, ctx) {
                     reason: 'Attack Reflection requires a matching Fully Parried or Fully Countered delivery',
                 };
             }
+            const reactor = ctx.reactor ?? null;
+            const combat = ctx.combat ?? (globalThis.game?.combat ?? null);
+            if (reactor && !canSpendAttackReflectionUse(reactor, combat)) {
+                return {
+                    shown: false,
+                    enabled: false,
+                    reason: 'No Attack Reflection uses remaining this Combat',
+                };
+            }
         }
         else if (!martialFull && !spellFull) {
             return { shown: false, enabled: false, reason: 'Requires a Full Parry on this attack' };
@@ -477,6 +487,8 @@ export function buildReactionTriggerContext(params) {
         canReachAttackerWithBasicAttack: defender
             ? actorCanReachWithBasicAttack(defender, rangeToAttackerM)
             : null,
+        reactor: params.reactor ?? defender,
+        combat: params.combat ?? (globalThis.game?.combat ?? null),
     };
 }
 //# sourceMappingURL=reaction-eligibility.js.map

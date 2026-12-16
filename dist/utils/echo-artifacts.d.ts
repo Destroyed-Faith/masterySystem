@@ -7,7 +7,7 @@
  *   • Human:      0 required, 0 maximum.
  *   • Halfling:   0 required, 1 maximum.   (Ringchain of Kept Names — Amulet)
  *   • Dwarf:      1 required, 1 maximum.   (Stonebound Soles — Feet)
- *   • Elorian:    1 required, 1 maximum.   (Elorian Stride — Feet)
+ *   • Lyrian:     1 required, 1 maximum.   (Lyrian Stride — Feet)
  *   • Sentinel:   1 required, 1 maximum.   (One frame per Order)
  *   • Titanborn:  1 required, 1 maximum.   (Titan Scars — Body)
  *   • Dragonborn: 1 required, 3 maximum.   (Dragon Claws, Dragon Head, and one
@@ -136,6 +136,8 @@ export interface EchoArtifactDefinition {
     key: string;
     name: string;
     echoKey: string;
+    /** Function budget rank (default Artifact). Echo entries may exceed the standard budget. */
+    artifactRank?: 'artifact' | 'relic' | 'divinity';
     slot: ArtifactSlotKey;
     baseProfile: ArtifactBaseProfileKey;
     description: string;
@@ -250,6 +252,7 @@ export interface EchoArtifactRules {
      */
     exclusiveGroups?: string[][];
 }
+/** Echo Artifacts are optional for every Echo (Core v0.9.9.8). requiredAtCreation is always 0. */
 export declare const ECHO_ARTIFACT_RULES: Record<string, EchoArtifactRules>;
 /** Lookup an Echo Artifact by key (legacy aliases resolve to current variant keys). */
 export declare function getEchoArtifact(key: string | null | undefined): EchoArtifactDefinition | null;

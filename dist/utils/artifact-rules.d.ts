@@ -8,7 +8,8 @@
  *   • The 7 canonical Equipment Slots.
  *   • Per-Slot Base Value limits (1–2 depending on slot).
  *   • Attributes allowed for Stone Functions (all 7, on every slot).
- *   • Per-Slot Power Access restrictions (what slot may grant).
+ *   • Slot Power Access (any Power/Stone Function; Passive Reinforcement → Ring/Amulet).
+ *   • Artifact rank function budgets (Artifact / Relic / Divinity).
  *   • Artifact Level Stage mapping (Basic / Improved / Greater / Ultimate).
  *   • Default Power Level per Stage (PL 4 / 10 / 16).
  *   • All baseline scaling tables: weapon damage, thrown range, weapon
@@ -24,6 +25,7 @@
  *   • `src/utils/echos/*` (echo-artifact authoring)
  *   • `src/documents/actor.ts` (combat-side base-value aggregation)
  */
+import type { ArtifactProgressionPick, ArtifactSlotKey } from '../types/item.js';
 /** The seven Equipment Slots defined by the new Artifact spec. */
 export declare const ARTIFACT_SLOT_KEYS: readonly ["mainHand", "offHand", "bothHands", "body", "head", "feet", "amulet", "ring"];
 export type ArtifactSlot = (typeof ARTIFACT_SLOT_KEYS)[number];
@@ -113,13 +115,12 @@ export declare function spellFocusDiceFromSystem(system: any): number;
 export declare function artifactIsSpellFocusOnly(system: any): boolean;
 /**
  * Max number of Base Values per slot (Artefacts.md "Base Values" table):
- *   Main Hand / Off Hand: 2 · Both Hands: 3 · Body: 2 (Armor + Evade on A)
+ *   Main Hand / Off Hand: 2 · Both Hands: 3 · Body: 1 (Armor or Evade on A)
  *   Head: 2 · Feet: 2 · Ring / Amulet: 3 each — but an equipped Ring + Amulet
  *   share a combined maximum of 4 printed Base Values
  *   (see ringAmuletCombinedBaseValueError).
  *
- * Body is the exception to the old "one Base Value" rule: every Artifact Body
- * Armor always contributes **Armor** and **Evade** as two modifiers on slot A.
+ * Body Armor uses a single Base Value on slot A — **either** Armor **or** Evade.
  */
 export declare const BASE_VALUE_LIMIT_BY_SLOT: Record<ArtifactSlot, number>;
 /** Combined printed Base Values allowed on an equipped Ring + Amulet pair. */
@@ -153,28 +154,80 @@ export declare function getArtifactStageForLevel(level: number): ArtifactStage;
 export declare function getDefaultPowerLevelForArtifactLevel(level: number): number;
 /** Spec maximum artifact level (Ultimate). */
 export declare const ARTIFACT_MAX_LEVEL = 10;
-export interface SlotPowerAccess {
-    primary: string[];
-    secondary: string[];
-    notAllowed: string[];
+/** Base Value slot letters (A / B / C on a single artifact). */
+export type BaseValueSlotLetter = 'a' | 'b' | 'c';
+/** Artifact level at which each Base Value slot unlocks (A@1, B@4, C@7). */
+export declare const BASE_VALUE_SLOT_UNLOCK_LEVEL: Record<BaseValueSlotLetter, number>;
+/**
+ * Level index into generic per-level baseline tables for a Base Value slot.
+ * Slot A uses the artifact level; B and C shift so the first unlocked
+ * artifact level maps to table level 1. Returns 0 when the slot is locked.
+ */
+export declare function baselineLevelForSlot(slot: BaseValueSlotLetter, artifactLevel: number): number;
+/** True when `artifactLevel` has unlocked the given Base Value slot. */
+export declare function isBaseValueSlotUnlocked(slot: BaseValueSlotLetter, artifactLevel: number): boolean;
+export declare const ARTIFACT_RANK_KEYS: readonly ["artifact", "relic", "divinity"];
+export type ArtifactRank = (typeof ARTIFACT_RANK_KEYS)[number];
+export declare const ARTIFACT_RANK_LABELS: Record<ArtifactRank, string>;
+export declare function normalizeArtifactRank(raw: unknown): ArtifactRank;
+export interface ArtifactFunctionCounts {
+    powerFunctions: number;
+    stoneFunctions: number;
 }
-export declare const SLOT_POWER_ACCESS: Record<ArtifactSlot, SlotPowerAccess>;
+/** Catalog / pick ids that grant Passive Reinforcement (Ring and Amulet only). */
+export declare const PASSIVE_REINFORCEMENT_POWER_TEMPLATE_IDS: Set<string>;
+export declare function isPassiveReinforcementPowerTemplate(templateId: string): boolean;
+export declare function isPassiveReinforcementProgressionPick(pick: Pick<ArtifactProgressionPick, 'kind' | 'powerTemplateId' | 'artifactFunctionId' | 'displayName'>): boolean;
+/** Count budgeted Level 1–3 picks. Passive Reinforcement does not count toward the budget. */
+export declare function countArtifactProgressionFunctions(picks: ArtifactProgressionPick[] | null | undefined): ArtifactFunctionCounts;
+export declare function artifactSkipsFunctionBudgetFromSystem(sys: Record<string, unknown> | null | undefined): boolean;
+export declare function validateArtifactFunctionBudget(rank: ArtifactRank, counts: ArtifactFunctionCounts): {
+    valid: boolean;
+    errors: string[];
+};
+export declare function describeArtifactFunctionBudget(rank: ArtifactRank): string;
+export declare function isPassiveReinforcementAllowedOnSlot(slot: ArtifactSlot | ArtifactSlotKey | '' | null | undefined): boolean;
+/** True when this power pick may occupy the artifact's Equipment Slot. */
+export declare function isPowerProgressionPickAllowedOnSlot(pick: Pick<ArtifactProgressionPick, 'kind' | 'powerTemplateId' | 'artifactFunctionId' | 'displayName'>, slot: ArtifactSlot | ArtifactSlotKey | '' | null | undefined): boolean;
+export declare function getSlotPowerAccessHint(slot: ArtifactSlot | ArtifactSlotKey | '' | null | undefined): string;
 /** Weapon Damage Baseline — `NdN` where N = level. */
 export declare function getWeaponDamageBaseline(level: number): string;
-/** Thrown Range Baseline — m. */
+/**
+ * Artifact Weapon **Thrown** property range by Artifact Level (metres).
+ * Every thrown Artifact Weapon also has **Returning** automatically (paired innate).
+ * When the base mundane weapon already has Thrown, use `effectiveArtifactThrownRange`.
+ */
+export declare const ARTIFACT_THROWN_RANGE_BY_LEVEL: readonly number[];
+/** Thrown range (m) granted by the Artifact Thrown property at this Artifact Level. */
+export declare function artifactThrownRangeForLevel(level: number): number;
+/**
+ * Effective thrown range for an Artifact Weapon: max(base mundane Thrown metres,
+ * Artifact table at level). Returning is always present with Thrown on artifacts.
+ */
+export declare function effectiveArtifactThrownRange(baseThrownM: number, artifactLevel: number): number;
+/** Thrown Range Baseline — m (alias of the Artifact Thrown property table). */
 export declare function getThrownRangeBaseline(level: number): number;
-/** Body Armor Bonus from Artifact (+Armor on top of base mundane armor type). */
+/** Body Armor Bonus on the Armor Base Value path (+1 per Artifact Level). */
 export declare function getBodyArmorBaselineBonus(level: number): number;
-/** No-Armor Body Evade Bonus. */
+/**
+ * Body Evade on the Evade Base Value path (+1 per level on the chassis).
+ * Veil (+4 chassis) → +5 at L1, +14 at L10.
+ */
 export declare function getNoArmorBodyEvadeBaseline(level: number): number;
-/** Feet Evade Baseline (Base Value A). */
+/** Head / Feet Armor and Evade Baseline — Feet Evade (Base Value A). */
 export declare function getFeetEvadeBaseline(level: number): number;
-/** Minor Armor Baseline (Head / Feet Base Value A). */
+/** Head / Feet Armor and Evade Baseline (+1 every two Artifact Levels). */
 export declare function getMinorArmorBaseline(level: number): number;
+/**
+ * Halve a movement distance in metres, always rounding up.
+ * Prefer this (or `halveMovementMeters`) for tunnel/flight halves and any
+ * artifact path that halves Speed — never `Math.floor(m / 2)`.
+ */
+export declare function halfMovementMetersCeil(meters: number): number;
 /** Feet Movement scaling (Base Value A: walking/climbing/swim/tunnel speed). */
 export declare function getFeetMovementBaseline(level: number): number;
 /** Base Value B Minor Movement (additive; starts at L4). */
-export declare function getMinorMovementBaselineB(level: number): number;
+export declare function getMinorMovementBaselineB(artifactLevel: number): number;
 /** Base Value B Minor Flight / Safe Movement (reduced scaling). */
 export declare function getMinorFlightBaselineB(level: number): number;
 /** Weapon Special baseline value at a given level for high-value scaling specials. */
@@ -187,7 +240,12 @@ export interface WeaponSpecialBaseline {
 export declare function getWeaponSpecialBaseline(level: number): WeaponSpecialBaseline;
 /** Passive Reinforcement levels added by an Amulet/Ring at this artifact level. */
 export declare function getPassiveReinforcementBaseline(level: number): number;
-/** Active Buff Empowerment uses per Safe Haven Rest based on MR (ceil(MR/2)). */
+/**
+ * Stone Power Support (empower-buff-* passives): Empowerment uses per Safe Haven Rest.
+ * Not a separate Artifact Empowerment resource — only applies to SPS-granted empowerment passives.
+ */
+export declare function stonePowerSupportBuffEmpowermentUsesPerRest(masteryRank: number): number;
+/** @deprecated Use {@link stonePowerSupportBuffEmpowermentUsesPerRest}. */
 export declare function getActiveBuffEmpowermentUsesPerRest(masteryRank: number): number;
 /** Stone Power Support pre-fill tier at an artifact level. */
 export declare function getStonePowerSupportPrefillTier(level: number): 0 | 2 | 3 | 4;
@@ -202,6 +260,17 @@ export declare const STONE_POWER_COST_CHAIN: Record<1 | 2 | 3 | 4, number>;
 /** True if the given slot can host the given Base Profile. */
 export declare function isBaseProfileAllowedForSlot(slot: ArtifactSlot, profile: ArtifactBaseProfile): boolean;
 /** True if the given Base Value type is generally allowed in the given slot. */
+/** Body slot must not carry both Armor and Evade Base Values. */
+export declare function bodyArtifactArmorEvadeXorError(baseValues: Array<{
+    type?: string;
+}> | null | undefined): string | null;
+/**
+ * Medium / Heavy Body Armor may not use the Evade Base Value path
+ * (only Light Armor and Veil may grow Evade).
+ */
+export declare function bodyArtifactEvadePathAllowedError(weight: string | null | undefined, baseValues: Array<{
+    type?: string;
+}> | null | undefined): string | null;
 export declare function isBaseValueTypeAllowedForSlot(slot: ArtifactSlot, type: ArtifactBaseValueType): boolean;
 /**
  * True if the given Attribute (`might`, `agility`, …) is legal for this slot's

@@ -1,9 +1,9 @@
 /**
- * Summon natural noncombat tasks — owner Profession / Perception Training Rolls.
+ * Summon natural noncombat tasks — owner Profession / Perception Profession Checks.
  *
  * There is no Summon Skill list and no Summon Skill Dice pool. A plausible
  * animal-like task uses the owner's Attribute Pool, MR Keep, and one eligible
- * Profession (or free Perception), with Training Advantage / Crit unchanged.
+ * Profession (or free Perception), with Profession Advantage / Crit unchanged.
  */
 import { type SpecializationRecord } from '../rules/specializations.js';
 declare const ATTRIBUTE_KEYS: readonly ["might", "agility", "vitality", "intellect", "resolve", "influence", "wits"];

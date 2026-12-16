@@ -26,6 +26,10 @@ export declare function openStoneSlotChoice(args: {
         label: string;
     }>;
 }): Promise<StoneChoice>;
+export declare function openPartnerChoice(label: string, partners: Array<{
+    index: number;
+    label: string;
+}>): Promise<number | null>;
 export declare function openV099RespecDialog(actor: any): Promise<void>;
 /** One-time Lifetime XP entry when earned XP cannot be reconstructed. Does not respec Attributes. */
 export declare function openV099LifetimeDialog(actor: any): Promise<void>;

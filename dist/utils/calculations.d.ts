@@ -31,21 +31,14 @@ export declare function isHealthBarScarred(bar: {
 /**
  * Initialize health bars with proper max HP values.
  *
- * Six health levels:
- *   Healthy → Bruised → Injured → Wounded → Broken → Incapacitated.
- * Each non-Incapacitated bar holds `Vitality × 4` boxes; Incapacitated is a
- * single-box "you go down at 0" state. The legacy `penalty` field stores the
- * flat dice penalty for the rare callers that still want a per-step value;
- * the canonical penalty is the percentage table in `HEALTH_PENALTY_FRACTIONS`.
+ * Five Health Bars (Homebrewery): Healthy → Bruised → Injured → Wounded → Broken.
+ * Incapacitated is a state, not a sixth bar.
  */
 export declare function initializeHealthBars(vitality: number): HealthBar[];
 /**
  * Update health bars when vitality changes.
  *
- * Bars 0–4 carry `Vitality × 4` boxes; the final bar (Incapacitated) is a
- * single box and never scales with Vitality. Older actors created before the
- * 6-bar migration may still have four or five bars — in that case we insert
- * the missing levels (Broken before Incapacitated, then Incapacitated).
+ * Ensures five named bars and strips legacy Incapacitated bar entries.
  */
 export declare function updateHealthBars(bars: HealthBar[], vitality: number): void;
 /**

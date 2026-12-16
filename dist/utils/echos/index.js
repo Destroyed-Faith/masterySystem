@@ -7,7 +7,7 @@
 import { HUMANS_ECHO } from './humans.js';
 import { HALFLINGS_ECHO } from './halflings.js';
 import { DWARFS_ECHO } from './dwarfs.js';
-import { ELORIANS_ECHO } from './elorians.js';
+import { LYRIANS_ECHO } from './lyrians.js';
 import { SENTINELS_ECHO } from './sentinels.js';
 import { TITANBORN_ECHO } from './titanborn.js';
 import { DRAGONBORN_ECHO } from './dragonborn.js';
@@ -17,7 +17,7 @@ export const ECHO_KEY_ORDER = [
     'humans',
     'halflings',
     'dwarfs',
-    'elorians',
+    'lyrians',
     'sentinels',
     'titanborn',
     'dragonborn',
@@ -28,21 +28,30 @@ export const ALL_ECHOS = {
     humans: HUMANS_ECHO,
     halflings: HALFLINGS_ECHO,
     dwarfs: DWARFS_ECHO,
-    elorians: ELORIANS_ECHO,
+    lyrians: LYRIANS_ECHO,
     sentinels: SENTINELS_ECHO,
     titanborn: TITANBORN_ECHO,
     dragonborn: DRAGONBORN_ECHO,
     unbound: UNBOUND_ECHO
 };
+/** Legacy echo keys → canonical SoT keys. */
+export function resolveEchoKey(key) {
+    if (!key)
+        return null;
+    const k = String(key).toLowerCase();
+    if (k === 'elves' || k === 'elorians' || k === 'elorian')
+        return 'lyrians';
+    return k;
+}
 /** All Echos as an array, in canonical display order. */
 export function getAllEchos() {
     return ECHO_KEY_ORDER.map(k => ALL_ECHOS[k]).filter(Boolean);
 }
-/** Lookup a single Echo by its key (legacy `elves` resolves to `elorians`). */
+/** Lookup a single Echo by its key (legacy elves/elorians → lyrians). */
 export function getEcho(key) {
-    if (!key)
+    const resolved = resolveEchoKey(key);
+    if (!resolved)
         return undefined;
-    const resolved = key === 'elves' ? 'elorians' : key;
     return ALL_ECHOS[resolved];
 }
 /** Lookup a sub-choice on an Echo by key (lineage / order). */

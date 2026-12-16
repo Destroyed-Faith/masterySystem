@@ -31,10 +31,13 @@
  */
 import { listSpellDeliveryDamageSources } from '../combat/artifact-delivery-damage.js';
 import { getArtifactBindingKind } from './artifact-actor-rules.js';
-import { baseValueIsSpellFocus, parseSpellFocusDice } from './artifact-rules.js';
+import { baseValueIsSpellFocus, isBaseValueSlotUnlocked, parseSpellFocusDice, } from './artifact-rules.js';
 import { resolveArtifactBodyArmor, } from './artifact-armor-weight.js';
+import { ARTIFACT_ARMOR_MUNDANE_BASE, artifactBodyChassisEvadeForWeight, normalizeArtifactArmorWeight, } from './artifact-base-derive.js';
+import { getArmorDefinitionForType } from './equipment.js';
 const WEIGHT_RANK = {
     light: 0,
+    veil: 0,
     medium: 1,
     heavy: 2,
 };
@@ -112,6 +115,66 @@ function rowLabel(bv) {
     const label = bv.label ? ` · ${bv.label}` : '';
     return `${slot}${label}`;
 }
+function baseValueSlotLetter(bv) {
+    return bv.slot === 'b' || bv.slot === 'c' ? bv.slot : 'a';
+}
+function unlockedBaseValues(baseValues, currentLevel) {
+    return baseValues.filter((bv) => isBaseValueSlotUnlocked(baseValueSlotLetter(bv), currentLevel));
+}
+function bodyArtifactWeightClass(sys, baseValues) {
+    for (const bv of baseValues) {
+        if (bv.type === 'bodyArmor' || bv.type === 'evade') {
+            const w = normalizeArtifactArmorWeight(bv.armorWeightClass);
+            if (w)
+                return w;
+        }
+    }
+    return normalizeArtifactArmorWeight(sys?.artifactArmor?.type);
+}
+function applyBodyClassPenalty(out, weight, source) {
+    const def = getArmorDefinitionForType(weight);
+    if (!def)
+        return;
+    const skillPenalty = def.skillPenalty === '—' ? '' : def.skillPenalty;
+    let skillPenaltyDice = 0;
+    if (skillPenalty) {
+        const re = /[−\-]\s*(\d+)\s*d8/gi;
+        let m;
+        while ((m = re.exec(skillPenalty)) !== null) {
+            skillPenaltyDice += parseInt(m[1], 10) || 0;
+        }
+    }
+    const initiative = def.initiativeModifier ?? 0;
+    if (weight === 'light' && initiative === 0 && skillPenaltyDice === 0)
+        return;
+    if (weight === 'veil' && initiative === 0 && skillPenaltyDice === 0)
+        return;
+    const rank = WEIGHT_RANK[weight];
+    const cur = out.bodyArmorClassPenalty;
+    const curPenRank = cur?.weightClass === 'heavy' ? 2 : cur?.weightClass === 'medium' ? 1 : cur ? 0 : -1;
+    if (rank > curPenRank) {
+        out.bodyArmorClassPenalty = {
+            weightClass: weight,
+            typeLabel: def.name,
+            source,
+            evade: 0,
+            initiative,
+            skillPenalty,
+            skillPenaltyDice,
+        };
+    }
+    const curInfo = out.bodyArmorClassInfo;
+    const curRank = curInfo?.weightClass === 'heavy'
+        ? 2
+        : curInfo?.weightClass === 'medium'
+            ? 1
+            : curInfo
+                ? 0
+                : -1;
+    if (rank >= curRank) {
+        out.bodyArmorClassInfo = { weightClass: weight, typeLabel: def.name, source };
+    }
+}
 /**
  * Aggregate Base Values from all equipped artifacts on the actor.
  * Pure function — never mutates the actor.
@@ -120,7 +183,6 @@ export function buildArtifactBaseValueBreakdown(actor) {
     const out = emptyBreakdown();
     if (!actor?.items)
         return out;
-    const hasBodyArmor = actorHasEquippedBodyArmor(actor);
     const items = Array.from(actor.items);
     for (const item of items) {
         if (item?.type !== 'artifact')
@@ -134,10 +196,12 @@ export function buildArtifactBaseValueBreakdown(actor) {
             continue;
         const source = item.name || 'Artifact';
         const currentLevel = Number(sys.currentLevel) || Number(sys.level) || 1;
+        const activeBvs = unlockedBaseValues(baseValues, currentLevel);
+        const bodyHasArmorBv = slot === 'body' && activeBvs.some((b) => b.type === 'bodyArmor');
+        const bodyHasEvadeBv = slot === 'body' && activeBvs.some((b) => b.type === 'evade');
+        const bodyWeight = slot === 'body' ? bodyArtifactWeightClass(sys, baseValues) : null;
         for (const bv of baseValues) {
-            // A Base Value at slot "a" unlocks at level 1, "b" at level 4, "c" at level 7.
-            const unlockLevel = bv.slot === 'b' ? 4 : bv.slot === 'c' ? 7 : 1;
-            if (currentLevel < unlockLevel)
+            if (!isBaseValueSlotUnlocked(baseValueSlotLetter(bv), currentLevel))
                 continue;
             const type = (bv.type || 'minorFeature');
             const value = numericValueOf(bv);
@@ -164,39 +228,7 @@ export function buildArtifactBaseValueBreakdown(actor) {
                         out.armorBonus += armorValue;
                         out.rows.armor.push(row);
                         if (resolved) {
-                            const rank = WEIGHT_RANK[resolved.weightClass];
-                            const curInfo = out.bodyArmorClassInfo;
-                            const curRank = curInfo?.weightClass === 'heavy'
-                                ? 2
-                                : curInfo?.weightClass === 'medium'
-                                    ? 1
-                                    : curInfo
-                                        ? 0
-                                        : -1;
-                            if (rank >= curRank) {
-                                out.bodyArmorClassInfo = {
-                                    weightClass: resolved.weightClass,
-                                    typeLabel: resolved.typeLabel,
-                                    source,
-                                };
-                            }
-                            if (resolved.evadeModifier !== 0 ||
-                                resolved.initiativeModifier !== 0 ||
-                                resolved.skillPenaltyDice > 0) {
-                                const cur = out.bodyArmorClassPenalty;
-                                const curPenRank = cur?.weightClass === 'heavy' ? 2 : cur?.weightClass === 'medium' ? 1 : cur ? 0 : -1;
-                                if (rank > curPenRank) {
-                                    out.bodyArmorClassPenalty = {
-                                        weightClass: resolved.weightClass,
-                                        typeLabel: resolved.typeLabel,
-                                        source,
-                                        evade: resolved.evadeModifier,
-                                        initiative: resolved.initiativeModifier,
-                                        skillPenalty: resolved.skillPenalty,
-                                        skillPenaltyDice: resolved.skillPenaltyDice,
-                                    };
-                                }
-                            }
+                            applyBodyClassPenalty(out, resolved.weightClass, source);
                         }
                     }
                     else {
@@ -211,24 +243,26 @@ export function buildArtifactBaseValueBreakdown(actor) {
                         out.rows.headArmor.push({ source, type, value, label: contribLabel });
                     }
                     else {
-                        // Per spec the same scaling table covers Head + Feet Minor Armor.
+                        // Same scaling table covers Head + Feet Armor.
                         out.minorArmor += value;
                         out.rows.minorArmor.push({ source, type, value, label: contribLabel });
                     }
                     break;
                 case 'evade':
-                    // "No-Armor Body Evade" only applies when no body armor is equipped.
-                    if (slot === 'body' && hasBodyArmor) {
+                    if (slot === 'body' && actorHasEquippedBodyArmor(actor) && !bv.armorWeightClass) {
                         out.rows.notes.push({
                             source,
                             type,
                             value,
-                            label: `${contribLabel} (suppressed — Body Armor equipped)`,
+                            label: `${contribLabel} (suppressed — mundane Body Armor equipped)`,
                         });
                     }
                     else {
                         out.evadeBonus += value;
                         out.rows.evade.push({ source, type, value, label: contribLabel });
+                        if (slot === 'body' && bodyWeight) {
+                            applyBodyClassPenalty(out, bodyWeight, source);
+                        }
                     }
                     break;
                 case 'movement':
@@ -272,6 +306,37 @@ export function buildArtifactBaseValueBreakdown(actor) {
                     }
                     out.rows.notes.push({ source, type, value, label: contribLabel });
                     break;
+            }
+        }
+        if (slot === 'body' && bodyWeight) {
+            if (bodyHasArmorBv && !bodyHasEvadeBv) {
+                const chassisEvade = artifactBodyChassisEvadeForWeight(bodyWeight);
+                if (chassisEvade !== 0) {
+                    out.evadeBonus += chassisEvade;
+                    out.rows.evade.push({
+                        source,
+                        type: 'evade',
+                        value: chassisEvade,
+                        label: 'Slot A · Chassis Evade',
+                    });
+                }
+            }
+            if (bodyHasEvadeBv && !bodyHasArmorBv) {
+                const chassisArmor = ARTIFACT_ARMOR_MUNDANE_BASE[bodyWeight];
+                if (chassisArmor > 0) {
+                    const def = getArmorDefinitionForType(bodyWeight);
+                    out.armorBonus += chassisArmor;
+                    out.rows.armor.push({
+                        source,
+                        type: 'bodyArmor',
+                        value: chassisArmor,
+                        label: 'Slot A · Chassis Armor',
+                        armorWeightClass: bodyWeight,
+                        baseArmor: chassisArmor,
+                        bonusArmor: 0,
+                        typeLabel: def?.name,
+                    });
+                }
             }
         }
     }

@@ -4,7 +4,7 @@
  */
 import { ARTIFACT_GEAR_SLOT_OPTIONS, getArtifactSpecialSelectOptions, getArtifactTreeWeaponDamagePresets, getArtifactWeaponInnateOptions, ARTIFACT_FREE_TRAIT_OPTIONS, ARTIFACT_ATTACK_ATTRIBUTE_OPTIONS, normalizeArtifactAttackAttribute, } from '../utils/artifact-node-options.js';
 import { isMartialDamageTemplateId, martialDeliveryCatalogOptions, martialDeliveryPickId, parseMartialDeliveryPickId, parseMartialDamageTemplateId, resolvePickFromUi, } from '../utils/artifact-power-pick.js';
-import { ARTIFACT_SLOT_KEYS, ARTIFACT_SLOT_LABELS, BASE_PROFILE_LABELS, BASE_PROFILES_BY_SLOT, BASE_VALUE_HARD_CAP, BASE_VALUE_LIMIT_BY_SLOT, BASE_VALUE_TYPE_LABELS, isBaseValueTypeAllowedForSlot, weaponBasicsForProfile, SLOT_POWER_ACCESS, } from '../utils/artifact-rules.js';
+import { ARTIFACT_SLOT_KEYS, ARTIFACT_SLOT_LABELS, BASE_PROFILE_LABELS, BASE_PROFILES_BY_SLOT, BASE_VALUE_HARD_CAP, BASE_VALUE_LIMIT_BY_SLOT, BASE_VALUE_TYPE_LABELS, bodyArtifactArmorEvadeXorError, bodyArtifactEvadePathAllowedError, BASE_VALUE_SLOT_UNLOCK_LEVEL, isBaseValueSlotUnlocked, isBaseValueTypeAllowedForSlot, weaponBasicsForProfile, ARTIFACT_RANK_KEYS, ARTIFACT_RANK_LABELS, artifactSkipsFunctionBudgetFromSystem, countArtifactProgressionFunctions, describeArtifactFunctionBudget, getSlotPowerAccessHint, isPassiveReinforcementPowerTemplate, isPowerProgressionPickAllowedOnSlot, normalizeArtifactRank, validateArtifactFunctionBudget, } from '../utils/artifact-rules.js';
 import { syncArtifactInheritedFromParent } from '../utils/artifact-folder-sync.js';
 import { pushWorldArtifactNodeToEmbeddedActors } from '../utils/artifact-embedded-sync.js';
 import { deriveLevelProgressionFromPicks } from './progression-compiler.js';
@@ -14,7 +14,7 @@ import { inferArtifactEquipSlots } from '../utils/equip-slots.js';
 import { buildArtifactNodeIdMap, findRootItem, getAncestorChainRootFirst, getLockedWeaponBasics, getTreeDepth, isLineageRootItem, mergeInnatesFromAncestors, mergeSpecialRefsFromAncestors, specialRefKey } from '../utils/artifact-tree-lineage.js';
 import { getEffectById, parseEffectStrings } from '../utils/special-effects.js';
 import { STONE_POWERS_BY_ATTRIBUTE } from '../stones/stone-powers.js';
-import { artifactArmorBonusForLevel, artifactArmorEvadeForLevel, deriveBaseValueDisplay, normalizeArtifactArmorWeight, scaleWeaponSpecial, isScalingWeaponSpecial, } from '../utils/artifact-base-derive.js';
+import { artifactArmorBonusForLevel, artifactArmorEvadeForLevel, artifactBodyArmorMayGrowEvade, deriveBaseValueDisplay, normalizeArtifactArmorWeight, scaleWeaponSpecialForBaseValueSlot, isScalingWeaponSpecial, } from '../utils/artifact-base-derive.js';
 import { getArmorDefinitionForType } from '../utils/equipment.js';
 import { catalogSpecialTierForTemplate, catalogTemplateRequiresSpecial, listCatalogSpecialOptions, } from '../utils/artifact-catalog-pick.js';
 import { artifactPickCanBeSpell, uiTemplateIdCanBeSpell } from '../utils/artifact-spell-pick.js';
@@ -185,16 +185,10 @@ const BV_LETTER_LABELS = {
     b: 'B · Level 4',
     c: 'C · Level 7',
 };
-const BV_UNLOCK_LEVEL = { a: 1, b: 4, c: 7 };
+const BV_UNLOCK_LEVEL = BASE_VALUE_SLOT_UNLOCK_LEVEL;
 const BV_LETTERS = ['a', 'b', 'c'];
-/** Body Armor always uses two slot-A rows (Armor + Evade), both from Level 1. */
 function lettersForSpecSlot(slot, limit) {
-    if (slot === 'body')
-        return ['a', 'a'];
     return BV_LETTERS.slice(0, Math.max(1, limit));
-}
-function isBaseValueSlotUnlocked(slot, artifactLevel) {
-    return artifactLevel >= (BV_UNLOCK_LEVEL[slot] ?? 1);
 }
 function readArmorWeightForEditor(system, armorProfile) {
     return (normalizeArtifactArmorWeight(armorProfile?.type) ||
@@ -460,6 +454,7 @@ export class NodeEditor extends BaseDialog {
         const specSlot = String(system.slot || '');
         const specBaseProfile = String(system.baseProfile || '');
         const specBinding = String(system.binding || 'unbound');
+        const specArtifactRank = normalizeArtifactRank(system.artifactRank);
         const baseValues = Array.isArray(system.baseValues)
             ? system.baseValues
             : [];
@@ -467,6 +462,12 @@ export class NodeEditor extends BaseDialog {
         data.specSlot = specSlot;
         data.specBaseProfile = specBaseProfile;
         data.specBinding = specBinding;
+        data.specArtifactRank = specArtifactRank;
+        data.specArtifactRankOptions = ARTIFACT_RANK_KEYS.map((k) => ({
+            key: k,
+            label: ARTIFACT_RANK_LABELS[k],
+        }));
+        data.specFunctionBudgetHint = describeArtifactFunctionBudget(specArtifactRank);
         data.baseTypeKey = String(system.baseTypeKey || '');
         data.baseTypeGroups = getArtifactBaseTypeGroups();
         data.specStoneFnKind = stoneFn?.kind || '';
@@ -500,10 +501,7 @@ export class NodeEditor extends BaseDialog {
             key: k,
             label: STONE_FN_ATTR_LABELS[k] || k,
         }));
-        const slotAccess = specSlot ? SLOT_POWER_ACCESS[specSlot] : null;
-        data.specSlotAccessHint = slotAccess
-            ? `Slot "${ARTIFACT_SLOT_LABELS[specSlot]}" — Primary: ${slotAccess.primary.join(', ')}. Secondary: ${slotAccess.secondary.join(', ') || '—'}. Not allowed: ${slotAccess.notAllowed.join(', ') || '—'}.`
-            : 'Pick a Slot to see allowed Powers / Base Values.';
+        data.specSlotAccessHint = getSlotPowerAccessHint(specSlot || null);
         // Auto-derive: Base Values scale from Base Profile + this node's level.
         // The GM picks the *type* (and, for Specials, *which* Special); the value
         // is computed. A small override is allowed for fairness tuning.
@@ -511,88 +509,98 @@ export class NodeEditor extends BaseDialog {
         const specialOptions = data.specialSelectOptions || [];
         const armorWeight = readArmorWeightForEditor(system, armor);
         const bodyDeriveProfile = armorWeight; // light|medium|heavy for Armor/Evade tables
-        // Map: base-value type → derived display at this level/profile (for JS recompute).
+        const profileForBvType = (type) => type === 'bodyArmor' || type === 'evade'
+            ? specSlot === 'body'
+                ? bodyDeriveProfile
+                : specBaseProfile || undefined
+            : specBaseProfile || undefined;
+        /** Slot A maps kept for body-armor weight refresh handlers (slot A only). */
         const typeDerivedMap = {};
         const typeDerivedLabelMap = {};
         for (const type of Object.keys(BASE_VALUE_TYPE_LABELS)) {
-            const profileForType = type === 'bodyArmor' || type === 'evade'
-                ? specSlot === 'body'
-                    ? bodyDeriveProfile
-                    : specBaseProfile || undefined
-                : specBaseProfile || undefined;
-            const derived = deriveBaseValueDisplay(type, nodeLevel, profileForType);
+            const derived = deriveBaseValueDisplay(type, nodeLevel, profileForBvType(type), 'a');
             typeDerivedMap[type] = derived.display;
             typeDerivedLabelMap[type] = derived.label || derived.display;
         }
-        // Map: special option id → derived numeric value at this level ('' if qualitative).
-        const specialValueMap = {};
-        for (const opt of specialOptions) {
-            const v = scaleWeaponSpecial(opt.label, nodeLevel);
-            specialValueMap[opt.id] = v == null ? '' : String(v);
-        }
         this._typeDerivedMap = typeDerivedMap;
         this._typeDerivedLabelMap = typeDerivedLabelMap;
-        this._specialValueMap = specialValueMap;
+        this._specialSelectOptions = specialOptions;
+        this._specSlot = specSlot;
+        this._specBaseProfile = specBaseProfile;
+        this._bodyDeriveProfile = bodyDeriveProfile;
         this._nodeLevel = nodeLevel;
         this._armorWeight = armorWeight;
         const deriveRowDisplay = (slot, type, specialId) => {
             if (!isBaseValueSlotUnlocked(slot, nodeLevel))
                 return '';
-            if (type === 'weaponSpecial')
-                return specialValueMap[specialId] || '';
-            return typeDerivedMap[type] || '';
+            if (type === 'weaponSpecial') {
+                const opt = specialOptions.find((o) => o.id === specialId);
+                const v = scaleWeaponSpecialForBaseValueSlot(opt?.label || '', nodeLevel, slot);
+                return v == null ? '' : String(v);
+            }
+            return deriveBaseValueDisplay(type, nodeLevel, profileForBvType(type), slot).display;
         };
         const deriveRowLabel = (slot, type, specialId) => {
             if (!isBaseValueSlotUnlocked(slot, nodeLevel))
                 return '';
-            if (type === 'weaponSpecial')
-                return specialValueMap[specialId] || '';
-            return typeDerivedLabelMap[type] || typeDerivedMap[type] || '';
+            if (type === 'weaponSpecial') {
+                const opt = specialOptions.find((o) => o.id === specialId);
+                const v = scaleWeaponSpecialForBaseValueSlot(opt?.label || '', nodeLevel, slot);
+                return v == null ? '' : String(v);
+            }
+            const derived = deriveBaseValueDisplay(type, nodeLevel, profileForBvType(type), slot);
+            return derived.label || derived.display;
         };
         // The Slot fixes how many Base Value slots exist (A=Level 1, B=Level 4,
-        // C=Level 7). Body is special: two modifiers on A (Armor + Evade).
+        // C=Level 7). Body uses one slot-A Base Value (Armor or Evade).
         const bvLimit = specSlot ? BASE_VALUE_LIMIT_BY_SLOT[specSlot] : BASE_VALUE_HARD_CAP;
         data.specBaseValueLimit = bvLimit;
         const bvLetters = lettersForSpecSlot(specSlot || '', bvLimit);
-        // Prefer matching existing rows by type for body (both may be letter A).
         const remainingBvs = [...baseValues];
-        const takeBvForLetter = (letter, preferredType) => {
-            let idx = -1;
-            if (preferredType) {
-                idx = remainingBvs.findIndex((bv) => (bv.slot === 'b' || bv.slot === 'c' ? bv.slot : 'a') === letter && bv.type === preferredType);
-            }
-            if (idx < 0) {
-                idx = remainingBvs.findIndex((bv) => (bv.slot === 'b' || bv.slot === 'c' ? bv.slot : 'a') === letter);
-            }
+        const takeBvForLetter = (letter) => {
+            const idx = remainingBvs.findIndex((bv) => (bv.slot === 'b' || bv.slot === 'c' ? bv.slot : 'a') === letter);
             if (idx < 0)
                 return undefined;
             return remainingBvs.splice(idx, 1)[0];
         };
-        data.specBaseValueRows = bvLetters.map((letter, index) => {
-            const preferredType = specSlot === 'body' ? (index === 0 ? 'bodyArmor' : 'evade') : undefined;
-            const slotLabel = specSlot === 'body'
-                ? index === 0
-                    ? 'A · Armor'
-                    : 'A · Evade'
-                : BV_LETTER_LABELS[letter];
+        data.specBaseValueRows = bvLetters.map((letter) => {
+            const slotLabel = BV_LETTER_LABELS[letter];
             const unlocked = isBaseValueSlotUnlocked(letter, nodeLevel);
-            const bv = takeBvForLetter(letter, preferredType);
+            const bv = takeBvForLetter(letter);
             if (!bv) {
                 return {
                     slot: letter,
                     slotLabel,
                     unlocked,
                     unlockLevel: BV_UNLOCK_LEVEL[letter],
-                    type: preferredType || 'none',
-                    isNone: !preferredType,
+                    type: 'none',
+                    isNone: true,
                     isSpecial: false,
                     specialId: '',
-                    derivedDisplay: preferredType ? deriveRowLabel(letter, preferredType, '') : '',
-                    derivedValue: preferredType ? deriveRowDisplay(letter, preferredType, '') : '',
+                    derivedDisplay: '',
+                    derivedValue: '',
                     overrideStr: '',
                 };
             }
-            const type = bv.type || 'minorFeature';
+            const type = bv.type ||
+                (['mainHand', 'offHand', 'bothHands'].includes(specSlot || '') && letter === 'a'
+                    ? 'weaponDamage'
+                    : '');
+            if (!type) {
+                return {
+                    slot: letter,
+                    slotLabel,
+                    unlocked,
+                    unlockLevel: BV_UNLOCK_LEVEL[letter],
+                    type: 'none',
+                    isNone: true,
+                    isSpecial: false,
+                    specialId: '',
+                    derivedDisplay: '',
+                    derivedValue: '',
+                    overrideStr: '',
+                };
+            }
             const isSpecial = type === 'weaponSpecial';
             // For Specials the stored label holds the chosen Special; match it back to an option id.
             const storedLabel = String(bv.label || '');
@@ -637,7 +645,7 @@ export class NodeEditor extends BaseDialog {
             autoFromTables: true,
         };
         data.bodyArmorHint =
-            'Artifact Body Armor always grants Armor + Evade on slot A. Values follow the Light / Medium / Heavy Artifact tables for this node level.';
+            'Body Armor keeps its weight class (Light / Medium / Heavy / Veil). Light and Veil may grow Armor or Evade on slot A (+1/level); Medium and Heavy always grow Armor (Evade penalty stays fixed).';
         data.specSpecialOptions = specialOptions.map((o) => ({
             id: o.id,
             label: isScalingWeaponSpecial(o.label) ? o.label : `${o.label} (qualitative)`,
@@ -785,12 +793,17 @@ export class NodeEditor extends BaseDialog {
         const $specBvLimitHint = html.find('#node-spec-bv-limit-hint');
         const $specSlotHint = html.find('#node-spec-slot-power-hint');
         // --- Base Values: auto-derived value + Special picker (no free-text math) ---
-        const typeDerivedMap = (this._typeDerivedMap || {});
-        const typeDerivedLabelMap = (this._typeDerivedLabelMap || {});
-        const specialValueMap = (this._specialValueMap || {});
         const syncBvRow = ($row) => {
             const slotLetter = (String($row.attr('data-bv-slot') || 'a').toLowerCase() || 'a');
             const nodeLevel = Math.max(1, Math.min(10, Number(this._nodeLevel) || 1));
+            const specSlot = String(this._specSlot || '');
+            const specBaseProfile = String(this._specBaseProfile || '');
+            const bodyDeriveProfile = String(this._bodyDeriveProfile || '');
+            const profileForBvType = (t) => t === 'bodyArmor' || t === 'evade'
+                ? specSlot === 'body'
+                    ? bodyDeriveProfile
+                    : specBaseProfile || undefined
+                : specBaseProfile || undefined;
             const unlocked = isBaseValueSlotUnlocked(slotLetter, nodeLevel);
             const type = String($row.find('.node-spec-bv-type').val() || '');
             const isSpecial = type === 'weaponSpecial';
@@ -810,12 +823,16 @@ export class NodeEditor extends BaseDialog {
             let derivedLabel = '';
             if (isSpecial) {
                 const sid = String($row.find('.node-spec-bv-special').val() || '');
-                derived = specialValueMap[sid] || '';
+                const opts = (this._specialSelectOptions || []);
+                const opt = opts.find((o) => o.id === sid);
+                const v = scaleWeaponSpecialForBaseValueSlot(opt?.label || '', nodeLevel, slotLetter);
+                derived = v == null ? '' : String(v);
                 derivedLabel = derived;
             }
             else if (!isNone) {
-                derived = typeDerivedMap[type] || '';
-                derivedLabel = typeDerivedLabelMap[type] || derived;
+                const slotDerived = deriveBaseValueDisplay(type, nodeLevel, profileForBvType(type), slotLetter);
+                derived = slotDerived.display;
+                derivedLabel = slotDerived.label || slotDerived.display;
             }
             $row
                 .find('.node-spec-bv-derived')
@@ -823,7 +840,7 @@ export class NodeEditor extends BaseDialog {
                 .attr('data-derived', derived);
         };
         // Render exactly the Base Value slots this Slot grants (A / B / C up to the
-        // slot limit). Body always gets two slot-A rows (Armor + Evade).
+        // slot limit).
         const rebuildBaseValueRows = (slot) => {
             const limit = slot ? BASE_VALUE_LIMIT_BY_SLOT[slot] : BASE_VALUE_HARD_CAP;
             const letters = lettersForSpecSlot(slot || '', limit);
@@ -852,13 +869,9 @@ export class NodeEditor extends BaseDialog {
                 const $row = $(el);
                 const letter = letters[i] || 'a';
                 $row.attr('data-bv-slot', letter);
-                const bodyLabel = slot === 'body' ? (i === 0 ? 'A · Armor' : 'A · Evade') : BV_LETTER_LABELS[letter];
-                $row.find('.node-spec-bv-slot-label').text(bodyLabel);
+                $row.find('.node-spec-bv-slot-label').text(BV_LETTER_LABELS[letter]);
                 const $type = $row.find('.node-spec-bv-type');
                 let prev = String($type.val() || 'none');
-                if (slot === 'body' && (prev === 'none' || prev === '')) {
-                    prev = i === 0 ? 'bodyArmor' : 'evade';
-                }
                 $type.empty();
                 $type.append('<option value="none">— None —</option>');
                 for (const t of allowedTypes) {
@@ -870,7 +883,7 @@ export class NodeEditor extends BaseDialog {
                     $type.append(`<option value="${t}"${sel}>${label}</option>`);
                 }
                 if (prev !== 'none' && !allowedTypes.includes(prev)) {
-                    $type.val(slot === 'body' ? (i === 0 ? 'bodyArmor' : 'evade') : 'none');
+                    $type.val('none');
                 }
                 else {
                     $type.val(prev);
@@ -886,6 +899,10 @@ export class NodeEditor extends BaseDialog {
             const $rows = $specBvContainer.find('.node-spec-bv-row');
             const chosenTypes = new Set();
             const chosenSpecials = new Set();
+            const weightNow = normalizeArtifactArmorWeight(String(html.find('#node-armor-type').val() || '')) ||
+                this._armorWeight ||
+                'light';
+            const evadeAllowed = String($specSlot.val() || '') !== 'body' || artifactBodyArmorMayGrowEvade(weightNow);
             $rows.each((_i, el) => {
                 const t = String($(el).find('.node-spec-bv-type').val() || '');
                 if (t && t !== 'none' && t !== 'weaponSpecial')
@@ -894,12 +911,29 @@ export class NodeEditor extends BaseDialog {
                 if (sid)
                     chosenSpecials.add(sid);
             });
+            // Medium/Heavy Body: force Armor Base Value (hide Evade growth).
+            if (!evadeAllowed) {
+                $rows.each((_i, el) => {
+                    const $row = $(el);
+                    if (String($row.find('.node-spec-bv-type').val() || '') === 'evade') {
+                        $row.find('.node-spec-bv-type').val('bodyArmor');
+                        syncBvRow($row);
+                    }
+                });
+            }
             $rows.each((_i, el) => {
                 const $row = $(el);
                 const own = String($row.find('.node-spec-bv-type').val() || '');
                 $row.find('.node-spec-bv-type option').each((_j, opt) => {
                     const $opt = $(opt);
                     const val = String($opt.attr('value') || '');
+                    if (val === 'evade' && !evadeAllowed) {
+                        $opt.prop('disabled', true);
+                        $opt.toggle(false);
+                        return;
+                    }
+                    if (val === 'evade')
+                        $opt.toggle(true);
                     if (val === 'none' || val === 'weaponSpecial' || val === own) {
                         $opt.prop('disabled', false);
                         return;
@@ -947,15 +981,7 @@ export class NodeEditor extends BaseDialog {
             // Limit hint
             const limit = slot ? BASE_VALUE_LIMIT_BY_SLOT[slot] : BASE_VALUE_HARD_CAP;
             $specBvLimitHint.text(`(this slot grants ${limit} Base Value slot${limit === 1 ? '' : 's'} — values auto-scale with the Artifact's level)`);
-            // Slot access hint
-            if (slot) {
-                const access = SLOT_POWER_ACCESS[slot];
-                const label = ARTIFACT_SLOT_LABELS[slot];
-                $specSlotHint.text(`Slot "${label}" — Primary: ${access.primary.join(', ')}. Secondary: ${access.secondary.join(', ') || '—'}. Not allowed: ${access.notAllowed.join(', ') || '—'}.`);
-            }
-            else {
-                $specSlotHint.text('Pick a Slot to see allowed Powers / Base Values.');
-            }
+            $specSlotHint.text(getSlotPowerAccessHint(slot || null));
             // Keep the derived Item Type + visible profile block in sync.
             syncKindUi();
             // Disable already-used types across the freshly-built rows.
@@ -1024,10 +1050,15 @@ export class NodeEditor extends BaseDialog {
                 this._armorWeight = weight;
                 for (const type of ['bodyArmor', 'evade']) {
                     const derived = deriveBaseValueDisplay(type, lvl, weight);
-                    typeDerivedMap[type] = derived.display;
-                    typeDerivedLabelMap[type] = derived.label || derived.display;
+                    const map = this._typeDerivedMap || {};
+                    const labelMap = this._typeDerivedLabelMap || {};
+                    map[type] = derived.display;
+                    labelMap[type] = derived.label || derived.display;
+                    this._typeDerivedMap = map;
+                    this._typeDerivedLabelMap = labelMap;
                 }
                 $specBvContainer.find('.node-spec-bv-row').each((_i, el) => syncBvRow($(el)));
+                syncBaseValueExclusivity();
             }
             else if (res.kind === 'shield') {
                 html.find('#node-shield-type').val(res.shieldType);
@@ -1110,13 +1141,8 @@ export class NodeEditor extends BaseDialog {
             $row.find('.node-pick-stone-power-wrap').toggleClass('hidden', stoneKind !== 'stonePowerSupport');
             syncSpellPanel($row);
         };
-        const refreshStoneFnWarning = () => {
-            const count = html
-                .find('.node-progression-pick .node-pick-kind')
-                .toArray()
-                .filter((el) => String($(el).val() || '') === 'stoneFunction').length;
-            html.find('.node-progression-stonefn-warning').toggleClass('hidden', count <= 1);
-        };
+        const $specArtifactRank = html.find('#node-spec-artifact-rank');
+        const $functionBudgetWarning = html.find('.node-progression-budget-warning');
         // Authored picks aren't editable in the DOM; keep them around so the live
         // preview (and save) reflect them instead of dropping the bespoke lines.
         const storedAuthoredByLevel = new Map();
@@ -1162,6 +1188,37 @@ export class NodeEditor extends BaseDialog {
             });
             return picks;
         };
+        const refreshFunctionBudgetWarning = () => {
+            const picks = readProgressionPicksFromDom();
+            const rank = normalizeArtifactRank($specArtifactRank.val());
+            const slot = String($specSlot.val() || '').trim();
+            const skipBudget = artifactSkipsFunctionBudgetFromSystem({
+                echoKey: String(this.item.system.echoKey || ''),
+                binding: String(this.item.system.binding || ''),
+            });
+            const messages = [];
+            if (!skipBudget) {
+                const counts = countArtifactProgressionFunctions(picks);
+                const check = validateArtifactFunctionBudget(rank, counts);
+                if (!check.valid)
+                    messages.push(...check.errors);
+            }
+            for (const pick of picks) {
+                if (pick.kind !== 'power' || !pick.powerTemplateId)
+                    continue;
+                if (isPassiveReinforcementPowerTemplate(pick.powerTemplateId) &&
+                    !isPowerProgressionPickAllowedOnSlot(pick, slot)) {
+                    messages.push('Passive Reinforcement is only allowed on Ring and Amulet Artifacts.');
+                    break;
+                }
+            }
+            if (messages.length) {
+                $functionBudgetWarning.text(messages.join(' ')).removeClass('hidden');
+            }
+            else {
+                $functionBudgetWarning.addClass('hidden').text('');
+            }
+        };
         // Regenerate the read-only Level Progression table from the live picks so the
         // bottom table stays in sync with the picks above without needing a save.
         const previewNodeLevel = Math.max(1, Math.min(10, Number(this.item.system?.level) || 1));
@@ -1198,11 +1255,12 @@ export class NodeEditor extends BaseDialog {
             populateStonePowerSelect($row, String($row.find('.node-pick-stone-power').attr('data-current') || ''));
             syncProgressionRow($row);
         });
-        refreshStoneFnWarning();
+        refreshFunctionBudgetWarning();
         rebuildLevelProgressionPreview();
+        $specArtifactRank.on('change', refreshFunctionBudgetWarning);
         html.on('change', '.node-pick-kind', (e) => {
             syncProgressionRow($(e.currentTarget).closest('.node-progression-pick'));
-            refreshStoneFnWarning();
+            refreshFunctionBudgetWarning();
             rebuildLevelProgressionPreview();
         });
         html.on('change', '.node-pick-power-mode', (e) => {
@@ -1219,6 +1277,7 @@ export class NodeEditor extends BaseDialog {
                 populateCatalogSpecialSelect($row, String($(e.currentTarget).val() || ''), '');
             }
             syncProgressionRow($row);
+            refreshFunctionBudgetWarning();
             rebuildLevelProgressionPreview();
         });
         html.on('change', '.node-pick-is-spell', (e) => {
@@ -1230,22 +1289,26 @@ export class NodeEditor extends BaseDialog {
         });
         html.on('change', '.node-pick-stone-kind', (e) => {
             syncProgressionRow($(e.currentTarget).closest('.node-progression-pick'));
+            refreshFunctionBudgetWarning();
             rebuildLevelProgressionPreview();
         });
         html.on('change', '.node-pick-stone-attr', (e) => {
             const $row = $(e.currentTarget).closest('.node-progression-pick');
             populateStonePowerSelect($row, String($row.find('.node-pick-stone-power').val() || ''));
+            refreshFunctionBudgetWarning();
             rebuildLevelProgressionPreview();
         });
         html.on('change', '.node-pick-stone-power', () => {
+            refreshFunctionBudgetWarning();
             rebuildLevelProgressionPreview();
         });
-        // When the Slot changes (attribute access changes), refresh per-pick Stone Power lists.
+        // When the Slot changes, refresh per-pick Stone Power lists and budget hints.
         $specSlot.on('change', () => {
             html.find('.node-progression-pick').each((_i, el) => {
                 const $row = $(el);
                 populateStonePowerSelect($row, String($row.find('.node-pick-stone-power').val() || ''));
             });
+            refreshFunctionBudgetWarning();
             rebuildLevelProgressionPreview();
         });
         // Base Value rows are kept in sync by `rebuildBaseValueRows` (called from
@@ -1272,10 +1335,15 @@ export class NodeEditor extends BaseDialog {
             this._armorWeight = weight;
             for (const type of ['bodyArmor', 'evade']) {
                 const derived = deriveBaseValueDisplay(type, lvl, weight);
-                typeDerivedMap[type] = derived.display;
-                typeDerivedLabelMap[type] = derived.label || derived.display;
+                const map = this._typeDerivedMap || {};
+                const labelMap = this._typeDerivedLabelMap || {};
+                map[type] = derived.display;
+                labelMap[type] = derived.label || derived.display;
+                this._typeDerivedMap = map;
+                this._typeDerivedLabelMap = labelMap;
             }
             $specBvContainer.find('.node-spec-bv-row').each((_i, el) => syncBvRow($(el)));
+            syncBaseValueExclusivity();
         });
         // No "+ Add" for innates/specials anymore: the Base Type prefill is the
         // full kit, the GM may only remove rows. The one Free Trait dropdown next
@@ -1491,8 +1559,7 @@ export class NodeEditor extends BaseDialog {
             const $row = $(row);
             const slotLetterRaw = String($row.attr('data-bv-slot') || 'a').trim().toLowerCase();
             const slotLetter = slotLetterRaw === 'b' || slotLetterRaw === 'c' ? slotLetterRaw : 'a';
-            // Body Armor intentionally stores Armor + Evade as two slot-A rows.
-            if (usedLetters.has(slotLetter) && specSlot !== 'body')
+            if (usedLetters.has(slotLetter))
                 continue;
             const typeRaw = String($row.find('.node-spec-bv-type').val() || '').trim();
             if (!typeRaw || typeRaw === 'none')
@@ -1533,10 +1600,34 @@ export class NodeEditor extends BaseDialog {
                 label,
                 value: valueStr === '' || Number.isNaN(valueNum) ? valueStr : valueNum,
             };
-            if (typeRaw === 'bodyArmor' && specSlot === 'body') {
+            if ((typeRaw === 'bodyArmor' || typeRaw === 'evade') && specSlot === 'body') {
                 entry.armorWeightClass = armorWeight;
             }
             baseValues.push(entry);
+        }
+        if (specSlot === 'body') {
+            const xorErr = bodyArtifactArmorEvadeXorError(baseValues);
+            if (xorErr) {
+                ui.notifications?.error(xorErr);
+                return;
+            }
+            const evadePathErr = bodyArtifactEvadePathAllowedError(armorWeight, baseValues);
+            if (evadePathErr) {
+                ui.notifications?.error(evadePathErr);
+                return;
+            }
+        }
+        const bodyUsesArmorBv = baseValues.some((b) => b.type === 'bodyArmor');
+        const bodyUsesEvadeBv = baseValues.some((b) => b.type === 'evade');
+        if (specSlot === 'body' && armorDef) {
+            if (bodyUsesArmorBv && !bodyUsesEvadeBv) {
+                artifactArmor.armorValue = artifactArmorBonusForLevel(armorWeight, nodeLevelForArmor);
+                artifactArmor.evadeModifier = armorDef.evadeModifier;
+            }
+            else if (bodyUsesEvadeBv && !bodyUsesArmorBv) {
+                artifactArmor.armorValue = 0;
+                artifactArmor.evadeModifier = artifactArmorEvadeForLevel(armorWeight, nodeLevelForArmor);
+            }
         }
         // ---- Level Progression picks (Level 1/2/3 = Power or Stone Function) ----
         const stoneFnKinds = [
@@ -1627,6 +1718,7 @@ export class NodeEditor extends BaseDialog {
             'system.requirements': requirements,
             'system.inventorySize': inventorySize,
             'system.slot': specSlot,
+            'system.artifactRank': normalizeArtifactRank(html.find('#node-spec-artifact-rank').val()),
             'system.baseProfile': specBaseProfile,
             'system.baseTypeKey': String(html.find('#node-spec-base-type').val() || '').trim(),
             'system.freeTrait': freeTrait,

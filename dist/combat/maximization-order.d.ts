@@ -8,14 +8,20 @@
  *   4. If chosen and remainingDice > 0, spend exactly one charge
  *   5. Roll / resolve the remaining pool
  *
- * Maximization must never be spent before Negation, and never for a zero-dice pool.
- * Special-only Attacks have no Damage Pool and cannot use Maximization for direct damage.
+ * Maximization must never be spent before Negation for the damage pool.
+ * Special-only Attacks may still spend Maximization to double numeric Specials
+ * (and maximize any remaining damage dice on the same attack).
  */
 /** True when a Maximization charge may be spent after Negation for this roll. */
 export declare function shouldSpendMaximizationAfterNegation(opts: {
     wantMaximization: boolean;
     remainingDice: number;
-    /** Special-only Attacks never maximize direct damage (no pool). */
+    /**
+     * When true and remainingDice is 0, still allow spend for numeric Special doubling
+     * (Core v0.9.9.8 Maximization + Specials).
+     */
+    allowSpecialOnlySpend?: boolean;
+    /** @deprecated Prefer allowSpecialOnlySpend — special-only no longer blocks Max. */
     specialOnly?: boolean;
 }): boolean;
 /**

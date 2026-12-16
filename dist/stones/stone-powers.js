@@ -3,9 +3,9 @@
  *
  * Every Stone Ability has exactly four Ranks; Rank 4 is the hard cap.
  * Normal Abilities cost 1 / 2 / 4 / 8 additional Stones (1 / 3 / 7 / 15
- * total). The eight Premium Abilities (Extra Attack, Parry, Crit, Damage
- * Negation, Special Boost, Damage Reduction, Not a Target, Phasing) cost
- * 2 / 4 / 6 / 8 additional Stones (2 / 6 / 12 / 20 total).
+ * total). The nine Premium Abilities (Extra Attack, Power Weaving, Parry,
+ * Crit, Damage Negation, Special Boost, Damage Reduction, Not a Target,
+ * Phasing) cost 2 / 4 / 6 / 8 additional Stones (2 / 6 / 12 / 20 total).
  *
  * Pool layout: Generic + 7 attribute pools (Might / Agility / Vitality /
  * Intellect / Resolve / Influence / Wits). Every pool has 4 powers. Total 32.
@@ -31,7 +31,9 @@ export const STONE_TIER_HARD_MAX = 4;
 export const STONE_POWER_ID_ALIASES = {
     'resolve.damageReductionBoost': 'resolve.damageReduction',
     'resolve.specialReduction': 'resolve.ward',
-    'generic.exchange passive': 'generic.movementEnhancement',
+    'generic.exchangePassive': 'generic.powerWeaving',
+    'generic.exchange passive': 'generic.powerWeaving',
+    'generic.movementEnhancement': 'generic.powerWeaving',
     'might.ignoreArmor': 'might.armorReduction',
     'agility.slip': 'agility.invisibilityBoost',
     'vitality.extendActiveBuff': 'vitality.damageMaximization',
@@ -40,7 +42,8 @@ export const STONE_POWER_ID_ALIASES = {
     'intellect.spellRaises': 'intellect.raises',
     'resolve.stressHealing': 'resolve.activeBuffEmpowerment',
     'influence.aidRoll': 'influence.cleanse',
-    'influence.regeneration': 'influence.colorlessRecovery',
+    'influence.regeneration': 'influence.inspire',
+    'influence.colorlessRecovery': 'influence.inspire',
     'influence.passiveSwap': 'influence.enemyEvadeReduction',
     'wits.readIntent': 'wits.reactionDenial',
     'wits.reactionRange': 'wits.movementReduction',
@@ -50,11 +53,12 @@ export function resolveStonePowerId(powerId) {
     return STONE_POWER_ID_ALIASES[id] || id;
 }
 /**
- * Premium Stone Abilities (PG "Premium Stone Abilities"): 2 / 4 / 6 / 8
- * additional Stones per Rank. All other Abilities are Normal (1 / 2 / 4 / 8).
+ * Premium Stone Abilities (Homebrewery): 2 / 4 / 6 / 8 additional Stones per
+ * Rank (totals 2 / 6 / 12 / 20). All other Abilities are Normal (1 / 2 / 4 / 8).
  */
 export const PREMIUM_STONE_POWER_IDS = [
     'generic.extraAttack',
+    'generic.powerWeaving',
     'might.parry',
     'agility.crit',
     'vitality.damageNegation',
@@ -287,26 +291,36 @@ const GENERIC_POWERS_RAW = [
         },
     },
     {
-        id: 'generic.movementEnhancement',
-        name: 'Movement Enhancement',
+        id: 'generic.powerWeaving',
+        name: 'Power Weaving',
         attribute: 'generic',
         category: 'action',
-        description: 'Add 4/8/12/16 m to every Movement Action this round (Move, Dash, Disengage, Movement Power). Dash doubles Speed first, then this bonus is added once. It does not grant actions, change base Speed, overcome Root or Immovable, or benefit Quick Load.',
+        description: 'Premium (2 / 6 / 12 / 20). Choose one option of the Tier: how many attacks this Round may be woven and with how many Powers each. Choose which attacks when you attack. Same Delivery, Range, Area and targets. Specials apply before Damage.',
         tiers: [
-            { label: '+4 m', description: 'Every Movement Action this round gains +4 m.', value: 4 },
-            { label: '+8 m', description: 'Every Movement Action this round gains +8 m.', value: 8 },
-            { label: '+12 m', description: 'Every Movement Action this round gains +12 m.', value: 12 },
-            { label: '+16 m', description: 'Every Movement Action this round gains +16 m.', value: 16 },
+            {
+                label: '1 × 2',
+                description: 'One woven attack with up to 2 Powers this Round.',
+                value: 2,
+            },
+            {
+                label: '1 × 3 or 2 × 2',
+                description: 'Choose one: 1 attack × 3 Powers, or 2 attacks × 2 Powers.',
+                value: 3,
+            },
+            {
+                label: '1 × 4, 2 × 3 or 3 × 2',
+                description: 'Choose one: 1×4, 2×3, or 3×2 (attacks × Powers).',
+                value: 4,
+            },
+            {
+                label: '2 × 4, 3 × 3 or 4 × 2',
+                description: 'Choose one: 2×4, 3×3, or 4×2 (attacks × Powers).',
+                value: 4,
+            },
         ],
-        apply: async ({ actor, tier }) => {
-            const combat = game.combat;
-            const bonus = scaleStoneTier([4, 8, 12, 16], tier);
-            if (bonus <= 0)
-                return;
-            const roundState = getRoundState(actor, combat);
-            const sb = ensureStoneBonuses(roundState);
-            sb.extraMoveMeters = Math.max(sb.extraMoveMeters ?? 0, bonus);
-            await setRoundState(actor, roundState);
+        apply: async ({ actor, tier, weavingOption }) => {
+            const { applyPowerWeavingTier } = await import('../power-weaving/weave-round-state.js');
+            await applyPowerWeavingTier(actor, tier, weavingOption ?? null);
         },
     },
 ];
@@ -587,7 +601,7 @@ const VITALITY_POWERS_RAW = [
         attribute: 'vitality',
         category: 'action',
         oncePerCombat: true,
-        description: 'Once per combat, at the first Preparation Phase, gain 1/2/3/4 Maximizations shared between complete Damage Rolls and Healing Rolls (every die is 8). Forced 8s are not natural 8s and do not explode. Cannot be activated again this combat.',
+        description: 'Once per combat, at the first Preparation Phase, gain 1/2/3/4 Maximizations shared between complete Damage Rolls and Healing Rolls (every die is 8). Forced 8s are not natural 8s and do not explode. The same use also doubles the attack\'s numeric Specials (everything before Vulnerability); Special-only attacks may spend a use for Specials alone. Dieselbe Nutzung verdoppelt auch die numerischen Specials des Angriffs. Cannot be activated again this combat.',
         tiers: [
             { label: '1 Maximization', description: 'Maximize 1 complete Damage or Healing Roll this combat.', value: 1 },
             { label: '2 Maximizations', description: 'Maximize 2 complete Damage or Healing Rolls this combat.', value: 2 },
@@ -884,21 +898,20 @@ const INFLUENCE_POWERS_RAW = [
         },
     },
     {
-        id: 'influence.colorlessRecovery',
-        name: 'Colorless Recovery',
+        id: 'influence.inspire',
+        name: 'Inspire',
         attribute: 'influence',
         category: 'action',
-        oncePerCombat: true,
-        description: 'Once per combat, make 2/4/8/16 Colorless Stones eligible for the existing Mastery Rank recovery until combat ends. Activation stones are Exhausted, not Sealed. Does not recover them immediately and cannot be raised or used again.',
+        description: 'Share your Stones with allies. During Preparation, give 1/2/4/8 Ready Inspired Colorless Stones to allies within 8/16/24/32 m. Inspired Stones cannot be recovered and expire at combat end. Resolve Inspire first in Preparation after Absorption, before Confirm. Once per Round.',
         tiers: [
-            { label: '2 Colorless Stones', description: '2 Colorless Stones may be recovered with Stone Recovery until combat ends.', value: 2 },
-            { label: '4 Colorless Stones', description: '4 Colorless Stones may be recovered with Stone Recovery until combat ends.', value: 4 },
-            { label: '8 Colorless Stones', description: '8 Colorless Stones may be recovered with Stone Recovery until combat ends.', value: 8 },
-            { label: '16 Colorless Stones', description: '16 Colorless Stones may be recovered with Stone Recovery until combat ends.', value: 16 },
+            { label: '1 Stone · 8 m', description: 'Give 1 Inspired Colorless Stone to allies within 8 m.', value: 1 },
+            { label: '2 Stones · 16 m', description: 'Give 2 Inspired Colorless Stones to allies within 16 m.', value: 2 },
+            { label: '4 Stones · 24 m', description: 'Give 4 Inspired Colorless Stones to allies within 24 m.', value: 4 },
+            { label: '8 Stones · 32 m', description: 'Give 8 Inspired Colorless Stones to allies within 32 m.', value: 8 },
         ],
         apply: async ({ actor, tier }) => {
-            const { recordColorlessRecoveryActivation } = await import('./colorless-recovery.js');
-            await recordColorlessRecoveryActivation(actor, tier);
+            const { applyInspire } = await import('./inspire.js');
+            await applyInspire({ actor, tier });
         },
     },
     {

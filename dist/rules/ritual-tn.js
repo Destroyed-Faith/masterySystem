@@ -29,7 +29,7 @@ export const RITUAL_MAX_NAMED_TIER = 4;
 export function ritualFreeRaisesFromSpecialization(_rank) {
     return 0;
 }
-/** A fitting Profession supplies Training Advantage. No Profession does not impose untrained Disadvantage. */
+/** A fitting Profession supplies Profession Advantage. No Profession does not impose untrained Disadvantage. */
 export function ritualTrainingModifiers(rank) {
     const trained = Math.max(0, Math.floor(Number(rank) || 0));
     return {

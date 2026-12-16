@@ -22,7 +22,7 @@ export interface DeathState {
 export declare function emptyDeathState(): DeathState;
 export declare function readDeathState(actor: any): DeathState;
 export declare function clearDeathState(actor: any): Promise<void>;
-/** All Health Bars fully depleted. */
+/** All Health Bars fully depleted (Incapacitated is a state, not a sixth bar). */
 export declare function isIncapacitated(actor: any): boolean;
 /** Pool attribute: the higher of Vitality or Resolve. */
 export declare function deathCheckPool(actor: any): {

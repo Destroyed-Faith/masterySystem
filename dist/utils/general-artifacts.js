@@ -105,7 +105,7 @@ const SOUL_SIGIL = {
     slot: 'body',
     baseProfile: 'bodyArmor',
     description: 'A bound Body Artifact that appears as thin silver lines running across the bearer\u2019s skin. It pulls the bearer slightly out of harm\u2019s path, catches damage in a temporary soul shell, and slowly knits the body back together through silver soul-light.',
-    restriction: 'The Soul Sigil occupies the Body Slot. Silver Veil uses the Evade Body Armor profile (Light Armor layer + Evade). The Soul Sigil cannot be worn together with another Body Artifact. Listed Armor values are the full Silver Veil totals — no extra Artifact Armor Bonus.',
+    restriction: 'The Soul Sigil occupies the Body Slot. Silver Veil is a Veil with Evade as its Base Value (0 Armor, Evade +4 plus +1 per Artifact Level). The Soul Sigil cannot be worn together with another Body Artifact.',
     stoneFunction: {
         kind: 'stonePowerSupport',
         attribute: 'vitality',
@@ -114,8 +114,11 @@ const SOUL_SIGIL = {
         name: 'Soul Shell',
     },
     baseValues: [
-        { slot: 'a', label: 'Light Armor', note: 'Silver Veil Armor totals 4→8 (paired bands L1–2 / L3–4 / …).' },
-        { slot: 'a', label: 'Evade (Silver Veil)', note: '+2 to +11 Evade across levels (+1 per level).' },
+        {
+            slot: 'a',
+            label: 'Evade (Silver Veil)',
+            note: 'Veil chassis: 0 Armor, Evade +5 at L1 through +14 at L10 (+4 plus +1 per level).',
+        },
     ],
     // Compatibility catalogue + Core:
     //   L1 Soul Shell    → Temporary HP Stone Power Support
@@ -165,7 +168,11 @@ const FROSTBOUND_RETURNING_AXE = {
     },
     baseValues: [
         { slot: 'a', label: 'Weapon Damage', note: '3d8 to 12d8 across levels (2d8 one-handed base + 1d8/level).' },
-        { slot: 'b', label: 'Thrown Return', note: 'Thrown 9\u201315 m, Returning, from L4.' },
+        {
+            slot: 'b',
+            label: 'Slow',
+            note: 'Weapon Special Slow from L4 (2/2/2, 4/4/4, 6 at L10). Innate Thrown (16 m through L7, then 18/20/24) and Returning on every level.',
+        },
     ],
     // Compatibility catalogue:
     //   L1 Stormpower → Might Armor Reduction Support
@@ -215,7 +222,11 @@ const SHADOWGRAVE_ARMOR = {
         name: 'Shadow Shell',
     },
     baseValues: [
-        { slot: 'a', label: 'Hybrid Defense', note: '4\u20139 Armor and +4 to +13 Evade across levels.' },
+        {
+            slot: 'a',
+            label: 'Hybrid Defense (Evade)',
+            note: 'Light Armor chassis (4 Armor) with Evade Base Value: +1 Evade per Artifact Level.',
+        },
     ],
     // Compatibility catalogue:
     //   L1 Shadow Shell → Temporary HP Support
@@ -375,6 +386,7 @@ const LANTERN_OF_THE_HOLLOW_STAR = {
     key: 'lanternOfTheHollowStar',
     name: 'Lantern of the Hollow Star',
     echoKey: '',
+    artifactRank: 'divinity',
     slot: 'amulet',
     baseProfile: 'lantern',
     description: 'A bound Amulet Artifact shaped like a black lantern filled with pale inner fire. It is not a shield. It grants no Armor, no Evade, no Weapon Damage, and no Base Value \u2014 all of its power is written into its three Stone Functions. It is one of the eight Artifacts in the world that may carry three Stone Functions at once.',

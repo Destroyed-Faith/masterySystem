@@ -56,6 +56,7 @@ import { registerApplySpecialRegionBehavior } from './regions/apply-special-beha
 import { registerRulesJournalHooks } from './rules-journals/rules-index.js';
 import { initializeSpecialTokenArea, registerSpecialTokenAreaSettings } from './ui/special-token-area.js';
 import { registerCarouselClientSettings } from './ui/combat-carousel-settings.js';
+import { registerPowerWeavingSettings } from './power-weaving/weave-settings.js';
 import { initializeEncounterStart, beginEncounter, launchLiveCombat } from './combat/encounter-start.js';
 import { buildEncounterSetupStatus, forceEncounterDialog, forceEncounterDialogForAll, } from './combat/encounter-setup-status.js';
 import { registerEncounterSocket } from './combat/encounter-socket.js';
@@ -98,6 +99,7 @@ import { registerV099SchemaSetting, runV099CoreMigration } from './progression/v
 import { buildValueTableHtml } from './progression/build-value.js';
 import { DF_CORE_RULES_VERSION, nextLifetimeXp } from './progression/v099-rules.js';
 import { runElorianStrideMigration } from './migrations/elorian-stride-migration.js';
+import { runLyrianEchoMigration } from './migrations/lyrian-echo-migration.js';
 import { registerV0996WorldMigrationSetting } from './migrations/v0996-world-migration.js';
 import { runEchoStoneSupportResyncMigration } from './migrations/echo-stone-support-resync.js';
 import { runTitanScarsAffinityMigration } from './migrations/titan-scars-affinity-migration.js';
@@ -151,6 +153,7 @@ function registerAllMasteryInitSettings() {
     registerGmEffectsBarSettings();
     registerSpecialTokenAreaSettings();
     registerCarouselClientSettings();
+    registerPowerWeavingSettings();
 }
 /**
  * Initialize the Mastery System
@@ -976,9 +979,7 @@ Hooks.once('init', async function () {
                 await pulseActiveBuffAuras(endingActor);
                 // DF 2026: Death Checks retired (Incapacitated is not automatic death).
                 // `combat/death-check.ts` is retained but no longer invoked here.
-                // Absorption stones expire at the end of the character's next turn.
-                const { expireAbsorptionStonesAtTurnEnd } = await import('./combat/absorption.js');
-                await expireAbsorptionStonesAtTurnEnd(endingActor, combat);
+                // Absorption uses the Scar path only (Ready stones next Prep); no HP-accumulator expiry.
             }
         }
         catch (err) {
@@ -1788,6 +1789,81 @@ function exposeMasterySystemApi() {
             const { rollbackActorV0996 } = await import('./migrations/actives-v0996-migration.js');
             return rollbackActorV0996(actor);
         },
+        /** Spark Roll (MR d8, successes on 4/8). */
+        sparkRoll: async (actorId, label) => {
+            const actor = game.actors?.get?.(actorId);
+            if (!actor)
+                return null;
+            const { performSparkRoll } = await import('./dice/spark-roll.js');
+            return performSparkRoll(actor, { label });
+        },
+        sparkReturn: async (actorId) => {
+            const { isMemoriesDeathMovesModuleEnabled } = await import('./rules/memories.js');
+            if (!isMemoriesDeathMovesModuleEnabled()) {
+                return { ok: false, error: 'Memories and Death Moves module is disabled.' };
+            }
+            const actor = game.actors?.get?.(actorId);
+            if (!actor)
+                return { ok: false, error: 'Actor not found.' };
+            const { sparkReturnCreateActor } = await import('./combat/spark-return.js');
+            return sparkReturnCreateActor(actor);
+        },
+        allowMemoryRecovery: async (actorId) => {
+            const { isMemoriesDeathMovesModuleEnabled } = await import('./rules/memories.js');
+            if (!isMemoriesDeathMovesModuleEnabled()) {
+                return { ok: false, error: 'Memories and Death Moves module is disabled.' };
+            }
+            const actor = game.actors?.get?.(actorId);
+            if (!actor)
+                return { ok: false, error: 'Actor not found.' };
+            const { allowMemoryRecovery } = await import('./combat/spark-return.js');
+            return allowMemoryRecovery(actor);
+        },
+        /** Adventure complete: grant one pending Adventure Memory slot to each PC id. */
+        adventureCompleteGrantMemory: async (actorIds) => {
+            const { isMemoriesDeathMovesModuleEnabled, setPendingAdventureMemory } = await import('./rules/memories.js');
+            if (!isMemoriesDeathMovesModuleEnabled()) {
+                return { granted: 0, skipped: (actorIds || []).length, disabled: true };
+            }
+            let granted = 0;
+            let skipped = 0;
+            for (const id of actorIds || []) {
+                const actor = game.actors?.get?.(id);
+                if (!actor || actor.type !== 'character') {
+                    skipped += 1;
+                    continue;
+                }
+                await setPendingAdventureMemory(actor, true);
+                granted += 1;
+            }
+            return { granted, skipped };
+        },
+        /** Memories + safe Perception XP (v0.9.9.8 / 06b): dry-run for all PCs. */
+        memoriesPerceptionXpDryRun: async () => {
+            const mod = await import('./migrations/memories-perception-xp-migration.js');
+            const actors = mod.collectWorldCharactersForMemoriesMigration();
+            return mod.planMemoriesPerceptionXpMigration(actors, { dryRun: true });
+        },
+        /** Memories + safe Perception XP (v0.9.9.8 / 06b): apply for all PCs. */
+        memoriesPerceptionXpApply: async () => {
+            const mod = await import('./migrations/memories-perception-xp-migration.js');
+            const actors = mod.collectWorldCharactersForMemoriesMigration();
+            return mod.applyMemoriesPerceptionXpMigration(actors);
+        },
+        /** Perception → Detection (v0.9.9.8): dry-run plan for all world actors. */
+        perceptionDetectionDryRun: async () => {
+            const { collectWorldActorsForPerceptionMigration, planPerceptionDetectionMigration, formatPerceptionDetectionReport, } = await import('./migrations/perception-detection-migration.js');
+            const actors = collectWorldActorsForPerceptionMigration();
+            const plan = planPerceptionDetectionMigration(actors, { dryRun: true });
+            return { plan, report: formatPerceptionDetectionReport(plan) };
+        },
+        /** Perception → Detection (v0.9.9.8): apply after backup. Idempotent per actor. */
+        perceptionDetectionApply: async () => {
+            const { collectWorldActorsForPerceptionMigration, applyPerceptionDetectionMigration, formatPerceptionDetectionReport, } = await import('./migrations/perception-detection-migration.js');
+            const actors = collectWorldActorsForPerceptionMigration();
+            const plan = await applyPerceptionDetectionMigration(actors);
+            return { plan, report: formatPerceptionDetectionReport(plan) };
+        },
         /** Legacy cleanup 2026: open the GM migration review (dry-run report; Apply after confirmation). */
         legacyCleanupReview: async () => {
             const { openLegacyCleanupReview } = await import('./migrations/legacy-cleanup-2026-review-dialog.js');
@@ -1879,6 +1955,14 @@ function registerSystemSettings() {
         config: true,
         type: Boolean,
         default: false,
+    });
+    game.settings.register('mastery-system', 'memoriesDeathMovesModule', {
+        name: 'MASTERY.settings.memoriesDeathMovesModule.name',
+        hint: 'MASTERY.settings.memoriesDeathMovesModule.hint',
+        scope: 'world',
+        config: true,
+        type: Boolean,
+        default: true,
     });
     // Safety gate (K0–K9 audit P1): when held, GM-ready will not refresh stale
     // seedVersion trees or push system overwrites to actor-owned artifacts.
@@ -3489,12 +3573,18 @@ Hooks.once('ready', async function () {
             }
         }
     }
-    // Migration: legacy Elven Stride / Elves → Elorian Stride / Elorians.
+    // Migration: legacy Elven/Elorian Stride and Elves/Elorians → Lyrian Stride / Lyrians.
     try {
-        await runElorianStrideMigration(migrationActors);
+        await runLyrianEchoMigration(migrationActors);
     }
     catch (error) {
-        console.warn('Mastery System | Elorian Stride migration failed', error);
+        console.warn('Mastery System | Lyrian Echo migration failed', error);
+        try {
+            await runElorianStrideMigration(migrationActors);
+        }
+        catch (fallbackError) {
+            console.warn('Mastery System | Legacy stride migration failed', fallbackError);
+        }
     }
     // Migration: legacy single-key Titan Scars → Attribute-affinity echo artifact trees.
     try {

@@ -4,19 +4,19 @@
  * Initiative Exchange: convert remaining Initiative into Initiative Colorless
  * Stones at `4 × Mastery Rank` Initiative per Stone. They join the Colorless
  * Pool for the current combat and may pay any part of an unlocked Stone
- * Ability's normal cost. Spending one makes it Exhausted. Colorless Stones
- * are not recovered at the end of the Round unless Colorless Recovery has
- * designated them. They disappear when combat ends — Ready or Exhausted —
- * and can never be Burned, Sealed, or Bound.
+ * Ability's normal cost. Spending one makes it Exhausted. Round-End Recovery
+ * can return Exhausted Colorless Stones for **2 Recovery points** each (no
+ * designation required). They disappear when combat ends — Ready or Exhausted
+ * — and can never be Burned, Sealed, or Bound.
  *
  * Item-granted stones stay on the actor and follow that item's own rule
  * (Absorption: vanish when spent, gone at the end of the next turn). Combat
  * cleanup must not treat them as leftover Initiative.
  *
  * Permanent Colorless Stones (progression, `system.stonePools.colorless`)
- * are 1:1 after the 2 starting Attribute Stones. Spent Colorless Stones stay
- * Exhausted unless Colorless Recovery designated them. Permanent Colorless
- * Stones return Ready at the end of combat unless Sealed or Bound.
+ * cost **2 earned Stones each** after the 2 starting Attribute Stones. Spent
+ * Colorless Stones stay Exhausted until Round-End Recovery (2 points) or the
+ * end of combat, when permanent Colorless return Ready unless Sealed or Bound.
  */
 export declare const COLORLESS_STONE_ATTR = "colorless";
 export declare const COLORLESS_RECOVERY_FLAG = "colorlessRecovery";
@@ -39,7 +39,19 @@ export declare function getInitiativeColorlessStones(actor: any): number;
 export declare function getExhaustedInitiativeColorlessStones(actor: any): number;
 /** All Initiative Colorless Stones alive in this combat (Ready + Exhausted). */
 export declare function getInitiativeColorlessTotal(actor: any): number;
-/** Colorless Stones that did not come from Initiative (Absorption / items). */
+/** Ready Inspired Colorless Stones from Influence: Inspire (cannot Round-End recover). */
+export declare function getInspiredColorlessStones(actor: any): number;
+/**
+ * Grant Ready Inspired Colorless Stones. They pay unlocked Stone Abilities,
+ * vanish when spent, never Round-End recover, and expire at combat end.
+ */
+export declare function addInspiredColorlessStones(actor: any, amount: number): Promise<number>;
+/** End of combat: Inspired Colorless Stones disappear (Ready only; they never Exhaust). */
+export declare function clearInspiredColorlessStones(actor: any): Promise<void>;
+/**
+ * Colorless Stones that did not come from Initiative or Inspire
+ * (Absorption / other item grants).
+ */
 export declare function getItemColorlessStones(actor: any): number;
 export declare function setTempColorlessStones(actor: any, count: number): Promise<void>;
 /**
@@ -55,8 +67,8 @@ export declare function addInitiativeColorlessStones(actor: any, amount: number)
 export declare function copyColorlessPile(from: any, to: any): Promise<void>;
 /**
  * Permanent Colorless Stones live in `system.stonePools.colorless`.
- * They become Exhausted when spent and are not restored by Stone Recovery
- * unless Colorless Recovery designated them. They return Ready at combat end.
+ * They become Exhausted when spent and return through Round-End Recovery
+ * (2 Recovery points) or at combat end (unless Sealed or Bound).
  */
 export declare function getPermanentColorlessStones(actor: any): {
     current: number;
@@ -76,9 +88,8 @@ export declare function getSpendableColorlessStones(actor: any): number;
  */
 export declare function spendColorlessStones(actor: any, amount: number): Promise<boolean>;
 /**
- * Spend from the temporary pile: item-granted stones first (source rule —
- * they vanish when spent), then Ready Initiative Colorless Stones, which
- * become Exhausted instead of disappearing.
+ * Spend from the temporary pile: Absorption/item first (vanish), then Inspired
+ * (vanish; cannot recover), then Ready Initiative (Exhausted; may recover).
  */
 export declare function spendTempColorlessStones(actor: any, amount: number): Promise<boolean>;
 /**

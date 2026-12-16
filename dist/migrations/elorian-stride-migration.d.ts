@@ -1,7 +1,7 @@
 /**
- * GM migration: rename Elves → Elorians and consolidate legacy Elven Stride
- * lineage artifacts into the single Elorian Stride tree.
+ * Legacy entry point: Elves / Elven Stride → Lyrians / Lyrian Stride.
+ * Kept so existing boot hooks keep working; implementation lives in
+ * lyrian-echo-migration.ts.
  */
-/** Migrate legacy Elven Stride items and rename Elves echo to Elorians. */
-export declare function runElorianStrideMigration(actors: any[]): Promise<void>;
+export { runLyrianEchoMigration as runElorianStrideMigration } from './lyrian-echo-migration.js';
 //# sourceMappingURL=elorian-stride-migration.d.ts.map

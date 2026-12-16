@@ -43,6 +43,9 @@ export interface ReactionTriggerContext {
      * (distance/tokens missing) — Counterattack stays available.
      */
     canReachAttackerWithBasicAttack?: boolean | null;
+    /** Reactor for per-Combat caps (Attack Reflection). */
+    reactor?: Actor | null;
+    combat?: Combat | null;
 }
 export interface ReactionEligibility {
     shown: boolean;
@@ -98,5 +101,7 @@ export declare function buildReactionTriggerContext(params: {
     allowDiveForCover?: boolean;
     attackType?: 'melee' | 'ranged' | null;
     movementThreat?: 'entry' | 'exit' | null;
+    reactor?: Actor | null;
+    combat?: Combat | null;
 }): ReactionTriggerContext;
 //# sourceMappingURL=reaction-eligibility.d.ts.map

@@ -2,10 +2,10 @@
  * Summons V2 — universal Summon Bond rules (Players Guide / agent.md v0.9.8).
  *
  * Tokens = Bound Stones × 8 (first stone included).
- * One Movement Mode (Walking/Flying/Swimming/Climbing, each 8–16 m). Bond- vs Body-scoped upgrades.
- * No Familiar / Companion / Host chassis.
+ * One Movement Mode (Walking or Flying only, each 8–16 m). Bond- vs Body-scoped upgrades.
+ * No Familiar / Companion / Host chassis. Legacy Swimming/Climbing collapse to Walking.
  */
-export type SummonMovementMode = 'walking' | 'flying' | 'swimming' | 'climbing';
+export type SummonMovementMode = 'walking' | 'flying';
 export type SharedSenseGroup = 'sight' | 'hearing' | 'tasteSmell' | 'touchPressure';
 export declare const SUMMON_MOVEMENT_MODES: {
     value: SummonMovementMode;
@@ -17,7 +17,7 @@ export declare const SUMMON_MOVEMENT_MODES: {
 export declare function baseMovementM(mode: SummonMovementMode | string): number;
 /** Max +2 m purchases until the 16 m cap. */
 export declare function maxMovementPurchases(mode: SummonMovementMode | string): number;
-/** Normalize legacy spellings; PG modes: Walking / Flying / Swimming / Climbing. */
+/** Normalize; only Walking / Flying. Legacy Swimming / Climbing → Walking. */
 export declare function normalizeMovementMode(mode: string | undefined): SummonMovementMode;
 export declare const SHARED_SENSE_GROUPS: {
     value: SharedSenseGroup;
@@ -38,22 +38,27 @@ export declare const SUMMON_CAPS: {
     readonly maxSummonAttacks: 3;
     /** Extra Attack purchases (each +1 Attack). 1 + 2 = 3 total. */
     readonly maxExtraAttackPurchases: 2;
+    /**
+     * Fallback Special(X) max when no owner MR is supplied.
+     * Prefer {@link maxSummonSpecialValue} (MR 2–3 → 4, MR 4+ → 8).
+     */
     readonly maxSpecialValue: 4;
     /** Normal Bound Stone → Summon Tokens (Players Guide). */
     readonly tokensPerStone: 8;
-    /**
-     * Artifact Summon Token Generator (`Rules/Canonical/Artifacts.md`):
-     * each Artifact Summon Stone → 4 bonus Tokens for an existing Bond.
-     * These are not Bound Stones and cannot create a Bond.
-     */
-    readonly artifactSummonTokensPerStone: 4;
     readonly extraBodyTokenCost: 2;
     readonly sharedSenseTokenCost: 2;
     readonly skillDiceTokenCost: 1;
     readonly skillDicePerPurchase: 2;
     readonly extraAttackTokenCost: 8;
+    /**
+     * Special(X) costs 4×X Tokens including the first point (Homebrewery SoT).
+     * Unlocking Special Access buys Special(1) for 4 Tokens; each +1 Value costs 4 more.
+     */
+    readonly specialTokenCostPerPoint: 4;
+    /** @deprecated Alias for Special(1) unlock cost — equals specialTokenCostPerPoint. */
     readonly specialAccessTokenCost: 4;
-    readonly specialValueTokenCost: 2;
+    /** @deprecated Per-+1 cost under 4×X model — equals specialTokenCostPerPoint. */
+    readonly specialValueTokenCost: 4;
     readonly hpTokenCost: 1;
     readonly hpGain: 20;
     readonly armorTokenCost: 2;
@@ -67,13 +72,62 @@ export declare const SUMMON_CAPS: {
     readonly movementTokenCost: 1;
     readonly movementGainM: 2;
 };
-/** Bonus Tokens from N Artifact Summon Stones (not Bound Stones). */
-export declare function artifactSummonBonusTokens(artifactSummonStoneCount: number): number;
-/** Eligible numeric Specials for Summon Bond Special Access (attack Specials). */
+/**
+ * One Special max by owner Mastery Rank (Homebrewery SoT):
+ * MR 2–3 → Special(4); MR 4–5 → Special(8); MR 6+ → Special(8).
+ */
+export declare function maxSummonSpecialValue(ownerMasteryRank: number): number;
+/**
+ * Summon upgrade MR bands (Homebrewery Maximum columns):
+ * MR ≤3 → MR 2 column; MR 4–5 → MR 4; MR ≥6 → MR 6.
+ */
+export type SummonMrBand = 0 | 1 | 2;
+export declare function summonMrBand(ownerMasteryRank: number): SummonMrBand;
+/** Absolute maxima per MR band (Homebrewery Summon Bond table). */
+export declare const SUMMON_BAND_CAPS: {
+    readonly hp: readonly [90, 170, 330];
+    /** Shared Defense = Armor + (Evade − 4). */
+    readonly sharedDefense: readonly [8, 16, 32];
+    readonly attackDice: readonly [10, 20, 40];
+    readonly damageDice: readonly [10, 16, 40];
+    readonly movementM: readonly [16, 16, 16];
+};
+/** Shared Defense from purchased Armor/Evade (starting Evade 4 is free). */
+export declare function sharedDefenseOf(armor: number, evade: number): number;
+export declare function maxSummonHp(ownerMasteryRank: number): number;
+export declare function maxSummonSharedDefense(ownerMasteryRank: number): number;
+export declare function maxSummonAttackDice(ownerMasteryRank: number): number;
+export declare function maxSummonDamageDice(ownerMasteryRank: number): number;
+/** Max Attack purchases (+2d8 each) until the MR-band Attack die cap. */
+export declare function maxAttackPurchasesForMr(ownerMasteryRank: number): number;
+/** Max Damage purchases (+1d8 each) until the MR-band Damage die cap. */
+export declare function maxDamagePurchasesForMr(ownerMasteryRank: number): number;
+/** Max HP purchases (+20 each) until the MR-band HP cap. */
+export declare function maxHpPurchasesForMr(ownerMasteryRank: number): number;
+/**
+ * Eligible Specials for Summon Bond Special Access (Homebrewery SoT — seven only).
+ * Push / Pull is one Bond choice; Push vs Pull meter direction is resolved at Bond time.
+ */
 export declare const SUMMON_ELIGIBLE_SPECIALS: {
     id: string;
     label: string;
 }[];
+/** Bond-time direction for the Push / Pull Special (X = meters). */
+export type SummonPushPullMode = 'push' | 'pull';
+export declare const SUMMON_PUSH_PULL_MODES: {
+    id: SummonPushPullMode;
+    label: string;
+}[];
+export declare function isSummonEligibleSpecial(id: string | null | undefined): boolean;
+export declare function isSummonPushPullSpecial(id: string | null | undefined): boolean;
+export declare function normalizeSummonPushPullMode(mode: string | null | undefined): SummonPushPullMode | null;
+/**
+ * Combat/NPC special id for a Bond Special.
+ * Push / Pull becomes `push` or `pull` from the Bond direction choice; X remains meters.
+ */
+export declare function resolveSummonCombatSpecialKey(specialKey: string | null | undefined, pushPullMode?: string | null): string | null;
+/** Display label for Bond preview / sheets, e.g. Push(4) or Challenge(2). */
+export declare function formatSummonSpecialDisplay(specialKey: string | null | undefined, specialValue: number, pushPullMode?: string | null): string;
 export type SummonBodyUpgradeSpend = {
     hpPurchases: number;
     armorPurchases: number;
@@ -94,7 +148,8 @@ export type SummonBondUpgradeSpend = {
     additionalBodies: number;
     bodies: SummonBodyUpgradeSpend[];
 };
-export declare function summonTokensFromStones(boundStoneCount: number, bonusTokens?: number): number;
+/** Summon Tokens from Bound Stones only (×8 per stone). */
+export declare function summonTokensFromStones(boundStoneCount: number): number;
 /** Max Power Level by owner Mastery Rank. */
 export declare function maxSummonPowerLevel(ownerMasteryRank: number): number;
 /** Power Token Cost = ceil(PP / 10). Purchased powers have a minimum of 1 Token. */
@@ -140,18 +195,16 @@ export declare const BOND_STATUS_LABEL: Record<BondValidityStatus, string>;
 export declare function emptyBodySpend(): SummonBodyUpgradeSpend;
 /** Hard sanity cap — no purchase field may exceed this even with huge token pools. */
 export declare const MAX_PURCHASE_HARD_CAP = 99;
-/** Artifact bonus Tokens hard cap (16 Artifact Summon Stones × 4). */
-export declare const MAX_ARTIFACT_BONUS_TOKENS = 64;
 export declare function computeSummonBond(opts: {
     boundStoneCount: number;
-    bonusTokens?: number;
     /**
      * Unspent Token credit from retired Summon Skill Dice purchases.
-     * Not Artifact bonus — not subject to the ×4 Artifact Summon Stone step.
      */
     skillDiceTokenCredit?: number;
     movementMode: SummonMovementMode;
     spend: SummonBondUpgradeSpend;
+    /** Owner Mastery Rank — drives Special(X) cap (4 / 8 / 8). */
+    ownerMasteryRank?: number;
 }): ComputedSummonBond;
 /** Default empty spend for a freshly created bond (tokens unspent). */
 export declare function emptyBondSpend(bodyCount?: number): SummonBondUpgradeSpend;

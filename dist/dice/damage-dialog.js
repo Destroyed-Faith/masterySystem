@@ -548,15 +548,24 @@ export async function showDamageDialog(attacker, target, weaponId, selectedPower
     // Weapon properties (PG "Weapon Properties"):
     //   Versatile — +2d8 weapon damage while wielded two-handed.
     //   Set — +1d8 weapon damage when the wielder did not move this round.
+    // Fighting with Two Weapons — half the other one-handed weapon's dice (ceil).
     if (weaponDelivery && weaponForDamage) {
         try {
             const { versatileBonusDice, setBonusDice } = await import('../utils/weapon-properties.js');
+            const { twoWeaponFightingBonusDice } = await import('../utils/two-weapon-fighting.js');
             const versatile = versatileBonusDice(weaponForDamage);
             const setBonus = setBonusDice(actorToUse, weaponForDamage);
+            const twf = twoWeaponFightingBonusDice(actorToUse, weaponForDamage, {
+                attackType: attackTypeForWeapon,
+                ignoreWeaponDamage: flags?.ignoreWeaponDamage === true,
+                isSpell: !!flags?.powerIsSpell || String(flags?.attackType || '').toLowerCase() === 'spell',
+            });
             if (versatile > 0)
                 baseDamage = addD8DiceToFormula(baseDamage, versatile);
             if (setBonus > 0)
                 baseDamage = addD8DiceToFormula(baseDamage, setBonus);
+            if (twf > 0)
+                baseDamage = addD8DiceToFormula(baseDamage, twf);
         }
         catch (err) {
             console.warn('Mastery System | weapon property bonus failed', err);
@@ -1616,6 +1625,7 @@ export function attachDamageCardHandlers(messageId) {
                 spellFocusDice: Math.max(0, Math.floor(Number(flags.spellFocusDice) || 0)),
                 allOutDamageDice: Math.max(0, Math.floor(Number(flags.allOutDamageDice) || 0)),
                 isSpell: flags.powerIsSpell === true || flags.npcIsSpell === true,
+                weave: flags.weave === true,
             });
             // Mechanical npcStressD8 / Stress on hit retired.
             completeDamageCard(messageId, result);
@@ -3344,6 +3354,38 @@ damageRollOpts) {
     catch (e) {
         console.warn('Mastery System | [CALCULATE DAMAGE] manual damage bonus failed', e);
     }
+    // Power Weaving: Specials of all parts apply before Damage (Hex already counts).
+    // Skip on Faith-Fracture reroll recursion (`skipPhasingPrompt`) — already applied.
+    let weaveStatusSpecialsAppliedEarly = false;
+    const isWeaveHit = damageRollOpts?.weave === true;
+    if (isWeaveHit && !skipPhasingPrompt && target && specialsUsed.length > 0) {
+        const weaveStatus = specialsUsed.filter((s) => {
+            const t = String(s).trim();
+            if (/^precision\s*\(/i.test(t))
+                return false;
+            if (/^penetration\s*\(/i.test(t))
+                return false;
+            if (/^mark spent /i.test(t))
+                return false;
+            if (/vulnerability/i.test(t) && /→/.test(t))
+                return false;
+            if (/\(buff damage\)/i.test(t))
+                return false;
+            return true;
+        });
+        if (weaveStatus.length > 0) {
+            try {
+                const notes = await applyStatusEffectsToTarget(target, weaveStatus, attacker);
+                for (const note of notes)
+                    rollDetails.push(note);
+                weaveStatusSpecialsAppliedEarly = true;
+                rollDetails.push('Power Weaving: Specials applied before Damage');
+            }
+            catch (err) {
+                console.warn('Mastery System | [CALCULATE DAMAGE] weave early specials failed', err);
+            }
+        }
+    }
     // Diminishing vulnerability riders on the defender:
     //   Hex(X)      → +1d8 per 2 Hex (rounded up) when hit by a Spell.
     //   Sundered(X) → +1d8 per 2 Sundered (rounded up) when hit by a non-Spell.
@@ -3462,6 +3504,7 @@ damageRollOpts) {
                 raiseBonusDice: Math.max(0, Math.floor(Number(damageRollOpts?.raiseBonusDice) || 0) - negationSkipRaiseDice),
                 raiseBonusLabel: damageRollOpts?.raiseBonusLabel,
                 isSpell: damageRollOpts?.isSpell === true,
+                weave: damageRollOpts?.weave === true,
             });
             rerolled.rollDetails = [
                 `Reroll — 1 Reroll Point spent (previous total: ${prevTotal})`,
@@ -3572,7 +3615,7 @@ damageRollOpts) {
     if (hitArmorPenetration > 0) {
         rollDetails.push(`Armor Penetration ${hitArmorPenetration} (reduces Armor for this hit)`);
     }
-    // Apply status effects from specials to target.
+    // Apply status effects from specials to target (weave applies earlier; skip late).
     const statusSpecials = specialsUsed.filter((s) => {
         if (/^mark spent /i.test(s))
             return false;
@@ -3587,7 +3630,10 @@ damageRollOpts) {
         return true;
     });
     let applicationLimitNotes = [];
-    if (statusSpecials.length > 0 && target) {
+    if (!isWeaveHit &&
+        !weaveStatusSpecialsAppliedEarly &&
+        statusSpecials.length > 0 &&
+        target) {
         applicationLimitNotes = await applyStatusEffectsToTarget(target, statusSpecials, attacker);
         for (const note of applicationLimitNotes)
             rollDetails.push(note);

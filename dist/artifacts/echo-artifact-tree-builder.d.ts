@@ -16,13 +16,14 @@
  */
 import type { ArtifactBaseValueType } from '../types/item.js';
 import type { EchoArtifactDefinition } from '../utils/echo-artifacts.js';
+import { type ArtifactArmorWeightClass } from '../utils/artifact-base-derive.js';
 /**
  * Content version of the generated trees. Bump this whenever the generator's
  * output (base values, powers, slot/profile, etc.) changes so the world seeder
  * can detect stale library copies and refresh them in place.
  */
 /** Bumped 2026-11-04 Batch 9I: Moonlight Shadow → Sundered Aura; Special Aura ×1 tables. */
-export declare const ECHO_ARTIFACT_SEED_VERSION = 61;
+export declare const ECHO_ARTIFACT_SEED_VERSION = 63;
 /** A single Base Value slot on an echo artifact, with an exact per-level value. */
 interface BaseValueSpec {
     slot: 'a' | 'b' | 'c';
@@ -34,7 +35,7 @@ interface BaseValueSpec {
     valueAt: (level: number) => number | string;
     note?: string;
     /** Light / Medium / Heavy — `valueAt` returns artifact bonus only; mundane base added at runtime. */
-    armorWeightClass?: 'light' | 'medium' | 'heavy';
+    armorWeightClass?: ArtifactArmorWeightClass;
     /** @deprecated Printed per-level Evade on the Armor row — Evade is now its own slot-A Base Value. */
     evadeModifierAt?: (level: number) => number;
     /** Printed per-level Initiative drawback override. */

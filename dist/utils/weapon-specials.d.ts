@@ -2,22 +2,23 @@
  * Weapon Specials shared by artifacts, raise options, and the damage pipeline.
  *
  * Catalog Specials (Penetration, Precision, …) ride the wielded weapon as a
- * printed rank. They are off until a Raise turns that rank on. The same
- * Special must not be applied twice.
+ * printed rank. They are off until a Raise turns that rank on. Matching
+ * Weapon Specials from weapon, power, and artifact sources stack (add ranks).
  */
 import type { PowerSnapshot } from '../combat/raise-resolution.js';
 export interface WeaponSpecialEntry {
     key: string;
     rank: number;
 }
+/** Sum ranks when the same catalog special appears from multiple sources. */
+export declare function addCatalogSpecialRank(specials: Array<{
+    key: string;
+    rank: number;
+}>, key: string, rank: number): void;
 export declare function specialKeyFromLabel(label: string): string;
 /** Parse a weapon special string or `{ specialId, value }` into a raisable catalog Special. */
 export declare function parseWeaponSpecialRaw(raw: unknown): WeaponSpecialEntry | null;
 export declare function weaponSpecialEntries(weapon: any): WeaponSpecialEntry[];
-/**
- * Add weapon Specials that the power snapshot does not already list.
- * Existing power ranks are left alone so a chosen Special is not doubled.
- */
 /**
  * Power Specials stay on the hit. Weapon Specials stay off until a Raise.
  */

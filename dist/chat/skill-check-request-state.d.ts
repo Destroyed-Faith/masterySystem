@@ -26,7 +26,7 @@ export interface SkillCheckComparativeMeta {
     stealthSpecialistId?: string;
     /** Chosen concealment Profession on the specialist. Empty / omitted = untrained. */
     ambushProfessionId?: string;
-    /** Declared Training Crit for the Group Ambush concealment roll. */
+    /** Declared Profession Crit for the Group Ambush concealment roll. */
     declareSkillCrit?: boolean;
 }
 export interface SkillCheckParticipant {
@@ -92,14 +92,16 @@ export interface SkillCheckRequestPayload {
     resultsPublished?: boolean;
     createdBy: string;
     /**
-     * GM-requested Perception Check: every participant rolls Perception with a
-     * Perception Focus Attribute; joining needs no proposal or GM approval.
+     * GM-requested Detection Check: participants pick a Profession (or Untrained)
+     * and Attribute; joining needs no proposal or GM approval.
+     * Flag name kept for world/API compat.
      */
     perceptionCheck?: boolean;
 }
+/** @deprecated Legacy Perception ref — Detection resolves this as Untrained. */
 export declare const PERCEPTION_SKILL_REF: SkillCheckSkillRef;
-/** Join a Perception Check: approved at once with Perception and the chosen Focus Attribute. */
-export declare function applyPerceptionJoin(payload: SkillCheckRequestPayload, actorId: string, attributeKey: string): SkillCheckRequestPayload | null;
+/** Join a Detection Check: approved at once with Profession/Untrained + Attribute. */
+export declare function applyPerceptionJoin(payload: SkillCheckRequestPayload, actorId: string, attributeKey: string, skill?: SkillCheckSkillRef): SkillCheckRequestPayload | null;
 export declare function canActorJoinRequest(payload: SkillCheckRequestPayload, actorId: string): boolean;
 export declare function applyDecline(payload: SkillCheckRequestPayload, actorId: string): SkillCheckRequestPayload;
 export declare function applyProposal(payload: SkillCheckRequestPayload, actorId: string, proposal: {

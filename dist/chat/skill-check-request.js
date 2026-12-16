@@ -8,13 +8,13 @@
  * Approved players roll with compact controls (no second full Skill dialog).
  * Results update the same card automatically; GM may Close Check.
  */
-import { PERCEPTION_FOCUS_ATTRIBUTES, SPEC_ATTRIBUTE_KEYS, findSpecializationById, isCharacterPerceptionSpec, isPerceptionFocusAttribute, isSpecAttributeKey, readSpecializations, resolveComparativeSkillCheck, resolvePerceptionRank, skillAdvantageRerollMax, } from '../rules/index.js';
+import { SPEC_ATTRIBUTE_KEYS, findSpecializationById, isCharacterPerceptionSpec, isSpecAttributeKey, readSpecializations, resolveComparativeSkillCheck, skillAdvantageRerollMax, } from '../rules/index.js';
 import { executeSkillCheck } from '../sheets/skill-check-execute.js';
 import { placeChatMessageAtNewestEnd } from './show-message-last.js';
 import { canonicalChatControls, syncChatRollChrome } from '../ui/quick-d8-bar.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
 import { listActorSpecializationOptions, listActorSkillOptions, participantSkillPreview, skillKeyFromRef, skillRefFromKey, } from '../epic-roll/rolls-skill-panel.js';
-import { PERCEPTION_SKILL_REF, SKILL_CHECK_REQUEST_SCHEMA, applyApprove, applyDecline, applyPerceptionJoin, applyProposal, applyReject, applyRollResult, approvedAssignment, canActorJoinRequest, isResponsePending, mergePendingResponses, } from './skill-check-request-state.js';
+import { SKILL_CHECK_REQUEST_SCHEMA, applyApprove, applyDecline, applyPerceptionJoin, applyProposal, applyReject, applyRollResult, approvedAssignment, canActorJoinRequest, isResponsePending, mergePendingResponses, } from './skill-check-request-state.js';
 export { SKILL_CHECK_REQUEST_SCHEMA, approvedAssignment, canActorJoinRequest, readyToFinalize, } from './skill-check-request-state.js';
 const FLAG_SCOPE = 'mastery-system';
 /** Dedupe rapid double-clicks (propose / roll). */
@@ -93,7 +93,7 @@ export async function showSkillCheckRequestDialog() {
 export async function createSkillCheckRequest(input) {
     const mode = input.mode === 'comparative' ? 'comparative' : 'standard';
     const perceptionCheck = !!input.perceptionCheck && !input.comparative?.groupAmbush;
-    const defaultTitle = perceptionCheck ? 'Perception Check' : 'Profession Check';
+    const defaultTitle = perceptionCheck ? 'Detection Check' : 'Profession Check';
     const requestId = newRequestId();
     const payload = {
         schema: SKILL_CHECK_REQUEST_SCHEMA,
@@ -160,7 +160,7 @@ function renderInlineRollControls(payload, p, actor) {
     const critBlock = showCrit
         ? `<label class="ms-scr-crit-inline">
         <input type="checkbox" class="ms-scr-crit-check" data-actor-id="${escapeHtml(p.actorId)}"  name="ms-ms-scr-crit-check" form="ms-ui-only"/>
-        Training Crit (${preview.critRemaining}/${preview.critAllowance} left)
+        Profession Crit (${preview.critRemaining}/${preview.critAllowance} left)
       </label>`
         : '';
     return `<div class="ms-scr-roll-panel" data-actor-id="${escapeHtml(p.actorId)}">
@@ -303,7 +303,7 @@ function renderRequestCardHtml(payload) {
       <label>Concealment Profession
         <select class="ms-scr-ambush-profession" name="ms-ms-scr-ambush-profession" form="ms-ui-only">${professionOpts}</select>
       </label>
-      <label class="ms-scr-ambush-crit"><input type="checkbox" class="ms-scr-ambush-crit-toggle" ${critChecked} /> Declare Training Crit</label>
+      <label class="ms-scr-ambush-crit"><input type="checkbox" class="ms-scr-ambush-crit-toggle" ${critChecked} /> Declare Profession Crit</label>
       <button type="button" class="ms-scr-btn ms-scr-ambush-roll">Resolve Group Ambush</button>
     </div>`;
     }
@@ -317,7 +317,7 @@ function renderRequestCardHtml(payload) {
         ? `<div class="ms-scr-note">Opposition (GM): ${escapeHtml(payload.opposition.label)} = ${payload.opposition.total}</div>`
         : '';
     const perceptionHint = payload.perceptionCheck
-        ? `<p class="ms-scr-hint">Perception Check — join with a Perception Focus Attribute and roll from the card; no approval needed.</p>`
+        ? `<p class="ms-scr-hint">Detection Check — join with a Perception Focus Attribute and roll from the card; no approval needed.</p>`
         : '';
     const inviteHint = perceptionHint +
         (payload.invitedActorIds.length > 0
@@ -511,8 +511,11 @@ function collectResponses(payload) {
             continue;
         if (response.action === 'propose') {
             const valid = payload.perceptionCheck
-                ? response.skill?.kind === 'perception' &&
-                    isPerceptionFocusAttribute(String(response.attributeKey || ''))
+                ? !!response.skill &&
+                    isSpecAttributeKey(String(response.attributeKey || '')) &&
+                    (response.skill.kind === 'untrained' ||
+                        response.skill.kind === 'perception' ||
+                        skillOwnedByActor(actor, response.skill))
                 : !!response.skill &&
                     isSpecAttributeKey(String(response.attributeKey || '')) &&
                     skillOwnedByActor(actor, response.skill);
@@ -658,18 +661,19 @@ async function promptProposalDialog(payload, preferredActorId) {
         actors[0];
     const perception = !!payload.perceptionCheck;
     const buildSkillOpts = (actor) => {
+        const opts = listActorSpecializationOptions(actor).filter((o) => String(o.key || '').toLowerCase() !== 'perception:perception');
+        const professionOpts = opts
+            .map((o) => `<option value="${escapeHtml(o.key)}">${escapeHtml(o.label)}</option>`)
+            .join('');
         if (perception) {
-            return `<option value="perception">Perception · Rank ${resolvePerceptionRank(actor?.system)}</option>`;
+            return `${professionOpts}<option value="untrained">Untrained</option>`;
         }
-        const opts = listActorSpecializationOptions(actor);
         if (!opts.length) {
             return `<option value="">— no Specializations —</option>`;
         }
-        return opts
-            .map((o) => `<option value="${escapeHtml(o.key)}">${escapeHtml(o.label)}</option>`)
-            .join('');
+        return professionOpts;
     };
-    const attrKeys = perception ? PERCEPTION_FOCUS_ATTRIBUTES : SPEC_ATTRIBUTE_KEYS;
+    const attrKeys = SPEC_ATTRIBUTE_KEYS;
     const attrOpts = attrKeys.map((k) => `<option value="${k}" ${k === 'wits' ? 'selected' : ''}>${cap(k)}</option>`).join('');
     const needsActorPicker = actors.length > 1;
     const actorBlock = needsActorPicker
@@ -686,7 +690,7 @@ async function promptProposalDialog(payload, preferredActorId) {
       <p class="md-sublabel">${escapeHtml(payload.taskDescription)}</p>
       ${actorBlock}
       <div class="md-group">
-        <label class="md-label">${perception ? 'Training' : 'Skill / Specialization'}</label>
+        <label class="md-label">${perception ? 'Profession' : 'Skill / Specialization'}</label>
         <select name="skill" class="md-select ms-scr-propose-skill">${buildSkillOpts(initial)}</select>
       </div>
       <div class="md-group">
@@ -694,7 +698,7 @@ async function promptProposalDialog(payload, preferredActorId) {
         <select name="attribute" class="md-select">${attrOpts}</select>
       </div>
       <p class="md-sublabel">${perception
-        ? 'Wits: movement, sound, hidden presence, ambush cues · Intellect: visible anomalies, spatial and technical clues · Resolve: occult or spiritual pressure (needs a valid active Sense). You roll from the card; no GM approval.'
+        ? 'Pick a fitting Profession (or Untrained) and Attribute. You roll from the card; no GM approval. Untrained: no Profession Advantage, Crit, or Raises.'
         : 'Submitting does not roll. The GM must approve.'}</p>
     </form>`;
     return new Promise((resolve) => {
@@ -706,7 +710,7 @@ async function promptProposalDialog(payload, preferredActorId) {
             resolve(v);
         };
         new DialogCls({
-            title: perception ? 'Join Perception Check' : 'Propose approach',
+            title: perception ? 'Join Detection Check' : 'Propose approach',
             content,
             buttons: {
                 submit: {
@@ -717,17 +721,18 @@ async function promptProposalDialog(payload, preferredActorId) {
                             ?.value || '');
                         const skillKey = String(root.querySelector('[name="skill"]')?.value || '');
                         const attributeKey = String(root.querySelector('[name="attribute"]')?.value || '');
-                        const attrOk = perception
-                            ? isPerceptionFocusAttribute(attributeKey)
-                            : isSpecAttributeKey(attributeKey);
+                        const attrOk = isSpecAttributeKey(attributeKey);
                         if (!skillKey || !attrOk) {
-                            globalThis.ui?.notifications?.warn?.('Choose a Skill and Attribute.');
+                            globalThis.ui?.notifications?.warn?.(perception ? 'Choose a Profession (or Untrained) and Attribute.' : 'Choose a Skill and Attribute.');
                             done(null);
                             return;
                         }
+                        const skill = perception && (skillKey === 'untrained' || skillKey === 'perception')
+                            ? { kind: 'untrained' }
+                            : { kind: 'specialization', id: skillKey };
                         done({
                             actorId,
-                            skill: perception ? PERCEPTION_SKILL_REF : { kind: 'specialization', id: skillKey },
+                            skill,
                             attributeKey,
                         });
                     },
@@ -995,7 +1000,7 @@ export async function openSkillCheckForRequest(actor, payload, messageId) {
         </div>
       </div>`;
     const critBlock = showCrit
-        ? `<label class="ms-scr-crit-inline"><input type="checkbox" name="crit" /> Training Crit (${preview.critRemaining}/${preview.critAllowance} left)</label>`
+        ? `<label class="ms-scr-crit-inline"><input type="checkbox" name="crit" /> Profession Crit (${preview.critRemaining}/${preview.critAllowance} left)</label>`
         : '';
     const choice = await new Promise((resolve) => {
         let settled = false;
@@ -1107,7 +1112,7 @@ async function ensureOppositionRolled(payload) {
             stoneBonusRaises: 0,
             freeRaisesAvailableAtSuccess: 0,
             raiseModel: 'skill',
-            rollDisadvantage: rank <= 0,
+            rollDisadvantage: false,
             skillAdvantageRerollMax: rank <= 0 ? 0 : skillAdvantageRerollMax(rank),
             label: `${npc?.name ?? 'NPC'} · ${byName?.name ?? 'Skill'}`,
             flavor: `Comparative opposition · ${payload.taskDescription}`,
@@ -1136,7 +1141,7 @@ async function ensureOppositionRolled(payload) {
             stoneBonusRaises: 0,
             freeRaisesAvailableAtSuccess: 0,
             raiseModel: 'skill',
-            rollDisadvantage: rank <= 0,
+            rollDisadvantage: false,
             skillAdvantageRerollMax: rank <= 0 ? 0 : skillAdvantageRerollMax(rank),
             attackExplodeDiceOn78: !!v.allowSkillCrit && rank >= 5,
             label: `${v.name} · ${v.skillName}`,
@@ -1381,22 +1386,22 @@ async function handleChatAction(btn, messageEl) {
         }
         if (payload.perceptionCheck) {
             if (isGm()) {
-                await updatePayloadOnGm(mid, (p) => applyPerceptionJoin(p, proposal.actorId, proposal.attributeKey));
+                await updatePayloadOnGm(mid, (p) => applyPerceptionJoin(p, proposal.actorId, proposal.attributeKey, proposal.skill));
                 return;
             }
-            if (!applyPerceptionJoin(payload, proposal.actorId, proposal.attributeKey)) {
-                globalThis.ui?.notifications?.warn?.('This character cannot join this Perception Check right now.');
+            if (!applyPerceptionJoin(payload, proposal.actorId, proposal.attributeKey, proposal.skill)) {
+                globalThis.ui?.notifications?.warn?.('This character cannot join this Detection Check right now.');
                 return;
             }
             const saved = await writePlayerResponse(actor, {
                 requestId: payload.requestId,
                 messageId: mid,
                 action: 'propose',
-                skill: PERCEPTION_SKILL_REF,
+                skill: proposal.skill,
                 attributeKey: proposal.attributeKey,
             });
             if (saved)
-                globalThis.ui?.notifications?.info?.('Joined — roll Perception from the card.');
+                globalThis.ui?.notifications?.info?.('Joined — roll Detection from the card.');
             return;
         }
         if (!skillOwnedByActor(actor, proposal.skill)) {

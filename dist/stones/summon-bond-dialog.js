@@ -9,9 +9,9 @@ import { getFilePickerClass } from '../utils/foundry-v14.js';
 import { evaluateSummonPower, listSummonPowerCatalog } from './summon-power-allowlist.js';
 import { createSummonActorForBondBody, deleteSummonActor, getLiveSummonActor, placeFamiliarToken, updateSummonActorForBondBody, } from './familiar-actor-factory.js';
 import { getActorPoolSpendable } from './familiar-bind.js';
-import { addBoundStonesToBond, applyBondRitual, createSummonBondWithStones, DISSOLVE_BOND_CONFIRM, dissolveSummonBond, getSummonBondsFromActor, removeBoundStonesFromBond, recomputeBondDerived, setBondBonusTokens, syncBodiesFromSpend, tokensSummary, upsertSummonBond, validateBondRitual, STONE_POOL_ATTRS, } from './summon-bond-bind.js';
-import { SHARED_SENSE_GROUPS, SUMMON_CAPS, SUMMON_ELIGIBLE_SPECIALS, SUMMON_MOVEMENT_MODES, baseMovementM, computeSummonBond, emptyBondSpend, maxMovementPurchases, maxSummonPowerLevel, normalizeMovementMode, summonTokensFromStones, } from './summon-bond-rules.js';
-import { applyBondFieldDelta, applyBodyFieldDelta, applyBonusTokenDelta, bodyStepperView, bondStepperView, inspectBondSpend, isIllegalBonusTokens, maxAssignableArtifactBonusTokens, resetIllegalPurchases, sanitizeBonusTokens, sanitizeSpendNumbers, } from './summon-bond-spend.js';
+import { addBoundStonesToBond, applyBondRitual, createSummonBondWithStones, DISSOLVE_BOND_CONFIRM, dissolveSummonBond, getSummonBondsFromActor, removeBoundStonesFromBond, recomputeBondDerived, syncBodiesFromSpend, tokensSummary, upsertSummonBond, validateBondRitual, STONE_POOL_ATTRS, } from './summon-bond-bind.js';
+import { SHARED_SENSE_GROUPS, SUMMON_CAPS, SUMMON_ELIGIBLE_SPECIALS, SUMMON_MOVEMENT_MODES, SUMMON_PUSH_PULL_MODES, baseMovementM, computeSummonBond, emptyBondSpend, formatSummonSpecialDisplay, isSummonPushPullSpecial, maxMovementPurchases, maxSummonPowerLevel, maxSummonSharedDefense, maxSummonSpecialValue, normalizeMovementMode, normalizeSummonPushPullMode, sharedDefenseOf, summonTokensFromStones, } from './summon-bond-rules.js';
+import { applyBondFieldDelta, applyBodyFieldDelta, bodyStepperView, bondStepperView, inspectBondSpend, resetIllegalPurchases, sanitizeSpendNumbers, } from './summon-bond-spend.js';
 const ATTR_LABELS = {
     might: 'Might',
     agility: 'Agility',
@@ -102,6 +102,7 @@ export class SummonBondDialog extends BaseDialog {
                 damageDice: 1,
                 summonAttacks: 1,
                 specialKey: null,
+                pushPullMode: null,
                 specialValue: 0,
                 spend: emptyBondSpend(1),
                 bodies: [],
@@ -145,7 +146,8 @@ export class SummonBondDialog extends BaseDialog {
             b.armorPurchases = s.armorPurchases;
             b.evadePurchases = s.evadePurchases;
             b.sharedSenses = [...s.sharedSenses];
-            s.powerTokenCosts = (b.powers || []).map((p) => p.tokenCost);
+            s.powerTokenCosts = [];
+            b.powers = [];
         }
         this.draft = syncBodiesFromSpend(this.draft);
     }
@@ -214,32 +216,28 @@ export class SummonBondDialog extends BaseDialog {
         this.draft.movementMode = normalizeMovementMode(this.draft.movementMode);
         this.ensureSpendBodies();
         const mr = Math.max(1, Math.floor(Number(this.actor.system?.mastery?.rank) || 1));
-        const otherBonds = getSummonBondsFromActor(this.actor);
-        const maxBonusTokens = maxAssignableArtifactBonusTokens(this.actor, this.draft.id, otherBonds);
+        this.draft.bonusTokens = 0;
         const spendCtx = {
             boundStoneCount: this.draft.boundStoneCount,
-            bonusTokens: this.draft.bonusTokens,
             skillDiceTokenCredit: Math.max(0, Math.floor(Number(this.draft.skillDiceTokenCredit) || 0)),
             movementMode: this.draft.movementMode,
             selectedSkills: this.draft.selectedSkills,
             ownerMasteryRank: mr,
-            maxBonusTokens,
             skillDiceAlloc: this.draft.skillDiceAlloc,
         };
         const inspect = inspectBondSpend(this.draft.spend, spendCtx);
         const computed = computeSummonBond({
             boundStoneCount: this.draft.boundStoneCount,
-            bonusTokens: sanitizeBonusTokens(this.draft.bonusTokens, maxBonusTokens),
             skillDiceTokenCredit: Math.max(0, Math.floor(Number(this.draft.skillDiceTokenCredit) || 0)),
             movementMode: this.draft.movementMode,
             spend: sanitizeSpendNumbers(this.draft.spend),
+            ownerMasteryRank: mr,
         });
         const tokens = tokensSummary({
             ...this.draft,
-            bonusTokens: sanitizeBonusTokens(this.draft.bonusTokens, maxBonusTokens),
             spend: sanitizeSpendNumbers(this.draft.spend),
         });
-        const validation = validateBondRitual(this.draft, mr, { maxBonusTokens });
+        const validation = validateBondRitual(this.draft, mr);
         const steppers = {
             attack: bondStepperView(this.draft.spend, 'attackPurchases', spendCtx, `+${SUMMON_CAPS.attackDiceGain}d8 Attack`),
             damage: bondStepperView(this.draft.spend, 'damagePurchases', spendCtx, `+${SUMMON_CAPS.damageDiceGain}d8 Damage`),
@@ -248,54 +246,53 @@ export class SummonBondDialog extends BaseDialog {
             bodies: bondStepperView(this.draft.spend, 'additionalBodies', spendCtx, '+1 Body'),
             specialValue: bondStepperView(this.draft.spend, 'specialValuePurchases', spendCtx, '+1 Special Value'),
         };
-        const assignedBonus = sanitizeBonusTokens(this.draft.bonusTokens, maxBonusTokens);
         const remaining = tokens.remaining;
-        const artifactBonus = {
-            value: assignedBonus,
-            stones: assignedBonus / SUMMON_CAPS.artifactSummonTokensPerStone,
-            maxBonus: maxBonusTokens,
-            maxStones: maxBonusTokens / SUMMON_CAPS.artifactSummonTokensPerStone,
-            canMinus: applyBonusTokenDelta(this.draft.bonusTokens, -1, maxBonusTokens, this.draft.boundStoneCount) != null,
-            canPlus: applyBonusTokenDelta(this.draft.bonusTokens, 1, maxBonusTokens, this.draft.boundStoneCount) != null,
-            detected: maxBonusTokens > 0 || assignedBonus > 0,
-        };
         const canAffordSpecialAccess = !!this.draft.spend.specialAccess || remaining >= SUMMON_CAPS.specialAccessTokenCost;
-        const bodyViews = this.draft.bodies.map((body, index) => ({
-            index,
-            n: index + 1,
-            open: this.openBodyIndexes.has(index) || (this.openBodyIndexes.size === 0 && index === 0),
-            dormant: !!body.dormant,
-            hp: computed.bodies[index]?.hp ?? body.hp,
-            armor: computed.bodies[index]?.armor ?? body.armor,
-            evade: computed.bodies[index]?.evade ?? body.evade,
-            hpPurchases: this.draft.spend.bodies[index]?.hpPurchases ?? 0,
-            armorPurchases: this.draft.spend.bodies[index]?.armorPurchases ?? 0,
-            evadePurchases: this.draft.spend.bodies[index]?.evadePurchases ?? 0,
-            hpStepper: bodyStepperView(this.draft.spend, index, 'hpPurchases', spendCtx, `+${SUMMON_CAPS.hpGain} HP`),
-            armorStepper: bodyStepperView(this.draft.spend, index, 'armorPurchases', spendCtx, `+${SUMMON_CAPS.armorGain} Armor`),
-            evadeStepper: bodyStepperView(this.draft.spend, index, 'evadePurchases', spendCtx, `+${SUMMON_CAPS.evadeGain} Evade`),
-            summonActorId: body.summonActorId,
-            hasLiveActor: !!getLiveSummonActor(body.summonActorId),
-            senses: SHARED_SENSE_GROUPS.map((s) => {
-                const checked = (this.draft.spend.bodies[index]?.sharedSenses || []).includes(s.value);
-                return {
-                    ...s,
-                    checked,
-                    canAfford: checked || remaining >= SUMMON_CAPS.sharedSenseTokenCost,
-                };
-            }),
-            powers: (body.powers || []).map((p) => {
-                const ev = evaluateSummonPower(p.templateId, p.level, mr);
-                return {
-                    ...p,
-                    name: ev.name,
-                    legal: ev.legal,
-                    reason: ev.reason,
-                    ppCost: ev.ppCost,
-                    tokenCost: ev.tokenCost,
-                };
-            }),
-        }));
+        const sharedDefenseCap = maxSummonSharedDefense(mr);
+        const bodyViews = this.draft.bodies.map((body, index) => {
+            const armor = computed.bodies[index]?.armor ?? body.armor;
+            const evade = computed.bodies[index]?.evade ?? body.evade;
+            const sharedDefense = sharedDefenseOf(armor, evade);
+            return {
+                index,
+                n: index + 1,
+                open: this.openBodyIndexes.has(index) || (this.openBodyIndexes.size === 0 && index === 0),
+                dormant: !!body.dormant,
+                hp: computed.bodies[index]?.hp ?? body.hp,
+                armor,
+                evade,
+                sharedDefense,
+                sharedDefenseCap,
+                sharedDefenseOver: sharedDefense > sharedDefenseCap,
+                hpPurchases: this.draft.spend.bodies[index]?.hpPurchases ?? 0,
+                armorPurchases: this.draft.spend.bodies[index]?.armorPurchases ?? 0,
+                evadePurchases: this.draft.spend.bodies[index]?.evadePurchases ?? 0,
+                hpStepper: bodyStepperView(this.draft.spend, index, 'hpPurchases', spendCtx, `+${SUMMON_CAPS.hpGain} HP`),
+                armorStepper: bodyStepperView(this.draft.spend, index, 'armorPurchases', spendCtx, `+${SUMMON_CAPS.armorGain} Armor`),
+                evadeStepper: bodyStepperView(this.draft.spend, index, 'evadePurchases', spendCtx, `+${SUMMON_CAPS.evadeGain} Evade`),
+                summonActorId: body.summonActorId,
+                hasLiveActor: !!getLiveSummonActor(body.summonActorId),
+                senses: SHARED_SENSE_GROUPS.map((s) => {
+                    const checked = (this.draft.spend.bodies[index]?.sharedSenses || []).includes(s.value);
+                    return {
+                        ...s,
+                        checked,
+                        canAfford: checked || remaining >= SUMMON_CAPS.sharedSenseTokenCost,
+                    };
+                }),
+                powers: (body.powers || []).map((p) => {
+                    const ev = evaluateSummonPower(p.templateId, p.level, mr);
+                    return {
+                        ...p,
+                        name: ev.name,
+                        legal: ev.legal,
+                        reason: ev.reason,
+                        ppCost: ev.ppCost,
+                        tokenCost: ev.tokenCost,
+                    };
+                }),
+            };
+        });
         const powerCatalog = listSummonPowerCatalog(mr, 1)
             .map((ev) => ({
             templateId: ev.templateId,
@@ -317,8 +314,13 @@ export class SummonBondDialog extends BaseDialog {
         }));
         const sv = computed.specialValue;
         const specialDisplay = this.draft.spend.specialAccess && this.draft.specialKey
-            ? `${this.draft.specialKey}(${sv})`
+            ? formatSummonSpecialDisplay(this.draft.specialKey, sv, this.draft.pushPullMode)
             : 'None';
+        const showPushPullMode = !!this.draft.spend.specialAccess && isSummonPushPullSpecial(this.draft.specialKey);
+        const pushPullModeOptions = SUMMON_PUSH_PULL_MODES.map((m) => ({
+            ...m,
+            selected: this.draft.pushPullMode === m.id,
+        }));
         const stoneChips = this.draft.stoneAttributes.map((attr) => ATTR_LABELS[attr] ?? attr);
         const moveMaxPurchases = maxMovementPurchases(this.draft.movementMode);
         return {
@@ -341,7 +343,6 @@ export class SummonBondDialog extends BaseDialog {
                 over: remaining < 0,
                 noneLeft: remaining <= 0,
                 boundTotal: this.draft.boundStoneCount * SUMMON_CAPS.tokensPerStone,
-                artifactBonus: assignedBonus,
                 bodySpentViews: (tokens.bodySpent || []).map((n, i) => ({
                     label: String.fromCharCode(65 + i),
                     spent: n,
@@ -370,12 +371,16 @@ export class SummonBondDialog extends BaseDialog {
                 hp: bodyViews[0]?.hp ?? 10,
                 armor: bodyViews[0]?.armor ?? 0,
                 evade: bodyViews[0]?.evade ?? 4,
+                sharedDefense: bodyViews[0]?.sharedDefense ?? 0,
+                sharedDefenseCap,
                 multiBody: computed.bodyCount > 1,
                 bodyRows: bodyViews.map((b) => ({
                     n: b.n,
                     hp: b.hp,
                     armor: b.armor,
                     evade: b.evade,
+                    sharedDefense: b.sharedDefense,
+                    sharedDefenseCap: b.sharedDefenseCap,
                 })),
             },
             createActorBodyIndex: bodyViews.find((b) => !b.hasLiveActor)?.index ?? 0,
@@ -385,6 +390,9 @@ export class SummonBondDialog extends BaseDialog {
             powerCatalog,
             specialOptions,
             specialDisplay,
+            showPushPullMode,
+            pushPullModeOptions,
+            maxSpecialValue: maxSummonSpecialValue(mr),
             maxPowerLevel: maxSummonPowerLevel(mr),
             powerLevels: Array.from({ length: maxSummonPowerLevel(mr) }, (_, i) => i + 1),
             onlyOneStone: this.draft.stoneAttributes.length <= 1,
@@ -392,7 +400,6 @@ export class SummonBondDialog extends BaseDialog {
             ritualWarnings: this.ritualWarnings.length ? this.ritualWarnings : validation.warnings,
             canApplyRitual: validation.ok && !inspect.illegal,
             steppers,
-            artifactBonus,
             illegalSpend: inspect.illegal,
             illegalReasons: inspect.reasons,
         };
@@ -400,23 +407,21 @@ export class SummonBondDialog extends BaseDialog {
     #spendCtx() {
         return {
             boundStoneCount: this.draft.boundStoneCount,
-            bonusTokens: this.draft.bonusTokens,
             skillDiceTokenCredit: Math.max(0, Math.floor(Number(this.draft.skillDiceTokenCredit) || 0)),
             movementMode: this.draft.movementMode,
             selectedSkills: this.draft.selectedSkills,
             ownerMasteryRank: Math.max(1, Math.floor(Number(this.actor.system?.mastery?.rank) || 1)),
             skillDiceAlloc: this.draft.skillDiceAlloc,
-            maxBonusTokens: maxAssignableArtifactBonusTokens(this.actor, this.draft.id, getSummonBondsFromActor(this.actor)),
         };
     }
     #remaining() {
         const ctx = this.#spendCtx();
         return computeSummonBond({
             boundStoneCount: this.draft.boundStoneCount,
-            bonusTokens: sanitizeBonusTokens(this.draft.bonusTokens, ctx.maxBonusTokens),
             skillDiceTokenCredit: ctx.skillDiceTokenCredit,
             movementMode: this.draft.movementMode,
             spend: sanitizeSpendNumbers(this.draft.spend),
+            ownerMasteryRank: ctx.ownerMasteryRank,
         }).tokensRemaining;
     }
     #scrollRoots(root) {
@@ -589,13 +594,6 @@ export class SummonBondDialog extends BaseDialog {
                 if (delta !== 1 && delta !== -1)
                     return;
                 const ctx = this.#spendCtx();
-                if (field === 'bonusTokens') {
-                    const next = applyBonusTokenDelta(this.draft.bonusTokens, delta, ctx.maxBonusTokens ?? 0, this.draft.boundStoneCount);
-                    if (next == null)
-                        return;
-                    void this.#setBonus(next);
-                    return;
-                }
                 const bodyRaw = btn.dataset.body;
                 if (bodyRaw != null && bodyRaw !== '') {
                     const bi = parseInt(bodyRaw, 10);
@@ -623,12 +621,7 @@ export class SummonBondDialog extends BaseDialog {
             delete this.draft.skillDiceAlloc;
             delete this.draft.selectedSkills;
             delete this.draft.taskSpecMap;
-            const ctx = this.#spendCtx();
-            if (isIllegalBonusTokens(this.draft.bonusTokens, ctx.maxBonusTokens ?? 0, this.draft.boundStoneCount)) {
-                this.draft.bonusTokens = 0;
-                void this.#setBonus(0);
-                return;
-            }
+            this.draft.bonusTokens = 0;
             this.ensureSpendBodies();
             this.draft = recomputeBondDerived(this.draft);
             void this.#refresh();
@@ -644,6 +637,7 @@ export class SummonBondDialog extends BaseDialog {
             this.draft.spend.specialAccess = on;
             if (!this.draft.spend.specialAccess) {
                 this.draft.specialKey = null;
+                this.draft.pushPullMode = null;
                 this.draft.spend.specialValuePurchases = 0;
             }
             this.draft = recomputeBondDerived(this.draft);
@@ -651,6 +645,17 @@ export class SummonBondDialog extends BaseDialog {
         });
         root.querySelector('.js-sb-special-key')?.addEventListener('change', (ev) => {
             this.draft.specialKey = ev.target.value || null;
+            if (!isSummonPushPullSpecial(this.draft.specialKey)) {
+                this.draft.pushPullMode = null;
+            }
+            else if (!normalizeSummonPushPullMode(this.draft.pushPullMode)) {
+                this.draft.pushPullMode = 'push';
+            }
+            void this.#refresh();
+        });
+        root.querySelector('.js-sb-push-pull-mode')?.addEventListener('change', (ev) => {
+            this.draft.pushPullMode = normalizeSummonPushPullMode(ev.target.value);
+            void this.#refresh();
         });
         root.querySelectorAll('.js-sb-body-sense').forEach((el) => {
             el.addEventListener('change', (ev) => {
@@ -806,18 +811,12 @@ export class SummonBondDialog extends BaseDialog {
         this.draft = structuredCloneBond(res.bond);
         await this.#refresh();
     }
-    async #setBonus(n) {
-        const updated = await setBondBonusTokens(this.actor, this.draft.id, n);
-        if (updated)
-            this.draft = structuredCloneBond(updated);
-        await this.#refresh();
-    }
     async #applyRitual() {
         this.ritualErrors = [];
         this.ritualWarnings = [];
         const ctx = this.#spendCtx();
         this.draft.spend = sanitizeSpendNumbers(this.draft.spend);
-        this.draft.bonusTokens = sanitizeBonusTokens(this.draft.bonusTokens, ctx.maxBonusTokens);
+        this.draft.bonusTokens = 0;
         const inspect = inspectBondSpend(this.draft.spend, ctx);
         if (inspect.illegal) {
             this.ritualErrors = inspect.reasons;

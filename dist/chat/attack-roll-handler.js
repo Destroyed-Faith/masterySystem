@@ -156,6 +156,49 @@ export async function executeAttackRollFromCard(button, messageId, opts = {}) {
                     await markPowerUsedThisRound(economyAttacker, combat, flags.selectedPowerId);
                     markedPowerIdForRoll = flags.selectedPowerId;
                 }
+                // Power Weaving: consume the paid Stone Ability charge; mark every woven Power.
+                if (flags.weave === true) {
+                    const { consumePowerWeavingCharge, readPowerWeavingRound } = await import('../power-weaving/weave-round-state.js');
+                    const live = readPowerWeavingRound(economyAttacker, combat);
+                    if (!live.available) {
+                        ui.notifications?.warn('Power Weaving is not active — pay the General Stone Ability in Preparation.');
+                        resetRollButton();
+                        if (spentActionOnRoll && actorToRefund) {
+                            const { refundAttackAction, unmarkPowerUsedThisRound } = await import('../combat/action-economy.js');
+                            await refundAttackAction(actorToRefund, combat);
+                            if (markedPowerIdForRoll) {
+                                await unmarkPowerUsedThisRound(actorToRefund, combat, markedPowerIdForRoll);
+                            }
+                        }
+                        return;
+                    }
+                    const consumed = await consumePowerWeavingCharge(economyAttacker, combat);
+                    if (!consumed) {
+                        ui.notifications?.warn('No Power Weaving charges left this Round.');
+                        resetRollButton();
+                        if (spentActionOnRoll && actorToRefund) {
+                            const { refundAttackAction, unmarkPowerUsedThisRound } = await import('../combat/action-economy.js');
+                            await refundAttackAction(actorToRefund, combat);
+                            if (markedPowerIdForRoll) {
+                                await unmarkPowerUsedThisRound(actorToRefund, combat, markedPowerIdForRoll);
+                            }
+                        }
+                        return;
+                    }
+                    const weaveIds = Array.isArray(flags.weavePowerItemIds)
+                        ? flags.weavePowerItemIds.map((x) => String(x || '').trim()).filter(Boolean)
+                        : String(flags.weavePowerItemIds || '')
+                            .split(',')
+                            .map((x) => x.trim())
+                            .filter(Boolean);
+                    const { STANDARD_ATTACK_PART_ID } = await import('../power-weaving/weave-types.js');
+                    const { markPowerUsedThisRound } = await import('../combat/action-economy.js');
+                    for (const pid of weaveIds) {
+                        if (!pid || pid === markedPowerIdForRoll || pid === STANDARD_ATTACK_PART_ID)
+                            continue;
+                        await markPowerUsedThisRound(economyAttacker, combat, pid);
+                    }
+                }
                 if (flags.npcAttackSource && flags.npcAttackOptionId) {
                     const { markNpcAttackUsedThisRound } = await import('../combat/action-economy.js');
                     await markNpcAttackUsedThisRound(economyAttacker, combat, String(flags.npcAttackOptionId));
@@ -248,6 +291,10 @@ export async function executeAttackRollFromCard(button, messageId, opts = {}) {
             const flagRaiseTn = Math.max(0, Math.floor(Number(flags.raiseTn) || 0));
             const flagPaid = Math.max(0, Math.floor(Number(flags.declaredRaiseSlots) || 0));
             const flagFree = Math.max(0, Math.floor(Number(flags.freeRaiseSlots) || 0));
+            const flagMemoryFree = Math.max(0, Math.floor(Number(flags.memoryFreeRaiseSlots) || 0));
+            const flagIntellectFree = Math.max(0, Math.floor(Number(flags.intellectFreeRaiseSlots != null
+                ? flags.intellectFreeRaiseSlots
+                : Math.max(0, flagFree - flagMemoryFree)) || 0));
             let normalTn = readAttackButtonDataInt(button, 'normal-tn', readAttackButtonDataInt(button, 'target-evade', flagNormalTn));
             if (flagNormalTn > 0)
                 normalTn = flagNormalTn;
@@ -268,16 +315,46 @@ export async function executeAttackRollFromCard(button, messageId, opts = {}) {
             // Pre-roll: only Paid / Free counts. Effects are allocated after a hit.
             let declaredRaiseSlots = Math.max(flagPaid, readAttackButtonDataInt(button, 'raise-slots', 0));
             let freeRaiseSlots = Math.max(flagFree, readAttackButtonDataInt(button, 'free-raises', 0));
+            let memoryFreeRaiseSlots = Math.max(flagMemoryFree, readAttackButtonDataInt(button, 'memory-free-raises', 0));
+            let intellectFreeRaiseSlots = Math.max(flagIntellectFree, Math.max(0, freeRaiseSlots - memoryFreeRaiseSlots));
+            // Live Memory checkboxes on the card (owner may still change before clicking Roll).
+            const cardRoot = button.closest('.mastery-attack-card');
+            const liveMemoryIds = Array.from(cardRoot.find('.ms-attack-memory-check:checked').toArray?.() ??
+                cardRoot[0]?.querySelectorAll?.('.ms-attack-memory-check:checked') ??
+                [])
+                .map((el) => String(el?.value || el?.getAttribute?.('value') || '').trim())
+                .filter(Boolean);
+            const liveMemoryFlavour = String(cardRoot.find('.ms-attack-memory-flavour').val?.() ??
+                cardRoot[0]?.querySelector?.('.ms-attack-memory-flavour')
+                    ?.value ??
+                flags.memoryFlavour ??
+                '').trim();
+            if (liveMemoryIds.length) {
+                memoryFreeRaiseSlots = liveMemoryIds.length;
+                freeRaiseSlots = intellectFreeRaiseSlots + memoryFreeRaiseSlots;
+            }
+            const memoryRaiseIds = liveMemoryIds.length
+                ? liveMemoryIds
+                : Array.isArray(flags.memoryRaiseIds)
+                    ? flags.memoryRaiseIds.map((x) => String(x || '').trim()).filter(Boolean)
+                    : String(button.attr('data-memory-ids') || flags.memoryRaiseIds || '')
+                        .split(',')
+                        .map((x) => x.trim())
+                        .filter(Boolean);
             // On faith reroll, flags are authoritative (DOM often shows the stale card HTML).
             if (isFaithReroll && (flagPaid > 0 || flagRaiseTn > 0 || flagFree > 0)) {
                 declaredRaiseSlots = flagPaid;
                 freeRaiseSlots = flagFree;
+                memoryFreeRaiseSlots = flagMemoryFree;
+                intellectFreeRaiseSlots = flagIntellectFree;
                 raiseTn = flagRaiseTn > 0 ? flagRaiseTn : normalTn + flagPaid * RAISE_INCREMENT;
             }
             // NPCs / Summons never declare Combat Raises — force Base TN only.
             if (flags.npcRaisesDisabled) {
                 declaredRaiseSlots = 0;
                 freeRaiseSlots = 0;
+                memoryFreeRaiseSlots = 0;
+                intellectFreeRaiseSlots = 0;
                 raiseTn = normalTn;
             }
             else {
@@ -290,10 +367,16 @@ export async function executeAttackRollFromCard(button, messageId, opts = {}) {
             try {
                 await message.setFlag?.('mastery-system', 'declaredRaiseSlots', declaredRaiseSlots);
                 await message.setFlag?.('mastery-system', 'freeRaiseSlots', freeRaiseSlots);
+                await message.setFlag?.('mastery-system', 'intellectFreeRaiseSlots', intellectFreeRaiseSlots);
+                await message.setFlag?.('mastery-system', 'memoryFreeRaiseSlots', memoryFreeRaiseSlots);
+                await message.setFlag?.('mastery-system', 'memoryRaiseIds', memoryRaiseIds);
+                await message.setFlag?.('mastery-system', 'memoryFlavour', liveMemoryFlavour);
                 await message.setFlag?.('mastery-system', 'raiseTn', raiseTn);
                 await message.setFlag?.('mastery-system', 'normalTn', normalTn);
                 button.attr('data-raise-slots', String(declaredRaiseSlots));
                 button.attr('data-free-raises', String(freeRaiseSlots));
+                button.attr('data-memory-free-raises', String(memoryFreeRaiseSlots));
+                button.attr('data-memory-ids', memoryRaiseIds.join(','));
                 button.attr('data-raise-tn', String(raiseTn));
                 button.attr('data-free-raises-set', '1');
             }
@@ -302,17 +385,52 @@ export async function executeAttackRollFromCard(button, messageId, opts = {}) {
             }
             // Split Strike 2 may already carry a shared post-hit allocation.
             let declaredRaises = parseDeclaredRaises(button.attr('data-raise-plan') || '[]');
-            // Free Raises were already spent on the original roll — do not consume again.
-            if (!isFaithReroll && freeRaiseSlots > 0 && freshAttacker) {
+            // Intellect Free Raises spend Stone pool; Memory Free Raises mark Memories USED.
+            // Do not consume again on Faith Fracture reroll.
+            if (!isFaithReroll && intellectFreeRaiseSlots > 0 && freshAttacker) {
                 try {
                     const { consumeFreeRaisesPreferSelfThenDonors } = await import('../combat/shared-free-raises.js');
                     const combat = game.combat ?? null;
-                    const { spent } = await consumeFreeRaisesPreferSelfThenDonors(freshAttacker, freeRaiseSlots, combat);
-                    freeRaiseSlots = spent;
+                    const { spent } = await consumeFreeRaisesPreferSelfThenDonors(freshAttacker, intellectFreeRaiseSlots, combat);
+                    intellectFreeRaiseSlots = spent;
+                    freeRaiseSlots = intellectFreeRaiseSlots + memoryFreeRaiseSlots;
                 }
                 catch (err) {
                     console.warn('Mastery System | Free Raise spend failed', err);
-                    freeRaiseSlots = 0;
+                    intellectFreeRaiseSlots = 0;
+                    freeRaiseSlots = memoryFreeRaiseSlots;
+                }
+            }
+            // Mark selected Memories used on the roll (hit or miss).
+            let selectedMemoryTitles = [];
+            let memoryChatLine = '';
+            if (!isFaithReroll && memoryRaiseIds.length && freshAttacker) {
+                try {
+                    const { ensureCharacterMemories, formatMemoriesChatLine, getUnusedMemories, markMemoriesUsed, memoriesEligibleForCombatRoll, readMemories, } = await import('../rules/memories.js');
+                    if (memoriesEligibleForCombatRoll({ actor: freshAttacker })) {
+                        const unused = new Map(getUnusedMemories(ensureCharacterMemories(freshAttacker.system).memories).map((m) => [
+                            m.id,
+                            m,
+                        ]));
+                        selectedMemoryTitles = memoryRaiseIds
+                            .map((id) => unused.get(id))
+                            .filter((m) => !!m)
+                            .map((m) => ({ id: m.id, title: m.title }));
+                        memoryFreeRaiseSlots = selectedMemoryTitles.length;
+                        freeRaiseSlots = intellectFreeRaiseSlots + memoryFreeRaiseSlots;
+                        if (selectedMemoryTitles.length) {
+                            const next = markMemoriesUsed(readMemories(freshAttacker.system), selectedMemoryTitles.map((m) => m.id));
+                            await freshAttacker.update({ 'system.memories': next });
+                            memoryChatLine = formatMemoriesChatLine(selectedMemoryTitles, liveMemoryFlavour);
+                        }
+                    }
+                    else {
+                        memoryFreeRaiseSlots = 0;
+                        freeRaiseSlots = intellectFreeRaiseSlots;
+                    }
+                }
+                catch (memErr) {
+                    console.warn('Mastery System | Memory Free Raise spend failed', memErr);
                 }
             }
             // Compute numDice from ACTOR at click time (not from stale flags)
@@ -560,9 +678,9 @@ export async function executeAttackRollFromCard(button, messageId, opts = {}) {
                 : `Roll ${numDice}d8 keep ${keepDice} vs Final TN ${raiseTn}${declaredRaiseSlots > 0
                     ? ` (${targetActorForFlavor?.name || 'Target'} Evade ${normalTn} + ${declaredRaiseSlots}×${RAISE_INCREMENT})`
                     : ` (${targetActorForFlavor?.name || 'Target'} Evade ${normalTn})`}${aoeFlavorHint}${advantageNote}${disadvantageNote}${parryFlavorNote}`;
-            const rollFlavor = opts.faithReroll
+            const rollFlavor = `${opts.faithReroll
                 ? `${rollFlavorBase}${faithRerollNote(opts.faithReroll)}`
-                : rollFlavorBase;
+                : rollFlavorBase}${memoryChatLine ? ` ${memoryChatLine}.` : ''}`;
             const sheetAttackName = String(sheetToHit?.name || flags.npcAttackName || '').trim();
             const attrLabel = flags.attribute.charAt(0).toUpperCase() + flags.attribute.slice(1);
             const splitIdx = Math.max(1, Math.floor(Number(flags.splitIndex) || 1));
@@ -590,7 +708,7 @@ export async function executeAttackRollFromCard(button, messageId, opts = {}) {
             catch {
                 buffCriticalX = 0;
             }
-            // Critical(X) = X Critical attacks per Round; explode threshold always 7–8 on Attack Dice.
+            // Critical(X) = X Critical attacks per Round; explode faces always 4 and 8 on Attack Dice.
             const { resolveCriticalAttackModifier, syncCriticalRoundQuota, applyDeclaredCritSpend, combatRoundKey, critAppliesToAttackRoll, } = await import('../combat/critical-resolution.js');
             const roundKey = combatRoundKey(combatRef);
             const syncedQuota = syncCriticalRoundQuota(rsCrit.criticalQuota, roundKey, buffCriticalX);
@@ -607,7 +725,7 @@ export async function executeAttackRollFromCard(button, messageId, opts = {}) {
                 spell: tnKind === 'casting',
                 damageDice: spellDamageDice,
             });
-            // Faith reroll of a Crit roll: keep 7–8 explode even though the charge
+            // Faith reroll of a Crit roll: keep 4/8 explode even though the charge
             // was already spent and `.roll-attack-btn`.first() is the non-Crit button.
             const critDeclared = button.attr('data-use-crit') === '1' || (isFaithReroll && preserveAttackExplode78);
             const preferredRaw = String(button.attr('data-crit-source') || '');

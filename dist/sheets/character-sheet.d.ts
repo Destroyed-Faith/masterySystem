@@ -7,6 +7,7 @@ export declare class MasteryCharacterSheet extends BaseActorSheet {
     #private;
     /** Preserves <details open> for Token-Radial prefs across re-renders (checkbox updates call render). */
     private _radialManeuverPrefsDetailsOpen?;
+    private _weavePresetsDetailsOpen?;
     /**
      * Preserves <details open> for the grouped powers list.
      * `undefined` means first paint: expanded (see getData: `!== false`).

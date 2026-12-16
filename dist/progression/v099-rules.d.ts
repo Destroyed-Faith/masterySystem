@@ -8,7 +8,7 @@
  */
 export declare const V099_SCHEMA_VERSION = "0.9.9.0";
 /** Rules text currently implemented. Does not replay the 0.9.9.0 migration. */
-export declare const DF_CORE_RULES_VERSION = "0.9.9.1";
+export declare const DF_CORE_RULES_VERSION = "0.9.9.8";
 export declare const ATTRIBUTE_KEYS: readonly ["might", "agility", "vitality", "intellect", "resolve", "influence", "wits"];
 export type AttributeKeyName = (typeof ATTRIBUTE_KEYS)[number];
 export declare const ATTRIBUTE_ABBREV: Record<AttributeKeyName, string>;
@@ -76,17 +76,19 @@ export declare function stoneConcentrationCap(totalPermanentStones: number, stor
 export declare function emptyAssignments(): Record<AttributeKeyName, number>;
 export declare function readAssignments(source: any): Record<AttributeKeyName, number>;
 export declare function sumAssignments(assignments: Record<string, number>): number;
-/** Permanent Colorless Stones owned by this character (1:1, after the 2 starting Stones). */
+/** Permanent Colorless Stones owned by this character (2:1 after the 2 starting Stones). */
 export declare function permanentColorlessCount(system: any): number;
 /**
- * How many earned Stones may be Permanent Colorless.
- * The 2 starting Stones stay Attribute Stones. There is no Mastery Rank cap.
- * `totalPermanent` is the earned stone count, not the Mastery Rank.
+ * How many Permanent Colorless Stones may be owned.
+ * Each Colorless Stone costs **2** earned Stones after the 2 starting Attribute Stones.
+ * There is no Mastery Rank cap. `totalPermanent` is the earned stone count.
  */
 export declare function permanentColorlessCap(totalPermanent: number): number;
+/** Earned Stones consumed by Permanent Colorless Stones (2:1). */
+export declare function permanentColorlessEarnedCost(permanentColorless: number): number;
 /**
  * Unassigned permanent progression Stones: earned total minus assigned
- * Attribute Stones minus Permanent Colorless Stones (1:1).
+ * Attribute Stones minus Permanent Colorless cost (2 earned each).
  */
 export declare function unassignedPermanentStones(args: {
     assignments: Record<string, number>;
@@ -94,7 +96,7 @@ export declare function unassignedPermanentStones(args: {
     permanentColorless?: number;
 }): number;
 /**
- * Convert 1 unassigned earned Stone into 1 Permanent Colorless Stone.
+ * Convert **2** unassigned earned Stones into **1** Permanent Colorless Stone.
  * The 2 starting Stones cannot be converted. There is no Mastery Rank cap.
  */
 export declare function canConvertToPermanentColorless(args: {

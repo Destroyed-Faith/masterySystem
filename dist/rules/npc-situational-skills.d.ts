@@ -21,25 +21,42 @@ export declare function findSituationalSkillByName(skills: NpcSituationalSkill[]
 export declare function upsertSituationalSkill(skills: NpcSituationalSkill[], record: NpcSituationalSkill, replaceId?: string): NpcSituationalSkill[];
 export declare function removeSituationalSkill(skills: NpcSituationalSkill[], id: string): NpcSituationalSkill[];
 export declare function poolPreviewLabel(poolDice: number, masteryRank: number): string;
-/** Stable id for the required NPC Perception situational entry. */
-export declare const NPC_PERCEPTION_SKILL_ID = "nss-perception";
-export declare function isNpcPerceptionSkill(skill: Pick<NpcSituationalSkill, 'id' | 'name'>): boolean;
+/** Display name of the required NPC / Summon noticing pool. */
+export declare const NPC_DETECTION_SKILL_NAME = "Detection";
 /**
- * Every NPC/Summon must have Perception. If missing, append Capable-pool Perception.
- * Does not overwrite an existing Perception entry (name match or stable id).
+ * Stable id of the required NPC Detection entry. Kept as `nss-perception` so
+ * existing actors, statblocks and flags keep resolving after the rename.
  */
-export declare function ensureNpcHasPerception(system: any, masteryRank?: number): {
+export declare const NPC_DETECTION_SKILL_ID = "nss-perception";
+/** @deprecated Use {@link NPC_DETECTION_SKILL_ID} (same stable id). */
+export declare const NPC_PERCEPTION_SKILL_ID = "nss-perception";
+/** True for the required Detection row (stable id, or name Detection / legacy Perception). */
+export declare function isNpcDetectionSkill(skill: Pick<NpcSituationalSkill, 'id' | 'name'>): boolean;
+/** @deprecated Legacy name; also matches Detection. */
+export declare const isNpcPerceptionSkill: typeof isNpcDetectionSkill;
+/** Find the Detection row (accepts legacy Perception name / id). */
+export declare function findNpcDetectionSkill(skills: NpcSituationalSkill[]): NpcSituationalSkill | null;
+/**
+ * Every NPC/Summon must have Detection. If missing, append a Capable-pool Detection.
+ * A legacy "Perception" row is relabelled "Detection" (pool, Rank and id are kept).
+ * `added` is true when the returned list differs from the stored one.
+ */
+export declare function ensureNpcHasDetection(system: any, masteryRank?: number): {
     skills: NpcSituationalSkill[];
     added: boolean;
 };
+/** @deprecated Use {@link ensureNpcHasDetection}. */
+export declare const ensureNpcHasPerception: typeof ensureNpcHasDetection;
 /**
- * Resolve an NPC Perception pool for combat gates.
- * Uses the situational skill named Perception (seeded on every NPC).
+ * Resolve an NPC Detection pool for combat gates.
+ * Uses the situational Detection row (seeded on every NPC).
  * Returns pool dice + skill rank, or null when none can be resolved.
  */
-export declare function resolveNpcPerceptionSituational(system: any): {
+export declare function resolveNpcDetectionSituational(system: any): {
     poolDice: number;
     skillRank: number;
     name: string;
 } | null;
+/** @deprecated Use {@link resolveNpcDetectionSituational}. */
+export declare const resolveNpcPerceptionSituational: typeof resolveNpcDetectionSituational;
 //# sourceMappingURL=npc-situational-skills.d.ts.map

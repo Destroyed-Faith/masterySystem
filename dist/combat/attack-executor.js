@@ -8,7 +8,7 @@ import { resolveEquippedWeaponForAttackType } from "../utils/equipment-modifiers
 import { artifactToVirtualWeapon, createVirtualUnarmedWeapon, isVirtualUnarmedWeapon } from "../utils/unarmed-fallback.js";
 import { evaluateThreatenedRanged, evaluateThreatenedSpellcasting, } from "./threatened-ranged.js";
 import { npcMaxRangeM, rangeTextFromMax } from "../utils/range-bands.js";
-import { formatNpcAttackSpecialsLine, getNpcAttackByIndex, npcAttackDiceCount, npcAttackExplodesOn7, npcAttackKeepDice, npcDamageDiceFormula } from "../utils/npc-attack-model.js";
+import { formatNpcAttackSpecialsLine, getNpcAttackByIndex, npcAttackDiceCount, npcAttackExplodesOnCrit, npcAttackKeepDice, npcDamageDiceFormula } from "../utils/npc-attack-model.js";
 import { resolvePowerMechanics } from "../utils/power-mechanics.js";
 import { parseD8Count } from "../utils/dice-formula.js";
 import { mergeWeaponSpecialsIntoSnapshot, parkWeaponSpecialsForRaises, weaponSpecialEntries, } from "../utils/weapon-specials.js";
@@ -443,14 +443,23 @@ export async function openSplitPair(attackerToken, targetToken, option, attackTy
 export async function createAttackCard(attackerToken, targetToken, option, attackType, split = null, burstVolley = null, aoeMelee = null) {
     // Special-only (ST or Instant AoE): no Weapon / Spell Focus / Damage Pool.
     // Instant Damage AoE keeps martial Weapon or Spell Focus on the shared pool.
+    // Weave + Standard Attack Damage: carrier may be a Special-only Active — do not
+    // strip equipment Damage for the Standard Attack part.
     {
-        const tid = String(option.item?.system?.templateId || option.artifactPowerTemplateId || '');
-        const specialOnly = option.specialOnly === true ||
-            isSpecialOnlyTemplateId(tid) ||
-            option.item?.system?.levels?.[String(option.item?.system?.powerLevel || 1)]?.mechanics
-                ?.specialOnly === true;
-        if (specialOnly) {
-            option = { ...option, specialOnly: true, ignoreWeaponDamage: true };
+        const weaveStd = option?.weave?.weaveUsesStandardAttackDamage === true;
+        if (!weaveStd) {
+            const tid = String(option.item?.system?.templateId ||
+                option.artifactPowerTemplateId ||
+                '');
+            const specialOnly = option.specialOnly === true ||
+                isSpecialOnlyTemplateId(tid) ||
+                option.item?.system?.levels?.[String(option.item?.system?.powerLevel || 1)]?.mechanics?.specialOnly === true;
+            if (specialOnly) {
+                option = { ...option, specialOnly: true, ignoreWeaponDamage: true };
+            }
+        }
+        else {
+            option = { ...option, specialOnly: false, ignoreWeaponDamage: false };
         }
     }
     // Autofire is handled before createAttackCard (chain targeting → one card
@@ -709,6 +718,54 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
     // AoE: one roll compared separately against each creature's Evade (martial)
     // or Final Spell TN (spell). The card's display TN is the primary/anchor
     // target; secondaries are checked independently after the roll.
+    // Power Weaving: require paid Stone Ability tier; merge specials from all parts.
+    // Standalone Standard Attack (SoT p. 186) reuses the same equipment-damage path
+    // without requiring Power Weaving.
+    let weaveFlags = null;
+    try {
+        const { weaveMetaFromOption, weaveFlagsFromMeta, isStandaloneStandardAttackOption, } = await import('../power-weaving/weave-radial-option.js');
+        const { readPowerWeavingRound } = await import('../power-weaving/weave-round-state.js');
+        const { hasPowerBeenUsedThisRound } = await import('./action-economy.js');
+        const meta = weaveMetaFromOption(option);
+        if (meta) {
+            const combatForWeave = globalThis.game?.combat ?? null;
+            const live = readPowerWeavingRound(attacker, combatForWeave);
+            if (!live.available) {
+                ui.notifications?.warn('Power Weaving is not active — pay the General Stone Ability in Preparation.');
+                return null;
+            }
+            if (meta.weavePowerItemIds.length > live.maxParts) {
+                ui.notifications?.warn(`This weave needs ${meta.weavePowerItemIds.length} Powers; Tier ${live.tier} allows ${live.maxParts}.`);
+                return null;
+            }
+            const { STANDARD_ATTACK_PART_ID } = await import('../power-weaving/weave-types.js');
+            for (const pid of meta.weavePowerItemIds) {
+                if (pid === STANDARD_ATTACK_PART_ID)
+                    continue;
+                if (combatForWeave && hasPowerBeenUsedThisRound(attacker, combatForWeave, pid)) {
+                    ui.notifications?.warn('A woven Power was already used this round.');
+                    return null;
+                }
+            }
+            weaveFlags = weaveFlagsFromMeta(meta);
+            selectedPowerSpecials = [
+                ...meta.weaveStatusSpecials,
+                ...meta.weaveInstantSpecials,
+            ];
+        }
+        else if (isStandaloneStandardAttackOption(option)) {
+            const hint = option.weave || {};
+            weaveFlags = {
+                weaveUsesStandardAttackDamage: true,
+                weaveDelivery: hint.weaveDelivery || 'martial',
+                weaveStatusSpecials: [],
+                weaveInstantSpecials: [],
+            };
+        }
+    }
+    catch (err) {
+        console.warn('Mastery System | weave declaration check failed', err);
+    }
     if (option.source === 'power' && option.item) {
         // Prefer stable Power-instance keys (artifact:…:slot:N) over the whole
         // artifact item id so sibling grants stay independently usable.
@@ -717,26 +774,57 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
             optId.startsWith('artifact:') || optId.startsWith('artifact-weapon:')
                 ? optId
                 : option.item.id;
+        // Weave options use id `weave:…` — track the primary power for per-round usage.
+        if (String(selectedPowerId || '').startsWith('weave:')) {
+            selectedPowerId = option.item.id;
+        }
         const powerSystem = option.item.system || {};
         const artifactIsSpell = option.artifactIsSpell === true;
         selectedPowerLevel = option.artifactPowerTemplateId
             ? Number(artifactLevelToTemplateRank(option.artifactRowLevel || 1))
             : (powerSystem.level || null);
         // Extract specials and damage from option.powerData or embedded item system (damage-card fallback).
-        if (option.item.name) {
-            const powerData = option.powerData;
-            if (powerData) {
-                selectedPowerSpecials = powerData.specials || [];
-                selectedPowerDamage = powerData.damage || null;
+        if (!weaveFlags) {
+            if (option.item.name) {
+                const powerData = option.powerData;
+                if (powerData) {
+                    selectedPowerSpecials = powerData.specials || [];
+                    selectedPowerDamage = powerData.damage || null;
+                }
             }
-        }
-        if (selectedPowerSpecials.length === 0 && Array.isArray(powerSystem.specials)) {
-            selectedPowerSpecials = [...powerSystem.specials];
+            if (selectedPowerSpecials.length === 0 && Array.isArray(powerSystem.specials)) {
+                selectedPowerSpecials = [...powerSystem.specials];
+            }
         }
         if (!selectedPowerDamage && powerSystem.roll?.damage != null) {
             selectedPowerDamage = String(powerSystem.roll.damage);
         }
-        if (powerSystem.isSpell === true || artifactIsSpell) {
+        // Weave damage: Power Damage from the primary damage part, unless Standard Attack.
+        const weaveStdDmg = weaveFlags?.weaveUsesStandardAttackDamage === true;
+        if (weaveFlags && !weaveStdDmg) {
+            try {
+                const { loadPowerSnapshotForItem, snapshotToDamageFormula } = await import('./raise-resolution.js');
+                const loaded = await loadPowerSnapshotForItem(option.item);
+                if (loaded.snapshot.damageDice > 0) {
+                    selectedPowerDamage = snapshotToDamageFormula(loaded.snapshot);
+                }
+            }
+            catch {
+                /* keep item damage */
+            }
+        }
+        if (weaveStdDmg) {
+            selectedPowerDamage = '';
+            selectedPowerLevel = null;
+        }
+        const weaveDelivery = String(weaveFlags?.weaveDelivery || '');
+        if (weaveStdDmg && weaveDelivery === 'spell') {
+            // Standard Spell Attack: Base TN 4, no PL / Power Damage.
+            tnKind = 'casting';
+            spellBaseTnValue = 4;
+            castingBaseTn = spellBaseTnValue + spellResistanceAfterPenetration(target, attacker);
+        }
+        else if (powerSystem.isSpell === true || artifactIsSpell) {
             tnKind = 'casting';
             // Spell Base TN = used Power Level × 4. Mind Probe / Mental Control add
             // printed Final TN +4 via mentalFinalTnSurchargeForTemplate.
@@ -747,10 +835,24 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
             castingBaseTn = spellBaseTnValue + spellResistanceAfterPenetration(target, attacker);
         }
     }
+    else if (weaveFlags?.weaveUsesStandardAttackDamage === true) {
+        // Weave with Standard Attack damage and no carrier power item.
+        selectedPowerDamage = '';
+        selectedPowerLevel = null;
+        selectedPowerSpecials = [
+            ...(weaveFlags.weaveStatusSpecials || []),
+            ...(weaveFlags.weaveInstantSpecials || []),
+        ];
+        if (String(weaveFlags.weaveDelivery || '') === 'spell') {
+            tnKind = 'casting';
+            spellBaseTnValue = 4;
+            castingBaseTn = spellBaseTnValue + spellResistanceAfterPenetration(target, attacker);
+        }
+    }
     // NPC Spell attacks: prefer printed attack PL when present, else MR stand-in.
     const npcIsSpell = isNpcAttack && (!!option.npcIsSpell || !!npcAttackRow?.npcIsSpell);
     const npcCrit = isNpcAttack &&
-        (npcAttackExplodesOn7(option) || npcAttackExplodesOn7(npcAttackRow));
+        (npcAttackExplodesOnCrit(option) || npcAttackExplodesOnCrit(npcAttackRow));
     if (npcIsSpell) {
         tnKind = 'casting';
         const npcPl = Math.max(1, Math.floor(Number(option.npcSpellPowerLevel
@@ -776,12 +878,38 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
                 loaded = await loadPowerSnapshotForItem(option.item);
             }
             if (loaded) {
+                // Weave: merge status/instant specials from all parts into the primary snapshot.
+                if (weaveFlags) {
+                    const meta = option.weave;
+                    const extra = [
+                        ...(meta?.weaveStatusSpecials || []),
+                        ...(meta?.weaveInstantSpecials || []),
+                    ];
+                    const existing = new Set(loaded.snapshot.specials.map((s) => s.key));
+                    for (const raw of extra) {
+                        const m = String(raw).match(/^([^(]+)(?:\((\d+)\))?$/i);
+                        if (!m)
+                            continue;
+                        const key = m[1].trim().toLowerCase().replace(/\s+/g, '-');
+                        const rank = m[2] ? parseInt(m[2], 10) : 1;
+                        if (!key || existing.has(key))
+                            continue;
+                        loaded.snapshot.specials.push({ key, rank });
+                        existing.add(key);
+                    }
+                }
                 for (const sp of loaded.snapshot.specials) {
                     if (sp.key)
                         powerOnHitKeys.add(sp.key);
                 }
                 selectedPowerSpecials = snapshotToSpecialStrings(loaded.snapshot);
-                if (!selectedPowerDamage) {
+                if (weaveFlags?.weaveUsesStandardAttackDamage === true) {
+                    selectedPowerDamage = '';
+                    loaded.snapshot.damageDice = 0;
+                    // Delivery of the weave (Standard Attack) wins over carrier tagging.
+                    loaded.isSpell = String(weaveFlags.weaveDelivery || '') === 'spell';
+                }
+                else if (!selectedPowerDamage) {
                     selectedPowerDamage = snapshotToDamageFormula(loaded.snapshot);
                 }
                 const opts = buildAvailableRaiseOptions(loaded.snapshot, loaded.isSpell);
@@ -811,6 +939,49 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
         }
         catch (err) {
             console.warn('Mastery System | raise context load failed', err);
+        }
+    }
+    // Weave + Standard Attack with no carrier power item: build Raises from woven Specials.
+    if (!raiseContext && weaveFlags?.weaveUsesStandardAttackDamage === true) {
+        const specials = [];
+        const seen = new Set();
+        for (const raw of [
+            ...(weaveFlags.weaveStatusSpecials || []),
+            ...(weaveFlags.weaveInstantSpecials || []),
+        ]) {
+            const m = String(raw).match(/^([^(]+)(?:\((\d+)\))?$/i);
+            if (!m)
+                continue;
+            const key = m[1].trim().toLowerCase().replace(/\s+/g, '-');
+            const rank = m[2] ? parseInt(m[2], 10) : 1;
+            if (!key || seen.has(key))
+                continue;
+            specials.push({ key, rank });
+            seen.add(key);
+            powerOnHitKeys.add(key);
+        }
+        const isSpellWeave = String(weaveFlags.weaveDelivery || '') === 'spell';
+        const snap = {
+            damageDice: 0,
+            specials,
+            rangeM: null,
+            aoeRadiusM: null,
+            durationSteps: 0,
+            hasRange: false,
+            hasAoe: false,
+            hasDuration: false,
+        };
+        raiseContext = {
+            masteryRank,
+            isSpell: isSpellWeave,
+            baseSnapshot: snap,
+            raiseOptions: buildAvailableRaiseOptions(snap, isSpellWeave),
+        };
+        if (!selectedPowerSpecials.length) {
+            selectedPowerSpecials = [
+                ...(weaveFlags.weaveStatusSpecials || []),
+                ...(weaveFlags.weaveInstantSpecials || []),
+            ];
         }
     }
     if (!raiseContext && isNpcAttack && npcAttackRow) {
@@ -872,13 +1043,35 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
     // Non-spell attack powers are weapon-carried: the wielded weapon's dice roll
     // on top of the power's bonus dice, so the preview can show the real total.
     if (raiseContext && !raiseContext.isSpell) {
-        raiseContext.weaponDamageDice = option.ignoreWeaponDamage
+        let weaponDice = option.ignoreWeaponDamage
             ? 0
             : parseD8Count(weapon?.system?.damage);
+        if (weapon && !option.ignoreWeaponDamage && weaponDice > 0) {
+            try {
+                const { twoWeaponFightingBonusDice } = await import('../utils/two-weapon-fighting.js');
+                weaponDice += twoWeaponFightingBonusDice(attacker, weapon, {
+                    attackType: String(option.attackType || 'melee'),
+                    ignoreWeaponDamage: !!option.ignoreWeaponDamage,
+                    isSpell: false,
+                });
+            }
+            catch {
+                /* preview-only; damage dialog remains authoritative */
+            }
+        }
+        raiseContext.weaponDamageDice = weaponDice;
         if (weapon && !option.ignoreWeaponDamage) {
             raiseContext.weaponName = String(weapon.name || '').trim() || undefined;
         }
         raiseContext.raiseOptions = buildAvailableRaiseOptions(raiseOptionSource ?? raiseContext.baseSnapshot, false, { hasWeaponDamage: (raiseContext.weaponDamageDice ?? 0) > 0 });
+    }
+    else if (raiseContext &&
+        raiseContext.isSpell &&
+        weaveFlags?.weaveUsesStandardAttackDamage === true) {
+        // Standard Spell Attack weave: Damage Raises from Spell Focus, not Power Dice.
+        const sf = listActorSpellFocusSources(attacker);
+        const hasFocus = sf.some((s) => s.dice > 0);
+        raiseContext.raiseOptions = buildAvailableRaiseOptions(raiseOptionSource ?? raiseContext.baseSnapshot, true, { hasWeaponDamage: hasFocus });
     }
     // NPCs / Summons never declare Combat Raises — strip the picker and options.
     // Keep basePowerSnapshot for on-hit damage / Specials preview.
@@ -952,6 +1145,7 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
         consumableItemId: option.consumableItemId || null,
         ignoreWeaponDamage: option.ignoreWeaponDamage === true || tnKind === 'casting',
         specialOnly: option.specialOnly === true || undefined,
+        ...(weaveFlags || {}),
         selectedPowerTemplateId: String(option.item?.system?.templateId || option.artifactPowerTemplateId || '') ||
             undefined,
         dragonHeadDamageBreath: option.dragonHeadDamageBreath === true || undefined,
@@ -1073,7 +1267,7 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
             ? `<div class="detail-row"><span class="detail-label">Rüstung:</span><span class="detail-value">${attackCardEsc(String(npcAttackRow.armor))}</span></div>`
             : ""}
         ${npcCrit
-            ? `<div class="detail-row"><span class="detail-label">Crit:</span><span class="detail-value">Attack dice explode on 7–8</span></div>`
+            ? `<div class="detail-row"><span class="detail-label">Crit:</span><span class="detail-value">Attack dice explode on 4 and 8</span></div>`
             : ""}
         ${npcSpecialsLine
             ? `<div class="detail-row"><span class="detail-label">Spezial:</span><span class="detail-value">${attackCardEsc(npcSpecialsLine)}</span></div>`
@@ -1177,7 +1371,7 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
               data-aoe-secondary-ids="${aoeIdsAttr}"
               data-aoe-power-dice="${aoeDiceAttr}"
               data-crit-source="${sources[0]?.source || 'npc'}"
-              title="Spend one Crit application. Natural 7s and 8s explode.">
+              title="Spend one Crit application. Natural 4s and 8s explode.">
         <i class="fas fa-bolt"></i> Roll with Crit
       </button>
     </span>`;
@@ -1219,6 +1413,36 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
             : `${paid} Raise${paid === 1 ? '' : 's'} — TN ${finalTn}`;
         return `<option value="${paid}">${attackCardEsc(label)}</option>`;
     }).join('');
+    let memoryPickerHtml = '';
+    try {
+        const { memoriesEligibleForCombatRoll, ensureCharacterMemories, getUnusedMemories } = await import('../rules/memories.js');
+        if (raiseContext &&
+            !npcRaisesDisabled &&
+            memoriesEligibleForCombatRoll({ actor: attacker })) {
+            const unused = getUnusedMemories(ensureCharacterMemories(attacker.system).memories);
+            if (unused.length) {
+                const rows = unused
+                    .map((m) => `<label class="ms-attack-memory-row" style="display:block;margin:2px 0;">
+                <input type="checkbox" class="ms-attack-memory-check" name="ms-attack-memory" value="${attackCardEsc(m.id)}" form="ms-ui-only"/>
+                <strong class="ms-attack-memory-title">${attackCardEsc(m.title)}</strong>
+              </label>`)
+                    .join('');
+                memoryPickerHtml = `
+      <div class="ms-attack-memories-group" data-memory-picker="1">
+        <p class="md-sublabel"><strong>Memories</strong> — each grants 1 Free Raise (+0 TN). Stacks with Intellect. Spent even on a miss.</p>
+        <div class="ms-attack-memories-list">${rows}</div>
+        <label class="ms-attack-memory-flavour-label md-sublabel" style="display:block;margin-top:4px;">
+          Optional: one sentence how it drives you
+          <input type="text" class="ms-attack-memory-flavour" name="ms-attack-memory-flavour" form="ms-ui-only" maxlength="200" placeholder='e.g. "I think of the burning house."' style="width:100%;"/>
+        </label>
+        <small class="md-sublabel ms-attack-memories-summary"></small>
+      </div>`;
+            }
+        }
+    }
+    catch (memErr) {
+        console.warn('Mastery System | attack-card Memory picker skipped', memErr);
+    }
     const raisePlanHtml = raiseContext && !npcRaisesDisabled
         ? `
     <div class="raise-plan-panel">
@@ -1227,11 +1451,12 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
         <label class="raise-count-label">Paid Raises
           <select class="raise-paid-count" aria-label="Paid Raises" name="ms-raise-paid-count" form="ms-ui-only">${raisePaidOptions}</select>
         </label>
-        <label class="raise-count-label raise-free-gm-only" title="Nur GM — oder aus Intellect Stone Free Raises">
+        <label class="raise-count-label raise-free-gm-only" title="Intellect Stone Free Raises (GM may adjust)">
           Free Raises <span class="raise-free-pool-hint md-sublabel"></span>
           <input type="number" class="raise-free-count" min="0" max="8" step="1" value="0"  name="ms-raise-free-count" form="ms-ui-only"/>
         </label>
       </div>
+      ${memoryPickerHtml}
       <p class="raise-plan-live md-sublabel">Effekte nach einem Treffer zuweisen.</p>
     </div>`
         : npcRaisesDisabled
@@ -1240,8 +1465,8 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
     const raisesTitle = npcRaisesDisabled
         ? 'NSCs deklarieren keine Combat Raises — Wurf nur gegen Base TN.'
         : tnKind === 'casting'
-            ? `Paid Raises im Dropdown wählen (TN steht in der Option). Free Raises nur GM / Stones. Effekte nach dem Treffer.${aoeMelee ? ' AoE: ein Wurf, jede Kreatur gegen ihre eigene Final TN.' : ''}`
-            : `Paid Raises im Dropdown wählen (Base ${normalTn}). Free Raises nur GM / Stones. Effekte nach dem Treffer.${aoeMelee ? ' AoE: ein Wurf, jede Kreatur gegen ihre eigene Final TN.' : ''}`;
+            ? `Paid Raises im Dropdown wählen (TN steht in der Option). Free Raises: Intellect Stones + Memories. Effekte nach dem Treffer.${aoeMelee ? ' AoE: ein Wurf, jede Kreatur gegen ihre eigene Final TN.' : ''}`
+            : `Paid Raises im Dropdown wählen (Base ${normalTn}). Free Raises: Intellect Stones + Memories. Effekte nach dem Treffer.${aoeMelee ? ' AoE: ein Wurf, jede Kreatur gegen ihre eigene Final TN.' : ''}`;
     const evadeNote = '';
     const keepShown = useSheetPool ? npcAttackKeepDice(sheetAttackRow, masteryRank) : masteryRank;
     const attrLabel = attribute.charAt(0).toUpperCase() + attribute.slice(1);
@@ -1540,22 +1765,45 @@ function setupRaisesHandler(messageElement, messageId, normalTn, raiseContext) {
     if (!freeAlreadySet && presetFree > 0) {
         button.attr('data-free-raises-set', '1');
     }
-    // Players never edit Free Raises — Stones auto-fill or GM adjusts.
+    // Players never edit Intellect Free Raises — Stones auto-fill or GM adjusts.
+    // Memory checkboxes remain player-editable (owner / GM).
     if (!isGM) {
         panel.find('.raise-free-count').prop('disabled', true).attr('readonly', 'readonly');
-        panel.find('.raise-free-gm-only').attr('title', 'Free Raises: nur der GM oder Intellect Stones');
+        panel.find('.raise-free-gm-only').attr('title', 'Intellect Free Raises: nur der GM oder Intellect Stones');
     }
+    const readMemorySelection = () => {
+        const ids = Array.from(panel.find('.ms-attack-memory-check:checked').toArray?.() ??
+            panel[0]?.querySelectorAll?.('.ms-attack-memory-check:checked') ??
+            [])
+            .map((el) => String(el?.value || el?.getAttribute?.('value') || '').trim())
+            .filter(Boolean);
+        const flavour = String(panel.find('.ms-attack-memory-flavour').val() || '').trim();
+        return { ids, flavour, count: ids.length };
+    };
     const readCounts = () => {
         const paid = Math.max(0, Math.min(maxSlots, Math.floor(Number(panel.find('.raise-paid-count').val()) || 0)));
-        let free = Math.max(0, Math.min(maxSlots, Math.floor(Number(panel.find('.raise-free-count').val()) || 0)));
+        let intellectFree = Math.max(0, Math.min(maxSlots, Math.floor(Number(panel.find('.raise-free-count').val()) || 0)));
         if (!isGM) {
-            // Players cannot change Free Raises — keep persisted / button value.
-            free = Math.max(persistedFree, Math.floor(Number(button.attr('data-free-raises')) || 0));
-            panel.find('.raise-free-count').val(String(free));
+            // Players cannot change Intellect Free Raises — keep stone auto-fill / persisted intellect portion.
+            const memPersist = Math.max(0, Math.floor(Number(msFlags.memoryFreeRaiseSlots) || 0));
+            const totalPersist = Math.max(persistedFree, Math.floor(Number(button.attr('data-free-raises')) || 0));
+            intellectFree = Math.max(0, totalPersist - memPersist);
+            if (msFlags.intellectFreeRaiseSlots != null) {
+                intellectFree = Math.max(0, Math.floor(Number(msFlags.intellectFreeRaiseSlots) || 0));
+            }
+            panel.find('.raise-free-count').val(String(intellectFree));
         }
-        return { paid, free };
+        const mem = readMemorySelection();
+        const free = Math.min(maxSlots, intellectFree + mem.count);
+        return {
+            paid,
+            free,
+            memoryIds: mem.ids,
+            memoryFlavour: mem.flavour,
+            memoryFree: mem.count,
+        };
     };
-    const persistCounts = async (paid, free, finalTn) => {
+    const persistCounts = async (paid, free, finalTn, memoryIds = [], memoryFlavour = '', memoryFree = 0) => {
         try {
             const m = gameAny?.messages?.get?.(messageId);
             if (!m?.update)
@@ -1563,9 +1811,14 @@ function setupRaisesHandler(messageElement, messageId, normalTn, raiseContext) {
             // Every client renders the card. Only the author or GM may write it.
             if (!userMayUpdateChatMessage(m, gameAny?.user))
                 return;
+            const intellectFree = Math.max(0, free - memoryFree);
             const current = m.flags?.['mastery-system'] || {};
             const same = Math.floor(Number(current.declaredRaiseSlots) || 0) === paid &&
                 Math.floor(Number(current.freeRaiseSlots) || 0) === free &&
+                Math.floor(Number(current.memoryFreeRaiseSlots) || 0) === memoryFree &&
+                Math.floor(Number(current.intellectFreeRaiseSlots) || 0) === intellectFree &&
+                JSON.stringify(current.memoryRaiseIds || []) === JSON.stringify(memoryIds) &&
+                String(current.memoryFlavour || '') === memoryFlavour &&
                 (Math.floor(Number(current.raiseTn) || 0) || normalTn) === finalTn &&
                 (Math.floor(Number(current.normalTn) || 0) || normalTn) === normalTn;
             if (same)
@@ -1573,6 +1826,10 @@ function setupRaisesHandler(messageElement, messageId, normalTn, raiseContext) {
             await m.update({
                 'flags.mastery-system.declaredRaiseSlots': paid,
                 'flags.mastery-system.freeRaiseSlots': free,
+                'flags.mastery-system.intellectFreeRaiseSlots': intellectFree,
+                'flags.mastery-system.memoryFreeRaiseSlots': memoryFree,
+                'flags.mastery-system.memoryRaiseIds': memoryIds,
+                'flags.mastery-system.memoryFlavour': memoryFlavour,
                 'flags.mastery-system.raiseTn': finalTn,
                 'flags.mastery-system.normalTn': normalTn,
             });
@@ -1585,26 +1842,36 @@ function setupRaisesHandler(messageElement, messageId, normalTn, raiseContext) {
     panel.find('.spell-raise-alloc').remove();
     messageElement.find('.roll-attack-btn').prop('disabled', false);
     const updatePreview = (broadcast = false) => {
-        let { paid, free } = readCounts();
+        let { paid, free, memoryIds, memoryFlavour, memoryFree } = readCounts();
         const pool = freeRaisePool();
+        const intellectFree = Math.max(0, free - memoryFree);
         panel
             .find('.raise-free-pool-hint')
-            .text(pool > 0 ? `(Steine: ${pool})` : '');
-        if (isGM && free > pool && pool >= 0) {
-            // GM may still force Free Raises above the pool for adjudication.
+            .text(pool > 0 || memoryFree > 0
+            ? `(Steine: ${pool}${memoryFree > 0 ? ` · Memories: ${memoryFree}` : ''})`
+            : '');
+        panel.find('.ms-attack-memories-summary').text(memoryFree > 0
+            ? `Memories: ${memoryIds.length} Free Raise${memoryIds.length === 1 ? '' : 's'} (titles shown on roll).`
+            : '');
+        if (isGM && intellectFree > pool && pool >= 0) {
+            // GM may still force Intellect Free Raises above the pool for adjudication.
         }
         if (paid + free > maxSlots) {
-            free = Math.max(0, maxSlots - paid);
-            panel.find('.raise-free-count').val(String(free));
+            // Prefer trimming intellect Free Raises before Memories when over cap.
+            const overflow = paid + free - maxSlots;
+            const trimIntellect = Math.min(intellectFree, overflow);
+            const nextIntellect = intellectFree - trimIntellect;
+            panel.find('.raise-free-count').val(String(nextIntellect));
+            ({ paid, free, memoryIds, memoryFlavour, memoryFree } = readCounts());
         }
         panel.find('.raise-paid-count').val(String(paid));
         const { finalTn } = computeRaiseTns(normalTn, paid);
         const summary = paid + free > 0
-            ? `Paid ${paid} · Free ${free} → Final TN ${finalTn}. Effekte nach dem Treffer.`
+            ? `Paid ${paid} · Free ${free}${memoryFree > 0 ? ` (${memoryFree} Memory)` : ''} → Final TN ${finalTn}. Effekte nach dem Treffer.`
             : `Keine Raises — TN ${finalTn}.`;
         // Martial and Spell: declare Paid/Free counts before the roll; allocate effects after a hit.
         panel.find('.raise-plan-live').text(free > 0
-            ? `Free Raises: ${free} (keine TN-Erhöhung). Effekte nach dem Treffer.`
+            ? `Free Raises: ${free} (keine TN-Erhöhung${memoryFree > 0 ? `; ${memoryFree} Memory` : ''}). Effekte nach dem Treffer.`
             : 'Effekte nach einem Treffer zuweisen.');
         messageElement.find('.raise-cost-display').text(formatHitBreakdown(raiseContext.weaponDamageDice, raiseContext.baseSnapshot.damageDice, {
             raiseDice: 0,
@@ -1616,6 +1883,8 @@ function setupRaisesHandler(messageElement, messageId, normalTn, raiseContext) {
             $btn.attr('data-raise-tn', String(finalTn));
             $btn.attr('data-raise-slots', String(paid));
             $btn.attr('data-free-raises', String(free));
+            $btn.attr('data-memory-free-raises', String(memoryFree));
+            $btn.attr('data-memory-ids', memoryIds.join(','));
             $btn.attr('data-raise-plan', '[]');
             $btn.attr('data-raises', String(paid + free));
             $btn.attr('data-blood-raises', '0');
@@ -1623,7 +1892,7 @@ function setupRaisesHandler(messageElement, messageId, normalTn, raiseContext) {
             $btn.removeAttr('data-spell-cost');
             $btn.prop('disabled', false);
         });
-        void persistCounts(paid, free, finalTn);
+        void persistCounts(paid, free, finalTn, memoryIds, memoryFlavour, memoryFree);
         if (broadcast && !applyingRemote)
             broadcastRaisePlan(messageId, { paid, free }, summary);
     };
@@ -1648,6 +1917,28 @@ function setupRaisesHandler(messageElement, messageId, normalTn, raiseContext) {
             .find('.raise-free-count')
             .off('input.masteryRaisePlan change.masteryRaisePlan')
             .on('input.masteryRaisePlan change.masteryRaisePlan', () => updatePreview(true));
+    }
+    panel
+        .find('.ms-attack-memory-check, .ms-attack-memory-flavour')
+        .off('input.masteryRaisePlan change.masteryRaisePlan')
+        .on('input.masteryRaisePlan change.masteryRaisePlan', () => updatePreview(true));
+    // Restore previously selected Memories after chat re-render.
+    const persistedMemIds = Array.isArray(msFlags.memoryRaiseIds)
+        ? msFlags.memoryRaiseIds.map((x) => String(x || '').trim()).filter(Boolean)
+        : String(msFlags.memoryRaiseIds || '')
+            .split(',')
+            .map((x) => x.trim())
+            .filter(Boolean);
+    if (persistedMemIds.length) {
+        const want = new Set(persistedMemIds);
+        panel.find('.ms-attack-memory-check').each((_, el) => {
+            const $el = globalThis.$(el);
+            if (want.has(String($el.val() || '')))
+                $el.prop('checked', true);
+        });
+    }
+    if (msFlags.memoryFlavour) {
+        panel.find('.ms-attack-memory-flavour').val(String(msFlags.memoryFlavour));
     }
     updatePreview(false);
 }

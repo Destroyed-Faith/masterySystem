@@ -46,15 +46,19 @@ export interface SpecializationValidation {
     ok: boolean;
     errors: string[];
 }
-/** Free universal Perception — not one of the four starting Professions. */
+/**
+ * Legacy free universal Perception row (retired in v0.9.9.8 — noticing is a
+ * Detection Check). Constants stay so legacy actors can be recognised, filtered
+ * and stripped by migration.
+ */
 export declare const CHARACTER_PERCEPTION_FIELD: SkillField;
 /** Legacy id when Perception was wrongly stored under Investigation. */
 export declare const CHARACTER_PERCEPTION_LEGACY_SPEC_ID = "investigation:perception";
 export declare const CHARACTER_PERCEPTION_SPEC_ID: string;
 export declare const CHARACTER_PERCEPTION_SCOPE = "Notice, search, and read the scene";
-/** Matches `UNIVERSAL_PERCEPTION_RANK` in skill-check.ts. */
+/** @deprecated Legacy Perception floor; no longer enforced. */
 export declare const CHARACTER_PERCEPTION_MIN_RANK = 2;
-/** Attribute Focus options for every Perception Check (Core Skill rules). */
+/** @deprecated Detection Checks use any Attribute; the Wits/Intellect/Resolve Focus rule is retired. */
 export declare const PERCEPTION_FOCUS_ATTRIBUTES: readonly ["wits", "intellect", "resolve"];
 export type PerceptionFocusAttribute = (typeof PERCEPTION_FOCUS_ATTRIBUTES)[number];
 export declare function isPerceptionFocusAttribute(value: string | null | undefined): value is PerceptionFocusAttribute;
@@ -62,10 +66,17 @@ export declare function isCharacterPerceptionSpec(spec: Pick<Partial<Specializat
 /** Paid Specs only — free Perception never consumes a starting / review slot. */
 export declare function paidSpecializations(specs: Array<Partial<SpecializationRecord>>): Array<Partial<SpecializationRecord>>;
 /**
- * Every character has Perception at least Rank 2 (free). Adds the Spec when
- * missing; raises Rank when below the floor. Never lowers a higher Rank.
+ * @deprecated Perception is no longer a free Spec (v0.9.9.8): noticing is a
+ * Detection Check with a fitting Profession, or untrained. Kept so old callers
+ * compile; it only normalizes the list and never adds, raises, or removes
+ * Perception. Use {@link stripCharacterPerceptionSpec} to drop legacy rows.
  */
 export declare function ensureCharacterHasPerceptionSpec(system: any): {
+    specializations: SpecializationRecord[];
+    changed: boolean;
+};
+/** Remove legacy free Perception rows (the future migration reuses this). */
+export declare function stripCharacterPerceptionSpec(system: any): {
     specializations: SpecializationRecord[];
     changed: boolean;
 };

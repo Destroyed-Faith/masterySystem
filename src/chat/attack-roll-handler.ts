@@ -399,7 +399,8 @@ export async function executeAttackRollFromCard(
         .filter(Boolean);
       const liveMemoryFlavour = String(
         cardRoot.find('.ms-attack-memory-flavour').val?.() ??
-          cardRoot[0]?.querySelector?.('.ms-attack-memory-flavour')?.value ??
+          (cardRoot[0]?.querySelector?.('.ms-attack-memory-flavour') as HTMLInputElement | null)
+            ?.value ??
           flags.memoryFlavour ??
           '',
       ).trim();

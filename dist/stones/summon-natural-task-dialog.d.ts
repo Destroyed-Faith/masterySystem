@@ -1,5 +1,5 @@
 /**
- * Minimal Summon Natural Task dialog — owner Profession / Perception Training Roll.
+ * Minimal Summon Natural Task dialog — owner Profession / Perception Profession Check.
  */
 declare const ApplicationV2: typeof import("@league-of-foundry-developers/foundry-vtt-types/src/foundry/client/applications/api/application.mjs").default;
 declare const BaseDialog: typeof ApplicationV2;

@@ -17,7 +17,7 @@ function toComparativeMeta(cfg) {
     };
 }
 export async function startSkillWorkflowFromRolls(input) {
-    const label = input.perceptionCheck ? 'Perception Check' : 'Profession Check';
+    const label = input.perceptionCheck ? 'Detection Check' : 'Profession Check';
     const task = input.taskDescription.trim() || input.title?.trim() || label;
     if (!task) {
         return { ok: false, error: 'Describe the Task / Obstacle first.' };

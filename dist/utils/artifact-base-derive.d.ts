@@ -10,12 +10,14 @@
  *
  * Pure data + pure helpers. No Foundry, no DOM.
  */
-import type { ArtifactBaseValueType } from './artifact-rules.js';
+import { type ArtifactBaseValueType, type BaseValueSlotLetter } from './artifact-rules.js';
 /**
  * Derived value for a value-based Weapon Special at the given level, or `null`
  * if the Special is qualitative (no numeric value).
  */
 export declare function scaleWeaponSpecial(idOrLabel: string, level: number): number | null;
+/** Weapon Special rank for a Base Value row, with B/C table shift applied. */
+export declare function scaleWeaponSpecialForBaseValueSlot(idOrLabel: string, artifactLevel: number, slot?: BaseValueSlotLetter): number | null;
 /** Is this Special value-based (scales) vs qualitative (no number)? */
 export declare function isScalingWeaponSpecial(idOrLabel: string): boolean;
 export interface DerivedBaseValue {
@@ -26,33 +28,47 @@ export interface DerivedBaseValue {
     /** Whether this type derives a value at all (false ⇒ free-form qualitative). */
     derivable: boolean;
 }
-export type ArtifactArmorWeightClass = 'light' | 'medium' | 'heavy';
-/** Mundane armor base (Light 4 / Medium 8 / Heavy 12). */
+export type ArtifactArmorWeightClass = 'light' | 'medium' | 'heavy' | 'veil';
+/** Mundane armor chassis (Light 4 / Medium 8 / Heavy 12 / Veil 0). */
 export declare const ARTIFACT_ARMOR_MUNDANE_BASE: Record<ArtifactArmorWeightClass, number>;
+/** Chassis Evade modifier before the Body Base Value path (Light +0 … Veil +4). */
+export declare const ARTIFACT_ARMOR_CHASSIS_EVADE: Record<ArtifactArmorWeightClass, number>;
 export declare function normalizeArtifactArmorWeight(raw: string | null | undefined): ArtifactArmorWeightClass | null;
-/** Absolute Armor total for an Artifact Body Armor at the given level. */
+/**
+ * Absolute Armor total for an Artifact Body Armor on the **Armor** Base Value path
+ * (+1 Armor per Artifact Level on the weight-class chassis).
+ */
 export declare function artifactArmorTotalForLevel(weight: ArtifactArmorWeightClass, level: number): number;
 /**
  * Artifact Armor Bonus stored on the `bodyArmor` Base Value
- * (absolute total minus mundane Light/Medium/Heavy base).
+ * (absolute total minus mundane chassis base).
  */
 export declare function artifactArmorBonusForLevel(weight: ArtifactArmorWeightClass, level: number): number;
-/** Final Evade Modifier for an Artifact Body Armor at the given level. */
-export declare function artifactArmorEvadeForLevel(weight: ArtifactArmorWeightClass, level: number): number;
 /**
- * @deprecated Old shared +4…+14 Artifact Armor Bonus. All Artifact Body Armors
- * now use `artifactArmorBonusForLevel(weight, level)` instead.
+ * Final Evade Modifier on the **Evade** Base Value path
+ * (+1 Evade per Artifact Level on the chassis Evade).
+ */
+export declare function artifactArmorEvadeForLevel(weight: ArtifactArmorWeightClass, level: number): number;
+/** Chassis Evade while the Body Artifact uses the Armor Base Value path. */
+export declare function artifactBodyChassisEvadeForWeight(weight: ArtifactArmorWeightClass): number;
+/**
+ * Only Light Armor and Veil may grow Evade as their Body Base Value.
+ * Medium and Heavy always grow Armor; their Evade penalty stays fixed.
+ */
+export declare function artifactBodyArmorMayGrowEvade(weight: ArtifactArmorWeightClass): boolean;
+/**
+ * @deprecated Body Armor bonus — now `artifactArmorBonusForLevel(weight, level)`.
  */
 export declare function bodyArmorBonusForLevel(level: number): number;
-/** @deprecated Alias of Light Armor Artifact Evade (`artifactArmorEvadeForLevel('light', …)`). */
+/** @deprecated Silver Veil / Veil Evade path (`artifactArmorEvadeForLevel('veil', …)`). */
 export declare function noArmorEvadeForLevel(level: number): number;
-/** @deprecated Alias of Light Armor Artifact bonus. */
-export declare function soulSigilArmorForLevel(level: number): number;
-/** @deprecated Alias of Light Armor Artifact total. */
-export declare function soulSigilArmorTotalForLevel(level: number): number;
-/** Feet Evade (Elorian Stride). L1–2=+1, L3–4=+2, … L9–10=+5. */
+/** @deprecated Veil Evade path — Soul Sigil has 0 Armor on the Evade path. */
+export declare function soulSigilArmorForLevel(_level: number): number;
+/** @deprecated Veil Evade path — Soul Sigil keeps 0 Armor. */
+export declare function soulSigilArmorTotalForLevel(_level: number): number;
+/** Feet Evade (Lyrian Stride). L1–2=+1, L3–4=+2, … L9–10=+5. */
 export declare function feetEvadeForLevel(level: number): number;
-/** Minor Armor (Head / Feet). L1-2=+1, L3-4=+2 … L9-10=+5. */
+/** Head / Feet Armor and Evade Baseline. L1-2=+1, L3-4=+2 … L9-10=+5. */
 export declare function minorArmorForLevel(level: number): number;
 /** Feet movement bonus. L1-2=+1, L3-4=+2 … L9-10=+5. */
 export declare function feetMovementForLevel(level: number): number;
@@ -89,14 +105,14 @@ export declare function spellFocusForLevel(level: number, profile?: string | nul
  * baked `artifactWeapon.damage` predates the base-profile scaling fix.
  */
 export declare function deriveArtifactWeaponDamage(profile: string | null | undefined, level: number): string | null;
-/** Thrown Range baseline. L1=6 m … L10=15 m. */
+/** Thrown Range baseline (Artifact Thrown property). L1=4 m … L10=24 m. */
 export declare function thrownRangeForLevel(level: number): number;
 /** Sense depth tier word. L1-3 Detect, L4-6 Locate, L7-9 Identify, L10 Target. */
 export declare function senseTierForLevel(level: number): string;
 /**
  * Derive the read-only display string for a non-Special Base Value type at the
- * given level. `profile` disambiguates `evade` (body no-armor vs feet) and
- * `bodyArmor`/`headArmor` minor-vs-full armor.
+ * given level. `profile` disambiguates `evade` (body vs feet) and body armor
+ * weight class for Armor / Evade paths.
  */
-export declare function deriveBaseValueDisplay(type: ArtifactBaseValueType, level: number, profile?: string): DerivedBaseValue;
+export declare function deriveBaseValueDisplay(type: ArtifactBaseValueType, level: number, profile?: string, slot?: BaseValueSlotLetter): DerivedBaseValue;
 //# sourceMappingURL=artifact-base-derive.d.ts.map

@@ -1,5 +1,5 @@
 /**
- * Challenge Rolls — universal group progress over Standard Training Checks.
+ * Challenge Rolls — universal group progress over Standard Profession Checks.
  *
  * Not a separate dice system. Combat Special Challenge(X) is unrelated.
  * Intellect Stone Free Raises remain Combat-only and never count here.
@@ -15,7 +15,7 @@ export declare const TYPICAL_VERY_COMPLEX_CHALLENGE_TARGET = 3;
  * Free Raise provenance for Challenge progress eligibility.
  * Only sources that explicitly permit Challenge Rolls may count.
  */
-export type ChallengeFreeRaiseSource = 'intellect-stone-combat' | 'profession-rank' | 'explicit-challenge-roll' | 'other';
+export type ChallengeFreeRaiseSource = 'intellect-stone-combat' | 'profession-rank' | 'explicit-challenge-roll' | 'memory' | 'other';
 export declare function isEligibleChallengeFreeRaise(source: ChallengeFreeRaiseSource): boolean;
 /** Paid Raises always count toward the four-Raise progress threshold when declared for it. */
 export declare function eligibleRaisesTowardChallengeProgress(input: {
@@ -24,7 +24,7 @@ export declare function eligibleRaisesTowardChallengeProgress(input: {
     freeRaiseSource?: ChallengeFreeRaiseSource;
 }): number;
 export interface ChallengeContributionInput {
-    /** Final kept Training Roll total. */
+    /** Final kept Profession Check total. */
     rollTotal: number;
     /** Base Task TN = Task Level × 4 (or an already computed base). */
     baseTn: number;

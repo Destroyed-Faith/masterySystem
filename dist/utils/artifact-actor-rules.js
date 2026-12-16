@@ -20,7 +20,7 @@
 import { getActionEconomyActor, STONE_POOL_ATTRIBUTE_KEYS, } from '../combat/action-economy.js';
 import { getAttrStoneReadyView } from '../stones/stone-ready.js';
 import { getStoneGemStyle } from './stone-attribute-ui.js';
-import { ARTIFACT_MAX_LEVEL as SPEC_ARTIFACT_MAX_LEVEL, } from './artifact-rules.js';
+import { ARTIFACT_MAX_LEVEL as SPEC_ARTIFACT_MAX_LEVEL, normalizeArtifactRank, } from './artifact-rules.js';
 import { artifactLevelXpCost, totalArtifactXpToLevel } from './constants.js';
 export { artifactLevelXpCost, totalArtifactXpToLevel };
 const STONE_POOL_LABELS = {
@@ -319,6 +319,33 @@ export function countBoundArtifacts(actor) {
  */
 export function canBindMoreArtifacts(actor) {
     return countBoundArtifacts(actor) < ARTIFACT_CAPACITY_DEFAULT;
+}
+export function getArtifactRank(item) {
+    return normalizeArtifactRank(item?.system?.artifactRank);
+}
+/**
+ * Bound or echo artifacts with rank Divinity on this actor (excluding one item id when rebinding).
+ */
+export function countBoundDivinityArtifacts(actor, excludeItemId) {
+    if (!actor?.items?.filter)
+        return 0;
+    let count = 0;
+    for (const it of Array.from(actor.items.filter((x) => x?.type === 'artifact'))) {
+        if (excludeItemId && it.id === excludeItemId)
+            continue;
+        const kind = getArtifactBindingKind(it);
+        if (kind !== 'bound' && kind !== 'echo')
+            continue;
+        if (getArtifactRank(it) === 'divinity')
+            count++;
+    }
+    return count;
+}
+/** At most one Divinity may be bound per character (Artifacts.md C1). */
+export function canBindDivinityArtifact(actor, item) {
+    if (getArtifactRank(item) !== 'divinity')
+        return true;
+    return countBoundDivinityArtifacts(actor, item?.id) < 1;
 }
 /**
  * True if the actor can equip an artifact that occupies the given slot keys

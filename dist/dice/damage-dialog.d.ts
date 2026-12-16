@@ -212,6 +212,11 @@ damageRollOpts?: {
      * `selectedPowerId`, which is not a power and has no spell tag.
      */
     isSpell?: boolean;
+    /**
+     * Power Weaving: apply status Specials before Damage so in-weave Hex
+     * already counts for vulnerability riders on this same hit.
+     */
+    weave?: boolean;
 }): Promise<DamageResult>;
 /**
  * After HP is applied for a hit, open Push/Pull destination picking when the

@@ -171,7 +171,7 @@ export async function showEchoCreationDialog(actor) {
       </div>
 
       <div class="echo-form-group" id="ec-artifact-group" style="display:none;">
-        <label class="echo-form-label">Echo Artifacts <span class="echo-form-hint" id="ec-artifact-hint"></span></label>
+        <label class="echo-form-label">Suggested Echo Artifacts <span class="echo-form-hint" id="ec-artifact-hint"></span></label>
         <div id="ec-artifact-options" class="echo-form-checks echo-pick-list"></div>
         <div class="echo-artifact-preview" id="ec-artifact-preview"></div>
       </div>
@@ -457,9 +457,11 @@ export async function showEchoCreationDialog(actor) {
                         return;
                     }
                     const inputType = rules.maxAtCreation === 1 ? 'radio' : 'checkbox';
-                    const requiredText = rules.requiredAtCreation === rules.maxAtCreation
-                        ? `Choose exactly ${rules.requiredAtCreation}`
-                        : `Choose ${rules.requiredAtCreation}\u2013${rules.maxAtCreation}`;
+                    const suggestedText = rules.maxAtCreation <= 0
+                        ? 'None'
+                        : rules.maxAtCreation === 1
+                            ? 'Suggested: up to 1 (optional)'
+                            : `Suggested: up to ${rules.maxAtCreation} (optional)`;
                     const exclusiveNote = (rules.exclusiveGroups ?? [])
                         .map((group) => group
                         .map((k) => defs.find((d) => d.key === k)?.name)
@@ -468,11 +470,11 @@ export async function showEchoCreationDialog(actor) {
                         .filter((s) => s.length > 0)
                         .map((s) => ` \u2014 only one of: ${s}`)
                         .join('');
-                    $artifactHint.text(`(${requiredText} of ${defs.length}${exclusiveNote})`);
+                    $artifactHint.text(`(${suggestedText} of ${defs.length}${exclusiveNote})`);
                     const rows = defs
-                        .map((d, idx) => `
+                        .map((d) => `
               <label class="echo-pick-row">
-                <input type="${inputType}" name="echoArtifactKey" value="${esc(d.key)}"${idx === 0 && rules.maxAtCreation === 1 ? ' checked' : ''} />
+                <input type="${inputType}" name="echoArtifactKey" value="${esc(d.key)}" />
                 <span class="echo-pick-body">
                   <strong class="echo-pick-name">${esc(d.name)}</strong>
                   <em class="echo-pick-slot">${esc(formatEchoSlot(d.slot))}</em>

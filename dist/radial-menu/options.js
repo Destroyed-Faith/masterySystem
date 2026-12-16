@@ -89,7 +89,7 @@ function buildNpcAttackDescription(atk) {
     if (atk?.npcIsSpell)
         parts.push('Spell');
     if (atk?.npcCrit)
-        parts.push('Crit (7–8)');
+        parts.push('Crit (4 and 8)');
     if (atk?.armor)
         parts.push(`Rüstung: ${atk.armor}`);
     const sp = formatNpcAttackSpecialsLine(atk);
@@ -1176,8 +1176,19 @@ export async function getAllCombatOptionsForActor(actor) {
         };
         allManeuvers.push(maneuverOption);
     }
-    // Actives v0.9.9.6: there is no automatic Basic Attack — damage attacks come
-    // from learned or granted Attack Powers (or NPC attack rows).
+    // Universal Standard Attack (SoT p. 186): free Attack Action, no Power item,
+    // no Power Damage Dice. NPCs keep printed attack rows instead.
+    try {
+        const { buildStandardAttackRadialOptions } = await import('../power-weaving/weave-radial-option.js');
+        const stdOpts = buildStandardAttackRadialOptions(actor);
+        if (stdOpts.length) {
+            // Prefer Standard Attack near the front of the attack segment.
+            nonMovementOptions.unshift(...stdOpts);
+        }
+    }
+    catch (err) {
+        console.warn('Mastery System | Could not build Standard Attack radial options:', err);
+    }
     // --- BUILD MOVEMENT SEGMENT WITH PROPER ORDERING ---
     const movementOptions = [];
     let normalMoveReplaced = false;
@@ -1257,6 +1268,17 @@ export async function getAllCombatOptionsForActor(actor) {
     }
     catch (err) {
         console.warn('Mastery System | Could not build consumable radial options:', err);
+    }
+    // Power Weaving presets (optional): synthetic attack options from sheet presets.
+    try {
+        const { buildWeaveRadialOptions } = await import('../power-weaving/weave-radial-option.js');
+        const powerOpts = options.filter((o) => o.source === 'power' && o.slot === 'attack');
+        const weaveOpts = buildWeaveRadialOptions(actor, powerOpts);
+        if (weaveOpts.length)
+            options.push(...weaveOpts);
+    }
+    catch (err) {
+        console.warn('Mastery System | Could not build weave radial options:', err);
     }
     // Strip any remaining Active Buff options from the combat radial.
     return options.filter((opt) => getSegmentIdForOption(opt) !== 'active-buff');

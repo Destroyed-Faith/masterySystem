@@ -7,9 +7,11 @@
  */
 import { getActionEconomyActor } from './action-economy.js';
 const FLAG_SCOPE = 'mastery-system';
-const FLAG_ACCUM = 'absorbedDamage';
-const FLAG_TEMP_STONE_EXPIRY = 'absorptionStoneExpiry';
 const FLAG_TRIGGERS = 'absorptionTriggers';
+/** @deprecated Legacy HP-accumulator path — cleared on combat end only. */
+const FLAG_ACCUM = 'absorbedDamage';
+/** @deprecated Legacy turn-expiry path — cleared on combat end only. */
+const FLAG_TEMP_STONE_EXPIRY = 'absorptionStoneExpiry';
 function actorItems(actor) {
     const items = actor?.items;
     if (!items)
@@ -71,19 +73,6 @@ export function getAbsorptionStoneIncreaseFromActiveBuff(actor) {
         return 0;
     }
 }
-export function getAbsorbedDamage(actor, combat) {
-    if (!combat?.id)
-        return 0;
-    const flag = actor?.getFlag?.(FLAG_SCOPE, FLAG_ACCUM);
-    if (!flag || flag.combatId !== String(combat.id))
-        return 0;
-    return Math.max(0, Math.floor(Number(flag.value) || 0));
-}
-/**
- * PG attack sequence step 18: after the damage instance has fully resolved,
- * accumulate eligible actual HP loss and harvest Temporary Colorless Stones.
- * Call with the HP actually removed from Health Bars (not Temp HP).
- */
 /**
  * Grant Absorption stones for Health Bars that just became Scarred.
  * Returns stones granted (0 when the Passive is absent or the 4-trigger cap is full).
@@ -150,80 +139,7 @@ export async function grantAbsorptionForScarredBars(actor, newlyScarred) {
     }
     return stones;
 }
-export async function accumulateAbsorbedDamage(target, hpLost, attacker) {
-    const lost = Math.max(0, Math.floor(Number(hpLost) || 0));
-    if (lost <= 0)
-        return 0;
-    const owner = getActionEconomyActor(target) ?? target;
-    if (!findAbsorptionItem(owner))
-        return 0;
-    const combat = globalThis.game?.combat ?? null;
-    if (!combat?.id || !combat.started)
-        return 0; // outside combat no stones are generated
-    // Self-inflicted / willing-ally damage is not eligible.
-    if (attacker && String(attacker.id ?? '') === String(owner.id ?? ''))
-        return 0;
-    const vitality = Math.max(1, Math.floor(Number(owner.system?.attributes?.vitality?.value) || 1));
-    let accum = getAbsorbedDamage(owner, combat) + lost;
-    const stones = Math.floor(accum / vitality);
-    accum -= stones * vitality;
-    await owner.setFlag?.(FLAG_SCOPE, FLAG_ACCUM, {
-        combatId: String(combat.id),
-        value: accum,
-    });
-    if (stones > 0) {
-        try {
-            const { addTempColorlessStones } = await import('../stones/colorless-stones.js');
-            await addTempColorlessStones(owner, stones);
-            // Absorption stones vanish at the end of the character's next turn.
-            await owner.setFlag?.(FLAG_SCOPE, FLAG_TEMP_STONE_EXPIRY, {
-                combatId: String(combat.id),
-                round: combat.round ?? 1,
-                count: stones,
-            });
-            const g = globalThis;
-            await g.ChatMessage?.create?.({
-                user: g.game?.user?.id,
-                speaker: g.ChatMessage?.getSpeaker?.({ actor: owner }),
-                content: `<p class="mastery-reaction-msg"><strong>${String(owner.name ?? 'Character')}</strong> absorbs the pain — ` +
-                    `gains <strong>${stones} Temporary Colorless Stone${stones === 1 ? '' : 's'}</strong> ` +
-                    `(1 per ${vitality} actual HP lost; ${accum} Absorbed Damage carries over). ` +
-                    `Unspent Absorption stones disappear at the end of their next turn.</p>`,
-            });
-        }
-        catch (e) {
-            console.warn('Mastery System | Absorption stone grant failed', e);
-        }
-    }
-    return stones;
-}
-/**
- * Turn end for the actor: Absorption-granted Temporary Colorless Stones that
- * were gained before this turn expire ("until the end of your next Turn").
- */
-export async function expireAbsorptionStonesAtTurnEnd(actor, combat) {
-    const owner = getActionEconomyActor(actor) ?? actor;
-    const flag = owner?.getFlag?.(FLAG_SCOPE, FLAG_TEMP_STONE_EXPIRY);
-    if (!flag || !combat?.id || flag.combatId !== String(combat.id))
-        return;
-    // Stones gained this same turn survive until the end of the NEXT turn.
-    const currentRound = Number(combat.round ?? 1);
-    if (currentRound <= Number(flag.round ?? 0))
-        return;
-    try {
-        const { dropItemColorlessStones } = await import('../stones/colorless-stones.js');
-        const dropWanted = Math.max(0, Math.floor(Number(flag.count) || 0));
-        const drop = dropWanted > 0 ? await dropItemColorlessStones(owner, dropWanted) : 0;
-        if (drop > 0) {
-            globalThis.ui?.notifications?.info?.(`${String(owner.name ?? 'Character')}: ${drop} unspent Absorption Stone${drop === 1 ? '' : 's'} fade${drop === 1 ? 's' : ''} away.`);
-        }
-        await owner.unsetFlag?.(FLAG_SCOPE, FLAG_TEMP_STONE_EXPIRY);
-    }
-    catch (e) {
-        console.warn('Mastery System | Absorption stone expiry failed', e);
-    }
-}
-/** Combat end: remaining Absorbed Damage disappears. Pending Absorption stones expire with the fight. */
+/** Combat end: clear Scar-trigger tracking and any leftover legacy Absorption flags. */
 export async function clearAbsorptionForCombat(combat, actors) {
     const list = [];
     if (Array.isArray(actors) && actors.length) {

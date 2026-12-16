@@ -10,6 +10,7 @@ import { getArmorDefinitionForType } from './equipment.js';
 import { getArtifactBindingKind } from './artifact-actor-rules.js';
 const WEIGHT_RANK = {
     light: 0,
+    veil: 0,
     medium: 1,
     heavy: 2,
 };
@@ -50,9 +51,51 @@ function inferWeightClassFromLabel(label) {
 function readWeightClass(bv, itemSystem) {
     const raw = bv.armorWeightClass || itemSystem?.artifactArmor?.type;
     const t = String(raw || '').toLowerCase().trim();
-    if (t === 'light' || t === 'medium' || t === 'heavy')
+    if (t === 'light' || t === 'medium' || t === 'heavy' || t === 'veil')
         return t;
     return inferWeightClassFromLabel(bv.label || '');
+}
+function bodyDefenseWeightClass(baseValues, itemSystem) {
+    for (const bv of baseValues) {
+        if (bv.type === 'bodyArmor')
+            return readWeightClass(bv, itemSystem);
+        if (bv.type === 'evade' && bv.armorWeightClass) {
+            return readWeightClass(bv, itemSystem);
+        }
+    }
+    return normalizeWeightFromSystem(itemSystem);
+}
+function normalizeWeightFromSystem(itemSystem) {
+    const t = String(itemSystem?.artifactArmor?.type || '').toLowerCase().trim();
+    if (t === 'light' || t === 'medium' || t === 'heavy' || t === 'veil')
+        return t;
+    return null;
+}
+function classPenaltyFromWeight(weightClass, source) {
+    const def = getArmorDefinitionForType(weightClass);
+    if (!def)
+        return null;
+    const skillPenalty = def.skillPenalty === '—' ? '' : def.skillPenalty;
+    const skillPenaltyDice = parseSkillPenaltyDice(skillPenalty);
+    const initiative = def.initiativeModifier ?? 0;
+    if (weightClass === 'light' &&
+        def.evadeModifier === 0 &&
+        initiative === 0 &&
+        skillPenaltyDice === 0) {
+        return null;
+    }
+    if (weightClass === 'veil' && initiative === 0 && skillPenaltyDice === 0) {
+        return null;
+    }
+    return {
+        weightClass,
+        typeLabel: def.name,
+        source,
+        evade: 0,
+        initiative,
+        skillPenalty,
+        skillPenaltyDice,
+    };
 }
 /**
  * Resolve one artifact `bodyArmor` base value into total armor + class drawbacks.
@@ -146,34 +189,23 @@ export function getEquippedArtifactBodyArmorClassPenalty(actor) {
             continue;
         const baseValues = Array.isArray(sys.baseValues) ? sys.baseValues : [];
         const currentLevel = Number(sys.currentLevel) || Number(sys.level) || 1;
-        for (const bv of baseValues) {
-            if (bv.type !== 'bodyArmor')
-                continue;
+        const hasUnlockedBodyDefense = baseValues.some((bv) => {
+            if (bv.type !== 'bodyArmor' && bv.type !== 'evade')
+                return false;
             const unlockLevel = bv.slot === 'b' ? 4 : bv.slot === 'c' ? 7 : 1;
-            if (currentLevel < unlockLevel)
-                continue;
-            const resolved = resolveArtifactBodyArmor(bv, sys);
-            if (!resolved)
-                continue;
-            if (resolved.weightClass === 'light' &&
-                resolved.evadeModifier === 0 &&
-                resolved.initiativeModifier === 0 &&
-                resolved.skillPenaltyDice === 0) {
-                continue;
-            }
-            const rank = WEIGHT_RANK[resolved.weightClass];
-            if (best && rank <= best.rank)
-                continue;
-            best = {
-                rank,
-                weightClass: resolved.weightClass,
-                typeLabel: resolved.typeLabel,
-                source: item.name || 'Artifact',
-                evade: resolved.evadeModifier,
-                initiative: resolved.initiativeModifier,
-                skillPenalty: resolved.skillPenalty,
-                skillPenaltyDice: resolved.skillPenaltyDice,
-            };
+            return currentLevel >= unlockLevel;
+        });
+        if (!hasUnlockedBodyDefense)
+            continue;
+        const weightClass = bodyDefenseWeightClass(baseValues, sys);
+        if (!weightClass)
+            continue;
+        const penalty = classPenaltyFromWeight(weightClass, item.name || 'Artifact');
+        if (!penalty)
+            continue;
+        const rank = WEIGHT_RANK[weightClass];
+        if (!best || rank > best.rank) {
+            best = { rank, ...penalty };
         }
     }
     if (!best)

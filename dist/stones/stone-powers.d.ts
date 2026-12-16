@@ -3,9 +3,9 @@
  *
  * Every Stone Ability has exactly four Ranks; Rank 4 is the hard cap.
  * Normal Abilities cost 1 / 2 / 4 / 8 additional Stones (1 / 3 / 7 / 15
- * total). The eight Premium Abilities (Extra Attack, Parry, Crit, Damage
- * Negation, Special Boost, Damage Reduction, Not a Target, Phasing) cost
- * 2 / 4 / 6 / 8 additional Stones (2 / 6 / 12 / 20 total).
+ * total). The nine Premium Abilities (Extra Attack, Power Weaving, Parry,
+ * Crit, Damage Negation, Special Boost, Damage Reduction, Not a Target,
+ * Phasing) cost 2 / 4 / 6 / 8 additional Stones (2 / 6 / 12 / 20 total).
  *
  * Pool layout: Generic + 7 attribute pools (Might / Agility / Vitality /
  * Intellect / Resolve / Influence / Wits). Every pool has 4 powers. Total 32.
@@ -31,6 +31,11 @@ export interface StonePowerContext {
     tier: number;
     /** Stone cost of this activation (1 / 2 / 4 / 8 / …). */
     cost: number;
+    /** Power Weaving: chosen attacks × powers option for this Tier. */
+    weavingOption?: {
+        attacks: number;
+        powers: number;
+    };
 }
 export interface StonePower {
     id: string;
@@ -63,10 +68,10 @@ export declare const STONE_TIER_HARD_MAX = 4;
 export declare const STONE_POWER_ID_ALIASES: Record<string, string>;
 export declare function resolveStonePowerId(powerId: string): string;
 /**
- * Premium Stone Abilities (PG "Premium Stone Abilities"): 2 / 4 / 6 / 8
- * additional Stones per Rank. All other Abilities are Normal (1 / 2 / 4 / 8).
+ * Premium Stone Abilities (Homebrewery): 2 / 4 / 6 / 8 additional Stones per
+ * Rank (totals 2 / 6 / 12 / 20). All other Abilities are Normal (1 / 2 / 4 / 8).
  */
-export declare const PREMIUM_STONE_POWER_IDS: readonly ["generic.extraAttack", "might.parry", "agility.crit", "vitality.damageNegation", "intellect.specialBoost", "resolve.damageReduction", "influence.notATarget", "wits.phasing"];
+export declare const PREMIUM_STONE_POWER_IDS: readonly ["generic.extraAttack", "generic.powerWeaving", "might.parry", "agility.crit", "vitality.damageNegation", "intellect.specialBoost", "resolve.damageReduction", "influence.notATarget", "wits.phasing"];
 export declare function isPremiumStonePower(powerId: string): boolean;
 /**
  * Removed abilities. They are not in the registry. Old saves that still name

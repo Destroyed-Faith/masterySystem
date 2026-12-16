@@ -4,6 +4,7 @@
  */
 import { getActiveBuffMaximizationUses } from '../combat/offensive-active-buff-effects.js';
 import { isPlayerCombatantToken, tokenIsHostileTo } from '../combat/threatened-ranged.js';
+import { halfMovementMetersCeil } from '../utils/artifact-rules.js';
 export const REACTION_DENIAL_FLAG = 'reactionDenial';
 export const MOVEMENT_REDUCTION_FLAG = 'movementReduction';
 export const NOT_A_TARGET_FLAG = 'notATarget';
@@ -12,12 +13,13 @@ export const DAMAGE_MAX_FLAG = 'damageMaximization';
 export const MAXIMIZATION_FLAG = DAMAGE_MAX_FLAG;
 export const ABSORPTION_PENDING_FLAG = 'absorptionPendingStones';
 export const ABSORPTION_READY_FLAG = 'absorptionReadyStones';
-/** Half a metre rounds up: 5 → 3, 7 → 4, 9 → 5. */
+/**
+ * Halve movement metres, always rounding up (Homebrewery: tunnel/flight halves,
+ * Movement Reduction, and artifact half-movement paths).
+ * 5 → 3, 7 → 4, 9 → 5.
+ */
 export function halveMovementMeters(meters) {
-    const n = Math.max(0, Number(meters) || 0);
-    if (n <= 0)
-        return 0;
-    return Math.round(n / 2);
+    return halfMovementMetersCeil(meters);
 }
 /** Every d8 in a damage/healing formula becomes 8. Flat bonuses stay. Forced 8s do not explode. */
 export function maximizeDamageFormula(formula) {

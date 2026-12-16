@@ -16,6 +16,7 @@ import { isAttackPowerItem, isAttackPowerTemplateId } from '../utils/attack-powe
 import { isLimitedPowerTemplateId } from './limited-charge.js';
 import { combatReadyRemaining, minLivePoolCurrent, } from '../stones/stone-combat-ledger.js';
 import { seedNpcMaximizationRoundState } from './npc-maximization.js';
+import { preserveAttackReflectionLedger } from './attack-reflection.js';
 /**
  * Attributes with per-pool combat stones (must match `MasteryActor.prepareBaseData`).
  * Declared early so circular imports (ledger → pool-sync → here) never see `undefined`.
@@ -360,6 +361,11 @@ export function getRoundState(actor, combat) {
         // NPC ATK label / spend budget must follow live Angriffe/Runde edits.
         return reconcileNpcReactionActions(owner, reconcileNpcAttackActions(owner, stored));
     }
+    const carryReflection = stored &&
+        combatId &&
+        (storedCombatId === combatId || stored.attackReflectionCombat?.combatKey === combatId)
+        ? stored
+        : null;
     // Create default state
     const isPC = owner.type === 'character';
     const npcAttackSlots = owner.type === 'npc' ? npcAttackSlotsForEconomy(owner) : 1;
@@ -390,6 +396,7 @@ export function getRoundState(actor, combat) {
     if (owner.type === 'npc' || owner.type === 'summon') {
         seedNpcMaximizationRoundState(owner, combat, next, stored ?? null);
     }
+    preserveAttackReflectionLedger(next, carryReflection, combat);
     return next;
 }
 /** Extra movement distance (m) this round from initiative shop, stones, etc. — for range previews, not action counts. */
@@ -1948,16 +1955,19 @@ export async function applyAutomaticStoneRegen(actor) {
     }
 }
 /**
- * Apply a player-chosen regen allocation. Attribute Stones and designated
- * Colorless Stones share one limit when `recoveryLimit` is set (Mastery Rank).
- * Colorless Stones regenerate only by id, and only when Colorless Recovery
- * designated that Stone. The designation itself is not consumed.
+ * Apply a player-chosen regen allocation.
+ *
+ * Recovery points = Mastery Rank (`recoveryLimit`). Attribute Stones cost 1
+ * point each; Colorless Stones cost 2 each (permanent or Initiative). Inspired
+ * Stones cannot recover. Bound/Sealed stones stay out of the recoverable pool
+ * via reserved capacity / ledger state.
  */
 export async function applyStoneRegenAllocation(actor, allocation) {
     const owner = getActionEconomyActor(actor) ?? actor;
     const system = owner.system;
     const combat = game.combat;
     const { setCombatPoolCurrent, combatReadyRemaining, minLivePoolCurrent } = await import('../stones/stone-combat-ledger.js');
+    const { STONE_RECOVERY_COST_ATTRIBUTE, STONE_RECOVERY_COST_COLORLESS } = await import('../stones/stone-recovery.js');
     const keys = [
         'might',
         'agility',
@@ -1970,12 +1980,14 @@ export async function applyStoneRegenAllocation(actor, allocation) {
     const colorlessIds = allocation.colorlessIds ?? [];
     const limit = allocation.recoveryLimit;
     let room = limit == null ? Number.POSITIVE_INFINITY : Math.max(0, Math.floor(Number(limit) || 0));
-    let spentAttributes = 0;
     for (const attr of keys) {
         const add = Math.max(0, Math.floor(Number(allocation[attr]) || 0));
-        if (!add || room <= 0)
+        if (!add || room < STONE_RECOVERY_COST_ATTRIBUTE)
             continue;
-        const take = Math.min(add, room);
+        const maxByPoints = Math.floor(room / STONE_RECOVERY_COST_ATTRIBUTE);
+        const take = Math.min(add, maxByPoints);
+        if (take <= 0)
+            continue;
         const pool = getStonePool(owner, attr);
         const reserved = stonePoolReservedStones(system, attr);
         const cap = Math.max(0, pool.max - reserved);
@@ -1984,16 +1996,16 @@ export async function applyStoneRegenAllocation(actor, allocation) {
         const gained = Math.max(0, next - before);
         if (gained > 0) {
             await setCombatPoolCurrent(owner, attr, next, combat);
-            room -= gained;
-            spentAttributes += gained;
+            room -= gained * STONE_RECOVERY_COST_ATTRIBUTE;
         }
     }
-    void spentAttributes;
-    if (room > 0 && colorlessIds.length) {
-        const { restoreDesignatedColorlessStones } = await import('../stones/colorless-recovery.js');
-        const restored = await restoreDesignatedColorlessStones(owner, colorlessIds.slice(0, room));
-        room -= restored.length;
+    if (room >= STONE_RECOVERY_COST_COLORLESS && colorlessIds.length) {
+        const maxColorless = Math.floor(room / STONE_RECOVERY_COST_COLORLESS);
+        const { restoreExhaustedColorlessStones } = await import('../stones/colorless-recovery.js');
+        const restored = await restoreExhaustedColorlessStones(owner, colorlessIds.slice(0, maxColorless));
+        room -= restored.length * STONE_RECOVERY_COST_COLORLESS;
     }
+    void room;
 }
 /**
  * Round advance no longer auto-fills pools. Players pick which stones come back
@@ -2203,6 +2215,11 @@ export async function clearCombatStoneTurnBonusesForActor(actor, combat) {
         extraAttacks: sb.extraAttacks ?? 0,
         extraReactions: sb.extraReactions ?? 0,
         extraMoveMeters: sb.extraMoveMeters ?? 0,
+        powerWeavingTier: sb.powerWeavingTier ?? 0,
+        powerWeavingMaxParts: sb.powerWeavingMaxParts ?? 0,
+        powerWeavingWovenAttacks: sb.powerWeavingWovenAttacks ?? 0,
+        powerWeavingCharges: sb.powerWeavingCharges ?? 0,
+        powerWeavingAllAttacks: false,
         armorPenetration: sb.armorPenetration ?? 0,
         meleeIgnoreArmor: sb.meleeIgnoreArmor ?? 0,
         freeRaises: sb.freeRaises ?? 0,
@@ -2333,6 +2350,7 @@ export async function resetRoundState(actor, combatant, combat) {
         roundState.fleeLock = true;
         roundState.fleeCommitted = true;
     }
+    preserveAttackReflectionLedger(roundState, previous ?? null, combat);
     await setRoundState(actor, roundState);
 }
 //# sourceMappingURL=action-economy.js.map

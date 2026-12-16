@@ -12,14 +12,14 @@ export interface PerformRitualRollOptions {
     taskLevel: number;
     /** Free-text description of how the Ritual is performed. */
     approach?: string;
-    /** Optional relevant Profession — Training Advantage and optional Training Crit. No Profession does not impose untrained Disadvantage. */
+    /** Optional relevant Profession — Profession Advantage and optional Profession Crit. No Profession does not impose untrained Disadvantage. */
     specialization?: {
         id?: string;
         name: string;
         field?: string;
         rank: number;
     } | null;
-    /** Spend one Training Crit use before the roll when a fitting Profession is selected. */
+    /** Spend one Profession Crit use before the roll when a fitting Profession is selected. */
     declareTrainingCrit?: boolean;
     /** Named tier 0–4 (Seal Passage Tier 4 = open-passage mode). */
     namedTier: number;
@@ -28,6 +28,8 @@ export interface PerformRitualRollOptions {
     /** Situational TN modifier from the GM. */
     gmMod?: number;
     placedAttrs?: string[];
+    /** Unused Memory ids → Free Raises (trained Profession, out of combat). */
+    selectedMemoryIds?: string[];
 }
 export declare function performRitualRoll(actor: Actor, ritual: CoreRitualDefinition, opts: PerformRitualRollOptions): Promise<void>;
 //# sourceMappingURL=ritual-roll-handler.d.ts.map

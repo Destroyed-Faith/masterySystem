@@ -393,7 +393,7 @@ export async function promptSpecializationRollOptions(actor, spec) {
             skill: skillRef,
         },
         lockGmFields: false,
-        title: spec ? `${spec.name} · Training Check` : 'Untrained · Training Check',
+        title: spec ? `${spec.name} · Profession Check` : 'Untrained · Profession Check',
     });
     if (!choice)
         return null;

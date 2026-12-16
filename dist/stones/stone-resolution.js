@@ -83,6 +83,7 @@ const INTERACTIVE_STONE_POWER_IDS = new Set([
     'resolve.healing',
     'agility.safeMovement',
     'influence.cleanse',
+    'influence.inspire',
     'influence.notATarget',
     'wits.reactionDenial',
     'wits.movementReduction',

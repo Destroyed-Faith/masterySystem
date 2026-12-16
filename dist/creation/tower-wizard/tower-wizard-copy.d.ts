@@ -113,7 +113,7 @@ export declare const TOWER_WIZARD_COPY: {
         };
         readonly specializations: {
             readonly heading: "FOUR PROFESSIONS";
-            readonly body: "Name exactly four Professions at Rank 2. Each needs a name, how you learned it, and a one-sentence scope. Perception Rank 2 is free and is not one of the four. Suggestions are optional: a custom name is always allowed.";
+            readonly body: "Name exactly four Professions at Rank 2. Each needs a name, how you learned it, and a one-sentence scope. Noticing uses a Detection Check with a fitting Profession, or untrained. Suggestions are optional: a custom name is always allowed.";
             readonly nameLabel: "Name";
             readonly originLabel: "Origin";
             readonly scopeLabel: "Scope (one sentence)";

@@ -2,7 +2,7 @@
  * Controlled spend helpers for the Summon Bond Ritual UI.
  * Purchase counts are never taken from free-text number fields.
  */
-import { MAX_ARTIFACT_BONUS_TOKENS, MAX_PURCHASE_HARD_CAP, SUMMON_CAPS, computeSummonBond, emptyBodySpend, emptyBondSpend, maxMovementPurchases, normalizeMovementMode, } from './summon-bond-rules.js';
+import { BASE_SUMMON, MAX_PURCHASE_HARD_CAP, SUMMON_CAPS, computeSummonBond, emptyBodySpend, emptyBondSpend, maxAttackPurchasesForMr, maxDamagePurchasesForMr, maxHpPurchasesForMr, maxMovementPurchases, maxSummonSharedDefense, maxSummonSpecialValue, normalizeMovementMode, sharedDefenseOf, } from './summon-bond-rules.js';
 const BOND_FIELD_COST = {
     attackPurchases: SUMMON_CAPS.attackTokenCost,
     damagePurchases: SUMMON_CAPS.damageTokenCost,
@@ -10,7 +10,7 @@ const BOND_FIELD_COST = {
     extraAttackPurchases: SUMMON_CAPS.extraAttackTokenCost,
     skillDicePurchases: SUMMON_CAPS.skillDiceTokenCost,
     additionalBodies: SUMMON_CAPS.extraBodyTokenCost,
-    specialValuePurchases: SUMMON_CAPS.specialValueTokenCost,
+    specialValuePurchases: SUMMON_CAPS.specialTokenCostPerPoint,
 };
 const BODY_FIELD_COST = {
     hpPurchases: SUMMON_CAPS.hpTokenCost,
@@ -54,27 +54,6 @@ export function isAbsurdPurchaseRaw(raw, max = MAX_PURCHASE_HARD_CAP) {
     }
     const n = Number(raw);
     return !Number.isFinite(n) || n < 0 || n > max;
-}
-/** Artifact bonus is always a non-negative multiple of 4, capped. */
-export function sanitizeBonusTokens(raw, maxBonus = MAX_ARTIFACT_BONUS_TOKENS) {
-    const cap = Math.max(0, Math.floor(Number(maxBonus) || 0));
-    const n = safePurchaseInt(raw, cap);
-    const step = SUMMON_CAPS.artifactSummonTokensPerStone;
-    return Math.floor(n / step) * step;
-}
-export function isIllegalBonusTokens(raw, maxBonus, boundStoneCount) {
-    if (isAbsurdPurchaseRaw(raw, MAX_ARTIFACT_BONUS_TOKENS))
-        return true;
-    const n = typeof raw === 'number' ? raw : parseInt(String(raw ?? '0'), 10);
-    if (!Number.isFinite(n) || n < 0)
-        return true;
-    if (n % SUMMON_CAPS.artifactSummonTokensPerStone !== 0)
-        return true;
-    if (n > maxBonus)
-        return true;
-    if (n > 0 && boundStoneCount < 1)
-        return true;
-    return false;
 }
 export function cloneSpend(spend) {
     return {
@@ -127,15 +106,18 @@ export function maxAffordablePurchases(remainingTokens, costPer, hardCap) {
 }
 export function ruleMaxForBondField(field, ctx) {
     const mode = normalizeMovementMode(ctx.movementMode);
+    const mr = ctx.ownerMasteryRank ?? 1;
     switch (field) {
         case 'movementPurchases':
             return maxMovementPurchases(mode);
         case 'extraAttackPurchases':
             return SUMMON_CAPS.maxExtraAttackPurchases;
         case 'specialValuePurchases':
-            return SUMMON_CAPS.maxSpecialValue - 1;
+            return Math.max(0, maxSummonSpecialValue(mr) - 1);
         case 'attackPurchases':
+            return maxAttackPurchasesForMr(mr);
         case 'damagePurchases':
+            return maxDamagePurchasesForMr(mr);
         case 'skillDicePurchases':
         case 'additionalBodies':
             return MAX_PURCHASE_HARD_CAP;
@@ -143,13 +125,28 @@ export function ruleMaxForBondField(field, ctx) {
             return MAX_PURCHASE_HARD_CAP;
     }
 }
+export function ruleMaxForBodyField(field, ctx) {
+    if (field === 'hpPurchases')
+        return maxHpPurchasesForMr(ctx.ownerMasteryRank ?? 1);
+    // Armor / Evade share Shared Defense; hard purchase count is not the binding limit.
+    return MAX_PURCHASE_HARD_CAP;
+}
+/** Preview Shared Defense after one more Armor or Evade purchase on a body. */
+function sharedDefenseAfterBodyStep(spend, bodyIndex, field, nextPurchases) {
+    const body = spend.bodies[bodyIndex] ?? emptyBodySpend();
+    const arP = field === 'armorPurchases' ? nextPurchases : safePurchaseInt(body.armorPurchases);
+    const evP = field === 'evadePurchases' ? nextPurchases : safePurchaseInt(body.evadePurchases);
+    const armor = BASE_SUMMON.armor + arP * SUMMON_CAPS.armorGain;
+    const evade = BASE_SUMMON.evade + evP * SUMMON_CAPS.evadeGain;
+    return sharedDefenseOf(armor, evade);
+}
 function tokensRemainingFor(spend, ctx) {
     return computeSummonBond({
         boundStoneCount: ctx.boundStoneCount,
-        bonusTokens: sanitizeBonusTokens(ctx.bonusTokens, ctx.maxBonusTokens ?? MAX_ARTIFACT_BONUS_TOKENS),
         skillDiceTokenCredit: Math.max(0, Math.floor(Number(ctx.skillDiceTokenCredit) || 0)),
         movementMode: normalizeMovementMode(ctx.movementMode),
         spend: sanitizeSpendNumbers(spend),
+        ownerMasteryRank: ctx.ownerMasteryRank,
     }).tokensRemaining;
 }
 export function applyBondFieldDelta(spend, field, delta, ctx) {
@@ -190,22 +187,15 @@ export function applyBodyFieldDelta(spend, bodyIndex, field, delta, ctx) {
     const nextVal = cur + delta;
     if (nextVal < 0)
         return null;
+    if (nextVal > ruleMaxForBodyField(field, ctx))
+        return null;
+    if (delta > 0 && (field === 'armorPurchases' || field === 'evadePurchases')) {
+        const sd = sharedDefenseAfterBodyStep(next, bodyIndex, field, nextVal);
+        if (sd > maxSummonSharedDefense(ctx.ownerMasteryRank ?? 1))
+            return null;
+    }
     body[field] = nextVal;
     if (tokensRemainingFor(next, ctx) < 0)
-        return null;
-    return next;
-}
-export function applyBonusTokenDelta(currentBonus, deltaStones, maxBonus, boundStoneCount) {
-    if (deltaStones !== 1 && deltaStones !== -1)
-        return null;
-    if (boundStoneCount < 1 && deltaStones > 0)
-        return null;
-    const step = SUMMON_CAPS.artifactSummonTokensPerStone;
-    const cur = sanitizeBonusTokens(currentBonus, MAX_ARTIFACT_BONUS_TOKENS);
-    const next = cur + deltaStones * step;
-    if (next < 0)
-        return null;
-    if (next > sanitizeBonusTokens(maxBonus, MAX_ARTIFACT_BONUS_TOKENS))
         return null;
     return next;
 }
@@ -240,8 +230,15 @@ export function inspectBondSpend(spend, ctx) {
     }
     const sanitized = sanitizeSpendNumbers(spend);
     const mode = normalizeMovementMode(ctx.movementMode);
+    const mr = ctx.ownerMasteryRank ?? 1;
     if (sanitized.movementPurchases > maxMovementPurchases(mode)) {
         reasons.push(`Movement purchases ${sanitized.movementPurchases} exceed max ${maxMovementPurchases(mode)} for ${mode}.`);
+    }
+    if (sanitized.attackPurchases > maxAttackPurchasesForMr(mr)) {
+        reasons.push(`Attack purchases ${sanitized.attackPurchases} exceed MR-band max ${maxAttackPurchasesForMr(mr)}.`);
+    }
+    if (sanitized.damagePurchases > maxDamagePurchasesForMr(mr)) {
+        reasons.push(`Damage purchases ${sanitized.damagePurchases} exceed MR-band max ${maxDamagePurchasesForMr(mr)}.`);
     }
     if (sanitized.extraAttackPurchases > SUMMON_CAPS.maxExtraAttackPurchases) {
         reasons.push(`Extra Attack purchases ${sanitized.extraAttackPurchases} exceed max ${SUMMON_CAPS.maxExtraAttackPurchases}.`);
@@ -249,12 +246,26 @@ export function inspectBondSpend(spend, ctx) {
     if (sanitized.specialValuePurchases > 0 && !sanitized.specialAccess) {
         reasons.push('Special Value requires Special Access.');
     }
-    if (sanitized.specialValuePurchases > SUMMON_CAPS.maxSpecialValue - 1) {
-        reasons.push(`Special Value purchases exceed max ${SUMMON_CAPS.maxSpecialValue - 1}.`);
+    const specialCap = maxSummonSpecialValue(mr);
+    if (sanitized.specialValuePurchases > specialCap - 1) {
+        reasons.push(`Special Value purchases exceed max ${specialCap - 1} (Special(${specialCap})).`);
     }
-    const bonusMax = ctx.maxBonusTokens ?? MAX_ARTIFACT_BONUS_TOKENS;
-    if (isIllegalBonusTokens(ctx.bonusTokens, bonusMax, ctx.boundStoneCount)) {
-        reasons.push('Artifact bonus Tokens are illegal (must be a multiple of 4 from Artifact Summon Stones, and cannot create a Bond).');
+    const hpMax = maxHpPurchasesForMr(mr);
+    const sdCap = maxSummonSharedDefense(mr);
+    for (let i = 0; i < sanitized.bodies.length; i++) {
+        const b = sanitized.bodies[i];
+        if (b.hpPurchases > hpMax) {
+            reasons.push(`Body ${i + 1}: HP purchases ${b.hpPurchases} exceed MR-band max ${hpMax}.`);
+        }
+        const armor = BASE_SUMMON.armor + b.armorPurchases * SUMMON_CAPS.armorGain;
+        const evade = BASE_SUMMON.evade + b.evadePurchases * SUMMON_CAPS.evadeGain;
+        const sd = sharedDefenseOf(armor, evade);
+        if (sd > sdCap) {
+            reasons.push(`Body ${i + 1}: Shared Defense ${sd} exceeds MR-band cap ${sdCap}.`);
+        }
+        if ((b.powerTokenCosts || []).some((c) => safePurchaseInt(c) > 0)) {
+            reasons.push(`Body ${i + 1}: catalogue Powers are not purchasable for Summons; clear powerTokenCosts.`);
+        }
     }
     if (sanitized.skillDicePurchases > 0 ||
         (ctx.selectedSkills ?? []).length > 0 ||
@@ -263,10 +274,10 @@ export function inspectBondSpend(spend, ctx) {
     }
     const computed = computeSummonBond({
         boundStoneCount: ctx.boundStoneCount,
-        bonusTokens: sanitizeBonusTokens(ctx.bonusTokens, bonusMax),
         skillDiceTokenCredit: Math.max(0, Math.floor(Number(ctx.skillDiceTokenCredit) || 0)),
         movementMode: mode,
         spend: sanitized,
+        ownerMasteryRank: ctx.ownerMasteryRank,
     });
     const overBudget = computed.tokensRemaining < 0;
     if (overBudget) {
@@ -319,47 +330,5 @@ export function bodyStepperView(spend, bodyIndex, field, ctx, effect) {
         canPlus: applyBodyFieldDelta(sanitized, bodyIndex, field, 1, ctx) != null,
         bodyIndex,
     };
-}
-/**
- * Count Artifact Summon Stones on the owner (equipped/owned artifact items).
- * Looks at explicit numeric fields and names matching "Summon Stone".
- */
-export function countArtifactSummonStones(actor) {
-    let n = 0;
-    const actorExplicit = Number(actor?.system?.artifactSummonStones ?? actor?.flags?.['mastery-system']?.artifactSummonStones ?? 0);
-    if (Number.isFinite(actorExplicit) && actorExplicit > 0) {
-        n += Math.floor(actorExplicit);
-    }
-    const items = actor?.items ?? [];
-    const list = typeof items.filter === 'function' ? items.filter(() => true) : Object.values(items);
-    for (const item of list) {
-        if (!item || item.type !== 'artifact')
-            continue;
-        const sys = item.system ?? {};
-        const explicit = Number(sys.artifactSummonStones ?? sys.summonStones ?? sys.summonTokenGeneratorStones ?? 0);
-        const flag = Number(item.flags?.['mastery-system']?.artifactSummonStones ?? 0);
-        let added = 0;
-        if (Number.isFinite(explicit) && explicit > 0)
-            added += Math.floor(explicit);
-        if (Number.isFinite(flag) && flag > 0)
-            added += Math.floor(flag);
-        const name = String(item.name ?? '');
-        if (added <= 0 && /summon\s*stone/i.test(name)) {
-            added += Math.max(1, safePurchaseInt(sys.quantity ?? 1, 16));
-        }
-        n += added;
-    }
-    return Math.min(n, Math.floor(MAX_ARTIFACT_BONUS_TOKENS / SUMMON_CAPS.artifactSummonTokensPerStone));
-}
-export function maxAssignableArtifactBonusTokens(actor, bondId, otherBonds) {
-    const detected = countArtifactSummonStones(actor);
-    const total = detected * SUMMON_CAPS.artifactSummonTokensPerStone;
-    let usedElsewhere = 0;
-    for (const b of otherBonds || []) {
-        if (!b || b.id === bondId)
-            continue;
-        usedElsewhere += sanitizeBonusTokens(b.bonusTokens, total);
-    }
-    return Math.max(0, total - usedElsewhere);
 }
 //# sourceMappingURL=summon-bond-spend.js.map

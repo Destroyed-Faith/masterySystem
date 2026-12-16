@@ -19,7 +19,7 @@ export interface PerceptionGateResult {
     senseUsed?: CombatSenseId;
 }
 /**
- * Perception TN vs an invisible creature, or the concealment result when only Hidden.
+ * Detection TN vs an invisible creature, or the concealment result when only Hidden.
  * A Profession concealment result is not added on top of an Invisibility TN.
  * Effective TN is the higher of the two.
  */

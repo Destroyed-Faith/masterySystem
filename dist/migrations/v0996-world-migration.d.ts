@@ -32,7 +32,7 @@ export declare const V0996_WORLD_BACKUP_FLAG = "v0996WorldBackup";
 export declare const V0996_WORLD_MIGRATED_FLAG = "v0996WorldMigrated";
 export declare const V0996_LAST_BREATH_CONVERTED_FLAG = "v0996LastBreathConverted";
 /** Artifact library keys whose generator output changed in v0.9.9.6. */
-export declare const V0996_CHANGED_ARTIFACT_KEYS: readonly ["dragonHead", "elorianStride", "ringchainOfKeptNames", "huntersScourge", "frostboundReturningAxe", "lorKethsStaff"];
+export declare const V0996_CHANGED_ARTIFACT_KEYS: readonly ["dragonHead", "elorianStride", "lyrianStride", "ringchainOfKeptNames", "huntersScourge", "frostboundReturningAxe", "lorKethsStaff"];
 export interface V0996WorldPowerChange {
     actorName: string;
     actorUuid: string;

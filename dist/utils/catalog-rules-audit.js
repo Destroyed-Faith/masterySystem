@@ -245,7 +245,7 @@ export const RULES_EXPECTED_PASSIVES = [
 /** Named artifacts expected from Rules/Canonical/Artifacts.md (+ echo set). */
 export const RULES_EXPECTED_ARTIFACTS = [
     { rulesName: 'Stonebound Soles', id: 'stoneboundSoles', source: 'echo' },
-    { rulesName: 'Elorian Stride', id: 'elorianStride', source: 'echo' },
+    { rulesName: 'Lyrian Stride', id: 'lyrianStride', source: 'echo' },
     { rulesName: 'Wyrm Scales (Heavy)', id: 'wyrmScalesHeavy', source: 'echo' },
     { rulesName: 'Serpent Scales', id: 'wyrmScalesLight', source: 'echo' },
     { rulesName: 'Dragon Claws', id: 'dragonClaws', source: 'echo' },
@@ -659,7 +659,7 @@ export function runCatalogRulesAudit(options = {}) {
         decisionIds: new Set(),
         notesForId: (id, rulesName) => {
             if (id === 'ab-critical') {
-                return 'Critical(X) = X Critical designations per combat while maintained; Attack Dice explode on 7–8; Damage Dice never explode';
+                return 'Critical(X) = X Critical designations per combat while maintained; Attack Dice explode on 4 and 8; Damage Dice never explode';
             }
             if (id === 'ab-evade') {
                 const tpl = abMap.get(id)?.template;
@@ -875,19 +875,6 @@ export function runCatalogRulesAudit(options = {}) {
             notes: 'General artifact in code without curated RULES_EXPECTED mapping',
         });
     }
-    // Artifact Summon Token Generator — 4 tokens per Artifact Summon Stone (NOT a conflict)
-    const tokenRatio = parseArtifactSummonTokenRatio(mdArtefacts);
-    pushEntry(entries, summary, {
-        category: 'artifact-rule',
-        id: 'artifact-summon-token-generator',
-        name: 'Artifact Summon Token Generator',
-        status: 'correct',
-        notes: tokenRatio === 4
-            ? 'Rules: 1 Artifact Summon Stone → 4 Tokens (bonus tokens, not Bound Stones). Marked correct — not a conflict with Summon Bound Stone ×8.'
-            : tokenRatio == null
-                ? 'Rules section present or assumed; 4 tokens per Artifact Summon Stone is the documented conversion (not a conflict).'
-                : `Unexpected token ratio ${tokenRatio}; expected 4 per docs/Rules/Canonical/Artifacts.md`,
-    });
     // Sort for stable output
     entries.sort((a, b) => {
         if (a.category !== b.category)

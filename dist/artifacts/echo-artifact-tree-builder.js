@@ -19,6 +19,7 @@ import { GENERAL_ARTIFACTS } from '../utils/general-artifacts.js';
 import { specialRefsFromBaseValueRows } from '../utils/weapon-specials.js';
 import { artifactArmorBonusForLevel, artifactArmorEvadeForLevel, feetEvadeForLevel, minorArmorForLevel, weaponDamageForLevel, spellFocusForLevel, } from '../utils/artifact-base-derive.js';
 import { getArmorDefinitionForType } from '../utils/equipment.js';
+import { effectiveArtifactThrownRange } from '../utils/artifact-rules.js';
 import { resolveFullLevelProgression, visibleAbilityRows, } from '../utils/artifact-visible-abilities.js';
 import { getMinorMovementBaselineB, getPaperdollSlotsForArtifact, } from '../utils/artifact-rules.js';
 import { getEchoArtifactAltIcon, getEchoArtifactIcon } from '../utils/item-icons.js';
@@ -29,7 +30,7 @@ import { getTemplate } from '../utils/powers/templates/index.js';
  * can detect stale library copies and refresh them in place.
  */
 /** Bumped 2026-11-04 Batch 9I: Moonlight Shadow → Sundered Aura; Special Aura ×1 tables. */
-export const ECHO_ARTIFACT_SEED_VERSION = 61;
+export const ECHO_ARTIFACT_SEED_VERSION = 63;
 const ARTIFACT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const ALL_POWER_LEVEL_KEYS = [
     '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16',
@@ -63,7 +64,7 @@ function tunnelingMetersForLevel(level) {
         return 0;
     if (l >= 10)
         return 4;
-    return Math.floor((l - 2) / 2);
+    return Math.ceil((l - 2) / 2);
 }
 /** Value-based Weapon Special rank by Artifact level breakpoints (L1/L4/L7/L10). */
 function weaponSpecialRankForLevel(table, level) {
@@ -100,10 +101,9 @@ function hexRankForLevel(level) {
         return 3;
     return 2;
 }
-/** Starfallen Forceshield Shield Value — +4,+4,+4,+5,+5,+5,+6,+6,+6,+8. */
-const STARFALLEN_SHIELD_TABLE = [4, 4, 4, 5, 5, 5, 6, 6, 6, 8];
+/** Starfallen Forceshield Shield Value — Medium Shield +4, +1 Armor per Artifact Level. */
 function starfallenShieldValueForLevel(level) {
-    return STARFALLEN_SHIELD_TABLE[clampLevel(level) - 1];
+    return clampLevel(level) + 4;
 }
 /** Heart of Winter Shield Armor — +5 (L1) … +14 (L10); includes Medium Shield +4. */
 function heartOfWinterShieldArmorForLevel(level) {
@@ -121,9 +121,17 @@ function falconWideBrimEvadeForLevel(level) {
 function falconPredatorSenseForLevel(level) {
     return clampLevel(level) >= 4 ? 'Predator Sense' : '';
 }
-/** Frostbound Returning Axe thrown range — 9 m (L4) … 15 m (L10). */
-function frostboundThrownRangeForLevel(level) {
-    return clampLevel(level) + 5;
+/** Frostbound Returning Axe — Handaxe innate Thrown 16 m; Slow from BV B at L4+. */
+const FROSTBOUND_HANDAXE_THROWN_M = 16;
+const FROSTBOUND_SLOW_BY_LEVEL = [2, 2, 2, 4, 4, 4, 6]; // L4 … L10
+function frostboundThrownMetersForLevel(level) {
+    return effectiveArtifactThrownRange(FROSTBOUND_HANDAXE_THROWN_M, level);
+}
+function frostboundSlowForLevel(level) {
+    const l = clampLevel(level);
+    if (l < 4)
+        return 0;
+    return FROSTBOUND_SLOW_BY_LEVEL[l - 4] ?? 0;
 }
 /** Lor-Keth's Staff Base — 4d8 L1 … 12d8 L9, 14d8 L10 (Artifacts.md "Staff Base"). */
 function lorKethStaffDamageForLevel(level) {
@@ -159,34 +167,41 @@ function huntersScourgeExtraReachForLevel(level) {
     return '+1 m';
 }
 const BODY_ARMOR_CLASS_NOTE = {
-    light: 'Light Armor Artifact: Armor + Evade on slot A. No Initiative or Physical Skill penalty.',
-    medium: 'Medium Armor Artifact: Armor + Final Evade on slot A (Final includes −2). Keeps −4 Initiative and −1d8 Physical Skills.',
-    heavy: 'Heavy Armor Artifact: Armor + Final Evade on slot A (Final includes −4). Keeps −8 Initiative and −2d8 Physical Skills.',
+    light: 'Light Armor Artifact: one slot-A Base Value — Armor or Evade (+1/level). No Initiative or Physical Skill penalty.',
+    medium: 'Medium Armor Artifact: slot-A Base Value is always Armor (+1/level). Keeps −2 Evade, −4 Initiative and −1d8 Physical Skills.',
+    heavy: 'Heavy Armor Artifact: slot-A Base Value is always Armor (+1/level). Keeps −4 Evade, −8 Initiative and −2d8 Physical Skills.',
+    veil: 'Veil Artifact: one slot-A Base Value — Armor or Evade (+1/level). 0 Armor / +4 Evade chassis, no penalties.',
 };
 const BODY_ARMOR_LABEL = {
     light: 'Light Armor',
     medium: 'Medium Armor',
     heavy: 'Heavy Armor',
+    veil: 'Veil',
 };
-/** Canonical Body Armor Base Values: Armor + Evade, both on slot A from Level 1. */
-function bodyArmorBaseValueSpecs(weight, opts) {
+/** Canonical Body Armor Base Value — exactly one of Armor or Evade on slot A. */
+function bodyArmorBaseValueSpecs(weight, path, opts) {
+    if (path === 'armor') {
+        return [
+            {
+                slot: 'a',
+                type: 'bodyArmor',
+                label: opts?.armorLabel || BODY_ARMOR_LABEL[weight],
+                armorWeightClass: weight,
+                unlock: 1,
+                valueAt: (l) => artifactArmorBonusForLevel(weight, l),
+                note: BODY_ARMOR_CLASS_NOTE[weight],
+            },
+        ];
+    }
     return [
-        {
-            slot: 'a',
-            type: 'bodyArmor',
-            label: opts?.armorLabel || BODY_ARMOR_LABEL[weight],
-            armorWeightClass: weight,
-            unlock: 1,
-            valueAt: (l) => artifactArmorBonusForLevel(weight, l),
-            note: BODY_ARMOR_CLASS_NOTE[weight],
-        },
         {
             slot: 'a',
             type: 'evade',
             label: opts?.evadeLabel || 'Evade',
+            armorWeightClass: weight,
             unlock: 1,
             valueAt: (l) => artifactArmorEvadeForLevel(weight, l),
-            note: 'Final Evade Modifier for this Artifact armor weight class (slot A).',
+            note: BODY_ARMOR_CLASS_NOTE[weight],
         },
     ];
 }
@@ -219,15 +234,15 @@ export const BASE_VALUE_TABLES = {
             note: 'Sense Slot option. Does not scale with Artifact Level; works through a shared solid surface.',
         },
     ],
-    elorianStride: [
+    lyrianStride: [
         { slot: 'a', type: 'evade', label: 'Evade', unlock: 1, valueAt: (l) => feetEvadeForLevel(l) },
         { slot: 'b', type: 'movement', label: 'Movement', unlock: 4, valueAt: (l) => getMinorMovementBaselineB(l) },
     ],
-    titanScars: bodyArmorBaseValueSpecs('medium', { armorLabel: 'Medium Echo Armor' }),
+    titanScars: bodyArmorBaseValueSpecs('medium', 'armor', { armorLabel: 'Medium Echo Armor' }),
     ringchainOfKeptNames: [],
     // Heavy Artifact Armor progression (Armor 12→16, Final Evade −4→−2).
-    wyrmScalesHeavy: bodyArmorBaseValueSpecs('heavy', { armorLabel: 'Heavy Echo Armor' }),
-    wyrmScalesLight: bodyArmorBaseValueSpecs('light', { armorLabel: 'Light Echo Armor' }),
+    wyrmScalesHeavy: bodyArmorBaseValueSpecs('heavy', 'armor', { armorLabel: 'Heavy Echo Armor' }),
+    wyrmScalesLight: bodyArmorBaseValueSpecs('light', 'armor', { armorLabel: 'Light Echo Armor' }),
     // PG "Claw / Tail Base": printed per-level table (4d8 L1 … 16d8 L10;
     // Penetration 2→6 from L4; Precision 1→2 from L7).
     dragonClaws: [
@@ -235,9 +250,9 @@ export const BASE_VALUE_TABLES = {
         { slot: 'b', type: 'weaponSpecial', label: 'Penetration', unlock: 4, valueAt: (l) => dragonClawsPenetrationForLevel(l) },
         { slot: 'c', type: 'weaponSpecial', label: 'Precision', unlock: 7, valueAt: (l) => dragonClawsPrecisionForLevel(l) },
     ],
-    sentinelFrame: bodyArmorBaseValueSpecs('light', { armorLabel: 'Light Echo Armor' }),
-    judicatorFrame: bodyArmorBaseValueSpecs('light', { armorLabel: 'Light Echo Armor' }),
-    oracleFrame: bodyArmorBaseValueSpecs('light', { armorLabel: 'Light Echo Armor' }),
+    sentinelFrame: bodyArmorBaseValueSpecs('light', 'armor', { armorLabel: 'Light Echo Armor' }),
+    judicatorFrame: bodyArmorBaseValueSpecs('light', 'armor', { armorLabel: 'Light Echo Armor' }),
+    oracleFrame: bodyArmorBaseValueSpecs('light', 'armor', { armorLabel: 'Light Echo Armor' }),
     // PG "Bite and Head Armor Base": A = Bite 1d8/level, B = Head Armor (+1 L1
     // … +5 L9-10). Predator Sense is a Sense Slot option, not a Base Value.
     dragonHead: [
@@ -293,8 +308,8 @@ export const BASE_VALUE_TABLES = {
             },
         ],
     ])),
-    alchemistCoat: bodyArmorBaseValueSpecs('medium'),
-    greenWardenMantle: bodyArmorBaseValueSpecs('medium'),
+    alchemistCoat: bodyArmorBaseValueSpecs('medium', 'armor'),
+    greenWardenMantle: bodyArmorBaseValueSpecs('medium', 'armor'),
     huntersScourge: [
         { slot: 'a', type: 'weaponDamage', label: 'Scourge Damage', unlock: 1, valueAt: (l) => unboundGuideDamageForLevel(l) },
         {
@@ -325,23 +340,21 @@ export const BASE_VALUE_TABLES = {
             note: 'Base B unlocks at Level 7: Expose(4) L7–9; Expose(5) L10.',
         },
     ],
-    soulSigil: bodyArmorBaseValueSpecs('light', {
-        armorLabel: 'Light Armor',
+    soulSigil: bodyArmorBaseValueSpecs('veil', 'evade', {
         evadeLabel: 'Evade (Silver Veil)',
     }),
     frostboundReturningAxe: [
         { slot: 'a', type: 'weaponDamage', label: 'Weapon Damage', unlock: 1, valueAt: (l) => oneHandedGeneralDamageForLevel(l) },
         {
             slot: 'b',
-            type: 'thrownRange',
-            label: 'Thrown Return',
+            type: 'weaponSpecial',
+            label: 'Slow',
             unlock: 4,
-            valueAt: (l) => `${frostboundThrownRangeForLevel(l)} m`,
-            note: 'Returning: the Axe returns to the wielder after the attack resolves.',
+            valueAt: (l) => frostboundSlowForLevel(l),
+            note: 'Weapon Special Slow — L4–6 Slow(2), L7–9 Slow(4), L10 Slow(6). Thrown + Returning are innate weapon properties.',
         },
     ],
-    shadowgraveArmor: bodyArmorBaseValueSpecs('light', {
-        armorLabel: 'Hybrid Defense (Armor)',
+    shadowgraveArmor: bodyArmorBaseValueSpecs('light', 'evade', {
         evadeLabel: 'Hybrid Defense (Evade)',
     }),
     staffOfTheDark: [
@@ -700,6 +713,20 @@ function weaponProfileAtLevel(def, level) {
             ],
         };
     }
+    if (def.key === 'frostboundReturningAxe') {
+        const thrownM = frostboundThrownMetersForLevel(level);
+        const slowVal = frostboundSlowForLevel(level);
+        const specials = [];
+        if (slowVal > 0)
+            specials.push({ specialId: 'slow', value: slowVal });
+        return {
+            ...base,
+            weaponType: 'melee',
+            hands: 1,
+            innateAbilities: [`Thrown (${thrownM} m)`, 'Returning'],
+            specials,
+        };
+    }
     return {
         ...base,
         specials: specialRefsFromBaseValueRows(baseValuesAtLevel(def.key, level)),
@@ -736,19 +763,32 @@ function shieldProfileAtLevel(def, level) {
 }
 /** Body armor profile for armor-kind artifacts (weight class + level progression). */
 function armorProfileAtLevel(def, level) {
-    const bodySpec = (BASE_VALUE_TABLES[def.key] || []).find((b) => b.type === 'bodyArmor');
-    if (!bodySpec?.armorWeightClass)
+    const specs = BASE_VALUE_TABLES[def.key] || [];
+    const bodySpec = specs.find((b) => b.type === 'bodyArmor');
+    const evadeSpec = specs.find((b) => b.type === 'evade');
+    const weight = bodySpec?.armorWeightClass ?? evadeSpec?.armorWeightClass;
+    if (!weight)
         return null;
-    const armorDef = getArmorDefinitionForType(bodySpec.armorWeightClass);
+    const armorDef = getArmorDefinitionForType(weight);
     if (!armorDef)
         return null;
-    const weight = bodySpec.armorWeightClass;
-    return {
-        type: weight,
-        armorValue: artifactArmorBonusForLevel(weight, level),
-        evadeModifier: artifactArmorEvadeForLevel(weight, level),
-        skillPenalty: armorDef.skillPenalty === '—' ? '' : armorDef.skillPenalty,
-    };
+    if (bodySpec) {
+        return {
+            type: weight,
+            armorValue: artifactArmorBonusForLevel(weight, level),
+            evadeModifier: armorDef.evadeModifier,
+            skillPenalty: armorDef.skillPenalty === '—' ? '' : armorDef.skillPenalty,
+        };
+    }
+    if (evadeSpec) {
+        return {
+            type: weight,
+            armorValue: 0,
+            evadeModifier: artifactArmorEvadeForLevel(weight, level),
+            skillPenalty: armorDef.skillPenalty === '—' ? '' : armorDef.skillPenalty,
+        };
+    }
+    return null;
 }
 /**
  * Build the full 10-node linear tree for one Echo Artifact.
@@ -803,6 +843,7 @@ export function buildEchoArtifactTree(def) {
                 : '',
             slot: def.slot,
             baseProfile: def.baseProfile,
+            artifactRank: def.artifactRank ?? 'artifact',
             binding: isGeneral ? 'bound' : 'echo',
             echoKey: def.echoKey,
             baseValues: baseValuesAtLevel(def.key, level),

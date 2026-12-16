@@ -16,6 +16,7 @@
 const DEFAULT_SKILL_TAGS = {
     // Perception / scouting — default to sight; per-roll override via
     // `checkContext.tags = ['hearing']` is respected by the auto-fail engine.
+    detection: ['sight'],
     perception: ['sight'],
     investigation: ['sight'],
     tracking: ['sight'],

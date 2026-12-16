@@ -75,7 +75,7 @@ export function buildEchoInfoHtml(actor) {
     const catalogHtml = !equipped.length && catalog.length
         ? `<div class="ei-section">
           <h4>${esc(masteryLocalize('MASTERY.echo.info.availableArtifacts', 'Available Echo Artifacts'))}</h4>
-          <p class="ei-muted">${esc(masteryLocalize('MASTERY.echo.info.artifactRules', `Creation: ${rules.requiredAtCreation}–${rules.maxAtCreation} required.`))}</p>
+          <p class="ei-muted">${esc(masteryLocalize('MASTERY.echo.info.artifactRules', `Suggested Echo Artifacts: up to ${rules.maxAtCreation} (optional).`))}</p>
           <ul class="ei-artifacts">${catalog
             .map((a) => `<li><strong>${esc(a.name)}</strong>${a.slot ? ` <em>(${esc(a.slot)})</em>` : ''}<br/><span class="ei-muted">${esc(a.description)}</span></li>`)
             .join('')}</ul>

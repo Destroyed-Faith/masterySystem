@@ -5,7 +5,7 @@ import type { PackagePowerOverride, TowerWizardAttributeMap, TowerWizardSelectio
 import type { TowerWizardEchoContext } from './tower-wizard-echo-advisor.js';
 /** Starting Attribute Stones (permanent; independent of Attribute scores). */
 export declare const TOWER_WIZARD_STARTING_STONES: number;
-/** Starting Professions: four at Rank 2. Perception is free and not one of the four. */
+/** Starting Professions: four at Rank 2. Noticing is a Detection Check, not a fifth Profession. */
 export declare const TOWER_WIZARD_STARTING_SPECIALIZATIONS = 4;
 /** Standard starting Mastery Rank. */
 export declare const TOWER_WIZARD_DEFAULT_MASTERY_RANK = 2;

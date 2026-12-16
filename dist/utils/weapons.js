@@ -169,7 +169,7 @@ export const WEAPONS = [
     },
     {
         name: 'Whip',
-        weaponDamage: '1d8',
+        weaponDamage: '2d8',
         hands: 1,
         innateAbilities: ['Finesse', 'Reach (+1 m)'],
         special: '',

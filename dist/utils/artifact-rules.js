@@ -8,7 +8,8 @@
  *   • The 7 canonical Equipment Slots.
  *   • Per-Slot Base Value limits (1–2 depending on slot).
  *   • Attributes allowed for Stone Functions (all 7, on every slot).
- *   • Per-Slot Power Access restrictions (what slot may grant).
+ *   • Slot Power Access (any Power/Stone Function; Passive Reinforcement → Ring/Amulet).
+ *   • Artifact rank function budgets (Artifact / Relic / Divinity).
  *   • Artifact Level Stage mapping (Basic / Improved / Greater / Ultimate).
  *   • Default Power Level per Stage (PL 4 / 10 / 16).
  *   • All baseline scaling tables: weapon damage, thrown range, weapon
@@ -256,13 +257,12 @@ export function artifactIsSpellFocusOnly(system) {
 // ----------------------------------------------------------------------
 /**
  * Max number of Base Values per slot (Artefacts.md "Base Values" table):
- *   Main Hand / Off Hand: 2 · Both Hands: 3 · Body: 2 (Armor + Evade on A)
+ *   Main Hand / Off Hand: 2 · Both Hands: 3 · Body: 1 (Armor or Evade on A)
  *   Head: 2 · Feet: 2 · Ring / Amulet: 3 each — but an equipped Ring + Amulet
  *   share a combined maximum of 4 printed Base Values
  *   (see ringAmuletCombinedBaseValueError).
  *
- * Body is the exception to the old "one Base Value" rule: every Artifact Body
- * Armor always contributes **Armor** and **Evade** as two modifiers on slot A.
+ * Body Armor uses a single Base Value on slot A — **either** Armor **or** Evade.
  */
 export const BASE_VALUE_LIMIT_BY_SLOT = {
     mainHand: 2,
@@ -270,7 +270,7 @@ export const BASE_VALUE_LIMIT_BY_SLOT = {
     // Two-handed weapons may carry Weapon Damage + two Weapon Specials
     // (e.g. Dragon Claws: Damage A, Penetration B, Precision C).
     bothHands: 3,
-    body: 2,
+    body: 1,
     head: 2,
     feet: 2,
     amulet: 3,
@@ -307,7 +307,7 @@ export const BASE_VALUE_TYPE_LABELS = {
     evade: 'Evade',
     movement: 'Movement',
     sense: 'Sense',
-    minorFeature: 'Minor Slot Feature',
+    minorFeature: 'Slot Feature',
 };
 export const STONE_FUNCTION_LABELS = {
     stonePowerSupport: 'Stone Power Support',
@@ -374,48 +374,164 @@ export function getDefaultPowerLevelForArtifactLevel(level) {
 }
 /** Spec maximum artifact level (Ultimate). */
 export const ARTIFACT_MAX_LEVEL = 10;
-export const SLOT_POWER_ACCESS = {
-    mainHand: {
-        primary: ['Actives'],
-        secondary: ['Reactions (Shield/Counter/Guard)'],
-        notAllowed: ['Movement', 'Passives', 'Defensive Active Buffs'],
-    },
-    offHand: {
-        primary: ['Actives'],
-        secondary: ['Reactions (Shield/Counter/Guard)'],
-        notAllowed: ['Movement', 'Passives', 'Defensive Active Buffs'],
-    },
-    bothHands: {
-        primary: ['Actives'],
-        secondary: ['Reactions (Shield/Counter/Guard)'],
-        notAllowed: ['Movement', 'Passives', 'Defensive Active Buffs'],
-    },
-    body: {
-        primary: ['Armor', 'Active Buff Support', 'Defensive Systems'],
-        secondary: ['Defensive Actives', 'Defensive Stone Functions'],
-        notAllowed: ['Weapon Damage', 'Movement', 'Awareness', 'Offensive Actives'],
-    },
-    head: {
-        primary: ['Reactions', 'Awareness', 'Head Actives'],
-        secondary: ['Senses', 'Ammo', 'Breath', 'Gaze', 'Roar'],
-        notAllowed: ['Body Armor', 'Movement', 'Tremor Sense', 'Passive Reinforcement'],
-    },
-    feet: {
-        primary: ['Movement'],
-        secondary: ['Tremor Sense', 'Terrain Senses', 'Special Movement Modes'],
-        notAllowed: ['Damage', 'Special Effects', 'Armor', 'Active Buffs', 'Reactions'],
-    },
-    amulet: {
-        primary: ['Passive Reinforcement', 'Save/Ward Support'],
-        secondary: ['Actives', 'Reactions', 'Stone Functions'],
-        notAllowed: ['Weapon Damage', 'Body Armor', 'Movement', 'Extra Attacks'],
-    },
-    ring: {
-        primary: ['Passive Reinforcement', 'Save/Ward Support'],
-        secondary: ['Actives', 'Reactions', 'Stone Functions'],
-        notAllowed: ['Weapon Damage', 'Body Armor', 'Movement', 'Extra Attacks'],
-    },
+/** Artifact level at which each Base Value slot unlocks (A@1, B@4, C@7). */
+export const BASE_VALUE_SLOT_UNLOCK_LEVEL = {
+    a: 1,
+    b: 4,
+    c: 7,
 };
+/**
+ * Level index into generic per-level baseline tables for a Base Value slot.
+ * Slot A uses the artifact level; B and C shift so the first unlocked
+ * artifact level maps to table level 1. Returns 0 when the slot is locked.
+ */
+export function baselineLevelForSlot(slot, artifactLevel) {
+    const al = clampLevel(artifactLevel);
+    if (slot === 'a')
+        return al;
+    if (al < BASE_VALUE_SLOT_UNLOCK_LEVEL[slot])
+        return 0;
+    return slot === 'b' ? al - 3 : al - 6;
+}
+/** True when `artifactLevel` has unlocked the given Base Value slot. */
+export function isBaseValueSlotUnlocked(slot, artifactLevel) {
+    return clampLevel(artifactLevel) >= BASE_VALUE_SLOT_UNLOCK_LEVEL[slot];
+}
+// ----------------------------------------------------------------------
+// Artifact rank & function budget (C1)
+// ----------------------------------------------------------------------
+export const ARTIFACT_RANK_KEYS = ['artifact', 'relic', 'divinity'];
+export const ARTIFACT_RANK_LABELS = {
+    artifact: 'Artifact',
+    relic: 'Relic',
+    divinity: 'Divinity',
+};
+export function normalizeArtifactRank(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    if (s === 'relic' || s === 'divinity')
+        return s;
+    return 'artifact';
+}
+/** Catalog / pick ids that grant Passive Reinforcement (Ring and Amulet only). */
+export const PASSIVE_REINFORCEMENT_POWER_TEMPLATE_IDS = new Set([
+    'passive-reinforcement',
+    'artifact-passive-reinforcement',
+]);
+export function isPassiveReinforcementPowerTemplate(templateId) {
+    const id = String(templateId || '').trim().toLowerCase();
+    if (!id)
+        return false;
+    if (PASSIVE_REINFORCEMENT_POWER_TEMPLATE_IDS.has(id))
+        return true;
+    return /passive[-_ ]?reinforcement/.test(id);
+}
+export function isPassiveReinforcementProgressionPick(pick) {
+    if (pick.kind !== 'power' && pick.kind !== 'authored')
+        return false;
+    if (pick.artifactFunctionId === 'passive-reinforcement')
+        return true;
+    if (isPassiveReinforcementPowerTemplate(String(pick.powerTemplateId || '')))
+        return true;
+    const name = String(pick.displayName || '').toLowerCase();
+    return name.includes('passive reinforcement');
+}
+/** Count budgeted Level 1–3 picks. Passive Reinforcement does not count toward the budget. */
+export function countArtifactProgressionFunctions(picks) {
+    let powerFunctions = 0;
+    let stoneFunctions = 0;
+    for (const pick of picks || []) {
+        if (!pick || pick.kind === 'none')
+            continue;
+        if (pick.kind === 'stoneFunction') {
+            stoneFunctions += 1;
+            continue;
+        }
+        if (pick.kind === 'power' || pick.kind === 'authored') {
+            if (isPassiveReinforcementProgressionPick(pick))
+                continue;
+            powerFunctions += 1;
+        }
+    }
+    return { powerFunctions, stoneFunctions };
+}
+export function artifactSkipsFunctionBudgetFromSystem(sys) {
+    if (!sys)
+        return false;
+    if (String(sys.echoKey || '').trim())
+        return true;
+    const binding = String(sys.binding || '').trim();
+    return binding === 'echo';
+}
+export function validateArtifactFunctionBudget(rank, counts) {
+    const p = counts.powerFunctions;
+    const sf = counts.stoneFunctions;
+    const errors = [];
+    switch (rank) {
+        case 'artifact':
+            if (sf > 1)
+                errors.push('Artifact rank allows at most one Stone Function.');
+            if (p > 3)
+                errors.push('Artifact rank allows at most three Power functions.');
+            if (p + sf > 3) {
+                errors.push('Artifact rank allows three functions (two Powers + one Stone Function, or three Powers).');
+            }
+            if (sf >= 1 && p > 2) {
+                errors.push('With a Stone Function, Artifact rank allows at most two Powers.');
+            }
+            break;
+        case 'relic':
+            if (p > 1)
+                errors.push('Relic rank allows at most one Power.');
+            if (sf > 2)
+                errors.push('Relic rank allows at most two Stone Functions.');
+            if (p + sf > 3)
+                errors.push('Relic rank allows three functions (two Stone Functions + one Power).');
+            if (p + sf === 3 && (p !== 1 || sf !== 2)) {
+                errors.push('Relic rank requires exactly two Stone Functions and one Power.');
+            }
+            break;
+        case 'divinity':
+            if (p > 0)
+                errors.push('Divinity rank grants Stone Functions only (no Power picks in the budget).');
+            if (sf > 3)
+                errors.push('Divinity rank allows at most three Stone Functions.');
+            break;
+        default:
+            break;
+    }
+    return { valid: errors.length === 0, errors };
+}
+export function describeArtifactFunctionBudget(rank) {
+    switch (rank) {
+        case 'relic':
+            return 'Relic: two Stone Functions + one Power.';
+        case 'divinity':
+            return 'Divinity: up to three Stone Functions (no Power picks). At most one Divinity per character.';
+        default:
+            return 'Artifact: two Powers + one Stone Function, or three Powers (at most one Stone Function).';
+    }
+}
+// ----------------------------------------------------------------------
+// Slot Power Access (C2 — only Passive Reinforcement is slot-restricted)
+// ----------------------------------------------------------------------
+export function isPassiveReinforcementAllowedOnSlot(slot) {
+    return slot === 'ring' || slot === 'amulet';
+}
+/** True when this power pick may occupy the artifact's Equipment Slot. */
+export function isPowerProgressionPickAllowedOnSlot(pick, slot) {
+    if (pick.kind !== 'power' && pick.kind !== 'authored')
+        return true;
+    if (!isPassiveReinforcementProgressionPick(pick))
+        return true;
+    return isPassiveReinforcementAllowedOnSlot(slot);
+}
+export function getSlotPowerAccessHint(slot) {
+    const rule = 'Any Slot may grant any Power or Stone Function. Only Passive Reinforcement is reserved for Ring and Amulet.';
+    if (!slot)
+        return `${rule} Choose a Slot to check Passive Reinforcement.`;
+    const label = ARTIFACT_SLOT_LABELS[slot] || String(slot);
+    return `${rule} Slot: ${label}.`;
+}
 // ----------------------------------------------------------------------
 // Baseline scaling tables (level 1..10)
 // ----------------------------------------------------------------------
@@ -424,56 +540,76 @@ export function getWeaponDamageBaseline(level) {
     const l = clampLevel(level);
     return `${l}d8`;
 }
-/** Thrown Range Baseline — m. */
+/**
+ * Artifact Weapon **Thrown** property range by Artifact Level (metres).
+ * Every thrown Artifact Weapon also has **Returning** automatically (paired innate).
+ * When the base mundane weapon already has Thrown, use `effectiveArtifactThrownRange`.
+ */
+export const ARTIFACT_THROWN_RANGE_BY_LEVEL = [
+    4, 6, 8, 10, 12, 14, 16, 18, 20, 24,
+];
+/** Thrown range (m) granted by the Artifact Thrown property at this Artifact Level. */
+export function artifactThrownRangeForLevel(level) {
+    return ARTIFACT_THROWN_RANGE_BY_LEVEL[clampLevel(level) - 1];
+}
+/**
+ * Effective thrown range for an Artifact Weapon: max(base mundane Thrown metres,
+ * Artifact table at level). Returning is always present with Thrown on artifacts.
+ */
+export function effectiveArtifactThrownRange(baseThrownM, artifactLevel) {
+    const base = Math.max(0, Math.floor(Number(baseThrownM) || 0));
+    return Math.max(base, artifactThrownRangeForLevel(artifactLevel));
+}
+/** Thrown Range Baseline — m (alias of the Artifact Thrown property table). */
 export function getThrownRangeBaseline(level) {
-    const l = clampLevel(level);
-    return 5 + l; // 6 m at L1, 15 m at L10
+    return artifactThrownRangeForLevel(level);
 }
-/** Body Armor Bonus from Artifact (+Armor on top of base mundane armor type). */
+/** Body Armor Bonus on the Armor Base Value path (+1 per Artifact Level). */
 export function getBodyArmorBaselineBonus(level) {
-    const l = clampLevel(level);
-    if (l === 10)
-        return 14;
-    return 3 + l; // L1=+4, L9=+12
+    return clampLevel(level);
 }
-/** No-Armor Body Evade Bonus. */
+/**
+ * Body Evade on the Evade Base Value path (+1 per level on the chassis).
+ * Veil (+4 chassis) → +5 at L1, +14 at L10.
+ */
 export function getNoArmorBodyEvadeBaseline(level) {
-    const l = clampLevel(level);
-    if (l === 10)
-        return 26;
-    return 6 + l * 2; // L1=8, L9=24
+    return 4 + clampLevel(level);
 }
-/** Feet Evade Baseline (Base Value A). */
+/** Head / Feet Armor and Evade Baseline — Feet Evade (Base Value A). */
 export function getFeetEvadeBaseline(level) {
     const l = clampLevel(level);
     if (l === 10)
         return 12;
     return 1 + l; // L1=+2, L9=+10
 }
-/** Minor Armor Baseline (Head / Feet Base Value A). */
+/** Head / Feet Armor and Evade Baseline (+1 every two Artifact Levels). */
 export function getMinorArmorBaseline(level) {
     const l = clampLevel(level);
     // Pattern: 1,1,2,2,3,3,4,4,5,5
     return Math.ceil(l / 2);
 }
+/**
+ * Halve a movement distance in metres, always rounding up.
+ * Prefer this (or `halveMovementMeters`) for tunnel/flight halves and any
+ * artifact path that halves Speed — never `Math.floor(m / 2)`.
+ */
+export function halfMovementMetersCeil(meters) {
+    const n = Math.max(0, Number(meters) || 0);
+    if (n <= 0)
+        return 0;
+    return Math.ceil(n / 2);
+}
 /** Feet Movement scaling (Base Value A: walking/climbing/swim/tunnel speed). */
 export function getFeetMovementBaseline(level) {
     const l = clampLevel(level);
-    return Math.ceil(l / 2); // L1=1, L2=1, L3=2, L4=2, L5=3, L6=3, L7=4, L8=4, L9=5, L10=5
+    return halfMovementMetersCeil(l); // L1=1 … L10=5 (+1 m every two levels)
 }
 /** Base Value B Minor Movement (additive; starts at L4). */
-export function getMinorMovementBaselineB(level) {
-    const l = clampLevel(level);
-    if (l < 4)
+export function getMinorMovementBaselineB(artifactLevel) {
+    const tableLevel = baselineLevelForSlot('b', artifactLevel);
+    if (tableLevel === 0)
         return 0;
-    if (l === 10)
-        return 4;
-    // L4–L9: 1,1,2,2,3,3
-    if (l <= 5)
-        return 1;
-    if (l <= 7)
-        return 2;
-    return 3;
+    return getFeetMovementBaseline(tableLevel);
 }
 /** Base Value B Minor Flight / Safe Movement (reduced scaling). */
 export function getMinorFlightBaselineB(level) {
@@ -507,10 +643,17 @@ export function getPassiveReinforcementBaseline(level) {
         return 2;
     return 1;
 }
-/** Active Buff Empowerment uses per Safe Haven Rest based on MR (ceil(MR/2)). */
-export function getActiveBuffEmpowermentUsesPerRest(masteryRank) {
+/**
+ * Stone Power Support (empower-buff-* passives): Empowerment uses per Safe Haven Rest.
+ * Not a separate Artifact Empowerment resource — only applies to SPS-granted empowerment passives.
+ */
+export function stonePowerSupportBuffEmpowermentUsesPerRest(masteryRank) {
     const mr = Math.max(1, Math.floor(Number(masteryRank) || 1));
     return Math.max(1, Math.ceil(mr / 2));
+}
+/** @deprecated Use {@link stonePowerSupportBuffEmpowermentUsesPerRest}. */
+export function getActiveBuffEmpowermentUsesPerRest(masteryRank) {
+    return stonePowerSupportBuffEmpowermentUsesPerRest(masteryRank);
 }
 // ----------------------------------------------------------------------
 // Stone Function scaling
@@ -580,13 +723,39 @@ export function isBaseProfileAllowedForSlot(slot, profile) {
     return BASE_PROFILES_BY_SLOT[slot]?.includes(profile) ?? false;
 }
 /** True if the given Base Value type is generally allowed in the given slot. */
+/** Body slot must not carry both Armor and Evade Base Values. */
+export function bodyArtifactArmorEvadeXorError(baseValues) {
+    if (!baseValues?.length)
+        return null;
+    const hasArmor = baseValues.some((b) => b?.type === 'bodyArmor');
+    const hasEvade = baseValues.some((b) => b?.type === 'evade');
+    if (hasArmor && hasEvade) {
+        return 'Body Artifacts may have either an Armor or an Evade Base Value on slot A, not both.';
+    }
+    return null;
+}
+/**
+ * Medium / Heavy Body Armor may not use the Evade Base Value path
+ * (only Light Armor and Veil may grow Evade).
+ */
+export function bodyArtifactEvadePathAllowedError(weight, baseValues) {
+    const hasEvade = !!baseValues?.some((b) => b?.type === 'evade');
+    if (!hasEvade)
+        return null;
+    const w = String(weight || '')
+        .toLowerCase()
+        .trim();
+    if (w === 'medium' || w === 'heavy' || w.includes('medium') || w.includes('heavy')) {
+        return 'Medium and Heavy Body Armor always grow Armor; only Light Armor and Veil may grow Evade.';
+    }
+    return null;
+}
 export function isBaseValueTypeAllowedForSlot(slot, type) {
     switch (slot) {
         case 'mainHand':
         case 'offHand':
         case 'bothHands':
-            return ['weaponDamage', 'spellFocus', 'thrownRange', 'weaponSpecial', 'shieldValue', 'minorFeature']
-                .includes(type);
+            return ['weaponDamage', 'spellFocus', 'weaponSpecial', 'shieldValue'].includes(type);
         case 'body':
             return ['bodyArmor', 'evade'].includes(type);
         case 'head':
@@ -595,7 +764,7 @@ export function isBaseValueTypeAllowedForSlot(slot, type) {
             return ['evade', 'movement', 'headArmor', 'sense'].includes(type);
         case 'amulet':
         case 'ring':
-            return ['minorFeature'].includes(type);
+            return ['weaponDamage', 'headArmor', 'evade', 'movement', 'weaponSpecial'].includes(type);
         default:
             return false;
     }

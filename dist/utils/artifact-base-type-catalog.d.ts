@@ -43,7 +43,7 @@ interface ArmorBaseTypePrefill {
     kind: 'armor';
     slot: ArtifactSlotKey;
     baseProfile: ArtifactBaseProfileKey;
-    armorType: 'light' | 'medium' | 'heavy';
+    armorType: 'light' | 'medium' | 'heavy' | 'veil';
     armorValue: number;
     evadeModifier: number;
     skillPenalty: string;

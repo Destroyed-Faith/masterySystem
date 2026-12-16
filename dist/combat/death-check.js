@@ -44,8 +44,16 @@ export async function clearDeathState(actor) {
         /* ignore */
     }
 }
-/** All Health Bars fully depleted. */
+/** All Health Bars fully depleted (Incapacitated is a state, not a sixth bar). */
 export function isIncapacitated(actor) {
+    // Death Move pending: Broken just scarred; not yet Incapacitated until the choice resolves.
+    try {
+        if (actor?.getFlag?.('mastery-system', 'pendingDeathMove'))
+            return false;
+    }
+    catch {
+        /* ignore */
+    }
     const bars = actor?.system?.health?.bars;
     if (!Array.isArray(bars) || bars.length === 0)
         return false;

@@ -2,11 +2,23 @@
  * Weapon Specials shared by artifacts, raise options, and the damage pipeline.
  *
  * Catalog Specials (Penetration, Precision, …) ride the wielded weapon as a
- * printed rank. They are off until a Raise turns that rank on. The same
- * Special must not be applied twice.
+ * printed rank. They are off until a Raise turns that rank on. Matching
+ * Weapon Specials from weapon, power, and artifact sources stack (add ranks).
  */
 import { resolveArtifactBaseType } from './artifact-base-type-catalog.js';
 import { getEffectById, parseEffectString } from './special-effects.js';
+/** Sum ranks when the same catalog special appears from multiple sources. */
+export function addCatalogSpecialRank(specials, key, rank) {
+    const k = String(key || '').trim().toLowerCase();
+    const r = Math.floor(Number(rank) || 0);
+    if (!k || r <= 0)
+        return;
+    const existing = specials.find((sp) => sp.key === k);
+    if (existing)
+        existing.rank += r;
+    else
+        specials.push({ key: k, rank: r });
+}
 export function specialKeyFromLabel(label) {
     return String(label || '')
         .trim()
@@ -57,20 +69,14 @@ export function weaponSpecialEntries(weapon) {
     if (!Array.isArray(raw))
         return [];
     const out = [];
-    const seen = new Set();
     for (const row of raw) {
         const entry = parseWeaponSpecialRaw(row);
-        if (!entry || seen.has(entry.key))
+        if (!entry)
             continue;
-        seen.add(entry.key);
-        out.push(entry);
+        addCatalogSpecialRank(out, entry.key, entry.rank);
     }
     return out;
 }
-/**
- * Add weapon Specials that the power snapshot does not already list.
- * Existing power ranks are left alone so a chosen Special is not doubled.
- */
 /**
  * Power Specials stay on the hit. Weapon Specials stay off until a Raise.
  */
@@ -85,12 +91,8 @@ export function parkWeaponSpecialsForRaises(snapshot, onHitKeys) {
 }
 export function mergeWeaponSpecialsIntoSnapshot(snapshot, entries) {
     const specials = snapshot.specials.map((sp) => ({ ...sp }));
-    const seen = new Set(specials.map((sp) => sp.key));
     for (const entry of entries) {
-        if (seen.has(entry.key))
-            continue;
-        specials.push({ key: entry.key, rank: entry.rank });
-        seen.add(entry.key);
+        addCatalogSpecialRank(specials, entry.key, entry.rank);
     }
     return { ...snapshot, specials };
 }

@@ -18,13 +18,12 @@ export declare const REACTIONS_PER_ROUND = 1;
 export declare const MOVEMENT_PER_TURN = 1;
 /** Normal base Speed in meters (Players Guide / agent.md v0.9.8). */
 export declare const BASE_SPEED_M = 8;
-export declare const HEALTH_BARS_COUNT = 6;
+export declare const HEALTH_BARS_COUNT = 5;
 export declare const HEALTH_PENALTIES: number[];
 /**
  * Percentage-of-pool dice penalties per broken health bar. Index = bar index
  * (0 = Healthy ⇒ 0 penalty). Each value is the *fraction* of the rolled pool
- * to subtract (floored, never below 0). Incapacitated (index 5) zeroes the
- * pool — the character is down and effectively cannot act.
+ * to subtract (floored, never below 0).
  */
 export declare const HEALTH_PENALTY_FRACTIONS: number[];
 export declare const MAX_MASTERY_RANK = 8;
@@ -126,9 +125,10 @@ export declare const LIFETIME_STONE_CAP_TOTAL = 112;
  */
 export declare function getDivineScale(totalStones: number): 'Lesser God' | 'True God' | 'High God' | 'Apex God' | 'System Limit' | null;
 /**
- * Standard Target Number for a Challenge / source Mastery Rank (DF Core v0.9.9.1):
- * `TN = (8 × MR) − 2`. Spell Base TN, Attribute Checks, Death Checks,
- * Stress Breakdown, and Ritual base TN all use this value.
+ * Standard Target Number for a Challenge / source Mastery Rank:
+ * `TN = (8 × MR) − 2`. Used for Spell Base TN, Attribute Checks, and similar
+ * MR-scaled challenges. Ritual base TN is separate (`4 × max(3, Task Level)`
+ * in `rules/ritual-tn.ts`) and must not use this helper.
  */
 export declare function standardTnForMasteryRank(masteryRank: number): number;
 /** @deprecated Use `standardTnForMasteryRank`. Kept so older imports still resolve. */

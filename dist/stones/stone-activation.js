@@ -116,7 +116,13 @@ export async function activateStonePower(options) {
     const ok = await spendStoneAbility(actor, combatant, poolAttribute, abilityId, async (_roundState) => {
         if (options.deferApply)
             return;
-        await power.apply({ actor, combatant, tier, cost });
+        await power.apply({
+            actor,
+            combatant,
+            tier,
+            cost,
+            weavingOption: options.weavingOption,
+        });
     }, cost, colorlessSpent);
     if (ok && power.oncePerCombat) {
         await markOncePerCombatPowerUsed(combatant, power.id, actor);
@@ -163,7 +169,13 @@ export async function activateGenericStonePowerMixed(options) {
     const ok = await spendGenericStoneAbilityWithPerAttributeDeductions(actor, combatant, abilityId, perAttributeStones, async (_roundState) => {
         if (options.deferApply)
             return;
-        await power.apply({ actor, combatant, tier, cost });
+        await power.apply({
+            actor,
+            combatant,
+            tier,
+            cost,
+            weavingOption: options.weavingOption,
+        });
     }, cost);
     if (ok)
         await recordExtraStoneRankUsage(actor, abilityId, undefined, options.ranksGained);

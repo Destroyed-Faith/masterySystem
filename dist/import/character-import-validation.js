@@ -67,7 +67,7 @@ function validateSkillsAndExpressions(payload) {
             errors.push(`Legacy archive skills total ${spent} exceeds historical cap (${LEGACY_SKILL_ARCHIVE_CAP}).`);
         }
     }
-    const mr = Math.max(1, Math.min(8, Math.floor(Number(payload.masteryRank) || 4)));
+    const mr = Math.max(2, Math.min(8, Math.floor(Number(payload.masteryRank) || 4)));
     if (Array.isArray(payload.minorExpressions)) {
         if (payload.minorExpressions.length > mr) {
             errors.push(`At most ${mr} Minor Expression(s) allowed at Mastery Rank ${mr}.`);
@@ -159,7 +159,7 @@ function validateSpecsAndImprints(opts) {
     return errors;
 }
 function validateDf2026Fields(payload) {
-    const mr = Math.max(1, Math.min(8, Math.floor(Number(payload.masteryRank) || 4)));
+    const mr = Math.max(2, Math.min(8, Math.floor(Number(payload.masteryRank) || 4)));
     const attributes = {};
     for (const key of IMPRINT_ATTRIBUTE_KEYS) {
         attributes[key] = Math.floor(Number(payload.attributes?.[key]) || 0);
@@ -323,7 +323,7 @@ function validateFoundryActorDocument(doc) {
     warnings.push(...validateSpecsAndImprints({
         specializations: system.specializations,
         echoImprints: system.echoImprints,
-        masteryRank: Math.max(1, Math.min(8, Math.floor(Number(mastery.rank) || 4))),
+        masteryRank: Math.max(2, Math.min(8, Math.floor(Number(mastery.rank) || 4))),
         attributes,
     }));
     const items = Array.isArray(actor.items) ? actor.items : [];

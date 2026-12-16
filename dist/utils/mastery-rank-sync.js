@@ -57,9 +57,15 @@ export function getRulesMasteryRank(actorOrSystem) {
     if (!system || typeof system !== 'object')
         return getWorldDefaultMasteryRank();
     const stored = Math.floor(Number(system?.mastery?.rank) || 0);
-    if (stored >= 1)
-        return Math.min(8, stored);
-    return suggestedMasteryRank(system);
+    // PCs: Mastery Rank floor is 2. NPCs may remain at MR 1.
+    // System-only callers (no actor.type) keep whatever stored rank ≥ 1.
+    const type = actorOrSystem?.type;
+    const minRank = type === 'character' ? 2 : 1;
+    if (stored >= 1) {
+        const clamped = Math.min(8, stored);
+        return type === 'character' ? Math.max(minRank, clamped) : clamped;
+    }
+    return Math.max(minRank, suggestedMasteryRank(system));
 }
 /**
  * Lowest Lifetime XP that produces this permanent Stone total

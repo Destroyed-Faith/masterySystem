@@ -15,7 +15,7 @@
 import { getActionEconomyActor } from './action-economy.js';
 import { getCombatActors } from './passive-triggers.js';
 import { deleteAllMasteryActiveBuffEffects } from '../utils/active-buffs.js';
-import { clearInitiativeColorlessStones, getInitiativeColorlessTotal, getTempColorlessStones, } from '../stones/colorless-stones.js';
+import { clearInitiativeColorlessStones, clearInspiredColorlessStones, getInitiativeColorlessTotal, getTempColorlessStones, } from '../stones/colorless-stones.js';
 /** Non-player combatants also lose Mastery active buffs after the fight. */
 function isNpcSide(actor) {
     return String(actor?.type ?? '') !== 'character';
@@ -164,18 +164,19 @@ export async function resetTempHpAfterCombat(combat) {
         }
     }
 }
-/** Initiative Colorless Stones (Ready or Exhausted) vanish when the encounter ends. */
+/** Initiative + Inspired Colorless Stones vanish when the encounter ends. */
 export async function clearColorlessStonesAfterCombat(combat) {
     for (const actor of collectColorlessCleanupActors(combat)) {
         try {
             await clearInitiativeColorlessStones(actor);
+            await clearInspiredColorlessStones(actor);
         }
         catch (err) {
             console.warn('Mastery System | Colorless stone cleanup after combat failed', err);
         }
     }
 }
-/** No-GM / player client: drop leftover Initiative stones on owned actors only. */
+/** No-GM / player client: drop leftover Initiative/Inspired stones on owned actors only. */
 export async function clearOwnedInitiativeColorlessAfterCombat(combat) {
     const { canCurrentUserUpdateDocument } = await import('./combat-permissions.js');
     for (const actor of collectColorlessCleanupActors(combat)) {
@@ -183,6 +184,7 @@ export async function clearOwnedInitiativeColorlessAfterCombat(combat) {
             continue;
         try {
             await clearInitiativeColorlessStones(actor);
+            await clearInspiredColorlessStones(actor);
         }
         catch (err) {
             console.warn('Mastery System | Owned colorless leftover cleanup failed', err);
@@ -230,6 +232,7 @@ export async function clearStaleStoneStateBeforeEncounter(combat) {
     for (const actor of collectColorlessCleanupActors(combat)) {
         try {
             await clearInitiativeColorlessStones(actor);
+            await clearInspiredColorlessStones(actor);
         }
         catch (err) {
             console.warn('Mastery System | Colorless stone reset before encounter failed', err);

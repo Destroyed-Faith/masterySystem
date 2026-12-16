@@ -117,12 +117,12 @@ export async function performRitualRoll(actor, ritual, opts) {
     if (opts.declareTrainingCrit && specRank > 0 && specId && skillCritDailyAllowance(specRank) > 0) {
         const remaining = getSkillCritUsesRemaining(actor, specId, specRank);
         if (remaining <= 0) {
-            ui.notifications?.warn('No Training Crit uses remaining for this Profession today.');
+            ui.notifications?.warn('No Profession Crit uses remaining for this Profession today.');
             return;
         }
         const spent = await consumeSkillCritUse(actor, specId, specRank);
         if (!spent) {
-            ui.notifications?.warn('Failed to spend Training Crit use.');
+            ui.notifications?.warn('Failed to spend Profession Crit use.');
             return;
         }
         trainingCrit = true;
@@ -130,6 +130,29 @@ export async function performRitualRoll(actor, ritual, opts) {
     const specLabel = opts.specialization?.name
         ? ` Profession: ${opts.specialization.name} (Rank ${specRank}).`
         : ' No fitting Profession — no untrained Disadvantage.';
+    const { ensureCharacterMemories, formatMemoriesChatLine, getUnusedMemories, markMemoriesUsed, memoriesEligibleForCheck, readMemories, } = await import('../rules/memories.js');
+    const memoryEligible = memoriesEligibleForCheck({
+        actor,
+        trained: specRank > 0,
+    });
+    const requestedMemoryIds = Array.isArray(opts.selectedMemoryIds)
+        ? opts.selectedMemoryIds.map(String).filter(Boolean)
+        : [];
+    let selectedMemories = [];
+    let memoryFreeRaises = 0;
+    if (memoryEligible && requestedMemoryIds.length) {
+        const unused = new Map(getUnusedMemories(ensureCharacterMemories(system).memories).map((m) => [m.id, m]));
+        selectedMemories = requestedMemoryIds
+            .map((id) => unused.get(id))
+            .filter((m) => !!m)
+            .map((m) => ({ id: m.id, title: m.title }));
+        memoryFreeRaises = selectedMemories.length;
+    }
+    if (selectedMemories.length) {
+        const next = markMemoriesUsed(readMemories(system), selectedMemories.map((m) => m.id));
+        await actor.update({ 'system.memories': next });
+    }
+    const memoryLine = formatMemoriesChatLine(selectedMemories);
     const result = await masteryRoll({
         numDice,
         keepDice: masteryRank,
@@ -137,11 +160,13 @@ export async function performRitualRoll(actor, ritual, opts) {
         tn: finalTn,
         normalTn: baseTn,
         declaredRaiseSlots: plan.paidRaises,
+        freeRaisesAvailableAtSuccess: memoryFreeRaises,
         label: `Ritual: ${ritual.name}`,
         flavor: `Base TN ${baseTn}, ${plan.totalRaises} Raise(s) → Final TN ${finalTn}` +
             `${gmMod ? ` · situational ${gmMod >= 0 ? '+' : ''}${gmMod}` : ''}.${specLabel}` +
             `${approach ? ` Approach: ${approach}.` : ''}` +
-            (trainingCrit ? ' Training Crit: explode on 7–8.' : ''),
+            (trainingCrit ? ' Profession Crit: explode on 4 and 8.' : '') +
+            (memoryLine ? ` ${memoryLine}.` : ''),
         actorId: actor.id,
         isSkillRoll: true,
         rollKind: 'skill',
@@ -196,7 +221,8 @@ export async function performRitualRoll(actor, ritual, opts) {
       <div class="ritual-roll-outcome">
         <h4>${escapeHtml(heading)}</h4>
         ${approach ? `<p><em>Approach: ${escapeHtml(approach)}</em></p>` : ''}
-        <p>Base TN ${baseTn} · Named Tier ${plan.namedTier} + ${plan.genericRaises} generic = ${plan.totalRaises} Raise(s) (${plan.paidRaises} Paid, ${plan.freeRaises} Free) · Final TN ${finalTn} · roll ${result.total}</p>
+        <p>Base TN ${baseTn} · Named Tier ${plan.namedTier} + ${plan.genericRaises} generic = ${plan.totalRaises} Raise(s) (${plan.paidRaises} Paid, ${plan.freeRaises + memoryFreeRaises} Free) · Final TN ${finalTn} · roll ${result.total}</p>
+        ${memoryLine ? `<p><em>${escapeHtml(memoryLine)}</em></p>` : ''}
         ${effectHtml}
         <p><em>${cost} stone(s) Sealed until Safe Haven Rest${ritual.id === 'word-of-recall' ? ' (or until the mark is used or dismissed, then a Safe Haven Rest)' : ''}.</em></p>
         ${wordOfRecallHtml}

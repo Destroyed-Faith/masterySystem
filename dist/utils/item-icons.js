@@ -161,6 +161,7 @@ const FORGE_ARTEFACT_ART = 'https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6
 /** Echo Artifact key → custom icon under `assets/icons/items/echo-artifacts/`. */
 const ECHO_ARTIFACT_ICONS = {
     stoneboundSoles: `${ECHO_ARTIFACT_ICON_BASE}/Stonebound Soles.png`,
+    lyrianStride: `${ECHO_ARTIFACT_ICON_BASE}/Elven Stride.png`,
     elorianStride: `${ECHO_ARTIFACT_ICON_BASE}/Elven Stride.png`,
     elvenStride: `${ECHO_ARTIFACT_ICON_BASE}/Elven Stride.png`,
     wyrmScalesHeavy: `${ECHO_ARTIFACT_ICON_BASE}/Wyrm Scales.png`,

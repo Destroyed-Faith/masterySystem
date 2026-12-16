@@ -41,7 +41,7 @@ export interface ArtifactStatContribution {
     /** Optional GM-facing label (e.g. "Slot A · Tremorsense"). */
     label?: string;
     /** Resolved weight class when this row is body armor. */
-    armorWeightClass?: 'light' | 'medium' | 'heavy';
+    armorWeightClass?: 'light' | 'medium' | 'heavy' | 'veil';
     baseArmor?: number;
     bonusArmor?: number;
     typeLabel?: string;
@@ -55,7 +55,7 @@ export interface ArtifactBaseValueBreakdown {
     movementBonus: number;
     /** Sum into a new `system.combat.headArmor`. */
     headArmor: number;
-    /** Sum into `system.combat.armorTotal` ("Minor Armor"). */
+    /** Sum into `system.combat.armorTotal` (Head/Feet Armor contributions). */
     minorArmor: number;
     /** Total Spell Focus bonus dice (d8) from equipped weapon-slot artifacts. */
     spellFocusBonusDice: number;

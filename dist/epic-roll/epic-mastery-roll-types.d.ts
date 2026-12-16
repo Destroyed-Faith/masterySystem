@@ -2,7 +2,7 @@
  * Epic Mastery Roll — shared types.
  */
 import type { MasteryRollResult } from '../types/index.js';
-/** Dialog modes. `skill` publishes a chat Training Check and never opens a session. */
+/** Dialog modes. `skill` publishes a chat Profession Check and never opens a session. */
 export type EpicRollKind = 'skill' | 'attribute' | 'fear';
 export interface EpicTnConfig {
     challengeMR: number;

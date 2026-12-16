@@ -7,7 +7,7 @@
  * their label and treat `value` as the full echo total.
  */
 import type { ArtifactBaseValue } from '../types/item.js';
-export type ArmorWeightClass = 'light' | 'medium' | 'heavy';
+export type ArmorWeightClass = 'light' | 'medium' | 'heavy' | 'veil';
 export interface ResolvedArtifactBodyArmor {
     weightClass: ArmorWeightClass;
     typeLabel: string;

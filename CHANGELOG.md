@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.905] - 2026-12-16
+
+### Fixed
+
+- **Critical:** Rebuild `dist/` with `.js` ES module import suffixes (`fix-imports`). Broken extensionless imports caused mass 404s on Forge (sheets, radial, targeting, action economy) and disabled rolls / radial.
+
 ## [0.9.904] - 2026-12-12
 
 ### Changed

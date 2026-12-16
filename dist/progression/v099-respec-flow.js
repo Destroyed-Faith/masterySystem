@@ -63,27 +63,38 @@ export function isColorlessSlot(choice) {
     return value === 'colorless' || value.startsWith('colorless#');
 }
 /**
- * Old saves stored one Permanent Colorless Stone as two linked boxes (`colorless#a-b`).
- * The current rule is 1:1, so the second box is released.
+ * Keep linked Colorless pairs (`colorless#a-b` on two boxes). Legacy single
+ * `colorless` markers stay as-is (2:1 accounting still charges two earned Stones).
  */
 export function normalizeColorlessSlotOrder(order) {
-    const seen = new Set();
-    return order.map((raw) => {
+    return order.map((raw) => (raw == null || raw === '' ? null : String(raw)));
+}
+/** Count Permanent Colorless Stones in a slot order (one linked pair = one Stone). */
+export function countColorlessInOrder(order) {
+    const seenPairs = new Set();
+    let colorless = 0;
+    for (const raw of order) {
         const choice = raw == null ? '' : String(raw);
-        if (!choice.startsWith('colorless#'))
-            return raw == null || raw === '' ? null : String(raw);
-        if (seen.has(choice))
-            return null;
-        seen.add(choice);
-        return 'colorless';
-    });
+        if (!isColorlessSlot(choice))
+            continue;
+        if (choice.startsWith('colorless#')) {
+            if (seenPairs.has(choice))
+                continue;
+            seenPairs.add(choice);
+            colorless += 1;
+            continue;
+        }
+        colorless += 1;
+    }
+    return colorless;
 }
 export function stoneSlotProgress(order) {
     const normalized = normalizeColorlessSlotOrder(order);
     const assignments = emptyAssignments();
-    let colorless = 0;
     let filled = 0;
     const openIndexes = [];
+    const seenPairs = new Set();
+    let colorless = 0;
     normalized.forEach((raw, index) => {
         const choice = raw == null ? '' : String(raw);
         if (!choice) {
@@ -92,7 +103,15 @@ export function stoneSlotProgress(order) {
         }
         filled += 1;
         if (isColorlessSlot(choice)) {
-            colorless += 1;
+            if (choice.startsWith('colorless#')) {
+                if (!seenPairs.has(choice)) {
+                    seenPairs.add(choice);
+                    colorless += 1;
+                }
+            }
+            else {
+                colorless += 1;
+            }
             return;
         }
         if (ATTRIBUTE_KEYS.includes(choice)) {
@@ -101,10 +120,11 @@ export function stoneSlotProgress(order) {
     });
     return { assignments, colorless, filled, openIndexes };
 }
-/** A finished slot list: every box filled. Colorless is 1:1 and cannot use a starting Stone. */
+/** A finished slot list: every box filled. Colorless is 2:1 and cannot use a starting Stone. */
 export function tallyStoneSlotOrder(order) {
     const normalized = normalizeColorlessSlotOrder(order);
     const assignments = emptyAssignments();
+    const seenPairs = new Set();
     let colorless = 0;
     for (let index = 0; index < normalized.length; index += 1) {
         const choice = normalized[index] == null ? '' : String(normalized[index]);
@@ -119,6 +139,13 @@ export function tallyStoneSlotOrder(order) {
                     assignments,
                     colorless: 0,
                 };
+            }
+            if (choice.startsWith('colorless#')) {
+                if (!seenPairs.has(choice)) {
+                    seenPairs.add(choice);
+                    colorless += 1;
+                }
+                continue;
             }
             colorless += 1;
             continue;
@@ -149,12 +176,16 @@ export function stonePlacementOptions(order, storedRank = 1, lifetimeXp, slotInd
         storedRank,
         lifetimeXp,
     });
+    const partnerOpen = progress.openIndexes.some((i) => i !== slotIndex && i >= 2);
+    const canColorless = convert.ok && !starting && (slotIndex == null || partnerOpen);
     return {
         attributes,
-        colorless: convert.ok && !starting,
+        colorless: canColorless,
         colorlessReason: starting
             ? 'The 2 starting Stones stay Attribute Stones.'
-            : convert.reason || '',
+            : !partnerOpen && slotIndex != null
+                ? 'A Permanent Colorless Stone needs two open boxes.'
+                : convert.reason || '',
     };
 }
 /**
@@ -173,8 +204,11 @@ export function hydrateStoneSlotOrder(order, assignments, permanentColorless = 0
             surplus.push(key);
     }
     const colorlessWant = Math.max(0, Math.floor(Number(permanentColorless) || 0));
-    for (let i = 0; i < colorlessWant - progress.colorless; i += 1)
-        surplus.push('colorless');
+    const colorlessMissing = Math.max(0, colorlessWant - progress.colorless);
+    for (let i = 0; i < colorlessMissing; i += 1) {
+        const id = `colorless#h${i}`;
+        surplus.push(id, id);
+    }
     if (!surplus.length)
         return next;
     let si = 0;
@@ -248,30 +282,34 @@ export function stoneOrderActorUpdate(system, order) {
     }
     return updates;
 }
-/** Drop one box. A legacy Colorless pair still drops both boxes, because they were one Stone. */
+/** Drop one box. A Colorless pair drops both boxes (one Permanent Colorless Stone). */
 export function releaseStoneSlot(order, index) {
-    const raw = order.map((entry) => (entry == null || entry === '' ? null : String(entry)));
-    const current = index >= 0 && index < raw.length ? raw[index] : null;
-    if (current && current.startsWith('colorless#')) {
-        for (let i = 0; i < raw.length; i += 1) {
-            if (raw[i] === current)
-                raw[i] = null;
-        }
-        return raw;
-    }
-    const next = normalizeColorlessSlotOrder(raw);
+    const next = order.map((entry) => (entry == null || entry === '' ? null : String(entry)));
     if (index < 0 || index >= next.length)
         return next;
     const chosen = next[index];
-    if (isColorlessSlot(chosen)) {
+    if (chosen && isColorlessSlot(chosen)) {
         for (let i = 0; i < next.length; i += 1) {
             if (next[i] === chosen)
                 next[i] = null;
         }
+        return next;
     }
-    else {
-        next[index] = null;
-    }
+    next[index] = null;
+    return next;
+}
+/** Place one Permanent Colorless Stone across two open boxes (2:1). */
+export function placeColorlessPair(order, index, otherIndex) {
+    const next = order.map((entry) => (entry == null || entry === '' ? null : String(entry)));
+    if (index < 2 || otherIndex < 2 || index === otherIndex)
+        return null;
+    if (index >= next.length || otherIndex >= next.length)
+        return null;
+    if (next[index] != null || next[otherIndex] != null)
+        return null;
+    const id = `colorless#${Math.min(index, otherIndex)}-${Math.max(index, otherIndex)}`;
+    next[index] = id;
+    next[otherIndex] = id;
     return next;
 }
 /** Every earned box becomes empty again. Lifetime XP is untouched. */

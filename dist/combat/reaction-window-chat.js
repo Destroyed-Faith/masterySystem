@@ -193,6 +193,8 @@ function filterEntriesForCard(entries, state, actors) {
             isAoE: !!state.isAoE,
             allowDiveForCover: state.allowDiveForCover,
             movementThreat: state.movementThreat ?? null,
+            reactor: e.actor,
+            combat: (globalThis.game?.combat ?? null),
         });
         const powers = e.powers.filter((p) => {
             if (!evaluateReactionEligibility(p, ctx).shown)
@@ -693,7 +695,12 @@ async function executeReactionSpend(params) {
                 label = 'Riposte';
             }
             else if (isReflectionReaction(power)) {
-                formula = buildReflectionFormula(state.rawDamage, attacker, rider, {
+                const { spendAttackReflectionUse } = await import('./attack-reflection.js');
+                const reflectionSpent = await spendAttackReflectionUse(economy, combat);
+                if (!reflectionSpent) {
+                    return { state, note: 'No Attack Reflection uses remaining this Combat.' };
+                }
+                formula = buildReflectionFormula(state.rawDamage, attacker, '', {
                     spell: state.parryDelivery === 'spell' || !!state.spellFullyCountered,
                     powerDamageDice: state.spellPowerDamageDice ?? 0,
                 });

@@ -30,6 +30,15 @@ export const BASE_ARMOR = [
         initiativeModifier: -8,
         skillPenalty: '−2d8 to Physical Skill checks',
         description: 'Heavy armor provides maximum protection but significantly restricts movement. Common examples include plate mail, full plate, or heavy chainmail.'
+    },
+    {
+        name: 'Veil',
+        type: 'veil',
+        armorValue: 0,
+        evadeModifier: 4,
+        initiativeModifier: null,
+        skillPenalty: '—',
+        description: 'Warded protection without weight — soul-shells, shadow, or woven light. No Initiative or Profession penalty.'
     }
 ];
 export const BASE_SHIELDS = [
@@ -76,7 +85,7 @@ export function normalizeShieldTypeKey(raw) {
 }
 export function getArmorDefinitionForType(type) {
     const t = (type || '').toLowerCase().trim();
-    if (t !== 'light' && t !== 'medium' && t !== 'heavy')
+    if (t !== 'light' && t !== 'medium' && t !== 'heavy' && t !== 'veil')
         return null;
     return BASE_ARMOR.find((a) => a.type === t) || null;
 }

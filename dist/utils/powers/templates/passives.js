@@ -330,13 +330,12 @@ function senseText(info) {
     const presence = info.presence ? ' **Presence Sense** is available.' : '';
     return `Choose **${info.count} Combat Sense${plural}**.${presence}`;
 }
-// ─── Buff Empowerment (artifact lineage meta-passives) ───────────────────
+// ─── Buff Empowerment (Stone Power Support passives) ─────────────────────
 /**
- * Empower amount per Power Level. Banded so an artifact's Stage I / II / III
- * (which read PL 4 / 10 / 16) resolve to +1 / +2 / +3 — matching the authored
- * Elven Stride lineage lines (Ember Surge / Stoneweave Guard / Tidal Slip /
- * Wind-First). These are artifact-only meta-passives with no stat delta of
- * their own; they raise the Power Level + duration of a matching Active Buff.
+ * Empower amount per Power Level when granted via Stone Power Support on Echo
+ * artifacts (empower-buff-* template ids). Banded so artifact Stage I / II / III
+ * (PL 4 / 10 / 16) resolve to +1 / +2 / +3. Not a separate Artifact Empowerment
+ * resource — only delivered through Stone Power Support picks.
  */
 const BUFF_EMPOWER = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3];
 /**
@@ -1161,7 +1160,7 @@ const RAW_PASSIVE_TEMPLATES = [
         id: 'passive-invisibility', name: 'Invisibility', subfamily: 'invisibility',
         passiveType: 'Passive',
         fluff: 'Always on once you have this Passive. Obscures Normal Combat Awareness (and Darkvision); higher levels add Special Combat Sense selections. ' +
-            'Perception TN = (4 × MR) + Invisibility Bonus − (Lost Health Bars × MR) + Stealth Spent. ' +
+            'Detection TN = (4 × MR) + Invisibility Bonus − (Lost Health Bars × MR) + Stealth Spent. ' +
             'Uncovered Senses ignore Invisibility. Attacking does not interrupt Invisibility — observers use normal Perception. ' +
             'Ordinary Stealth hiding ends when attacking. ' +
             'Does not grant Evade, Armor, DR, Temp HP, or Healing. Stacks with Active Buff: Invisibility.',
@@ -1176,7 +1175,7 @@ const RAW_PASSIVE_TEMPLATES = [
             return {
                 text: `Always on. Gain **+${bonus} Invisibility Bonus** (Power Level). ` +
                     `${sensePart} ` +
-                    `Perception TN = **(4 × MR) + ${bonus} − (Lost Health Bars × MR) + Stealth Spent**. ` +
+                    `Detection TN = **(4 × MR) + ${bonus} − (Lost Health Bars × MR) + Stealth Spent**. ` +
                     `Uncovered Special Combat Senses perceive you normally (no Invisibility TN). ` +
                     `Attacking does not interrupt Invisibility; observers use normal Perception to locate and target you. ` +
                     `Ordinary Stealth hiding ends when attacking. ` +
@@ -1254,7 +1253,7 @@ const RAW_PASSIVE_TEMPLATES = [
                 ? { text: 'Unavailable.', mechanics: {} }
                 : {
                     text: `At the start of combat, gain **${charges} free Critical(1) roll${charges === 1 ? '' : 's'}** for this Combat. ` +
-                        `Before one eligible Martial Attack Roll or damaging Spell Casting Roll, spend one charge to designate that complete roll as Critical(1): natural 7s and 8s explode in the Attack/Casting Pool. ` +
+                        `Before one eligible Martial Attack Roll or damaging Spell Casting Roll, spend one charge to designate that complete roll as Critical(1): natural 4s and 8s explode in the Attack/Casting Pool. ` +
                         `Not a Damage Die bonus. A miss still spends the charge. One shared AoE roll costs one charge. ` +
                         `Does not require Agility Stone Crit or Active Buff: Critical. Choose exactly one Critical source per roll.`,
                     mechanics: { passiveCritical: { combatStart: { charges } } },
@@ -1264,7 +1263,7 @@ const RAW_PASSIVE_TEMPLATES = [
     basePassive({
         id: 'passive-maximization', name: 'Maximization', subfamily: 'maximization',
         passiveType: 'Passive, Maximization',
-        fluff: 'Free Maximization uses each Combat for Damage or Healing Rolls — separate from Vitality Stone Maximization.',
+        fluff: 'Free Maximization uses each Combat for Damage or Healing Rolls — separate from Vitality Stone Maximization. The same use also doubles the attack\'s numeric Specials.',
         perLevel: (lvl) => {
             const charges = phasingStyleCombatCharges(lvl);
             return charges === 0
@@ -1272,8 +1271,10 @@ const RAW_PASSIVE_TEMPLATES = [
                 : {
                     text: `At the start of combat, gain **${charges} free Maximization use${charges === 1 ? '' : 's'}** shared between complete Damage Rolls and Healing Rolls this Combat. ` +
                         `Declare immediately before an eligible Damage or Healing Roll (after Damage Negation for damage). Remaining d8s become artificial 8s — not natural 8s. ` +
+                        `The same use also doubles the attack's numeric Specials (everything before Vulnerability). Special-only attacks may spend a use for Specials alone. ` +
                         `A miss with no Damage Roll does not spend a use. One shared AoE Damage Roll costs one use. ` +
-                        `Does not require Vitality Stone Maximization. Choose exactly one Maximization source per roll.`,
+                        `Does not require Vitality Stone Maximization. Choose exactly one Maximization source per roll. ` +
+                        `Dieselbe Nutzung verdoppelt auch die numerischen Specials des Angriffs.`,
                     mechanics: { passiveMaximization: { combatStart: { charges } } },
                 };
         },
@@ -1320,7 +1321,7 @@ const RAW_PASSIVE_TEMPLATES = [
             const meters = passiveSpeedMetersForLevel(lvl);
             return {
                 text: `Increase your normal Speed by **+${meters} m**. Applied once to the Speed statistic (not as a separate per-Movement-Action bonus). ` +
-                    `Dash doubles the increased Speed. Stone Movement Enhancement is added once after the Movement Action distance (including Dash). ` +
+                    `Dash doubles the increased Speed. Other eligible distance bonuses are added once after the Movement Action distance (including Dash). ` +
                     `Slow, Root, Immovable and other restrictions apply normally; minimum effective Speed 0.`,
                 mechanics: { speedBonus: meters },
             };

@@ -78,8 +78,9 @@ export interface RollOptions {
      */
     attackDiceCap?: number;
     /**
-     * Agility stone Crit / similar: pool d8s explode on **7–8** (each exploding face
+     * Crit / similar: pool d8s explode on natural **4 and 8** (each exploding face
      * adds another d8) instead of the default face-equals-8 chain.
+     * Flag name kept for recipe/API compat.
      */
     attackExplodeDiceOn78?: boolean;
     /** See `MasteryRollRecipe.attackCardMessageId` — links attack rolls to their attack card. */
@@ -92,7 +93,7 @@ export interface RollOptions {
      */
     rollAdvantage?: boolean;
     /**
-     * Training Advantage: each initial face ≤ this value is rerolled once (keep new
+     * Profession Advantage: each initial face ≤ this value is rerolled once (keep new
      * face), then explosions resolve. 0 / omitted with rollAdvantage false = none.
      * When set > 0, overrides the combat `rollAdvantage` face-1 shortcut.
      */
@@ -157,7 +158,7 @@ export interface RollOptions {
         taskDescription?: string;
         gmVerified?: boolean;
         comparative?: boolean;
-        /** Standard Training Check contributing to the active Challenge. */
+        /** Standard Profession Check contributing to the active Challenge. */
         challengeContribution?: boolean;
         /** Base Task TN before Paid Raises (for Challenge progress resolve). */
         baseTn?: number;
@@ -196,7 +197,7 @@ export interface MasteryRollRecipe {
     attackExplodeDiceOn78?: boolean;
     /** Mirrors `RollOptions.rollAdvantage` for Faith Fracture rerolls. */
     rollAdvantage?: boolean;
-    /** Mirrors `RollOptions.skillAdvantageRerollMax` for Faith Fracture / Training Crit rerolls. */
+    /** Mirrors `RollOptions.skillAdvantageRerollMax` for Faith Fracture / Profession Crit rerolls. */
     skillAdvantageRerollMax?: number;
     /** Mirrors `RollOptions.rollDisadvantage` for Faith Fracture rerolls. */
     rollDisadvantage?: boolean;

@@ -3,20 +3,22 @@
  *
  * GM defines: task, Attribute, Specialization/Untrained, Base TN.
  * Player declares optional uncapped Paid Raises before rolling.
- * Profession Rank grants Training Advantage / Training Crit (not Free Raises).
+ * Profession Rank grants Profession Advantage / Profession Crit (not Free Raises).
  * Paid Raise effects allocate on the result chat card.
  */
 import { type SkillRaiseAllowance, type SkillRaiseEffectAllocation } from './skill-raises.js';
 import { type SpecAttributeKey } from './specialization-roll.js';
 import { PERCEPTION_FOCUS_ATTRIBUTES, isPerceptionFocusAttribute, type SpecializationRecord } from './specializations.js';
-/** Universal free starting Perception acts as Rank 2 when no Spec is present. */
+/** @deprecated Legacy free Perception Rank; Perception is no longer a Skill. */
 export declare const UNIVERSAL_PERCEPTION_RANK = 2;
-/** Re-export Focus options for dialogs / tests. */
+/** @deprecated Detection Checks use any Attribute; re-exported for legacy callers. */
 export { PERCEPTION_FOCUS_ATTRIBUTES, isPerceptionFocusAttribute };
 export type SkillCheckSkillRef = {
     kind: 'specialization';
     id: string;
-} | {
+}
+/** @deprecated Legacy Perception ref; resolves as an untrained Detection Check. */
+ | {
     kind: 'perception';
 } | {
     kind: 'untrained';
@@ -58,18 +60,28 @@ export interface SkillCheckDraft {
     actorId: string;
     /** Only player-chosen pre-roll values. */
     paidRaises: number;
-    /** Declare Training Crit before the roll (consumes one daily charge when available). */
+    /** Declare Profession Crit before the roll (consumes one daily charge when available). */
     declareSkillCrit?: boolean;
     /** Physical Profession attempt: armor and shield dice penalties apply. */
     physicalAttempt?: boolean;
     /** Concealment approach. Stores the result for Hidden / Invisibility comparison. */
     concealmentAttempt?: boolean;
     /**
-     * When true, this Standard Training Check contributes to the active Challenge.
+     * Detection Check: a Profession Check to notice something. The chosen Profession
+     * (or Untrained) supplies Advantage / Crit; untrained gets no rerolls and no Raises.
+     */
+    detectionCheck?: boolean;
+    /**
+     * When true, this Standard Profession Check contributes to the active Challenge.
      * Comparative checks never contribute. Paid Raises count toward the four-Raise
      * progress threshold. Intellect Stone Free Raises do not apply.
      */
     challengeContribution?: boolean;
+    /**
+     * Unused Memory ids selected for Free Raises (trained, out of combat only).
+     * Each selected Memory → 1 Free Raise (no TN bump); marked used on roll.
+     */
+    selectedMemoryIds?: string[];
     /**
      * Skill / Attribute / Base TN / task — mirrored for convenience; authoritative
      * values always come from `source` via `authoritativeCheckContext`.
@@ -137,7 +149,10 @@ export interface SkillCheckPlan {
     baseTn: number;
     taskDescription: string;
     paidRaises: number;
-    /** Always 0 — Skill Free Raises retired. */
+    /**
+     * Free Raises granted on success from selected Memories (0 when none / ineligible).
+     * Skill-Rank Free Raises stay retired.
+     */
     freeRaisesOnSuccess: number;
     finalTn: number;
     numDice: number;
@@ -147,6 +162,8 @@ export interface SkillCheckPlan {
     skillCritDailyAllowance: 0 | 1 | 2;
     /** Skill id for Crit charge tracking (Spec id / situational id / ''). */
     skillCritTrackId: string;
+    /** True for a Detection Check (Profession Check to notice something). */
+    detectionCheck?: boolean;
     paidOptions: Array<{
         paid: number;
         finalTn: number;
@@ -162,8 +179,15 @@ export declare function taskLevelFromBaseTn(baseTn: number): number;
 export declare function baseTnPresets(): number[];
 export declare function skillRefKey(ref: SkillCheckSkillRef): string;
 export declare function skillRefsEqual(a: SkillCheckSkillRef, b: SkillCheckSkillRef): boolean;
-/** Resolve Perception Rank: Spec named Perception if present, else universal Rank 2. */
-export declare function resolvePerceptionRank(system: any): number;
+/**
+ * Methods a character may name for a Detection Check: one of its own
+ * Professions (legacy free Perception rows excluded) or Untrained.
+ */
+export declare function listDetectionSkillRefs(system: any): SkillCheckSkillRef[];
+/** True when `skill` is a valid Detection method for this character's own data. */
+export declare function isValidDetectionSkill(system: any, skill: SkillCheckSkillRef | undefined): boolean;
+/** @deprecated Perception is no longer a Skill; Detection uses a chosen Profession or Untrained. */
+export declare function resolvePerceptionRank(_system: any): number;
 export declare function resolveSkillForDraft(system: any, skill: SkillCheckSkillRef, npcSituational?: SkillCheckDraft['npcSituational']): {
     name: string;
     rank: number;
@@ -216,6 +240,8 @@ export declare function buildSkillCheckResolvedSnapshot(input: {
     source: SkillRollSource;
     rollTotal: number;
     success: boolean;
+    /** Memory Free Raises already validated for this roll (defaults to plan). */
+    memoryFreeRaises?: number;
 }): SkillCheckResolvedSnapshot;
 export declare function finalizeSkillCheckAllocation(snapshot: SkillCheckResolvedSnapshot, allocation: Partial<SkillRaiseEffectAllocation>, proposedBenefit: string, opts?: {
     allowZero?: boolean;

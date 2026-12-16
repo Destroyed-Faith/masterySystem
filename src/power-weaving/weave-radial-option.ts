@@ -167,9 +167,10 @@ export function buildWeaveRadialOptions(
   for (const preset of readWeavePresets(actor)) {
     // Validate against structural Tier-4 max so oversized presets still appear (greyed).
     const structural = validateWeavePartIds(actor, preset.powerItemIds, 4);
-    if (!structural.ok && structural.parts.length === 0) continue;
-    const partsForUi = structural.ok ? structural.parts : structural.parts;
-    const primary = pickPrimaryWeavePart(partsForUi.length ? partsForUi : structural.parts);
+    const structuralParts = structural.parts ?? [];
+    if (!structural.ok && structuralParts.length === 0) continue;
+    const partsForUi = structuralParts;
+    const primary = pickPrimaryWeavePart(partsForUi);
     const overParts = preset.powerItemIds.length > live.maxParts;
     const noCharges = live.charges <= 0;
     const disabled = overParts || noCharges || !structural.ok;
@@ -179,7 +180,7 @@ export function buildWeaveRadialOptions(
         ? 'No woven attacks left this Round.'
         : structural.ok
           ? ''
-          : structural.reason;
+          : String(structural.reason || 'Invalid weave');
 
     const usesStd = primary?.kind === 'standardAttack';
     let base: RadialCombatOption | null = null;
@@ -210,7 +211,9 @@ export function buildWeaveRadialOptions(
     const validation = disabled
       ? structural
       : validateWeavePartIds(actor, preset.powerItemIds, live.maxParts);
-    const parts = validation.ok ? validation.parts : partsForUi;
+    const parts: WeavePartDescriptor[] = validation.ok
+      ? (validation.parts ?? partsForUi)
+      : partsForUi;
     const { statusSpecials, instantSpecials } = collectWeaveSpecials(parts);
     const delivery = parts[0]?.delivery ?? 'martial';
     const needsRoll = parts.length ? weaveNeedsAttackRoll(parts) : true;
@@ -259,7 +262,7 @@ export function buildWeaveRadialOptions(
       option.defaultTargetGroup = 'ally';
       option.allowManualTargetSelection = true;
       // Prefer heal profile when any heal part exists; else cleanse; else heal (ally UX).
-      const partItems = validation.parts
+      const partItems = parts
         .filter((p) => p.kind === 'power')
         .map(
           (p) =>
@@ -279,7 +282,7 @@ export function buildWeaveRadialOptions(
       });
       option.aoePlacementProfile = anyHeal ? 'heal' : anyCleanse ? 'cleanse' : 'heal';
     }
-    if (validation.parts.some((p) => p.hasDamage)) {
+    if (parts.some((p) => p.hasDamage)) {
       option.specialOnly = false;
       option.ignoreWeaponDamage = usesStd
         ? false
@@ -289,8 +292,7 @@ export function buildWeaveRadialOptions(
     }
     if (usesStd) {
       const std =
-        validation.parts.find((p) => p.kind === 'standardAttack') ??
-        describeStandardAttackPart(actor);
+        parts.find((p) => p.kind === 'standardAttack') ?? describeStandardAttackPart(actor);
       option.range = rangeMetersFromPart(std);
       option.rangeMeters = option.range;
       if (std.rangeKey === 'melee' || std.rangeKey === 'touch') {

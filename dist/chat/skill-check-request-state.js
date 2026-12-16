@@ -3,17 +3,18 @@
  * No Foundry globals — unit-testable.
  */
 import { skillRefsEqual } from '../rules/index.js';
-import { isPerceptionFocusAttribute } from '../rules/specializations.js';
 export const SKILL_CHECK_REQUEST_SCHEMA = 'df-skill-check-request-chat-driven-2026-10-26';
+/** @deprecated Legacy Perception ref — Detection resolves this as Untrained. */
 export const PERCEPTION_SKILL_REF = { kind: 'perception' };
-/** Join a Perception Check: approved at once with Perception and the chosen Focus Attribute. */
-export function applyPerceptionJoin(payload, actorId, attributeKey) {
-    if (!payload.perceptionCheck || !isPerceptionFocusAttribute(attributeKey))
+/** Join a Detection Check: approved at once with Profession/Untrained + Attribute. */
+export function applyPerceptionJoin(payload, actorId, attributeKey, skill = { kind: 'untrained' }) {
+    if (!payload.perceptionCheck || !String(attributeKey || '').trim())
         return null;
     if (!canActorJoinRequest(payload, actorId))
         return null;
-    const proposed = applyProposal(payload, actorId, { skill: PERCEPTION_SKILL_REF, attributeKey });
-    return applyApprove(proposed, actorId, { skill: PERCEPTION_SKILL_REF, attributeKey });
+    const skillRef = skill?.kind === 'perception' ? { kind: 'untrained' } : skill;
+    const proposed = applyProposal(payload, actorId, { skill: skillRef, attributeKey });
+    return applyApprove(proposed, actorId, { skill: skillRef, attributeKey });
 }
 export function canActorJoinRequest(payload, actorId) {
     if (payload.lifecycle === 'completed' || payload.lifecycle === 'cancelled')

@@ -41,7 +41,7 @@ export async function openGroupAmbushDialog() {
         <div class="ms-group-ambush-parts">${checks}</div>
       </div>
       <div class="md-group">
-        <label class="md-label"><input type="checkbox" name="skillCrit" /> Declare Training Crit</label>
+        <label class="md-label"><input type="checkbox" name="skillCrit" /> Declare Profession Crit</label>
       </div>
       <div class="md-group">
         <label class="md-label">Observer Perception totals (optional, one per line: ActorName=Total)</label>
