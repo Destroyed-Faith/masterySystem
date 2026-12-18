@@ -52,7 +52,7 @@ import { openPartnerChoice, openStoneSlotChoice } from '../progression/v099-resp
 import { migrationStoneSlotLabel, placeColorlessPair, releaseAllStoneSlots, releaseStoneSlot, stoneOrderActorUpdate, stoneOrderForActor, stonePlacementOptions, stoneSlotProgress, unblockStonePoolsUpdate, } from '../progression/v099-respec-flow.js';
 import { attributeScalingEnabled, calculateMaxPowerLevel } from '../utils/calculations.js';
 import { getPowerDefinitionRank } from '../utils/power-definition-rank.js';
-import { resolvePowerSheetLevelDisplay } from '../utils/power-rendering.js';
+import { renderPowerLevelSummaryText, resolvePowerSheetLevelDisplay } from '../utils/power-rendering.js';
 import { calculatePowerDeletionRefund, getPowerMinLevel as resolvePowerMinLevel, } from '../utils/power-xp-refund.js';
 import { matchesMasteryWeaponCatalog } from '../utils/weapons.js';
 import { buildRadialManeuverPrefsContext, isOptInRadialManeuverId } from '../utils/radial-maneuver-prefs.js';
@@ -693,14 +693,14 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         const item = this.actor.items.get(itemId);
         if (!item || item.type !== 'power')
             return;
-        const next = await togglePowerFavorite(this.actor, itemId);
-        const want = !!el.checked;
-        const has = next.includes(itemId);
-        if (want !== has) {
-            // Keep the checkbox honest if the list was full and something else was shifted.
-            el.checked = has;
-        }
-        this.render();
+        const next = new Set(await togglePowerFavorite(this.actor, itemId, { render: false }));
+        $(this.element)
+            .find('.power-favorite-checkbox')
+            .each((_i, box) => {
+            const id = box.dataset.itemId;
+            if (id)
+                box.checked = next.has(id);
+        });
     }
     async #onPowerRankChange(event) {
         event.preventDefault();
@@ -4043,9 +4043,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
                 badgeNum.text(String(effectiveLevel));
                 html
                     .find(`.power-level-badge[data-item-id="${itemId}"]`)
-                    .attr('title', atMax
+                    .attr('title', `${atMax
                     ? `Power Level ${effectiveLevel} — maximum at your Mastery Rank (${maxLevel})`
-                    : `Power Level ${effectiveLevel} — Level ${effectiveLevel + 1} costs ${nextCost} XP`);
+                    : `Power Level ${effectiveLevel} — Level ${effectiveLevel + 1} costs ${nextCost} XP`}\n\n${renderPowerLevelSummaryText(power.system, effectiveLevel)}`);
             }
             const specialWrap = html.find(`.power-special-compact[data-item-id="${itemId}"]`);
             const specialText = specialWrap.find('.power-special-compact-text');

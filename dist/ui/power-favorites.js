@@ -28,9 +28,12 @@ export function readPowerFavorites(actor) {
         return [];
     }
 }
-export async function writePowerFavorites(actor, ids) {
+export async function writePowerFavorites(actor, ids, options = {}) {
     const next = normalizePowerFavorites(ids);
-    if (typeof actor?.setFlag === 'function') {
+    if (options.render === false && typeof actor?.update === 'function') {
+        await actor.update({ [`flags.mastery-system.${POWER_FAVORITES_FLAG}`]: next }, { render: false });
+    }
+    else if (typeof actor?.setFlag === 'function') {
         await actor.setFlag('mastery-system', POWER_FAVORITES_FLAG, next);
     }
     else if (typeof actor?.update === 'function') {
@@ -38,19 +41,19 @@ export async function writePowerFavorites(actor, ids) {
     }
     return next;
 }
-export async function togglePowerFavorite(actor, itemId) {
+export async function togglePowerFavorite(actor, itemId, options = {}) {
     const id = String(itemId || '').trim();
     if (!id)
         return readPowerFavorites(actor);
     const cur = readPowerFavorites(actor);
     if (cur.includes(id)) {
-        return writePowerFavorites(actor, cur.filter((x) => x !== id));
+        return writePowerFavorites(actor, cur.filter((x) => x !== id), options);
     }
     if (cur.length >= POWER_FAVORITES_MAX) {
         const shifted = [...cur.slice(1), id];
-        return writePowerFavorites(actor, shifted);
+        return writePowerFavorites(actor, shifted, options);
     }
-    return writePowerFavorites(actor, [...cur, id]);
+    return writePowerFavorites(actor, [...cur, id], options);
 }
 export function isPowerFavorited(actor, itemId) {
     return readPowerFavorites(actor).includes(String(itemId || '').trim());

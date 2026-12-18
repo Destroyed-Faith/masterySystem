@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolvePowerSheetLevelDisplay } from '../src/utils/power-rendering';
+import { renderPowerLevelSummaryText, resolvePowerSheetLevelDisplay } from '../src/utils/power-rendering';
 
 describe('resolvePowerSheetLevelDisplay', () => {
   it('reads Cleanse rank from the current power level row, not root specials', () => {
@@ -34,5 +34,31 @@ describe('resolvePowerSheetLevelDisplay', () => {
     };
     expect(resolvePowerSheetLevelDisplay(system, 2).specialsLabel).toMatch(/Hex\(2\)/i);
     expect(resolvePowerSheetLevelDisplay(system, 4).specialsLabel).toMatch(/Hex\(3\)/i);
+  });
+});
+
+describe('renderPowerLevelSummaryText', () => {
+  it('summarises the table row used at the given level', () => {
+    const system = {
+      level: 2,
+      levels: {
+        '2': {
+          type: 'Melee',
+          range: { kind: 'melee', m: 2 },
+          aoe: null,
+          duration: { kind: 'instant' },
+          effect: { text: 'Deal **2d8** damage.' },
+          specials: [{ key: 'hex', rank: 2 }],
+        },
+      },
+    };
+    const text = renderPowerLevelSummaryText(system);
+    const lines = text.split('\n');
+    expect(lines[0]).toBe('Level 2');
+    expect(lines[1]).toContain('Melee');
+    expect(lines[1]).toContain('Duration Instant');
+    expect(text).toContain('Effect: Deal 2d8 damage.');
+    expect(text).toMatch(/Specials: Hex\(2\)/i);
+    expect(renderPowerLevelSummaryText(system, 3)).toContain('Level 3 (table rank 2)');
   });
 });

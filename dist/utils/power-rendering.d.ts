@@ -13,12 +13,16 @@ export interface PowerSheetLevelDisplay {
     range: RangeSpec | null | undefined;
     aoe: AoeSpec | null | undefined;
     type: string;
+    duration: DurationSpec | null | undefined;
+    trigger: string;
 }
 /**
  * Resolve specials / effect / range for the actor's current Power Level
  * (not the stale root `system.specials` which often stays at L1).
  */
 export declare function resolvePowerSheetLevelDisplay(system: any, levelOverride?: number | null): PowerSheetLevelDisplay;
+/** Plain-text summary of the power table row used at `level` (for hover tooltips). */
+export declare function renderPowerLevelSummaryText(system: any, level?: number | null): string;
 /**
  * Render a RangeSpec to a human-readable string
  */

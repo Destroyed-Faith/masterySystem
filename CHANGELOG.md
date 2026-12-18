@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.909] - 2026-12-18
+
+### Added
+
+- **Powers:** Level badge tooltip shows the current table row (type, range, AoE, duration, effect incl. damage, specials, trigger); previews pending levels.
+
+### Fixed
+
+- **Powers:** Favorite star is now the toggle itself (gold = carousel favorite), aligned with the radial-menu checkbox; no more sheet flicker on click.
+- **Powers:** Icons in the compact info chips (bolt, crosshairs, etc.) aligned on the text line.
+
 ## [0.9.908] - 2026-12-18
 
 ### Changed

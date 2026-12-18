@@ -17,6 +17,8 @@ export interface PowerSheetLevelDisplay {
   range: RangeSpec | null | undefined;
   aoe: AoeSpec | null | undefined;
   type: string;
+  duration: DurationSpec | null | undefined;
+  trigger: string;
 }
 
 /**
@@ -53,12 +55,33 @@ export function resolvePowerSheetLevelDisplay(
     level,
     definitionRank,
     specials,
-    specialsLabel: renderSpecials(specials, system?.chosenSpecialKey),
+    specialsLabel: renderSpecials(specials, system?.chosenSpecialKey ?? system?.chosenSpecial?.key),
     effect,
     range: (row?.range as RangeSpec | undefined) ?? system?.range,
     aoe: (row?.aoe as AoeSpec | undefined) ?? system?.aoe,
     type: String(row?.type || system?.powerType || system?.category || ''),
+    duration: (row?.duration as DurationSpec | undefined) ?? (typeof system?.duration === 'object' ? system.duration : null),
+    trigger: String(row?.trigger || system?.trigger || ''),
   };
+}
+
+/** Plain-text summary of the power table row used at `level` (for hover tooltips). */
+export function renderPowerLevelSummaryText(system: any, level?: number | null): string {
+  const d = resolvePowerSheetLevelDisplay(system, level);
+  const rankNote = d.definitionRank !== d.level ? ` (table rank ${d.definitionRank})` : '';
+  const facts = [
+    d.type,
+    d.range ? `Range ${renderRange(d.range)}` : '',
+    d.aoe && renderAoe(d.aoe) !== '—' ? `AoE ${renderAoe(d.aoe)}` : '',
+    d.duration ? `Duration ${renderDuration(d.duration)}` : '',
+  ].filter((s) => s && s !== '—');
+  const lines = [`Level ${d.level}${rankNote}`];
+  if (facts.length) lines.push(facts.join(' · '));
+  const effect = d.effect.replace(/\*\*/g, '').trim();
+  if (effect) lines.push(`Effect: ${effect}`);
+  if (d.specialsLabel && d.specialsLabel !== '—') lines.push(`Specials: ${d.specialsLabel}`);
+  if (d.trigger) lines.push(`Trigger: ${d.trigger}`);
+  return lines.join('\n');
 }
 
 /** Radius-style AoE: definitions use either `radiusM` or legacy `m`. */
