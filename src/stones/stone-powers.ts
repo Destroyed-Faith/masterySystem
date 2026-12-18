@@ -80,6 +80,11 @@ export interface StonePower {
    * Driven by power data / rules — never inferred from category alone.
    */
   oncePerCombat?: boolean;
+  /**
+   * Each Tier can be resolved only once until the next Safe Haven Rest
+   * (shown to players as "Once a Day"); Stones stay Sealed until then.
+   */
+  oncePerSafeHavenRest?: boolean;
   /** Apply the effect for the given tier. */
   apply: (ctx: StonePowerContext) => Promise<void>;
 }
@@ -711,8 +716,9 @@ const VITALITY_POWERS_RAW: StonePowerDraft[] = [
     name: 'Remove Scar',
     attribute: 'vitality',
     category: 'action',
+    oncePerSafeHavenRest: true,
     description:
-      'Seal Vitality Stones to resolve Tiers (1 / 2 / 4 / 8, cumulative). Each newly resolved Tier recovers 1 Scarred Health Bar. Tiers already used since the last Safe Haven Rest cannot be repeated. Colorless Stones cannot pay this cost. Sealed Stones return only after a Safe Haven Rest. Usable outside combat.',
+      'ONCE A DAY — each Tier only once per Safe Haven Rest. Seal Vitality Stones to resolve Tiers (1 / 2 / 4 / 8, cumulative). Each newly resolved Tier recovers 1 Scarred Health Bar. Tiers already used since the last Safe Haven Rest cannot be repeated. Colorless Stones cannot pay this cost. Sealed Stones return only after a Safe Haven Rest. Usable outside combat.',
     tiers: [
       { label: 'Seal 1 / 1 Scar', description: 'Seal 1 Vitality Stone. Recover 1 Scarred Health Bar (Tier 1).', value: 1 },
       { label: 'Seal 3 / 2 Scars', description: 'Resolve Tiers 1–2 (Seal 3 total). Recover 1 Scarred Health Bar per newly resolved Tier.', value: 2 },

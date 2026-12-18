@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.915] - 2026-12-18
+
+### Changed
+
+- **Remove Scar (Vitality):** Red "Once a Day" banner on the Stone Powers card (instead of reading like a per-combat power), with a tooltip explaining the rule: each Tier resolves only once per Safe Haven Rest, later activations use only unused Tiers, and the Sealed Stones return after a Safe Haven Rest. Shows Tiers used (e.g. 2/4). The character print gets a matching "Once a Day" chip with four Tier boxes.
+
 ## [0.9.914] - 2026-12-18
 
 ### Added

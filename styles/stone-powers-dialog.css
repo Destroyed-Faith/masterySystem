@@ -1031,6 +1031,31 @@
   border-color: rgba(255, 193, 7, 0.35);
 }
 
+/* Once a Day (per Safe Haven Rest) — red so it is never read as Once per Combat. */
+.stone-powers-dialog .power-once-banner.is-daily {
+  border-color: rgba(239, 83, 80, 0.85);
+  background: linear-gradient(180deg, rgba(229, 57, 53, 0.55), rgba(183, 28, 28, 0.45));
+  box-shadow: inset 0 0 0 1px rgba(255, 205, 210, 0.2);
+  cursor: help;
+}
+
+.stone-powers-dialog .power-once-banner.is-daily .power-once-banner-label {
+  color: #ffebee;
+}
+
+.stone-powers-dialog .power-once-banner.is-daily.is-used {
+  border-color: rgba(239, 83, 80, 0.45);
+  background: rgba(78, 52, 46, 0.7);
+}
+
+.stone-powers-dialog .power-once-banner.is-daily.is-used .power-once-banner-label {
+  color: #ef9a9a;
+}
+
+.stone-powers-dialog .power-card-general.is-once-per-day {
+  border-color: rgba(239, 83, 80, 0.5);
+}
+
 .stone-powers-dialog .stone-recovery-copy {
   display: flex;
   flex-direction: column;

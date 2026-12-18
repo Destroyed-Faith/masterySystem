@@ -1878,6 +1878,14 @@
   background: transparent;
 }
 
+.cp-sd-power-once.is-daily {
+  color: #c62828;
+}
+
+.cp-sd-power-once.is-daily .cp-sd-power-once-box {
+  border-color: #c62828;
+}
+
 /*
  * Tier write-ins (6 mm = Attribute pool cubes), tighter gaps:
  *   Normal T1 (n1) — single, vertically centered beside T2 stack

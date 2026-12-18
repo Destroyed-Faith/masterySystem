@@ -1083,6 +1083,7 @@ export function buildCharacterPrintContext(actor, options = {}) {
                     summary: summarizeStonePowerPrint(p),
                     effect: summarizeStonePowerPrint(p),
                     oncePerCombat: !!p?.oncePerCombat,
+                    oncePerDay: !!p?.oncePerSafeHavenRest,
                     premium: isPremiumStonePower(powerId),
                     supported: !!sup,
                     tier: supportTier,

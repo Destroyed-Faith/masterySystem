@@ -204,6 +204,33 @@ import {
 const STONE_DRAG_MIME = 'application/x-mastery-stone-attribute';
 const STONE_RETURN_MIME = 'application/x-mastery-stone-return-acc';
 
+/** Red "Once a Day" banner: Tiers resolve once per Safe Haven Rest. */
+function dailyBannerFields(
+  power: { oncePerSafeHavenRest?: boolean },
+  tiersUsed: number,
+): { oncePerDay: boolean; dailyUsed: number; dailyAllUsed: boolean; dailyTitle: string } {
+  if (!power.oncePerSafeHavenRest) {
+    return { oncePerDay: false, dailyUsed: 0, dailyAllUsed: false, dailyTitle: '' };
+  }
+  const used = Math.max(0, Math.min(STONE_TIER_HARD_MAX, Math.floor(tiersUsed) || 0));
+  const allUsed = used >= STONE_TIER_HARD_MAX;
+  const status = allUsed
+    ? 'All 4 Tiers are used — nothing left until your next Safe Haven Rest.'
+    : used > 0
+      ? `Tiers 1–${used} are already used; only Tier ${used + 1}+ remain until your next Safe Haven Rest.`
+      : 'No Tier used yet since your last Safe Haven Rest.';
+  return {
+    oncePerDay: true,
+    dailyUsed: used,
+    dailyAllUsed: allUsed,
+    dailyTitle:
+      'ONCE A DAY — not once per combat. Each Tier can be resolved only once per Safe Haven Rest. ' +
+      'You may activate again later (even in another combat), but only the Tiers you have not used yet; ' +
+      'the Stones you place are Sealed and return only after a Safe Haven Rest. ' +
+      status,
+  };
+}
+
 /** Payment-Lane geometry per Ability: Normal 1+2+4+8 (15), Premium 2+4+6+8 (20). */
 function stoneLaneCountForPower(powerId: string): number {
   return stonePaymentLaneCount(powerId);
@@ -1188,6 +1215,7 @@ export class StonePowersDialog extends BaseDialog {
           : '',
         oncePerCombat: !!power.oncePerCombat,
         boostUsed: oncePerCombatUsed,
+        ...dailyBannerFields(power, isRemoveScar ? liveUses : 0),
         hideLeadSegment: false,
         ...stonePowerCardVisuals(power.name, occupied.length, nextCost, liveUses),
         ...(rankFields.waveReady ? rankFields : { rankCaption: rankFields.rankCaption }),
@@ -1325,6 +1353,7 @@ export class StonePowersDialog extends BaseDialog {
         boostUsed:
           !!power.oncePerCombat &&
           isOncePerCombatPowerUsed(this.combatant, power.id, this.actor),
+        ...dailyBannerFields(power, 0),
         hideLeadSegment: false,
         ...stonePowerCardVisuals(power.name, occupied.length, nextCost, liveUses),
         ...(rankFields.waveReady ? rankFields : { rankCaption: rankFields.rankCaption }),

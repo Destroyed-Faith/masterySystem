@@ -1244,6 +1244,7 @@ export function buildCharacterPrintContext(
           summary: summarizeStonePowerPrint(p),
           effect: summarizeStonePowerPrint(p),
           oncePerCombat: !!p?.oncePerCombat,
+          oncePerDay: !!p?.oncePerSafeHavenRest,
           premium: isPremiumStonePower(powerId),
           supported: !!sup,
           tier: supportTier,

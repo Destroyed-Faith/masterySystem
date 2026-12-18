@@ -583,7 +583,8 @@ const VITALITY_POWERS_RAW = [
         name: 'Remove Scar',
         attribute: 'vitality',
         category: 'action',
-        description: 'Seal Vitality Stones to resolve Tiers (1 / 2 / 4 / 8, cumulative). Each newly resolved Tier recovers 1 Scarred Health Bar. Tiers already used since the last Safe Haven Rest cannot be repeated. Colorless Stones cannot pay this cost. Sealed Stones return only after a Safe Haven Rest. Usable outside combat.',
+        oncePerSafeHavenRest: true,
+        description: 'ONCE A DAY — each Tier only once per Safe Haven Rest. Seal Vitality Stones to resolve Tiers (1 / 2 / 4 / 8, cumulative). Each newly resolved Tier recovers 1 Scarred Health Bar. Tiers already used since the last Safe Haven Rest cannot be repeated. Colorless Stones cannot pay this cost. Sealed Stones return only after a Safe Haven Rest. Usable outside combat.',
         tiers: [
             { label: 'Seal 1 / 1 Scar', description: 'Seal 1 Vitality Stone. Recover 1 Scarred Health Bar (Tier 1).', value: 1 },
             { label: 'Seal 3 / 2 Scars', description: 'Resolve Tiers 1–2 (Seal 3 total). Recover 1 Scarred Health Bar per newly resolved Tier.', value: 2 },

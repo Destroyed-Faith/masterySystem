@@ -55,6 +55,11 @@ export interface StonePower {
      * Driven by power data / rules — never inferred from category alone.
      */
     oncePerCombat?: boolean;
+    /**
+     * Each Tier can be resolved only once until the next Safe Haven Rest
+     * (shown to players as "Once a Day"); Stones stay Sealed until then.
+     */
+    oncePerSafeHavenRest?: boolean;
     /** Apply the effect for the given tier. */
     apply: (ctx: StonePowerContext) => Promise<void>;
 }

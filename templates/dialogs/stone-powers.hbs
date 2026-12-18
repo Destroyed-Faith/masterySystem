@@ -399,10 +399,15 @@
       </summary>
       <div class="powers-grid powers-grid-general">
         {{#each generalPowers as |power|}}
-        <div class="power-card power-card-general{{#if power.oncePerCombat}} is-once-per-combat{{/if}}{{#if power.activated}} is-activated{{/if}}{{#if power.pendingActivation}} is-pending{{/if}}{{#if power.boostUsed}} is-once-used{{/if}}{{#if power.retired}} is-retired{{/if}}"{{#if power.activated}} data-activation-count="{{power.activationCount}}" style="--stone-activation-ring: {{power.ringPx}}px;"{{/if}} title="{{#if power.retired}}Parked — use Extra Attack. {{/if}}{{#if power.boostUsed}}Already used this combat. {{/if}}{{#if power.pendingLabel}}{{power.pendingLabel}} · {{/if}}Left-click: fill the next Rank block (Normal 1 → 2 → 4 → 8, Premium 2 → 4 → 6 → 8 stones — based on pool availability) · Right-click: clear all · Drag: pull from the pool{{#if power.activated}} · Activated ({{power.activationCount}}×){{/if}}">
+        <div class="power-card power-card-general{{#if power.oncePerCombat}} is-once-per-combat{{/if}}{{#if power.oncePerDay}} is-once-per-day{{/if}}{{#if power.activated}} is-activated{{/if}}{{#if power.pendingActivation}} is-pending{{/if}}{{#if power.boostUsed}} is-once-used{{/if}}{{#if power.retired}} is-retired{{/if}}"{{#if power.activated}} data-activation-count="{{power.activationCount}}" style="--stone-activation-ring: {{power.ringPx}}px;"{{/if}} title="{{#if power.retired}}Parked — use Extra Attack. {{/if}}{{#if power.boostUsed}}Already used this combat. {{/if}}{{#if power.pendingLabel}}{{power.pendingLabel}} · {{/if}}Left-click: fill the next Rank block (Normal 1 → 2 → 4 → 8, Premium 2 → 4 → 6 → 8 stones — based on pool availability) · Right-click: clear all · Drag: pull from the pool{{#if power.activated}} · Activated ({{power.activationCount}}×){{/if}}">
           {{#if power.oncePerCombat}}
           <div class="power-once-banner{{#if power.boostUsed}} is-used{{/if}}" title="{{#if power.boostUsed}}Already used this combat — cannot activate again.{{else}}This Stone Power may be used only once per combat.{{/if}}">
             <span class="power-once-banner-label">Once per Combat{{#if power.boostUsed}} · Used{{/if}}</span>
+          </div>
+          {{/if}}
+          {{#if power.oncePerDay}}
+          <div class="power-once-banner is-daily{{#if power.dailyAllUsed}} is-used{{/if}}" title="{{power.dailyTitle}}">
+            <span class="power-once-banner-label"><i class="fas fa-sun" aria-hidden="true"></i> Once a Day{{#if power.dailyUsed}} · {{power.dailyUsed}}/4 used{{/if}}</span>
           </div>
           {{/if}}
           <div class="power-drop-slots-row power-drop-slots-row-general">
@@ -475,10 +480,15 @@
       <div class="powers-grid powers-grid-general powers-grid-attr-matrix">
         {{#each cells}}
           {{#if this}}
-        <div class="power-card power-card-general{{#if oncePerCombat}} is-once-per-combat{{/if}}{{#if activated}} is-activated{{/if}}{{#if pendingActivation}} is-pending{{/if}}{{#if boostUsed}} is-once-used{{/if}}{{#if retired}} is-retired{{/if}}{{#if depositLocked}} is-deposit-locked{{/if}}"{{#if activated}} data-activation-count="{{activationCount}}" style="--stone-activation-ring: {{ringPx}}px;"{{/if}} title="{{#if depositLocked}}Spent in the Initiative bar. Stones cannot be placed here.{{else}}{{#if retired}}Parked — use Extra Attack. {{/if}}{{#if boostUsed}}Already used this combat. {{/if}}{{#if pendingLabel}}{{pendingLabel}} · {{/if}}Left-click: fill the next Rank block with {{attribute}} stones (Normal 1 → 2 → 4 → 8, Premium 2 → 4 → 6 → 8) · Right-click: clear all · Drag: pull from the pool{{#if activated}} · Activated ({{activationCount}}×){{/if}}{{/if}}">
+        <div class="power-card power-card-general{{#if oncePerCombat}} is-once-per-combat{{/if}}{{#if oncePerDay}} is-once-per-day{{/if}}{{#if activated}} is-activated{{/if}}{{#if pendingActivation}} is-pending{{/if}}{{#if boostUsed}} is-once-used{{/if}}{{#if retired}} is-retired{{/if}}{{#if depositLocked}} is-deposit-locked{{/if}}"{{#if activated}} data-activation-count="{{activationCount}}" style="--stone-activation-ring: {{ringPx}}px;"{{/if}} title="{{#if depositLocked}}Spent in the Initiative bar. Stones cannot be placed here.{{else}}{{#if retired}}Parked — use Extra Attack. {{/if}}{{#if boostUsed}}Already used this combat. {{/if}}{{#if pendingLabel}}{{pendingLabel}} · {{/if}}Left-click: fill the next Rank block with {{attribute}} stones (Normal 1 → 2 → 4 → 8, Premium 2 → 4 → 6 → 8) · Right-click: clear all · Drag: pull from the pool{{#if activated}} · Activated ({{activationCount}}×){{/if}}{{/if}}">
           {{#if oncePerCombat}}
           <div class="power-once-banner{{#if boostUsed}} is-used{{/if}}" title="{{#if boostUsed}}Already used this combat — cannot activate again.{{else}}This Stone Power may be used only once per combat.{{/if}}">
             <span class="power-once-banner-label">Once per Combat{{#if boostUsed}} · Used{{/if}}</span>
+          </div>
+          {{/if}}
+          {{#if oncePerDay}}
+          <div class="power-once-banner is-daily{{#if dailyAllUsed}} is-used{{/if}}" title="{{dailyTitle}}">
+            <span class="power-once-banner-label"><i class="fas fa-sun" aria-hidden="true"></i> Once a Day{{#if dailyUsed}} · {{dailyUsed}}/4 used{{/if}}</span>
           </div>
           {{/if}}
           <div class="power-drop-slots-row power-drop-slots-row-general">
