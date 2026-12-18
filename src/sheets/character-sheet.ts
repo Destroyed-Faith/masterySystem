@@ -14,7 +14,9 @@ import {
   isLegacyFieldSpecialization,
   isProfessionRespecEnabled,
   readSpecializations,
+  SPECIALIZATION_MAX_RANK,
   specializationRankUpCost,
+  specializationXpCostToReach,
   STARTING_SPECIALIZATION_COUNT,
   STARTING_SPECIALIZATION_RANK,
   validateSpecializationList,
@@ -28,6 +30,7 @@ import {
   memoryRecoveryUsedThisRest,
   isCharacterDead,
   isMemoriesDeathMovesModuleEnabled,
+  memoryTitleFromText,
   type MemoryRecord,
 } from '../rules/index.js';
 import {
@@ -195,10 +198,16 @@ import { isArtifactLinkedOnActor } from '../utils/artifact-actor-rules.js';
 import { actorHasProgressionArtifacts } from '../utils/artifact-tree-grant.js';
 import {
   GM_ATTRIBUTE_FLOOR,
+  GM_PROFESSION_FLOOR,
   applyAttributePendingChanges,
   applyPowerPendingChanges,
+  applyProfessionPendingChanges,
   calculateAttributePendingNetCost,
   calculatePowerPendingNetCost,
+  calculateProfessionPendingNetCost,
+  getProfessionPaidFloor,
+  professionRankChangeCost,
+  readProfessionsForXp,
 } from '../progression/progression-hub-actions.js';
 import { appendXpHistory, buildBandedStepEntries, currentXpUser } from '../utils/xp-history.js';
 import { findEchoImprint, type EchoImprintAttribute } from '../rules/echo-imprints.js';
@@ -302,6 +311,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
   #actorDisplayNameAbort: AbortController | null = null;
   private _pendingAttributeChanges: Record<string, number> = {}; // Signed pending attribute deltas (XP mode)
   private _pendingPowerLevelChanges: Record<string, number> = {}; // Track pending power level increases
+  private _pendingProfessionChanges: Record<string, number> = {}; // Signed pending Profession Rank deltas
 
   #setHeaderXpDisplay(value: number) {
     const html = $(this.element);
@@ -1475,8 +1485,26 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       const recoveryUsed = memoryRecoveryUsedThisRest(this.actor);
       const inCombat = !!(globalThis as any).game?.combat?.active;
       const moduleOn = isMemoriesDeathMovesModuleEnabled();
+      const i18n = (globalThis as any).game?.i18n;
+      const activeMemories = memories.filter((m) => m.state === 'active');
+      const usedMemories = activeMemories.filter((m) => m.used);
       context.memoriesView = {
         moduleEnabled: moduleOn,
+        activeCount: activeMemories.length,
+        usedCount: usedMemories.length,
+        unusedCount: activeMemories.length - usedMemories.length,
+        entries: memories.map((m) => ({
+          id: m.id,
+          text: m.text,
+          used: moduleOn && m.used && m.state === 'active',
+          isFaded: moduleOn && m.state === 'faded',
+          canEdit: isGm || owns,
+          canDelete: isGm && m.kind === 'adventure',
+          placeholder:
+            m.kind === 'background'
+              ? i18n?.localize?.('MASTERY.sheet.memories.backgroundPlaceholder') ?? ''
+              : i18n?.localize?.('MASTERY.sheet.memories.adventurePlaceholder') ?? '',
+        })),
         background: (() => {
           const bg = memories.find((m) => m.kind === 'background') ?? null;
           return bg ? { ...bg, state: bg.state || 'active' } : null;
@@ -3775,6 +3803,10 @@ export class MasteryCharacterSheet extends BaseActorSheet {
 
     // Initialize UI state for power level distribution
     this.#updatePowerLevelUI();
+
+    html.off('click', '.spec-rank-increase').on('click', '.spec-rank-increase', (ev) => this.#onProfessionRankStep(ev, 1));
+    html.off('click', '.spec-rank-decrease').on('click', '.spec-rank-decrease', (ev) => this.#onProfessionRankStep(ev, -1));
+    this.#updateProfessionRankUI();
     
     // Active buff removal
     html.find('.active-buff-remove').on('click', this.#onActiveBuffRemove.bind(this));
@@ -3920,12 +3952,22 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     return !!(game as any).user?.isGM;
   }
 
-  /** Net XP of every pending Attribute and Power change on the sheet. */
+  /** Net XP of every pending Attribute, Power and Profession change on the sheet. */
   #combinedPendingNetCost(
     attrMap: Record<string, number> = this._pendingAttributeChanges,
     powerMap: Record<string, number> = this._pendingPowerLevelChanges,
+    professionMap: Record<string, number> = this._pendingProfessionChanges,
   ): number {
-    return this.#calculateAttributePendingNetCost(attrMap) + this.#calculatePowerPendingNetCost(powerMap);
+    return (
+      this.#calculateAttributePendingNetCost(attrMap) +
+      this.#calculatePowerPendingNetCost(powerMap) +
+      calculateProfessionPendingNetCost(this.actor, professionMap)
+    );
+  }
+
+  /** The GM may lower a Profession below its XP-paid Ranks; players may not. */
+  #professionFloor(spec: any): number {
+    return this.#isGM() ? GM_PROFESSION_FLOOR : getProfessionPaidFloor(spec);
   }
 
   /** The GM may lower an Attribute below its creation baseline; players may not. */
@@ -4709,6 +4751,12 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       if (!item) continue;
       parts.push(`${item.name} ${delta > 0 ? '+' : ''}${delta}`);
     }
+    if (Object.keys(this._pendingProfessionChanges).length) {
+      for (const spec of readProfessionsForXp(this.actor)) {
+        const delta = this._pendingProfessionChanges[spec.id] || 0;
+        if (delta) parts.push(`${spec.name} ${delta > 0 ? '+' : ''}${delta}`);
+      }
+    }
     if (!parts.length) {
       bar.prop('hidden', true);
       return;
@@ -4742,7 +4790,8 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     }
     const attrsOk = await this.#commitAttributeChanges(payXp);
     const powersOk = attrsOk ? await this.#commitPowerLevelChanges(payXp) : false;
-    if (attrsOk || powersOk) await this.render();
+    const professionsOk = powersOk ? await this.#commitProfessionChanges(payXp) : false;
+    if (attrsOk || powersOk || professionsOk) await this.render();
   }
 
   #onPendingBarCancel(event: JQuery.ClickEvent) {
@@ -4750,9 +4799,129 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     event.stopPropagation();
     this._pendingAttributeChanges = {};
     this._pendingPowerLevelChanges = {};
+    this._pendingProfessionChanges = {};
     this.#updateAttributeXPUI();
     this.#updatePowerLevelUI();
+    this.#updateProfessionRankUI();
     (ui as any).notifications?.info('Pending changes cancelled.');
+  }
+
+  /** +/− on a Profession row: change the pending Rank only; Confirm applies it. */
+  #onProfessionRankStep(event: JQuery.ClickEvent, step: 1 | -1) {
+    event.preventDefault();
+    event.stopPropagation();
+    const specId = String((event.currentTarget as HTMLElement)?.dataset?.specId || '');
+    const spec = readProfessionsForXp(this.actor).find((s) => s.id === specId);
+    if (!spec) return;
+    const pending = this._pendingProfessionChanges[specId] || 0;
+    const target = spec.rank + pending + step;
+    if (step > 0) {
+      if (target > SPECIALIZATION_MAX_RANK) {
+        (ui as any).notifications?.warn(`${spec.name} is already at Rank ${SPECIALIZATION_MAX_RANK}.`);
+        return;
+      }
+      if (!this.#isGM()) {
+        const simulate = { ...this._pendingProfessionChanges, [specId]: pending + step };
+        const net = this.#combinedPendingNetCost(undefined, undefined, simulate);
+        const available = this.#getXpState(this.actor).available;
+        if (net > available) {
+          (ui as any).notifications?.warn(`Not enough XP (need ${net}, have ${available}).`);
+          return;
+        }
+      }
+    } else if (target < this.#professionFloor(spec)) {
+      (ui as any).notifications?.warn(`${spec.name} cannot go below Rank ${this.#professionFloor(spec)}.`);
+      return;
+    }
+    const next = pending + step;
+    if (next === 0) delete this._pendingProfessionChanges[specId];
+    else this._pendingProfessionChanges[specId] = next;
+    this.#updateProfessionRankUI();
+  }
+
+  /** Pending Rank display, +/− states and XP tooltips on every Profession row. */
+  #updateProfessionRankUI() {
+    const html = $(this.element);
+    const rows = html.find('.spec-row');
+    if (!rows.length) {
+      this.#updatePendingChangesBar();
+      return;
+    }
+    const isGM = this.#isGM();
+    const available = this.#getXpState(this.actor).available;
+    const net = this.#combinedPendingNetCost();
+    this.#setHeaderXpDisplay(available - net);
+    for (const spec of readProfessionsForXp(this.actor)) {
+      const row = rows.filter(`[data-spec-id="${spec.id}"]`);
+      if (!row.length) continue;
+      const pending = this._pendingProfessionChanges[spec.id] || 0;
+      const effective = spec.rank + pending;
+      const floor = this.#professionFloor(spec);
+      const paidFloor = getProfessionPaidFloor(spec);
+      row.toggleClass('has-pending-rank', pending !== 0);
+      row.find('.spec-rank-num').text(String(effective));
+      row
+        .find('.spec-rank-pending')
+        .prop('hidden', pending === 0)
+        .text(pending > 0 ? `(+${pending})` : `(${pending})`)
+        .toggleClass('is-negative', pending < 0);
+
+      const atMax = effective >= SPECIALIZATION_MAX_RANK;
+      const upCost = atMax ? 0 : professionRankChangeCost(spec, effective, effective + 1);
+      const simulate = { ...this._pendingProfessionChanges, [spec.id]: pending + 1 };
+      const affordable = isGM || this.#combinedPendingNetCost(undefined, undefined, simulate) <= available;
+      row
+        .find('.spec-rank-increase')
+        .prop('disabled', atMax || !affordable)
+        .attr(
+          'title',
+          atMax
+            ? `Rank ${SPECIALIZATION_MAX_RANK} is the maximum`
+            : `Raise to Rank ${effective + 1} (Pending) — costs ${upCost} XP${affordable ? '' : ' (not enough XP)'}`,
+        );
+
+      const canLower = effective > floor;
+      const refund = canLower && effective > paidFloor ? specializationXpCostToReach(effective) : 0;
+      row
+        .find('.spec-rank-decrease')
+        .prop('disabled', !canLower)
+        .attr(
+          'title',
+          !canLower
+            ? `Rank ${effective} is the lowest Rank you can set here`
+            : refund > 0
+              ? `Lower to Rank ${effective - 1} (Pending) — refunds ${refund} XP`
+              : `Lower to Rank ${effective - 1} (Pending) — no XP refund (free Rank)`,
+        );
+      row
+        .find('.spec-rank')
+        .attr(
+          'title',
+          atMax
+            ? `Rank ${effective} of ${SPECIALIZATION_MAX_RANK}`
+            : `Rank ${effective} of ${SPECIALIZATION_MAX_RANK} — Rank ${effective + 1} costs ${upCost} XP`,
+        );
+    }
+    this.#updatePendingChangesBar();
+  }
+
+  /** Apply pending Profession Rank changes. `payXp: false` (GM only) skips XP spending and refunds. */
+  async #commitProfessionChanges(payXp: boolean): Promise<boolean> {
+    if (!Object.keys(this._pendingProfessionChanges).length) return true;
+    if (!payXp && !this.#isGM()) {
+      (ui as any).notifications?.warn('Only the GM can confirm changes without paying XP.');
+      return false;
+    }
+    const result = await applyProfessionPendingChanges(this.actor, this._pendingProfessionChanges, {
+      payXp,
+      gmOverride: this.#isGM(),
+    });
+    if (!result.ok) {
+      (ui as any).notifications?.error(result.error || 'Could not apply Profession changes.');
+      return false;
+    }
+    this._pendingProfessionChanges = {};
+    return true;
   }
 
   /**
@@ -5185,7 +5354,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       return;
     }
     const memories = this.#readActorMemories();
-    memories.push(createAdventureMemory({ title: 'New Memory', text: '' }));
+    memories.push(createAdventureMemory({ text: '' }));
     await this.#writeActorMemories(memories);
     if (!isGm) await setPendingAdventureMemory(this.actor, false);
     this.activeTab = 'memories';
@@ -5220,9 +5389,11 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     const el = event.currentTarget as HTMLTextAreaElement;
     const id = String(el?.dataset?.memoryId || '');
     if (!id) return;
-    const memories = this.#readActorMemories().map((m) =>
-      m.id === id ? { ...m, text: String(el.value ?? '') } : m,
-    );
+    const text = String(el.value ?? '');
+    const memories = this.#readActorMemories().map((m) => {
+      if (m.id !== id) return m;
+      return m.kind === 'adventure' ? { ...m, text, title: memoryTitleFromText(text) } : { ...m, text };
+    });
     await this.#writeActorMemories(memories);
   }
 

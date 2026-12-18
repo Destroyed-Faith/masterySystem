@@ -30,6 +30,8 @@ export interface MemoryRecord {
 }
 export declare function newMemoryId(): string;
 export declare function createBackgroundMemory(text?: string): MemoryRecord;
+/** Short label for roll dialogs and chat: the first line of the Memory text. */
+export declare function memoryTitleFromText(text: string): string;
 export declare function createAdventureMemory(opts?: {
     title?: string;
     text?: string;

@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.910] - 2026-12-18
+
+### Added
+
+- **Professions:** +/− Rank stepper with pending changes, XP cost / refund tooltips and the shared sticky Confirm / Cancel bar (GM: Confirm without paying XP), same as Attributes and Powers. Players refund only XP-paid Ranks; GM may lower to Rank 1.
+- **Memories:** Free Raise counter (available / active, used since the last Safe Haven Rest).
+
+### Changed
+
+- **Memories tab:** One full-width text field per Memory (Background Story is the first entry); no title field, state badge or manual Used checkbox. Use is marked automatically by the roll dialogs; the first line names the Memory in dialogs and chat. Hint now covers combat Attack / Casting Rolls.
+- **Maximization:** Stone tier texts and Active Buff texts state that the same use doubles the attack's numeric Specials; duplicate German sentence removed from Passive: Maximization.
+
 ## [0.9.909] - 2026-12-18
 
 ### Added

@@ -152,6 +152,10 @@
 .character-sheet-root.ms-progression-locked .spec-delete,
 .mastery-system.sheet.actor.ms-progression-locked .spec-rank-up,
 .character-sheet-root.ms-progression-locked .spec-rank-up,
+.mastery-system.sheet.actor.ms-progression-locked .spec-rank-increase,
+.character-sheet-root.ms-progression-locked .spec-rank-increase,
+.mastery-system.sheet.actor.ms-progression-locked .spec-rank-decrease,
+.character-sheet-root.ms-progression-locked .spec-rank-decrease,
 .mastery-system.sheet.actor.ms-progression-locked .finalize-creation,
 .character-sheet-root.ms-progression-locked .finalize-creation,
 .mastery-system.sheet.actor.ms-progression-locked .open-tower-wizard-btn,
@@ -13881,3 +13885,111 @@ aside#tooltip,
 .mastery-system .spec-row .spec-hint { flex-basis: 100%; opacity: 0.7; font-size: 0.8em; }
 .mastery-system .spec-row .spec-rank { font-weight: 700; white-space: nowrap; }
 .mastery-system .spec-row .spec-controls { display: flex; gap: 0.25rem; }
+.mastery-system .spec-row .spec-rank-stepper { display: flex; align-items: center; gap: 0.35rem; flex: 0 0 auto; }
+.mastery-system .spec-row .spec-rank-stepper .spec-rank { min-width: 4.6rem; text-align: center; }
+.mastery-system .spec-row .spec-rank-pending { margin-left: 0.3rem; color: var(--df-accent, #c9a227); }
+.mastery-system .spec-row .spec-rank-pending.is-negative { color: #e07a6a; }
+.mastery-system .spec-row .spec-rank-increase,
+.mastery-system .spec-row .spec-rank-decrease {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--df-bg-panel, #2a3136);
+  border: 1px solid var(--df-border-primary, #3a3f44);
+  border-radius: 6px;
+  color: var(--df-text-primary, #d0d0d0);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mastery-system .spec-row .spec-rank-increase:hover:not(:disabled),
+.mastery-system .spec-row .spec-rank-decrease:hover:not(:disabled) {
+  background: var(--df-bg-header, #1b2124);
+  border-color: var(--df-border-highlight, rgba(255, 255, 255, 0.2));
+}
+.mastery-system .spec-row .spec-rank-increase:disabled,
+.mastery-system .spec-row .spec-rank-decrease:disabled { opacity: 0.4; cursor: not-allowed; }
+.mastery-system .spec-row.has-pending-rank { border-color: var(--df-accent, #c9a227); }
+
+/* Memories tab: one full-width text field per Memory, system-tracked use */
+.mastery-system.sheet.actor.character .memories-tab-content .memory-raise-counter {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--df-bg-header, #1b2124);
+  border: 1px solid var(--df-border-primary, #3a3f44);
+  border-radius: 6px;
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-raise-counter-value {
+  font-size: 1.15rem;
+  color: var(--df-accent, #c9a227);
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-raise-counter-used {
+  opacity: 0.75;
+  font-size: 0.85em;
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-list {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-entry {
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-entry-text {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 5.5em;
+  field-sizing: content;
+  resize: vertical;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-entry.is-used .memory-entry-text {
+  border-color: rgba(201, 168, 76, 0.45);
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-entry.is-faded .memory-entry-text {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-entry-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-entry-tag {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  border: 1px solid var(--df-border-primary, #3a3f44);
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-entry-tag.is-used {
+  color: var(--df-accent, #c9a227);
+  border-color: rgba(201, 168, 76, 0.5);
+}
+.mastery-system.sheet.actor.character .memories-tab-content .memory-entry-delete {
+  width: 26px;
+  height: 22px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1;
+}

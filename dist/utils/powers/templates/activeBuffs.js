@@ -813,7 +813,7 @@ export const ACTIVE_BUFF_TEMPLATES = [
         subfamily: 'offensive',
         category: 'activeBuff',
         tags: [],
-        fluff: 'While maintained, spend combat-wide Maximization uses to set every die of one eligible Damage or Healing Roll to artificial 8s (never explode). Independent of Passive and Vitality Stone Maximization; reactivation does not refill spent uses.',
+        fluff: 'While maintained, spend combat-wide Maximization uses to set every die of one eligible Damage or Healing Roll to artificial 8s (never explode); the same use doubles that attack\'s numeric Specials. Independent of Passive and Vitality Stone Maximization; reactivation does not refill spent uses.',
         cost: { action: 'attack' },
         roll: { kind: 'none' },
         levels: buildLevels((lvl) => {
@@ -822,7 +822,7 @@ export const ACTIVE_BUFF_TEMPLATES = [
                 duration: DURATION_MR_ROUNDS,
                 effectText: uses === 0
                     ? 'No effect at this PL; unavailable for selection.'
-                    : `While maintained, you may Maximization **${uses}** eligible Damage or Healing Roll${uses === 1 ? '' : 's'} per combat (entire shared roll becomes artificial 8s; no explosions).`,
+                    : `While maintained, you may Maximization **${uses}** eligible Damage or Healing Roll${uses === 1 ? '' : 's'} per combat (entire shared roll becomes artificial 8s; no explosions). The same use doubles that attack's numeric Specials.`,
                 mechanics: uses === 0
                     ? { duration: 'masteryRankRounds' }
                     : { maximization: uses, duration: 'masteryRankRounds' },

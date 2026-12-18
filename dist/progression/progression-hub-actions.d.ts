@@ -2,6 +2,7 @@
  * Shared XP progression helpers for the character sheet and Progression Hub.
  */
 import { buildArtifactEvolutionCards } from '../artifacts/artifact-evolution-actions.js';
+import { type SpecializationRecord } from '../rules/index.js';
 export declare const ATTRIBUTE_KEYS: readonly ["might", "agility", "vitality", "intellect", "resolve", "influence", "wits"];
 export interface XpState {
     available: number;
@@ -98,6 +99,29 @@ export declare function applySpecializationRankUp(actor: Actor, specId: string):
     ok: boolean;
     error?: string;
     newRank?: number;
+}>;
+/** Profession Ranks the GM may set from the sheet (deleting a Profession has its own flow). */
+export declare const GM_PROFESSION_FLOOR = 1;
+/** Professions with stamped starting slots, so invested XP can be inferred. */
+export declare function readProfessionsForXp(actor: any): SpecializationRecord[];
+/**
+ * Lowest Rank reachable by refunding XP-paid Ranks only
+ * (free starting Ranks and GM grants never refund).
+ */
+export declare function getProfessionPaidFloor(spec: SpecializationRecord): number;
+/** Signed XP for moving one Profession from `fromRank` to `toRank` (negative = refund). */
+export declare function professionRankChangeCost(spec: SpecializationRecord, fromRank: number, toRank: number): number;
+export declare function calculateProfessionPendingNetCost(actor: any, pendingMap: Record<string, number>): number;
+export interface ApplyProfessionPendingOptions {
+    /** False: change Ranks without spending or refunding XP (GM only). */
+    payXp?: boolean;
+    /** GM override: allow Ranks below the XP-paid floor (down to GM_PROFESSION_FLOOR). */
+    gmOverride?: boolean;
+}
+/** Commit signed pending Profession Rank changes (sheet +/− with Confirm). */
+export declare function applyProfessionPendingChanges(actor: Actor, pendingMap: Record<string, number>, options?: ApplyProfessionPendingOptions): Promise<{
+    ok: boolean;
+    error?: string;
 }>;
 /** Learn a new Profession at Rank 1 (4 XP). */
 export declare function applySpecializationLearn(actor: Actor, input: {

@@ -1413,14 +1413,21 @@
               <span class="spec-scope">{{this.scope}}</span>
               <span class="spec-hint" title="{{this.passiveHint}}">{{this.allowanceLabel}} · {{this.passiveHint}}</span>
             </div>
+            {{#if (and @root.canEditSpecializations @root.showSpecializationRankUp)}}
+            <div class="spec-rank-stepper">
+              <button type="button" class="spec-rank-decrease" data-spec-id="{{this.id}}" title="Lower Rank (Pending)">
+                <i class="fas fa-minus"></i>
+              </button>
+              <div class="spec-rank" data-spec-id="{{this.id}}" title="Rank {{this.rank}} of 8">Rank <span class="spec-rank-num">{{this.rank}}</span><span class="spec-rank-pending" hidden></span></div>
+              <button type="button" class="spec-rank-increase" data-spec-id="{{this.id}}" title="Raise Rank (Pending, {{this.nextRankXpCost}} XP)" {{#if (gte this.rank 8)}}disabled{{/if}}>
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+            {{else}}
             <div class="spec-rank" title="Rank {{this.rank}} of 8">Rank {{this.rank}}</div>
+            {{/if}}
             {{#if @root.canEditSpecializations}}
             <div class="spec-controls">
-              {{#if @root.showSpecializationRankUp}}
-              <button type="button" class="spec-rank-up" data-spec-id="{{this.id}}" title="Raise one Rank ({{this.nextRankXpCost}} XP; consecutive ranks in one Upgrade Step are allowed)" {{#if (gte this.rank 8)}}disabled{{/if}}>
-                <i class="fas fa-arrow-up"></i> {{this.nextRankXpCost}} XP
-              </button>
-              {{/if}}
               {{#if this.canBetaRespec}}
               <button type="button" class="spec-respec" data-spec-id="{{this.id}}" title="Replace Rank 2 starting Profession (no XP change)"><i class="fas fa-exchange-alt"></i></button>
               {{/if}}
@@ -2434,8 +2441,15 @@
           <h3><i class="fas fa-book-open"></i> {{localize "MASTERY.sheet.tabs.memories"}}</h3>
         </div>
         {{#if memoriesView.moduleEnabled}}
+        <div class="memory-raise-counter" title="{{localize "MASTERY.sheet.memories.counterHint"}}">
+          <span class="memory-raise-counter-label">{{localize "MASTERY.sheet.memories.counter"}}</span>
+          <strong class="memory-raise-counter-value">{{memoriesView.unusedCount}} / {{memoriesView.activeCount}}</strong>
+          <span class="memory-raise-counter-used">{{localize "MASTERY.sheet.memories.usedCount" count=memoriesView.usedCount}}</span>
+        </div>
         <p class="summons-tab-hint">{{localize "MASTERY.sheet.memories.hint"}}</p>
+        {{#if memoriesView.missingCount}}
         <p class="summons-tab-hint">Missing Memories (faded): <strong>{{memoriesView.missingCount}}</strong></p>
+        {{/if}}
         {{#if memoriesView.pendingAdventure}}
         <p class="summons-tab-hint memories-pending-hint">{{localize "MASTERY.sheet.memories.pendingHint"}}</p>
         {{else}}
@@ -2462,46 +2476,24 @@
         </div>
         {{/if}}
 
-        {{#with memoriesView.background}}
-        <section class="memory-card memory-card--background" data-memory-id="{{this.id}}">
-          <div class="memory-card-header">
-            <strong>{{localize "MASTERY.sheet.memories.background"}}</strong>
-            {{#if ../memoriesView.moduleEnabled}}
-            <span class="memory-state-badge">{{this.state}}</span>
-            {{/if}}
-            {{#if ../memoriesView.showUsed}}
-            <label class="memory-used-toggle">
-              <input type="checkbox" class="js-memory-used" data-memory-id="{{this.id}}" {{#if this.used}}checked{{/if}} {{#unless ../memoriesView.canToggleUsed}}disabled{{/unless}} />
-              {{localize "MASTERY.sheet.memories.used"}}
-            </label>
-            {{/if}}
-          </div>
-          <textarea class="js-memory-text memory-text-large" data-memory-id="{{this.id}}" rows="8" {{#unless ../memoriesView.canEditBackground}}readonly{{/unless}}>{{this.text}}</textarea>
-        </section>
-        {{/with}}
-
-        {{#if memoriesView.moduleEnabled}}
-        <h4>{{localize "MASTERY.sheet.memories.adventure"}}</h4>
-        <ul class="memory-adventure-list">
-          {{#each memoriesView.adventures}}
-          <li class="memory-card" data-memory-id="{{this.id}}">
-            <div class="memory-card-header">
-              <input type="text" class="js-memory-title" data-memory-id="{{this.id}}" value="{{this.title}}" {{#unless ../memoriesView.canEditAdventure}}readonly{{/unless}} />
-              <span class="memory-state-badge">{{this.state}}</span>
-              {{#if ../memoriesView.showUsed}}
-              <label class="memory-used-toggle">
-                <input type="checkbox" class="js-memory-used" data-memory-id="{{this.id}}" {{#if this.used}}checked{{/if}} {{#unless ../memoriesView.canToggleUsed}}disabled{{/unless}} />
-                {{localize "MASTERY.sheet.memories.used"}}
-              </label>
-              {{/if}}
-              {{#if ../memoriesView.isGm}}
-              <button type="button" class="js-memory-delete dialog-btn" data-memory-id="{{this.id}}" title="Delete Memory"><i class="fas fa-trash"></i></button>
+        <ul class="memory-list">
+          {{#each memoriesView.entries}}
+          <li class="memory-entry{{#if this.used}} is-used{{/if}}{{#if this.isFaded}} is-faded{{/if}}" data-memory-id="{{this.id}}">
+            <textarea class="js-memory-text memory-entry-text" data-memory-id="{{this.id}}" rows="3" placeholder="{{this.placeholder}}" {{#unless this.canEdit}}readonly{{/unless}}>{{this.text}}</textarea>
+            {{#if (or this.used this.isFaded this.canDelete)}}
+            <div class="memory-entry-meta">
+              {{#if this.isFaded}}<span class="memory-entry-tag is-faded">{{localize "MASTERY.sheet.memories.faded"}}</span>{{/if}}
+              {{#if this.used}}<span class="memory-entry-tag is-used" title="{{localize "MASTERY.sheet.memories.usedHint"}}">{{localize "MASTERY.sheet.memories.used"}}</span>{{/if}}
+              {{#if this.canDelete}}
+              <button type="button" class="js-memory-delete memory-entry-delete" data-memory-id="{{this.id}}" title="Delete Memory"><i class="fas fa-trash"></i></button>
               {{/if}}
             </div>
-            <textarea class="js-memory-text" data-memory-id="{{this.id}}" rows="4" {{#unless ../memoriesView.canEditAdventure}}readonly{{/unless}}>{{this.text}}</textarea>
+            {{/if}}
           </li>
           {{/each}}
         </ul>
+
+        {{#if memoriesView.moduleEnabled}}
         {{#if memoriesView.canAddAdventure}}
         <button type="button" class="js-memory-add-adventure dialog-btn dialog-btn-primary">
           <i class="fas fa-plus"></i> {{localize "MASTERY.sheet.memories.addAdventure"}}

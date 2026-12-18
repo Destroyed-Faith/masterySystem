@@ -8,7 +8,7 @@ import { actorHasProgressionArtifacts, listUnwiredEmbeddedArtifacts, } from '../
 import { attributeBandCost, powerLevelCost, MAX_ATTRIBUTE } from '../utils/constants.js';
 import { getPowerMinLevel as resolvePowerMinLevel } from '../utils/power-xp-refund.js';
 import { calculateMaxPowerLevel } from '../utils/calculations.js';
-import { SKILL_FIELD_LABELS, SPECIALIZATION_MAX_RANK, professionIdentityKey, readSpecializations, removeSpecialization, specializationRankUpCost, upsertSpecialization, validateSpecializationList, } from '../rules/index.js';
+import { SKILL_FIELD_LABELS, SPECIALIZATION_MAX_RANK, ensureStartingProfessionSlots, inferProfessionXpInvested, professionIdentityKey, readSpecializations, specializationXpCostFromTo, specializationXpCostToReach, removeSpecialization, specializationRankUpCost, upsertSpecialization, validateSpecializationList, } from '../rules/index.js';
 import * as stepRule from '../utils/xp-step-rule.js';
 import { appendXpHistory, buildBandedStepEntries, currentXpUser, } from '../utils/xp-history.js';
 export const ATTRIBUTE_KEYS = [
@@ -402,6 +402,154 @@ export async function applySpecializationRankUp(actor, specId) {
     const next = specs.map((s) => (s.id === specId ? { ...s, rank: to } : s));
     const res = await spendSpecializationXp(actor, specId, next, `${spec.name} ${spec.rank} → ${to} (Specialization)`, spec.rank, to, spec.name);
     return res.ok ? { ok: true, newRank: to } : res;
+}
+/** Profession Ranks the GM may set from the sheet (deleting a Profession has its own flow). */
+export const GM_PROFESSION_FLOOR = 1;
+/** Professions with stamped starting slots, so invested XP can be inferred. */
+export function readProfessionsForXp(actor) {
+    return ensureStartingProfessionSlots(readSpecializations(actor?.system));
+}
+/**
+ * Lowest Rank reachable by refunding XP-paid Ranks only
+ * (free starting Ranks and GM grants never refund).
+ */
+export function getProfessionPaidFloor(spec) {
+    let rank = Math.max(0, Math.min(SPECIALIZATION_MAX_RANK, Math.floor(Number(spec.rank) || 0)));
+    let invested = inferProfessionXpInvested(spec);
+    while (rank > GM_PROFESSION_FLOOR) {
+        const cost = specializationXpCostToReach(rank);
+        if (invested < cost)
+            break;
+        invested -= cost;
+        rank -= 1;
+    }
+    return Math.max(GM_PROFESSION_FLOOR, rank);
+}
+/** Signed XP for moving one Profession from `fromRank` to `toRank` (negative = refund). */
+export function professionRankChangeCost(spec, fromRank, toRank) {
+    if (toRank > fromRank)
+        return specializationXpCostFromTo(fromRank, toRank);
+    if (toRank < fromRank) {
+        const paidFloor = getProfessionPaidFloor(spec);
+        const refundFrom = Math.max(toRank, paidFloor);
+        return refundFrom < fromRank ? -specializationXpCostFromTo(refundFrom, fromRank) : 0;
+    }
+    return 0;
+}
+export function calculateProfessionPendingNetCost(actor, pendingMap) {
+    let total = 0;
+    for (const spec of readProfessionsForXp(actor)) {
+        const pending = pendingMap[spec.id] || 0;
+        if (!pending)
+            continue;
+        total += professionRankChangeCost(spec, spec.rank, spec.rank + pending);
+    }
+    return total;
+}
+/** Commit signed pending Profession Rank changes (sheet +/− with Confirm). */
+export async function applyProfessionPendingChanges(actor, pendingMap, options = {}) {
+    if (!assertProgressionEditable(actor)) {
+        return { ok: false, error: 'Progression locked on unlinked token.' };
+    }
+    const payXp = options.payXp !== false;
+    const xpState = getXpState(actor);
+    const specs = readProfessionsForXp(actor);
+    const netCost = payXp ? calculateProfessionPendingNetCost(actor, pendingMap) : 0;
+    if (netCost > xpState.available) {
+        return { ok: false, error: `Not enough XP (need ${netCost}, have ${xpState.available}).` };
+    }
+    for (const spec of specs) {
+        const pending = pendingMap[spec.id] || 0;
+        if (!pending)
+            continue;
+        const to = spec.rank + pending;
+        const floor = options.gmOverride ? GM_PROFESSION_FLOOR : getProfessionPaidFloor(spec);
+        if (to < floor || to > SPECIALIZATION_MAX_RANK) {
+            return { ok: false, error: `Invalid Rank change for ${spec.name}.` };
+        }
+    }
+    let stepAfter = stepRule.readStep(actor);
+    const changes = [];
+    const next = specs.map((spec) => {
+        const pending = pendingMap[spec.id] || 0;
+        if (!pending)
+            return spec;
+        const to = spec.rank + pending;
+        const signed = professionRankChangeCost(spec, spec.rank, to);
+        const invested = inferProfessionXpInvested(spec);
+        let xpInvested = invested;
+        if (payXp)
+            xpInvested = invested + signed;
+        else if (to < spec.rank)
+            xpInvested = Math.max(0, invested + signed);
+        stepAfter =
+            pending > 0
+                ? stepRule.recordBump(stepAfter, 'skill', spec.id)
+                : stepRule.undoBump(stepAfter, 'skill', spec.id);
+        changes.push({ spec, to, cost: payXp ? signed : 0 });
+        return {
+            ...spec,
+            rank: to,
+            xpInvested: Math.max(0, xpInvested),
+            ...(payXp && pending > 0 ? { gmGranted: false } : {}),
+        };
+    });
+    if (!changes.length)
+        return { ok: true };
+    const updates = {
+        'system.specializations': next,
+        'system.xp.currentStep.attributes': [...stepAfter.attributes],
+        'system.xp.currentStep.skills': [...stepAfter.skills],
+        'system.xp.currentStep.powers': [...stepAfter.powers],
+        'system.xp.currentStep.artifacts': [...stepAfter.artifacts],
+    };
+    if (!payXp) {
+        await actor.update(updates);
+        return { ok: true };
+    }
+    const acct = applyXpCost(xpState, netCost);
+    updates['system.points.xp'] = acct.pointsXp;
+    updates['system.points.xpFree'] = acct.pointsXpFree;
+    updates['system.xp.totalSpent'] = acct.totalSpent;
+    updates['system.xp.freeSpent'] = acct.freeSpent;
+    const user = currentXpUser();
+    const after = {
+        available: acct.pointsXp + acct.pointsXpFree,
+        totalEarned: xpState.totalEarned,
+        totalSpent: acct.totalSpent,
+    };
+    const entries = changes
+        .filter((c) => c.cost !== 0)
+        .map((c) => ({
+        ts: Date.now(),
+        userId: user.userId,
+        userName: user.userName,
+        kind: c.cost > 0 ? 'spend' : 'adjust',
+        category: 'skill',
+        amount: Math.abs(c.cost),
+        note: c.cost > 0
+            ? `${c.spec.name} ${c.spec.rank} → ${c.to} (Profession)`
+            : `refund: ${c.spec.name} ${c.spec.rank} → ${c.to} (Profession)`,
+        details: {
+            key: c.spec.id,
+            name: c.spec.name,
+            from: c.spec.rank,
+            to: c.to,
+            cost: Math.abs(c.cost),
+            specialization: true,
+            ...(c.cost < 0 ? { refund: true } : {}),
+        },
+        before: {
+            available: xpState.available,
+            totalEarned: xpState.totalEarned,
+            totalSpent: xpState.totalSpent,
+        },
+        after,
+    }));
+    if (entries.length)
+        updates['system.xp.history'] = appendXpHistory(actor, entries);
+    await actor.update(updates);
+    return { ok: true };
 }
 /** Learn a new Profession at Rank 1 (4 XP). */
 export async function applySpecializationLearn(actor, input) {

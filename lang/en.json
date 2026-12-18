@@ -621,10 +621,17 @@
         "memories": "Memories"
       },
       "memories": {
-        "hint": "Once per Safe Haven Rest, each Memory grants 1 Free Raise on a trained Profession Check outside combat. Memories stack.",
+        "hint": "Once per Safe Haven Rest, each Memory grants 1 Free Raise on a trained Profession Check or a combat Attack / Casting Roll that allows Raises. Memories stack. The roll dialogs offer them and mark used Memories automatically.",
+        "counter": "Memory Free Raises available",
+        "counterHint": "Available / total active Memories until the next Safe Haven Rest",
+        "usedCount": "({count} used since the last Safe Haven Rest)",
+        "usedHint": "Spent for a Free Raise; available again after the next Safe Haven Rest",
+        "faded": "Faded",
+        "backgroundPlaceholder": "Your first Memory: where you come from and what shaped you before play.",
+        "adventurePlaceholder": "What stayed with you from this adventure? The first line is its name.",
         "background": "Background Story",
         "adventure": "Adventure Memories",
-        "used": "USED",
+        "used": "Used",
         "addAdventure": "Add Adventure Memory",
         "pendingHint": "The GM marked an adventure complete — you may create one new Adventure Memory.",
         "noPending": "New Adventure Memories are granted only after the GM marks an adventure complete."

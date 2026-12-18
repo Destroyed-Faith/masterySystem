@@ -1273,8 +1273,7 @@ const RAW_PASSIVE_TEMPLATES = [
                         `Declare immediately before an eligible Damage or Healing Roll (after Damage Negation for damage). Remaining d8s become artificial 8s — not natural 8s. ` +
                         `The same use also doubles the attack's numeric Specials (everything before Vulnerability). Special-only attacks may spend a use for Specials alone. ` +
                         `A miss with no Damage Roll does not spend a use. One shared AoE Damage Roll costs one use. ` +
-                        `Does not require Vitality Stone Maximization. Choose exactly one Maximization source per roll. ` +
-                        `Dieselbe Nutzung verdoppelt auch die numerischen Specials des Angriffs.`,
+                        `Does not require Vitality Stone Maximization. Choose exactly one Maximization source per roll.`,
                     mechanics: { passiveMaximization: { combatStart: { charges } } },
                 };
         },

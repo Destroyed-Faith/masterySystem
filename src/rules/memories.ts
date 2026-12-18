@@ -69,6 +69,17 @@ export function createBackgroundMemory(text = ''): MemoryRecord {
   };
 }
 
+const MEMORY_TITLE_MAX_CHARS = 48;
+
+/** Short label for roll dialogs and chat: the first line of the Memory text. */
+export function memoryTitleFromText(text: string): string {
+  const firstLine = String(text ?? '').split(/\r?\n/).map((l) => l.trim()).find(Boolean) ?? '';
+  if (!firstLine) return 'Untitled Memory';
+  return firstLine.length > MEMORY_TITLE_MAX_CHARS
+    ? `${firstLine.slice(0, MEMORY_TITLE_MAX_CHARS - 1).trimEnd()}…`
+    : firstLine;
+}
+
 export function createAdventureMemory(opts?: {
   title?: string;
   text?: string;

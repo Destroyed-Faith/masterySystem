@@ -616,10 +616,17 @@
         "memories": "Erinnerungen"
       },
       "memories": {
-        "hint": "Einmal pro Safe-Haven-Rast gewährt jede Erinnerung 1 Free Raise auf einen trainierten Profession Check außerhalb des Kampfes. Erinnerungen stapeln.",
+        "hint": "Einmal pro Safe-Haven-Rast gewährt jede Erinnerung 1 Free Raise auf einen trainierten Profession Check oder einen Angriffs- / Zauberwurf im Kampf, der Raises erlaubt. Erinnerungen stapeln. Die Würfeldialoge bieten sie an und markieren genutzte Erinnerungen automatisch.",
+        "counter": "Verfügbare Memory Free Raises",
+        "counterHint": "Verfügbar / aktive Erinnerungen insgesamt bis zur nächsten Safe-Haven-Rast",
+        "usedCount": "({count} seit der letzten Safe-Haven-Rast verbraucht)",
+        "usedHint": "Für einen Free Raise verbraucht; nach der nächsten Safe-Haven-Rast wieder verfügbar",
+        "faded": "Verblasst",
+        "backgroundPlaceholder": "Deine erste Erinnerung: woher du kommst und was dich vor dem Spiel geprägt hat.",
+        "adventurePlaceholder": "Was ist dir von diesem Abenteuer geblieben? Die erste Zeile ist ihr Name.",
         "background": "Hintergrundgeschichte",
         "adventure": "Abenteuer-Erinnerungen",
-        "used": "VERBRAUCHT",
+        "used": "Verbraucht",
         "addAdventure": "Abenteuer-Erinnerung hinzufügen",
         "pendingHint": "Der SL hat ein Abenteuer abgeschlossen — du darfst eine neue Abenteuer-Erinnerung anlegen.",
         "noPending": "Neue Abenteuer-Erinnerungen gibt es nur, nachdem der SL ein Abenteuer als abgeschlossen markiert."
