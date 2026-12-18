@@ -1,7 +1,8 @@
 /**
- * Core Ritual skill-check flow (DF 2026): Base TN = 4 × max(3, Task Level),
- * Final TN = Base + 4 × Paid Raises, Stones Sealed by total Raises (Paid + Free)
- * on the attempt (success or failure).
+ * Core Ritual check (DF 2026): the same check as every other roll. TN at least 12
+ * (Task Level × 4), declare a Raise count (max 8, +4 TN each), roll Attribute k MR,
+ * on success spend the Raises on the Ritual's Raise table (0–4) and normal Raise
+ * effects. Stones are Sealed by declared Raises on the attempt (success or failure).
  */
 import { type CoreRitualDefinition } from '../rules/core-rituals.js';
 export declare function showRitualRollDialog(actor: Actor, ritualId?: string): Promise<void>;
@@ -21,9 +22,15 @@ export interface PerformRitualRollOptions {
     } | null;
     /** Spend one Profession Crit use before the roll when a fitting Profession is selected. */
     declareTrainingCrit?: boolean;
-    /** Named tier 0–4 (Seal Passage Tier 4 = open-passage mode). */
-    namedTier: number;
-    /** Additional generic Raises beyond the named tier. */
+    /** Raises declared before rolling (0–8); spent on the Raise table after success. */
+    declaredRaises?: number;
+    /** Reserve one declared Raise for Speed (1 Forearm). */
+    speed?: boolean;
+    /** Seal Passage: open an existing seal (Raise 4 mode) instead of sealing. */
+    sealOpen?: boolean;
+    /** @deprecated Legacy named tier; summed with `genericRaises` when `declaredRaises` is absent. */
+    namedTier?: number;
+    /** @deprecated See `namedTier`. */
     genericRaises?: number;
     /** Situational TN modifier from the GM. */
     gmMod?: number;

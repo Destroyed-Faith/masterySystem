@@ -42,15 +42,15 @@
     <table class="rw-raises">
       <thead>
         <tr>
-          <th>Tier</th>
+          <th>Ritual Raises</th>
           <th>Effect</th>
-          <th>Stones</th>
+          <th title="Sealed Stones if exactly this many Raises are declared">Stones</th>
         </tr>
       </thead>
       <tbody>
         {{#each ritual.raises}}
-        <tr{{#if this.selected}} class="is-selected"{{/if}}>
-          <td>Tier {{this.level}}</td>
+        <tr class="{{#if this.target}}is-selected{{/if}}{{#if this.reached}} is-reached{{/if}}{{#if this.unavailable}} is-unavailable{{/if}}">
+          <td>Raise {{this.level}}</td>
           <td>{{this.text}}</td>
           <td>{{this.cost}}</td>
         </tr>
@@ -76,15 +76,24 @@
         <label class="rw-field">Situational TN
           <input type="number" class="js-rw-gm-mod" step="4" value="{{gmMod}}"  name="ms-js-rw-gm-mod" form="ms-ui-only"/>
         </label>
-        <label class="rw-field">{{localize "MASTERY.df2026.rituals.namedTier"}}
-          <select class="js-rw-tier" name="ms-js-rw-tier" form="ms-ui-only">
-            {{#each tierOptions}}
-            <option value="{{this.level}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+        <label class="rw-field">{{localize "MASTERY.df2026.rituals.declaredRaises"}}
+          <select class="js-rw-raises" name="ms-js-rw-raises" form="ms-ui-only">
+            {{#each raiseOptions}}
+            <option value="{{this.count}}" {{#if this.selected}}selected{{/if}}>{{this.count}}</option>
             {{/each}}
           </select>
         </label>
-        <label class="rw-field">{{localize "MASTERY.df2026.rituals.genericRaises"}}
-          <input type="number" class="js-rw-generic" min="0" max="{{maxGenericRaises}}" step="1" value="{{genericRaises}}"  name="ms-js-rw-generic" form="ms-ui-only"/>
+        {{#if sealPassage}}
+        <label class="rw-field">{{localize "MASTERY.df2026.rituals.sealMode"}}
+          <select class="js-rw-seal-mode" name="ms-js-rw-seal-mode" form="ms-ui-only">
+            <option value="seal" {{#unless sealOpen}}selected{{/unless}}>{{localize "MASTERY.df2026.rituals.sealModeSeal"}}</option>
+            <option value="open" {{#if sealOpen}}selected{{/if}}>{{localize "MASTERY.df2026.rituals.sealModeOpen"}}</option>
+          </select>
+        </label>
+        {{/if}}
+        <label class="rw-field">
+          <input type="checkbox" class="js-rw-speed" name="ms-js-rw-speed" form="ms-ui-only" {{#if speed}}checked{{/if}} />
+          {{localize "MASTERY.df2026.rituals.speed"}}
         </label>
         <label class="rw-field">Optional Profession
           <select class="js-rw-spec" name="ms-js-rw-spec" form="ms-ui-only">
@@ -109,7 +118,7 @@
             {{this.title}}
           </label>
           {{/each}}
-          <p class="rw-hint notes">Each selected Memory grants 1 Free Raise (no TN bump). Marked USED on the roll.</p>
+          <p class="rw-hint notes">Each selected Memory grants 1 Free Raise (no TN bump), spent on success like the declared Raises. Marked used on the roll.</p>
         </div>
         {{/if}}
         <p class="rw-hint notes">No Profession? The Ritual still uses full Attribute k MR with no mundane Untrained Disadvantage.</p>
@@ -124,9 +133,10 @@
 
       <div class="rw-tn">
         <span>Base <strong>{{baseTn}}</strong></span>
-        <span>Raises <strong>{{totalRaises}}</strong> ({{paidRaises}} paid / {{freeRaises}} free)</span>
+        <span>Raises <strong>{{totalRaises}}</strong> (+{{paidRaises}}×4 TN)</span>
         <span>{{localize "MASTERY.df2026.rituals.finalTn"}} <strong>{{finalTn}}</strong></span>
         <span>{{localize "MASTERY.df2026.rituals.sealedStones"}} <strong>{{stoneCost}}</strong></span>
+        {{#if outcomePreview}}<span class="rw-outcome-preview">{{outcomePreview}}</span>{{/if}}
         {{#if planError}}<span class="rw-error">{{planError}}</span>{{/if}}
       </div>
 

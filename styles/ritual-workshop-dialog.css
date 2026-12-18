@@ -208,6 +208,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+.rw-raises tr.is-reached td {
+  background: rgba(196, 163, 90, 0.08);
+}
+
+.rw-raises tr.is-selected td {
+  background: rgba(196, 163, 90, 0.18);
+}
+
+.rw-raises tr.is-unavailable td {
+  opacity: 0.45;
+}
+
+.rw-outcome-preview {
+  flex-basis: 100%;
+  color: #d8c9a8;
+}
+
 .rw-perform {
   position: sticky;
   bottom: 0;

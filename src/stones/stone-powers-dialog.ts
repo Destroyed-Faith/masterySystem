@@ -503,7 +503,6 @@ type StoneDialogPoolRow = {
   available: number;
   gemStyle: { fill: string; stroke: string };
   gemSlots: Array<{ index: number }>;
-  boundSlots: Array<{ index: number }>;
   blocked: boolean;
   blockedReason: string;
   /** Extra line under the gems (Colorless source breakdown). */
@@ -1011,7 +1010,6 @@ export class StonePowersDialog extends BaseDialog {
         available: spendable,
         gemStyle,
         gemSlots,
-        boundSlots: [],
         blocked: !!blockedReason,
         blockedReason,
       };
@@ -1045,7 +1043,6 @@ export class StonePowersDialog extends BaseDialog {
       available: colorlessHave,
       gemStyle: COLORLESS_GEM_STYLE,
       gemSlots: Array.from({ length: colorlessDisplay }, (_, i) => ({ index: i })),
-      boundSlots: [],
       blocked: colorlessDisplay <= 0,
       blockedReason: colorlessDisplay > 0 ? '' : 'Convert Initiative to get Colorless Stones',
       note: colorlessNoteParts.join(' · '),

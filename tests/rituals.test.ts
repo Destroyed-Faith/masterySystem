@@ -5,7 +5,8 @@ import {
   resolveRitualDeclaredOutcome,
   listUniversalCoreRituals,
 } from '../src/utils/rituals';
-import { getCoreRitualById } from '../src/rules/core-rituals';
+import { getCoreRitualById, ritualTableMax } from '../src/rules/core-rituals';
+import { planRitualRaises } from '../src/rules/ritual-tn';
 import { STONE_RITUALS_CATALOG } from '../src/stones/rituals-catalog';
 
 describe('Ritual TN', () => {
@@ -63,17 +64,17 @@ describe('resolveRitualDeclaredOutcome', () => {
 });
 
 describe('Ritual catalog', () => {
-  it('Stone Powers catalog mirrors the 16 Core Rituals with Tier 0-4 raises', () => {
+  it('Stone Powers catalog mirrors the 16 Core Rituals with Raise 0-4 tables', () => {
     expect(STONE_RITUALS_CATALOG.map((r) => r.id)).toEqual(listUniversalCoreRituals().map((r) => r.id));
     expect(STONE_RITUALS_CATALOG).toHaveLength(16);
     for (const entry of STONE_RITUALS_CATALOG) {
-      expect(entry.raises.map((r) => r.label)).toEqual(['Tier 0', 'Tier 1', 'Tier 2', 'Tier 3', 'Tier 4']);
+      expect(entry.raises.map((r) => r.label)).toEqual(['Raise 0', 'Raise 1', 'Raise 2', 'Raise 3', 'Raise 4']);
       expect(entry.raises.every((r) => r.text.length > 0)).toBe(true);
       expect(entry.raises.some((r) => r.text.includes('**'))).toBe(false);
     }
   });
 
-  it('Seal Passage Tier 4 is the alternate opening mode', () => {
+  it('Seal Passage Raise 4 is the alternate opening mode', () => {
     const entry = STONE_RITUALS_CATALOG.find((r) => r.id === 'seal-passage')!;
     expect(entry.raises[4].text).toMatch(/open an existing/i);
   });
@@ -81,5 +82,47 @@ describe('Ritual catalog', () => {
   it('resolves legacy ritual-* ids to Core Rituals', () => {
     expect(getCoreRitualById('ritual-seal-passage')?.id).toBe('seal-passage');
     expect(getCoreRitualById('ritual-detect-magic')?.id).toBe('read-resonance');
+  });
+});
+
+describe('Ritual Raises (declare a count, spend on success)', () => {
+  it('spends one table step per Raise, the rest on normal Raise effects', () => {
+    const plan = planRitualRaises({ taskLevel: 3, declaredRaises: 6 });
+    expect(plan.ok).toBe(true);
+    expect(plan.finalTn).toBe(12 + 6 * 4);
+    expect(plan.sealedStones).toBe(3);
+    expect(plan.tableStep).toBe(4);
+    expect(plan.genericRaises).toBe(2);
+  });
+
+  it('Speed is reserved from the declared Raises before the table', () => {
+    const plan = planRitualRaises({ taskLevel: 3, declaredRaises: 2, speed: true });
+    expect(plan.ok).toBe(true);
+    expect(plan.speedRaises).toBe(1);
+    expect(plan.tableStep).toBe(1);
+    expect(plan.finalTn).toBe(20);
+    expect(planRitualRaises({ taskLevel: 3, declaredRaises: 0, speed: true }).ok).toBe(false);
+  });
+
+  it('rejects more than 8 declared Raises', () => {
+    expect(planRitualRaises({ taskLevel: 3, declaredRaises: 9 }).ok).toBe(false);
+  });
+
+  it('Memory Free Raises add table steps without raising the TN', () => {
+    const plan = planRitualRaises({ taskLevel: 3, declaredRaises: 1, memoryFreeRaises: 1 });
+    expect(plan.finalTn).toBe(16);
+    expect(plan.sealedStones).toBe(1);
+    expect(plan.tableStep).toBe(2);
+  });
+
+  it('Seal Passage: sealing stops at Raise 3, opening needs the full Raise 4', () => {
+    const seal = getCoreRitualById('seal-passage')!;
+    const sealing = planRitualRaises({ taskLevel: 3, declaredRaises: 5, tableMax: ritualTableMax(seal, false) });
+    expect(sealing.tableStep).toBe(3);
+    expect(sealing.genericRaises).toBe(2);
+    const opening = planRitualRaises({ taskLevel: 3, declaredRaises: 4, openMode: true, tableMax: ritualTableMax(seal, true) });
+    expect(opening.ok).toBe(true);
+    expect(opening.tableStep).toBe(4);
+    expect(planRitualRaises({ taskLevel: 3, declaredRaises: 3, openMode: true }).ok).toBe(false);
   });
 });

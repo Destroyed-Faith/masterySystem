@@ -1,13 +1,15 @@
 /**
  * Colorless Stone ledger + Round-End Recovery helpers.
  *
+ * Pool states are Ready, Exhausted and Sealed only. Stones bound to an Artifact or
+ * Summon have left the pool (`stonePools.colorless.bound`) and get no ledger row.
  * Exhausted permanent and Initiative Colorless Stones cost 2 Recovery points
- * each and may return without designation. Bound, Sealed, and Inspired stones
+ * each and may return without designation. Sealed and Inspired stones
  * never recover this way. Absorption/granted/Inspired stones vanish when spent.
  * Influence: Inspire lives in `inspire.ts`.
  */
 export type ColorlessStoneSource = 'permanent' | 'initiative' | 'absorption' | 'granted' | 'inspired';
-export type ColorlessStoneState = 'ready' | 'exhausted' | 'sealed' | 'bound';
+export type ColorlessStoneState = 'ready' | 'exhausted' | 'sealed';
 export interface ColorlessStoneRow {
     id: string;
     source: ColorlessStoneSource;
@@ -29,7 +31,7 @@ export declare function syncColorlessStoneLedger(actor: any): Promise<ColorlessS
 export declare function isRecoverableColorlessSource(source: string): boolean;
 /**
  * Exhausted Colorless Stones eligible for Round-End Recovery.
- * Skips Bound, Sealed, Inspired, and spent Absorption/granted stones.
+ * Skips Sealed, Inspired, and spent Absorption/granted stones.
  */
 export declare function exhaustedRecoverableColorlessIds(actor: any): string[];
 /**

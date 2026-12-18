@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.911] - 2026-12-18
+
+### Changed
+
+- **Rituals (Regelwerk 7):** Declare only the number of Raises (max 8, +4 TN each); on success they are spent on the Ritual's Raise table (0–4), one step per Raise, the rest on normal Raise effects. Workshop shows a Raise-count picker, a Speed checkbox (chosen before the Ritual, 1 Forearm) and a Seal Passage seal / open mode; table and chat card use "Raise 0–4" instead of tiers. Memory Free Raises also count toward the table.
+- **Rituals:** Ritual texts (approaches, limits, Raise tables) are extracted from the Homebrewery rulebook; rule tips updated (TN at least 12, set by the GM). Rules journals rebuilt.
+- **Stones:** Only Ready, Exhausted and Sealed are pool states. Bound stones stay with the Artifact / Summon and no longer appear in the Colorless ledger or the Stone Powers slots.
+
 ## [0.9.910] - 2026-12-18
 
 ### Added

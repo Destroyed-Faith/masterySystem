@@ -222,13 +222,15 @@ describe('Round-End Colorless Recovery (A1)', () => {
     });
     expect(getInspiredColorlessStones(inspired)).toBe(2);
 
+    // Bound Stones have left the pool: no ledger row, nothing to recover.
     const bound = makeActor('bound');
-    bound.system.stonePools.colorless = { current: 0, max: 1, sealed: 0, bound: 1, sustained: 0, burned: 0 };
+    bound.system.stonePools.colorless = { current: 0, max: 2, sealed: 0, bound: 1, sustained: 0, burned: 0 };
     const boundRows = await syncColorlessStoneLedger(bound);
-    expect(boundRows[0]?.state).toBe('bound');
-    await applyStoneRegenAllocation(bound, { colorlessIds: [boundRows[0]!.id], recoveryLimit: 3 });
-    expect(bound.system.stonePools.colorless.current).toBe(0);
-    expect(listColorlessStones(bound)[0]?.state).toBe('bound');
+    const permanentRows = boundRows.filter((row) => row.source === 'permanent');
+    expect(permanentRows).toHaveLength(1);
+    expect(permanentRows[0]?.state).toBe('exhausted');
+    await applyStoneRegenAllocation(bound, { colorlessIds: [permanentRows[0]!.id], recoveryLimit: 3 });
+    expect(bound.system.stonePools.colorless.current).toBe(1);
   });
 
   it('drops temporary Absorption when its source ends', async () => {

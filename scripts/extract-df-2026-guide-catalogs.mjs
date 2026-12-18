@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Extract Echo Imprints (28) and Core Rituals (16) from the authoritative
- * Players Guide Markdown into structured JSON under src/rules/data/.
+ * Extract Echo Imprints (28) from the Players Guide Markdown and Core Rituals (16)
+ * from the authoritative Homebrewery rulebook into structured JSON under src/rules/data/.
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,10 +13,12 @@ const guidePath = join(
   root,
   'docs/cursor-migration/Destroyed_Faith_Players_Guide_Editorial_Condensed_2026-10-23.md',
 );
+const rulebookPath = join(root, 'Destroyed_Faith_Regelwerk_Homebrewery.txt');
 const outDir = join(root, 'src/rules/data');
 mkdirSync(outDir, { recursive: true });
 
-const text = readFileSync(guidePath, 'utf8');
+const text = existsSync(guidePath) ? readFileSync(guidePath, 'utf8') : null;
+const rulebookText = readFileSync(rulebookPath, 'utf8').replace(/\r\n/g, '\n');
 
 function slugify(name) {
   return String(name)
@@ -129,7 +131,7 @@ function extractRituals(src) {
     for (const m of raw.matchAll(/\|\s*\*\*Raise\s+(\d+)\*\*\s*\|\s*([^|\n]+)\|/g)) {
       tiers[Number(m[1])] = m[2].trim();
     }
-    const limitsMatch = raw.match(/#### Scope & Limits\s*\n([\s\S]*?)(?=\n>|\n####|\n}}\s*\n\\page|$)/);
+    const limitsMatch = raw.match(/#### Scope & Limits\s*\n([\s\S]*?)(?=\n>|\n####|\n}}\s*\n\\page|\n\\page|$)/);
     const dangerMatch = raw.match(/>\s*\*\*Danger:\*\*\s*([^\n]+)/);
     rituals.push({
       id: slugify(name.replace(/—/g, ' ')),
@@ -154,21 +156,24 @@ function extractRituals(src) {
   return rituals;
 }
 
-const imprints = extractImprints(text);
-const rituals = extractRituals(text);
+const imprints = text ? extractImprints(text) : null;
+const rituals = extractRituals(rulebookText);
 
-writeFileSync(join(outDir, 'echo-imprints.json'), `${JSON.stringify(imprints, null, 2)}\n`);
-writeFileSync(join(outDir, 'core-rituals.json'), `${JSON.stringify(rituals, null, 2)}\n`);
-
-console.log(`imprints: ${imprints.length}`);
-for (const attr of ['might', 'agility', 'vitality', 'intellect', 'resolve', 'influence', 'wits']) {
-  const ids = imprints.filter((i) => i.attribute === attr).map((i) => i.id);
-  console.log(`  ${attr} (${ids.length}): ${ids.join(', ')}`);
+if (imprints) {
+  writeFileSync(join(outDir, 'echo-imprints.json'), `${JSON.stringify(imprints, null, 2)}\n`);
+  console.log(`imprints: ${imprints.length}`);
+  for (const attr of ['might', 'agility', 'vitality', 'intellect', 'resolve', 'influence', 'wits']) {
+    const ids = imprints.filter((i) => i.attribute === attr).map((i) => i.id);
+    console.log(`  ${attr} (${ids.length}): ${ids.join(', ')}`);
+  }
+} else {
+  console.warn('Players Guide not found — echo-imprints.json left unchanged.');
 }
+writeFileSync(join(outDir, 'core-rituals.json'), `${JSON.stringify(rituals, null, 2)}\n`);
 console.log(`rituals: ${rituals.length}`);
 console.log(rituals.map((r) => r.id).join(', '));
 
-if (imprints.length !== 28) {
+if (imprints && imprints.length !== 28) {
   console.error(`Expected 28 imprints, got ${imprints.length}`);
   process.exitCode = 1;
 }

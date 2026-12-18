@@ -1,5 +1,7 @@
 /**
- * Ritual Workshop — Core Ritual catalogue + Named Tier / Raise Skill Check UI (DF 2026).
+ * Ritual Workshop — Core Ritual catalogue + Raise-count Profession Check UI (DF 2026).
+ * Declare how many Raises before rolling; on success they climb the Ritual's
+ * Raise table (0–4) and the rest go to normal Raise effects.
  * Lives on the character sheet Rituals tab (no extra window).
  */
 declare const POOL_ATTRS: readonly ["might", "agility", "vitality", "intellect", "resolve", "influence", "wits"];
@@ -10,10 +12,12 @@ export declare class RitualWorkshopController {
     selectedId: string;
     /** Free-text description of how the Ritual is performed. */
     approach: string;
-    /** Named tier 0–4 (Seal Passage Tier 4 = opening mode). */
-    namedTier: number;
-    /** Extra generic Raises beyond the named tier. */
-    genericRaises: number;
+    /** Raises declared before rolling (0–8); spent on the Raise table after success. */
+    declaredRaises: number;
+    /** One declared Raise reserved for Speed (1 Forearm instead of 1 Tyhran Hour). */
+    speed: boolean;
+    /** Seal Passage: open an existing seal (Raise 4 mode) instead of sealing. */
+    sealOpen: boolean;
     /** Source / task level; Base TN = 4 × max(3, level). */
     taskLevel: number;
     gmMod: number;

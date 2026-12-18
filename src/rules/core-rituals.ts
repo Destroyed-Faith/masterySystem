@@ -58,6 +58,12 @@ export function isSealPassage(ritualOrId: CoreRitualDefinition | string): boolea
   return id === SEAL_PASSAGE_ID;
 }
 
+/** Highest Raise-table step a Ritual reaches; Seal Passage sealing stops at Raise 3 (Raise 4 is opening). */
+export function ritualTableMax(ritual: CoreRitualDefinition, openMode = false): number {
+  if (isSealPassage(ritual)) return openMode ? 4 : 3;
+  return 4;
+}
+
 /** Strip the light markdown (`**bold**`, trailing `---`) used in the rules JSON. */
 export function stripRitualMarkdown(text: string): string {
   return String(text ?? '')
@@ -66,7 +72,7 @@ export function stripRitualMarkdown(text: string): string {
     .trim();
 }
 
-/** Plain-text effect for a named tier (0–4), with the Seal Passage Raise 4 alternate mode. */
+/** Plain-text effect for a Raise-table step (0–4), with the Seal Passage Raise 4 alternate mode. */
 export function coreRitualTierText(ritual: CoreRitualDefinition, tier: number): string {
   const t = Math.max(0, Math.min(4, Math.floor(Number(tier) || 0))) as 0 | 1 | 2 | 3 | 4;
   const raw = ritual.tiers?.[t] ?? (ritual.tiers as any)?.[String(t)] ?? '';

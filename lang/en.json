@@ -47,12 +47,15 @@
       "rituals": {
         "approach": "Approach",
         "taskLevel": "Task Level",
-        "namedTier": "Named Tier",
-        "genericRaises": "Generic Raises",
+        "declaredRaises": "Declared Raises (max 8)",
+        "speed": "Speed (1 of the Raises): 1 Forearm instead of 1 Tyhran Hour",
+        "sealMode": "Seal Passage mode",
+        "sealModeSeal": "Seal a passage (Raise 0–3)",
+        "sealModeOpen": "Open a sealed passage (Raise 4)",
         "specialization": "Profession (Profession Advantage)",
         "sealedStones": "Sealed Stones",
         "finalTn": "Final TN",
-        "sealPassageAlt": "Tier 4 is an alternate mode: open an existing sealed passage instead of sealing one. Declare before rolling."
+        "sealPassageAlt": "Raise 4 is an alternate mode: open an existing sealed passage instead of sealing one. Declare before rolling."
       },
       "migrationReview": {
         "title": "DF 2026 Migration Review",

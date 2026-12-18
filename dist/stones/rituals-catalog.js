@@ -26,7 +26,7 @@ export const STONE_RITUALS_CATALOG = listUniversalCoreRituals().map((ritual) => 
     requirement: ritual.requirement ?? '',
     intro: ritual.tagline,
     raises: [0, 1, 2, 3, 4].map((tier) => ({
-        label: `Tier ${tier}`,
+        label: `Raise ${tier}`,
         text: coreRitualTierText(ritual, tier),
     })),
     danger: ritual.danger || undefined,

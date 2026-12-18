@@ -1,5 +1,7 @@
 /**
- * Ritual Workshop — Core Ritual catalogue + Named Tier / Raise Skill Check UI (DF 2026).
+ * Ritual Workshop — Core Ritual catalogue + Raise-count Profession Check UI (DF 2026).
+ * Declare how many Raises before rolling; on success they climb the Ritual's
+ * Raise table (0–4) and the rest go to normal Raise effects.
  * Lives on the character sheet Rituals tab (no extra window).
  */
 
@@ -9,6 +11,7 @@ import {
   coreRitualTierText,
   getCoreRitualById,
   isSealPassage,
+  ritualTableMax,
   stripRitualMarkdown,
   type CoreRitualDefinition,
 } from '../rules/core-rituals.js';
@@ -89,10 +92,12 @@ export class RitualWorkshopController {
   selectedId: string;
   /** Free-text description of how the Ritual is performed. */
   approach = '';
-  /** Named tier 0–4 (Seal Passage Tier 4 = opening mode). */
-  namedTier = 0;
-  /** Extra generic Raises beyond the named tier. */
-  genericRaises = 0;
+  /** Raises declared before rolling (0–8); spent on the Raise table after success. */
+  declaredRaises = 0;
+  /** One declared Raise reserved for Speed (1 Forearm instead of 1 Tyhran Hour). */
+  speed = false;
+  /** Seal Passage: open an existing seal (Raise 4 mode) instead of sealing. */
+  sealOpen = false;
   /** Source / task level; Base TN = 4 × max(3, level). */
   taskLevel = 3;
   gmMod = 0;
@@ -119,8 +124,9 @@ export class RitualWorkshopController {
     const ritual = getCoreRitualById(ritualId);
     if (!ritual) return;
     this.selectedId = ritual.id;
-    this.namedTier = 0;
-    this.genericRaises = 0;
+    this.declaredRaises = 0;
+    this.speed = false;
+    this.sealOpen = false;
     this.placed = [];
   }
 
@@ -150,19 +156,35 @@ export class RitualWorkshopController {
   }
 
   #clampRaises(): void {
-    this.namedTier = Math.max(0, Math.min(RITUAL_MAX_NAMED_TIER, Math.floor(Number(this.namedTier) || 0)));
-    const maxGeneric = Math.max(0, RITUAL_MAX_TOTAL_RAISES - this.namedTier);
-    this.genericRaises = Math.max(0, Math.min(maxGeneric, Math.floor(Number(this.genericRaises) || 0)));
+    this.declaredRaises = Math.max(
+      0,
+      Math.min(RITUAL_MAX_TOTAL_RAISES, Math.floor(Number(this.declaredRaises) || 0)),
+    );
+    const ritual = this.#selectedRitual();
+    if (!ritual || !isSealPassage(ritual)) this.sealOpen = false;
     this.taskLevel = Math.max(1, Math.floor(Number(this.taskLevel) || 1));
     if (!POOL_ATTRS.includes(this.attributeKey)) this.attributeKey = POOL_ATTRS[0];
     if (this.specKey && !this.#selectedSpec()) this.specKey = '';
   }
 
+  #memoryFreeRaises(): number {
+    const trained = Math.max(0, Math.floor(Number(this.#selectedSpec()?.rank) || 0)) > 0;
+    if (!memoriesEligibleForCheck({ actor: this.actor, trained })) return 0;
+    const unused = new Set(
+      getUnusedMemories(ensureCharacterMemories((this.actor as any).system).memories).map((m) => m.id),
+    );
+    return this.selectedMemoryIds.filter((id) => unused.has(id)).length;
+  }
+
   #plan() {
+    const ritual = this.#selectedRitual();
     return planRitualRaises({
       taskLevel: this.taskLevel,
-      namedTier: this.namedTier,
-      genericRaises: this.genericRaises,
+      declaredRaises: this.declaredRaises,
+      speed: this.speed,
+      openMode: this.sealOpen,
+      tableMax: ritual ? ritualTableMax(ritual, this.sealOpen) : RITUAL_MAX_NAMED_TIER,
+      memoryFreeRaises: this.#memoryFreeRaises(),
       specializationRank: this.#selectedSpec()?.rank ?? 0,
     });
   }
@@ -213,11 +235,9 @@ export class RitualWorkshopController {
       selected: key === this.attributeKey,
     }));
 
-    const tierOptions = Array.from({ length: RITUAL_MAX_NAMED_TIER + 1 }, (_, level) => ({
-      level,
-      label:
-        sealPassage && level === 4 ? 'Tier 4 — Open passage (alternate)' : `Tier ${level}`,
-      selected: level === this.namedTier,
+    const raiseOptions = Array.from({ length: RITUAL_MAX_TOTAL_RAISES + 1 }, (_, count) => ({
+      count,
+      selected: count === this.declaredRaises,
     }));
 
     const placedCount: Record<string, number> = {};
@@ -253,14 +273,29 @@ export class RitualWorkshopController {
       };
     });
 
+    const sealOpen = sealPassage && this.sealOpen;
     const raises = ritual
-      ? ([0, 1, 2, 3, 4] as const).map((level) => ({
-          level,
-          text: coreRitualTierText(ritual, level),
-          cost: ritualSealedStoneCost(level),
-          selected: level === this.namedTier,
-        }))
+      ? ([0, 1, 2, 3, 4] as const).map((level) => {
+          const unavailable = sealPassage && (sealOpen ? level < 4 : level === 4);
+          return {
+            level,
+            text: coreRitualTierText(ritual, level),
+            cost: ritualSealedStoneCost(level),
+            reached: plan.ok && !unavailable && level <= plan.tableStep,
+            target: plan.ok && !unavailable && level === plan.tableStep,
+            unavailable,
+          };
+        })
       : [];
+    const outcomePreview = plan.ok
+      ? [
+          `On success: ${sealOpen ? 'Raise 4 (opening)' : `Raise ${plan.tableStep}`} on the table`,
+          plan.genericRaises > 0 ? `${plan.genericRaises} for normal Raise effects` : '',
+          plan.speedRaises ? '1 for Speed (1 Forearm)' : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : '';
 
     const approachChips = ritual ? parseExampleApproaches(ritual.exampleApproaches) : [];
 
@@ -290,7 +325,7 @@ export class RitualWorkshopController {
             specialCostNote: sealPassage
               ? masteryLocalize(
                   'MASTERY.df2026.rituals.sealPassageAlt',
-                  'Tier 4 is an alternate mode: open an existing sealed passage instead of sealing one. Declare before rolling.',
+                  'Raise 4 is an alternate mode: open an existing sealed passage instead of sealing one. Declare before rolling.',
                 )
               : '',
           }
@@ -309,10 +344,12 @@ export class RitualWorkshopController {
       declareTrainingCrit: this.declareTrainingCrit,
       taskLevel: this.taskLevel,
       gmMod: this.gmMod,
-      namedTier: this.namedTier,
-      genericRaises: this.genericRaises,
-      maxGenericRaises: Math.max(0, RITUAL_MAX_TOTAL_RAISES - this.namedTier),
-      tierOptions,
+      declaredRaises: this.declaredRaises,
+      raiseOptions,
+      speed: this.speed,
+      sealPassage,
+      sealOpen,
+      outcomePreview,
       specOptions,
       hasSpecializations: specs.length > 0,
       specRank: spec?.rank ?? 0,
@@ -350,19 +387,19 @@ export class RitualWorkshopController {
         },
         {
           label: 'TN',
-          text: 'Base Ritual TN = 4 × max(3, Task Level) — minimum 12. Final TN = Base + 4 × Paid Raises. Missing the Final TN fails the whole attempt.',
+          text: 'The GM sets the TN: at least 12 (Task Level 3); a harder source or task uses its own Task Level × 4, never the caster\'s MR. Every declared Raise adds +4 TN. Missing the Final TN fails the whole attempt.',
         },
         {
           label: 'Raises',
-          text: `Named Tier (0–4) plus generic Raises, max ${RITUAL_MAX_TOTAL_RAISES} total. Every declared Raise adds +4 TN — Profession Rank grants no Free Raises.`,
+          text: `Declare only how many Raises you want (max ${RITUAL_MAX_TOTAL_RAISES}) and what you aim for. On success, spend them on the Ritual's Raise table (0–4), one step per Raise; any rest goes to normal Raise effects (Scope, Quality, Efficiency, Insight, Safety). Profession Rank grants no Free Raises; Memories may.`,
         },
         {
           label: 'Stones',
-          text: 'Sealed Stones by total Raises: 0–1 = 1, 2–3 = 2, 4–8 = 3. Any color. They stay Sealed on the attempt, even on failure, until a Safe Haven Rest.',
+          text: 'Sealed Stones by declared Raises: 0–1 = 1, 2–3 = 2, 4–8 = 3. Any color. They stay Sealed on the attempt, even on failure, until a Safe Haven Rest.',
         },
         {
           label: 'Time',
-          text: `${ritual?.time ?? '1 Tyhran Hour'}. A rushed Ritual (GM) takes 1 Forearm and at least +4 TN.`,
+          text: `${ritual?.time ?? '1 Tyhran Hour'}. Speed is the one Raise effect chosen before you begin: one Speed Raise halves the time to 1 Forearm (+4 TN). Further Speed Raises have no effect.`,
         },
       ],
     };
@@ -421,17 +458,20 @@ export class RitualWorkshopController {
       refresh();
     });
 
-    root.querySelector('.js-rw-tier')?.addEventListener('change', (ev) => {
-      this.namedTier = Math.floor(Number((ev.target as HTMLSelectElement).value) || 0);
+    root.querySelector('.js-rw-raises')?.addEventListener('change', (ev) => {
+      this.declaredRaises = Math.floor(Number((ev.target as HTMLSelectElement).value) || 0);
       this.#clampRaises();
       this.#trimPlacedToCost();
       refresh();
     });
 
-    root.querySelector('.js-rw-generic')?.addEventListener('change', (ev) => {
-      this.genericRaises = Math.floor(Number((ev.target as HTMLInputElement).value) || 0);
-      this.#clampRaises();
-      this.#trimPlacedToCost();
+    root.querySelector('.js-rw-speed')?.addEventListener('change', (ev) => {
+      this.speed = !!(ev.target as HTMLInputElement).checked;
+      refresh();
+    });
+
+    root.querySelector('.js-rw-seal-mode')?.addEventListener('change', (ev) => {
+      this.sealOpen = (ev.target as HTMLSelectElement).value === 'open';
       refresh();
     });
 
@@ -461,6 +501,7 @@ export class RitualWorkshopController {
         this.selectedMemoryIds = Array.from(root.querySelectorAll('.js-rw-memory:checked')).map((n) =>
           String((n as HTMLInputElement).value || ''),
         ).filter(Boolean);
+        refresh();
       });
     });
 
@@ -523,8 +564,9 @@ export class RitualWorkshopController {
       specialization: spec
         ? { id: spec.id, name: spec.name, field: spec.field, rank: spec.rank }
         : null,
-      namedTier: this.namedTier,
-      genericRaises: this.genericRaises,
+      declaredRaises: this.declaredRaises,
+      speed: this.speed,
+      sealOpen: this.sealOpen,
       gmMod: this.gmMod,
       placedAttrs: [...this.placed],
       declareTrainingCrit: this.declareTrainingCrit && !!spec,

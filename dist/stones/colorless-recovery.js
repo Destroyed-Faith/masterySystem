@@ -1,8 +1,10 @@
 /**
  * Colorless Stone ledger + Round-End Recovery helpers.
  *
+ * Pool states are Ready, Exhausted and Sealed only. Stones bound to an Artifact or
+ * Summon have left the pool (`stonePools.colorless.bound`) and get no ledger row.
  * Exhausted permanent and Initiative Colorless Stones cost 2 Recovery points
- * each and may return without designation. Bound, Sealed, and Inspired stones
+ * each and may return without designation. Sealed and Inspired stones
  * never recover this way. Absorption/granted/Inspired stones vanish when spent.
  * Influence: Inspire lives in `inspire.ts`.
  */
@@ -43,7 +45,7 @@ function readLedger(actor) {
             .map((row) => ({
             id: String(row.id),
             source: row.source,
-            state: row.state === 'sealed' || row.state === 'bound' || row.state === 'exhausted' ? row.state : 'ready',
+            state: row.state === 'sealed' || row.state === 'exhausted' ? row.state : 'ready',
             temporary: row.source !== 'permanent',
         })),
     };
@@ -57,7 +59,7 @@ function poolNumbers(actor) {
     const bound = Math.max(0, Math.floor(Number(pool.bound) || 0));
     return { max, ready: Math.min(ready, max), sealed: Math.min(sealed, max), bound: Math.min(bound, max) };
 }
-function fitRows(existing, source, total, ready, sealed, bound, mint) {
+function fitRows(existing, source, total, ready, sealed, mint) {
     const rows = existing.filter((row) => row.source === source).map((row) => ({ ...row }));
     while (rows.length < total) {
         rows.push({
@@ -69,12 +71,9 @@ function fitRows(existing, source, total, ready, sealed, bound, mint) {
     }
     const kept = rows.slice(0, total);
     let sealLeft = sealed;
-    let bindLeft = bound;
     for (const row of kept) {
         if (row.state === 'sealed' && sealLeft > 0)
             sealLeft -= 1;
-        else if (row.state === 'bound' && bindLeft > 0)
-            bindLeft -= 1;
     }
     for (const row of kept) {
         if (sealLeft <= 0)
@@ -82,14 +81,6 @@ function fitRows(existing, source, total, ready, sealed, bound, mint) {
         if (row.state === 'ready' || row.state === 'exhausted') {
             row.state = 'sealed';
             sealLeft -= 1;
-        }
-    }
-    for (const row of kept) {
-        if (bindLeft <= 0)
-            break;
-        if (row.state === 'ready' || row.state === 'exhausted') {
-            row.state = 'bound';
-            bindLeft -= 1;
         }
     }
     const free = kept.filter((row) => row.state === 'ready' || row.state === 'exhausted');
@@ -118,19 +109,20 @@ export async function syncColorlessStoneLedger(actor) {
     let seq = ledger.next;
     const mint = () => `${seq++}`;
     const perm = poolNumbers(actor);
-    const permFree = Math.max(0, perm.max - perm.sealed - perm.bound);
-    const permReady = Math.min(perm.ready, permFree);
+    const inPool = Math.max(0, perm.max - perm.bound);
+    const permSealed = Math.min(perm.sealed, inPool);
+    const permReady = Math.min(perm.ready, inPool - permSealed);
     const initReady = getInitiativeColorlessStones(actor);
     const initExhausted = getExhaustedInitiativeColorlessStones(actor);
     const inspired = getInspiredColorlessStones(actor);
     const absorption = Math.max(0, Math.floor(Number(actor?.getFlag?.('mastery-system', ABSORPTION_READY)) || 0));
     const granted = Math.max(0, getItemColorlessStones(actor) - absorption);
     const stones = [
-        ...fitRows(ledger.stones, 'permanent', perm.max, permReady, perm.sealed, perm.bound, mint),
-        ...fitRows(ledger.stones, 'initiative', initReady + initExhausted, initReady, 0, 0, () => `initiative:${mint()}`),
-        ...fitRows(ledger.stones, 'inspired', inspired, inspired, 0, 0, () => `inspired:${mint()}`),
-        ...fitRows(ledger.stones, 'absorption', absorption, absorption, 0, 0, () => `absorption:${mint()}`),
-        ...fitRows(ledger.stones, 'granted', granted, granted, 0, 0, () => `granted:${mint()}`),
+        ...fitRows(ledger.stones, 'permanent', inPool, permReady, permSealed, mint),
+        ...fitRows(ledger.stones, 'initiative', initReady + initExhausted, initReady, 0, () => `initiative:${mint()}`),
+        ...fitRows(ledger.stones, 'inspired', inspired, inspired, 0, () => `inspired:${mint()}`),
+        ...fitRows(ledger.stones, 'absorption', absorption, absorption, 0, () => `absorption:${mint()}`),
+        ...fitRows(ledger.stones, 'granted', granted, granted, 0, () => `granted:${mint()}`),
     ];
     await actor?.setFlag?.('mastery-system', LEDGER_FLAG, { next: seq, stones });
     return stones;
@@ -141,7 +133,7 @@ export function isRecoverableColorlessSource(source) {
 }
 /**
  * Exhausted Colorless Stones eligible for Round-End Recovery.
- * Skips Bound, Sealed, Inspired, and spent Absorption/granted stones.
+ * Skips Sealed, Inspired, and spent Absorption/granted stones.
  */
 export function exhaustedRecoverableColorlessIds(actor) {
     return readLedger(actor)

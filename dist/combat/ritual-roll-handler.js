@@ -1,11 +1,12 @@
 /**
- * Core Ritual skill-check flow (DF 2026): Base TN = 4 × max(3, Task Level),
- * Final TN = Base + 4 × Paid Raises, Stones Sealed by total Raises (Paid + Free)
- * on the attempt (success or failure).
+ * Core Ritual check (DF 2026): the same check as every other roll. TN at least 12
+ * (Task Level × 4), declare a Raise count (max 8, +4 TN each), roll Attribute k MR,
+ * on success spend the Raises on the Ritual's Raise table (0–4) and normal Raise
+ * effects. Stones are Sealed by declared Raises on the attempt (success or failure).
  */
 import { masteryRoll } from '../dice/roll-handler.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
-import { coreRitualTierText, isSealPassage, } from '../rules/core-rituals.js';
+import { coreRitualTierText, isSealPassage, ritualTableMax, } from '../rules/core-rituals.js';
 import { planRitualRaises, ritualTrainingModifiers } from '../rules/ritual-tn.js';
 import { consumeSkillCritUse, getSkillCritUsesRemaining, skillCritDailyAllowance, } from '../rules/index.js';
 import { getEquippedPhysicalSkillPenaltyDice } from '../utils/equipment-modifiers.js';
@@ -73,12 +74,19 @@ export async function performRitualRoll(actor, ritual, opts) {
         return;
     }
     const specRank = Math.max(0, Math.floor(Number(opts.specialization?.rank) || 0));
-    const plan = planRitualRaises({
+    const sealOpen = isSealPassage(ritual) && !!opts.sealOpen;
+    const planInput = {
         taskLevel: opts.taskLevel,
+        declaredRaises: opts.declaredRaises,
         namedTier: opts.namedTier,
         genericRaises: opts.genericRaises,
+        speed: !!opts.speed,
+        openMode: sealOpen,
+        tableMax: ritualTableMax(ritual, sealOpen),
         specializationRank: specRank,
-    });
+    };
+    const plannedMemoryRaises = Array.isArray(opts.selectedMemoryIds) ? opts.selectedMemoryIds.length : 0;
+    let plan = planRitualRaises({ ...planInput, memoryFreeRaises: plannedMemoryRaises });
     if (!plan.ok) {
         ui.notifications?.warn(plan.error ?? 'Invalid Ritual Raises.');
         return;
@@ -152,6 +160,9 @@ export async function performRitualRoll(actor, ritual, opts) {
         const next = markMemoriesUsed(readMemories(system), selectedMemories.map((m) => m.id));
         await actor.update({ 'system.memories': next });
     }
+    if (memoryFreeRaises !== plannedMemoryRaises) {
+        plan = planRitualRaises({ ...planInput, memoryFreeRaises });
+    }
     const memoryLine = formatMemoriesChatLine(selectedMemories);
     const result = await masteryRoll({
         numDice,
@@ -178,20 +189,28 @@ export async function performRitualRoll(actor, ritual, opts) {
         attackExplodeDiceOn78: trainingCrit,
     });
     const success = Math.floor(Number(result.total) || 0) >= finalTn;
-    const sealOpenMode = isSealPassage(ritual) && plan.namedTier >= 4;
+    const sealOpenMode = sealOpen && plan.tableStep >= 4;
     const effects = success
         ? sealOpenMode
             ? [coreRitualTierText(ritual, 4)]
-            : Array.from({ length: plan.namedTier + 1 }, (_, i) => coreRitualTierText(ritual, i))
+            : Array.from({ length: plan.tableStep + 1 }, (_, i) => coreRitualTierText(ritual, i))
         : [];
     const heading = success
-        ? `${ritual.name} — Success (Tier ${plan.namedTier}${sealOpenMode ? ', opening mode' : ''})`
+        ? `${ritual.name} — Success (Raise ${plan.tableStep}${sealOpenMode ? ', opening mode' : ''})`
         : `${ritual.name} — Failure`;
-    const effectHtml = effects.length
+    const extraLines = success
+        ? [
+            plan.speedRaises ? 'Speed: 1 Raise — performed in 1 Forearm.' : '',
+            plan.genericRaises > 0
+                ? `${plan.genericRaises} Raise(s) left for normal Raise effects (Scope, Quality, Efficiency, Insight, Safety).`
+                : '',
+        ].filter(Boolean)
+        : [];
+    const effectHtml = (effects.length
         ? `<ol class="ritual-raise-effects" start="${sealOpenMode ? 4 : 0}">${effects
-            .map((t, i) => `<li><strong>Tier ${sealOpenMode ? 4 : i}:</strong> ${escapeHtml(t)}</li>`)
+            .map((t, i) => `<li><strong>Raise ${sealOpenMode ? 4 : i}:</strong> ${escapeHtml(t)}</li>`)
             .join('')}</ol>`
-        : '';
+        : '') + extraLines.map((l) => `<p>${escapeHtml(l)}</p>`).join('');
     // PG "Word of Recall" Special Cost Rule: while the mark exists the Stones
     // stay Sealed even across Safe Haven Rests. Track the mark on the actor.
     let wordOfRecallHtml = '';
@@ -204,7 +223,7 @@ export async function performRitualRoll(actor, ritual, opts) {
             await setWordOfRecallMark(actor, {
                 attrCounts,
                 generic: placed.length ? 0 : cost,
-                raise: plan.namedTier,
+                raise: plan.tableStep,
             });
             wordOfRecallHtml =
                 `<p><em>The mark is bound — these Stones stay Sealed while it exists.</em></p>` +
@@ -221,7 +240,7 @@ export async function performRitualRoll(actor, ritual, opts) {
       <div class="ritual-roll-outcome">
         <h4>${escapeHtml(heading)}</h4>
         ${approach ? `<p><em>Approach: ${escapeHtml(approach)}</em></p>` : ''}
-        <p>Base TN ${baseTn} · Named Tier ${plan.namedTier} + ${plan.genericRaises} generic = ${plan.totalRaises} Raise(s) (${plan.paidRaises} Paid, ${plan.freeRaises + memoryFreeRaises} Free) · Final TN ${finalTn} · roll ${result.total}</p>
+        <p>Base TN ${baseTn} · ${plan.declaredRaises} declared Raise(s)${memoryFreeRaises ? ` + ${memoryFreeRaises} Memory Free Raise(s)` : ''}${sealOpen ? ' · opening declared' : ''} · Final TN ${finalTn} · roll ${result.total}</p>
         ${memoryLine ? `<p><em>${escapeHtml(memoryLine)}</em></p>` : ''}
         ${effectHtml}
         <p><em>${cost} stone(s) Sealed until Safe Haven Rest${ritual.id === 'word-of-recall' ? ' (or until the mark is used or dismissed, then a Safe Haven Rest)' : ''}.</em></p>

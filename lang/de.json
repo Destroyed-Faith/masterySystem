@@ -47,12 +47,15 @@
       "rituals": {
         "approach": "Vorgehen",
         "taskLevel": "Aufgabenstufe",
-        "namedTier": "Benannte Stufe",
-        "genericRaises": "Allgemeine Raises",
+        "declaredRaises": "Angesagte Raises (max. 8)",
+        "speed": "Speed (1 der Raises): 1 Forearm statt 1 Tyhran-Stunde",
+        "sealMode": "Seal-Passage-Modus",
+        "sealModeSeal": "Passage versiegeln (Raise 0–3)",
+        "sealModeOpen": "Versiegelte Passage öffnen (Raise 4)",
         "specialization": "Spezialisierung (freie Raises)",
         "sealedStones": "Versiegelte Steine",
         "finalTn": "Finaler ZW",
-        "sealPassageAlt": "Stufe 4 ist ein alternativer Modus: eine bestehende versiegelte Passage öffnen statt eine zu versiegeln. Vor dem Wurf ankündigen."
+        "sealPassageAlt": "Raise 4 ist ein alternativer Modus: eine bestehende versiegelte Passage öffnen statt eine zu versiegeln. Vor dem Wurf ankündigen."
       },
       "migrationReview": {
         "title": "DF-2026-Migrations-Review",
