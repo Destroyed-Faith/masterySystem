@@ -529,7 +529,7 @@
               
               {{#if ../creationComplete}}
               <div class="minor-expressions-card minor-expressions-card--button-only">
-                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="might" title="Echo Imprints (Might)">Echo Imprints</button>
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="might" title="Echo Imprints (Might)">Echo Imprints{{#if @root.echoImprintsByAttr.might}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.might}})</span><span class="echo-imprints-selected">: {{@root.echoImprintsByAttr.might}}</span>{{/if}}</button>
               </div>
               {{else}}
               <div class="minor-expressions-card minor-expressions-card--muted">
@@ -579,7 +579,7 @@
               
               {{#if ../creationComplete}}
               <div class="minor-expressions-card minor-expressions-card--button-only">
-                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="agility" title="Echo Imprints (Agility)">Echo Imprints</button>
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="agility" title="Echo Imprints (Agility)">Echo Imprints{{#if @root.echoImprintsByAttr.agility}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.agility}})</span><span class="echo-imprints-selected">: {{@root.echoImprintsByAttr.agility}}</span>{{/if}}</button>
               </div>
               {{else}}
               <div class="minor-expressions-card minor-expressions-card--muted">
@@ -628,7 +628,7 @@
               
               {{#if ../creationComplete}}
               <div class="minor-expressions-card minor-expressions-card--button-only">
-                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="vitality" title="Echo Imprints (Vitality)">Echo Imprints</button>
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="vitality" title="Echo Imprints (Vitality)">Echo Imprints{{#if @root.echoImprintsByAttr.vitality}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.vitality}})</span><span class="echo-imprints-selected">: {{@root.echoImprintsByAttr.vitality}}</span>{{/if}}</button>
               </div>
               {{else}}
               <div class="minor-expressions-card minor-expressions-card--muted">
@@ -677,7 +677,7 @@
               
               {{#if ../creationComplete}}
               <div class="minor-expressions-card minor-expressions-card--button-only">
-                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="wits" title="Echo Imprints (Wits)">Echo Imprints</button>
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="wits" title="Echo Imprints (Wits)">Echo Imprints{{#if @root.echoImprintsByAttr.wits}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.wits}})</span><span class="echo-imprints-selected">: {{@root.echoImprintsByAttr.wits}}</span>{{/if}}</button>
               </div>
               {{else}}
               <div class="minor-expressions-card minor-expressions-card--muted">
@@ -731,7 +731,7 @@
               
               {{#if ../creationComplete}}
               <div class="minor-expressions-card minor-expressions-card--button-only">
-                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="intellect" title="Echo Imprints (Intellect)">Echo Imprints</button>
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="intellect" title="Echo Imprints (Intellect)">Echo Imprints{{#if @root.echoImprintsByAttr.intellect}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.intellect}})</span><span class="echo-imprints-selected">: {{@root.echoImprintsByAttr.intellect}}</span>{{/if}}</button>
               </div>
               {{else}}
               <div class="minor-expressions-card minor-expressions-card--muted">
@@ -780,7 +780,7 @@
               
               {{#if ../creationComplete}}
               <div class="minor-expressions-card minor-expressions-card--button-only">
-                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="resolve" title="Echo Imprints (Resolve)">Echo Imprints</button>
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="resolve" title="Echo Imprints (Resolve)">Echo Imprints{{#if @root.echoImprintsByAttr.resolve}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.resolve}})</span><span class="echo-imprints-selected">: {{@root.echoImprintsByAttr.resolve}}</span>{{/if}}</button>
               </div>
               {{else}}
               <div class="minor-expressions-card minor-expressions-card--muted">
@@ -829,7 +829,7 @@
               
               {{#if ../creationComplete}}
               <div class="minor-expressions-card minor-expressions-card--button-only">
-                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="influence" title="Echo Imprints (Influence)">Echo Imprints</button>
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="influence" title="Echo Imprints (Influence)">Echo Imprints{{#if @root.echoImprintsByAttr.influence}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.influence}})</span><span class="echo-imprints-selected">: {{@root.echoImprintsByAttr.influence}}</span>{{/if}}</button>
               </div>
               {{else}}
               <div class="minor-expressions-card minor-expressions-card--muted">
@@ -1494,7 +1494,7 @@
         </summary>
         <div class="radial-maneuver-prefs-body weave-presets-body">
           <p class="radial-maneuver-prefs-hint">
-            General Stone Ability <strong>Power Weaving</strong> (Preparation, costs 1 / 3 / 7 / 15):
+            General Stone Ability <strong>Power Weaving</strong> (Preparation, Premium, costs 2 / 6 / 12 / 20):
             weave eligible Actives into one named attack (same Delivery, Range, Area).
             Max {{weavePresetsPanel.maxParts}} parts at Tier 4 (Actives and/or Standard Attack). Same Delivery, Range, Area and targets. Specials apply before Damage. Split/Autofire cannot be woven.
             Presets are saved combinations — pay the ability each Round to use them.
@@ -1666,7 +1666,6 @@
                       <i class="fas fa-star"></i>
                     </label>
                     <input type="text" class="power-display-name-input" data-item-id="{{this.id}}" value="{{this.name}}" title="Display name — rename anytime (sheet &amp; rolls use this label)"  name="ms-power-display-name-input" form="ms-ui-only"/>
-                    {{#if this.system.templateName}}{{#unless (eq this.name this.system.templateName)}}<span class="power-technical-name" title="Catalogue / technical name">{{this.system.templateName}}</span>{{/unless}}{{/if}}
                     <span class="power-level-badge" title="Power Level {{default this.system.level 1}}"><strong>Level {{default this.system.level 1}}</strong></span>{{#with (lookup this.flags 'mastery-system')}}{{#if this.v0996Retired}}<span class="power-retired-badge" title="{{this.v0996Note}}"><i class="fas fa-ban"></i> Retired (Actives v0.9.9.6)</span>{{/if}}{{#if this.v0996Conflict}}<span class="power-retired-badge" title="{{this.v0996Note}}"><i class="fas fa-triangle-exclamation"></i> v0.9.9.6 conflict</span>{{/if}}{{/with}}
                   </div>
                   <div class="power-info-compact">
@@ -1836,7 +1835,6 @@
                     <i class="fas fa-star"></i>
                   </label>
                   <input type="text" class="power-display-name-input" data-item-id="{{this.id}}" value="{{this.name}}" title="Display name — rename anytime (sheet &amp; rolls use this label)"  name="ms-power-display-name-input" form="ms-ui-only"/>
-                  {{#if this.system.templateName}}{{#unless (eq this.name this.system.templateName)}}<span class="power-technical-name" title="Catalogue / technical name">{{this.system.templateName}}</span>{{/unless}}{{/if}}
                   <span class="power-level-badge" data-item-id="{{this.id}}" title="Power Level {{default this.system.level 1}}"><strong>Level <span class="power-level-badge-num">{{default this.system.level 1}}</span></strong></span>{{#with (lookup this.flags 'mastery-system')}}{{#if this.v0996Retired}}<span class="power-retired-badge" title="{{this.v0996Note}}"><i class="fas fa-ban"></i> Retired (Actives v0.9.9.6)</span>{{/if}}{{#if this.v0996Conflict}}<span class="power-retired-badge" title="{{this.v0996Note}}"><i class="fas fa-triangle-exclamation"></i> v0.9.9.6 conflict</span>{{/if}}{{/with}}
                   <span class="power-level-pending-change" data-item-id="{{this.id}}" style="display:none;">
                     <span class="pending-delta">+0</span>
@@ -2512,6 +2510,21 @@
         {{/if}}
       </div>
     </div>
-    
+
+    {{#if creationComplete}}
+    <div class="ms-pending-changes-bar" hidden>
+      <div class="ms-pending-changes-summary">
+        <span class="ms-pending-changes-list"></span>
+        <span class="ms-pending-changes-xp"></span>
+      </div>
+      <div class="ms-pending-changes-actions">
+        <button type="button" class="ms-pending-confirm"><i class="fas fa-check"></i> Confirm</button>
+        {{#if isGM}}
+        <button type="button" class="ms-pending-confirm-free" title="GM: apply the changes without spending or refunding XP"><i class="fas fa-crown"></i> Confirm without paying XP</button>
+        {{/if}}
+        <button type="button" class="ms-pending-cancel"><i class="fas fa-times"></i> Cancel</button>
+      </div>
+    </div>
+    {{/if}}
   </section>
 </div>

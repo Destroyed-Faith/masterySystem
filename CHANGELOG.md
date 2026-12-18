@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.907] - 2026-12-18
+
+### Added
+
+- **Character sheet:** Sticky pending-changes bar (Confirm / Cancel) that appears on attribute or power level changes and follows scrolling. GM gets an extra "Confirm without paying XP".
+- **GM:** Can always raise and lower Attributes and Power levels; XP costs and refunds adjust accordingly.
+- **Tooltips:** XP cost / refund on attribute values, power level badges and +/− buttons.
+- **Echo Imprints:** Dialog opens focused on the clicked attribute (with "Show all"); sheet buttons show count and names of chosen imprints, e.g. "Echo Imprints (2): …".
+
+### Changed
+
+- **Rules:** Regelwerk synced to v0.9.9.9 (2026-12-13); rules journals rebuilt.
+- **Stone Powers:** Tooltips updated to the current rulebook (Round End durations, Crit, Not a Target, Healing, Remove Scar, Active Buff Empowerment, cost display "R1 (+1, total 1)").
+- **Character name:** Header name field grows with the sheet and shrinks its font live (24 → 12 px) so long names stay readable.
+- **Powers:** Technical description behind the power display name removed.
+- **Confirm buttons:** Only highlighted green when a change is actually possible.
+
+### Fixed
+
+- **Tokens:** No longer rotate toward the drag / movement direction.
+
 ## [0.9.906] - 2026-12-16
 
 ### Fixed

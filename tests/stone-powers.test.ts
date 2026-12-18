@@ -325,15 +325,15 @@ describe('Stone Powers — Rank table shape', () => {
   it('compiled effect tooltip includes all four Ranks with cost markers', () => {
     for (const power of Object.values(STONE_POWERS)) {
       if (power.premium) {
-        expect(power.effect).toContain('R1 (2)');
-        expect(power.effect).toContain('R2 (4)');
-        expect(power.effect).toContain('R3 (6)');
-        expect(power.effect).toContain('R4 (8)');
+        expect(power.effect).toContain('R1 (+2, total 2)');
+        expect(power.effect).toContain('R2 (+4, total 6)');
+        expect(power.effect).toContain('R3 (+6, total 12)');
+        expect(power.effect).toContain('R4 (+8, total 20)');
       } else {
-        expect(power.effect).toContain('R1 (1)');
-        expect(power.effect).toContain('R2 (2)');
-        expect(power.effect).toContain('R3 (4)');
-        expect(power.effect).toContain('R4 (8)');
+        expect(power.effect).toContain('R1 (+1, total 1)');
+        expect(power.effect).toContain('R2 (+2, total 3)');
+        expect(power.effect).toContain('R3 (+4, total 7)');
+        expect(power.effect).toContain('R4 (+8, total 15)');
       }
       expect(power.effect).not.toContain('R5');
     }

@@ -3,6 +3,8 @@
  * Main player character sheet with tabs for attributes, skills, powers, etc.
  */
 declare const BaseActorSheet: any;
+/** Shrink the header name until the whole name fits its box (24 px down to 12 px). */
+export declare function fitActorNameFont(el: HTMLElement): void;
 export declare class MasteryCharacterSheet extends BaseActorSheet {
     #private;
     /** Preserves <details open> for Token-Radial prefs across re-renders (checkbox updates call render). */

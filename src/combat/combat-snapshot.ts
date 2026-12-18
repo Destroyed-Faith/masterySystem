@@ -14,6 +14,7 @@ import {
   writeStoneCombatReady,
   type StoneCombatReadyLedger,
 } from '../stones/stone-combat-ledger.js';
+import { MS_KEEP_ROTATION } from './token-auto-rotate.js';
 
 export const COMBAT_SNAPSHOT_KIND = 'mastery-combat-snapshot';
 export const COMBAT_SNAPSHOT_SCHEMA_VERSION = 1;
@@ -435,7 +436,7 @@ async function applyTokenGeometry(combatant: any, snap: CombatSnapshotCombatant)
   }
   if (Object.keys(patch).length) {
     try {
-      await tokenDoc.update(patch);
+      await tokenDoc.update(patch, { [MS_KEEP_ROTATION]: true });
     } catch (err) {
       console.warn('Mastery System | combat snapshot token update failed', snap.name, err);
     }

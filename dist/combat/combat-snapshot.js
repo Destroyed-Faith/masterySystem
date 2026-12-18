@@ -9,6 +9,7 @@ import { getActionEconomyActor } from './action-economy.js';
 import { readActorStatusEffects } from '../system/active-specials.js';
 import { writeActorStatusList } from '../system/assign-status.js';
 import { mirrorStoneCombatReadyToPools, writeStoneCombatReady, } from '../stones/stone-combat-ledger.js';
+import { MS_KEEP_ROTATION } from './token-auto-rotate.js';
 export const COMBAT_SNAPSHOT_KIND = 'mastery-combat-snapshot';
 export const COMBAT_SNAPSHOT_SCHEMA_VERSION = 1;
 const SYSTEM = 'mastery-system';
@@ -390,7 +391,7 @@ async function applyTokenGeometry(combatant, snap) {
     }
     if (Object.keys(patch).length) {
         try {
-            await tokenDoc.update(patch);
+            await tokenDoc.update(patch, { [MS_KEEP_ROTATION]: true });
         }
         catch (err) {
             console.warn('Mastery System | combat snapshot token update failed', snap.name, err);

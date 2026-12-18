@@ -20,7 +20,7 @@
         "type": "bodyArmor",
         "label": "Medium Echo Armor",
         "value": 10,
-        "note": "Medium Armor Artifact: one slot-A Base Value — Armor or Evade (+1/level). Keeps −4 Initiative and −1d8 Physical Skills.",
+        "note": "Medium Armor Artifact: slot-A Base Value is always Armor (+1/level). Keeps −2 Evade, −4 Initiative and −1d8 Physical Skills.",
         "isBaseline": true,
         "armorWeightClass": "medium"
       }

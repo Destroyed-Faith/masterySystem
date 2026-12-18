@@ -65,8 +65,10 @@ import { resyncActorPowerTemplates } from '../migrations/power-template-resync-m
 import { buildArtifactEvolutionCards } from '../artifacts/artifact-evolution-actions.js';
 import { isArtifactLinkedOnActor } from '../utils/artifact-actor-rules.js';
 import { actorHasProgressionArtifacts } from '../utils/artifact-tree-grant.js';
-import { applyAttributePendingChanges, calculateAttributePendingNetCost, calculatePowerPendingNetCost, } from '../progression/progression-hub-actions.js';
+import { GM_ATTRIBUTE_FLOOR, applyAttributePendingChanges, calculateAttributePendingNetCost, calculatePowerPendingNetCost, } from '../progression/progression-hub-actions.js';
 import { appendXpHistory, buildBandedStepEntries, currentXpUser } from '../utils/xp-history.js';
+import { findEchoImprint } from '../rules/echo-imprints.js';
+import { readActorEchoImprintIds } from './echo-imprints-dialog.js';
 import { isEchoBoundArtifact, isEchoArtifactInventoryHidden } from '../utils/echo-artifact-equip.js';
 // Removed: showWeaponCreationDialog, showArmorCreationDialog, showShieldCreationDialog
 // Replaced with General Items Storage and Store dialogs
@@ -110,6 +112,20 @@ function escapeSheetHtml(value) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+}
+const ACTOR_NAME_FONT_MAX_PX = 24;
+const ACTOR_NAME_FONT_MIN_PX = 12;
+/** Shrink the header name until the whole name fits its box (24 px down to 12 px). */
+export function fitActorNameFont(el) {
+    if (!el.isConnected || el.clientWidth <= 0)
+        return;
+    let size = ACTOR_NAME_FONT_MAX_PX;
+    el.style.fontSize = `${size}px`;
+    while (size > ACTOR_NAME_FONT_MIN_PX && el.scrollWidth > el.clientWidth) {
+        size -= 1;
+        el.style.fontSize = `${size}px`;
+    }
+    el.title = el.scrollWidth > el.clientWidth ? String(el.value ?? el.textContent ?? '') : '';
 }
 export class MasteryCharacterSheet extends BaseActorSheet {
     /** Preserves <details open> for Token-Radial prefs across re-renders (checkbox updates call render). */
@@ -223,6 +239,20 @@ export class MasteryCharacterSheet extends BaseActorSheet {
                 console.warn('Mastery System | apply name from sheet failed', err);
             }
         };
+        const nameEl = input ?? root.querySelector('.character-name-box h1');
+        if (nameEl) {
+            const fit = () => fitActorNameFont(nameEl);
+            fit();
+            requestAnimationFrame(fit);
+            void document.fonts?.ready?.then(fit);
+            if (input)
+                input.addEventListener('input', fit, { signal });
+            if (typeof ResizeObserver !== 'undefined' && nameEl.parentElement) {
+                const observer = new ResizeObserver(fit);
+                observer.observe(nameEl.parentElement);
+                signal.addEventListener('abort', () => observer.disconnect());
+            }
+        }
         if (input) {
             input.addEventListener('change', (ev) => {
                 if (!ev.isTrusted)
@@ -922,6 +952,18 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         // Treat undefined as complete (no migration, older actors should not be stuck in creation UI)
         const creationCompleteRaw = context.system.creation?.complete;
         context.creationComplete = creationCompleteRaw !== false;
+        const echoImprintsByAttr = {};
+        const echoImprintCountByAttr = {};
+        for (const id of readActorEchoImprintIds(this.actor)) {
+            const def = findEchoImprint(id);
+            if (!def)
+                continue;
+            const prev = echoImprintsByAttr[def.attribute];
+            echoImprintsByAttr[def.attribute] = prev ? `${prev}, ${def.name}` : def.name;
+            echoImprintCountByAttr[def.attribute] = (echoImprintCountByAttr[def.attribute] ?? 0) + 1;
+        }
+        context.echoImprintsByAttr = echoImprintsByAttr;
+        context.echoImprintCountByAttr = echoImprintCountByAttr;
         // Calculate creation point counters (always calculate, but only show if not complete)
         const masteryRank = context.system.mastery?.rank || 2;
         const maxDisadvantagePoints = CONFIG.MASTERY?.creation?.maxDisadvantagePoints ?? 8;
@@ -3420,6 +3462,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             .off('click', '.confirm-power-level-changes')
             .on('click', '.confirm-power-level-changes', this.#onConfirmPowerLevelChanges.bind(this));
         html.find('.cancel-power-level-changes').on('click', this.#onCancelPowerLevelChanges.bind(this));
+        html.find('.ms-pending-confirm').on('click', (ev) => this.#onPendingBarConfirm(ev, true));
+        html.find('.ms-pending-confirm-free').on('click', (ev) => this.#onPendingBarConfirm(ev, false));
+        html.find('.ms-pending-cancel').on('click', this.#onPendingBarCancel.bind(this));
         // Keep pending map across re-renders within the same sheet session.
         if (!this._pendingPowerLevelChanges || typeof this._pendingPowerLevelChanges !== 'object') {
             this._pendingPowerLevelChanges = {};
@@ -3560,6 +3605,21 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     #calculatePowerPendingNetCost(pendingMap) {
         return calculatePowerPendingNetCost(this.actor, pendingMap);
     }
+    #isGM() {
+        return !!game.user?.isGM;
+    }
+    /** Net XP of every pending Attribute and Power change on the sheet. */
+    #combinedPendingNetCost(attrMap = this._pendingAttributeChanges, powerMap = this._pendingPowerLevelChanges) {
+        return this.#calculateAttributePendingNetCost(attrMap) + this.#calculatePowerPendingNetCost(powerMap);
+    }
+    /** The GM may lower an Attribute below its creation baseline; players may not. */
+    #attributeFloor(attributeKey) {
+        return this.#isGM() ? GM_ATTRIBUTE_FLOOR : this.#getAttributeXpBaseline(attributeKey);
+    }
+    /** The GM may lower a Power below its creation baseline; players may not. */
+    #powerFloor(item) {
+        return this.#isGM() ? 1 : this.#getPowerMinLevel(item);
+    }
     /**
      * Get XP state, ensuring all fields exist (backward compatibility)
      */
@@ -3648,9 +3708,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         const simulateMap = { ...this._pendingAttributeChanges, [attributeName]: nextPending };
         if (simulateMap[attributeName] === 0)
             delete simulateMap[attributeName];
-        const netPendingCost = this.#calculateAttributePendingNetCost(simulateMap);
+        const netPendingCost = this.#combinedPendingNetCost(simulateMap);
         const xpState = this.#getXpState(this.actor);
-        if (netPendingCost > xpState.available) {
+        if (!this.#isGM() && netPendingCost > xpState.available) {
             console.warn('Mastery System | #onAttributeIncreaseXP: Not enough points', {
                 netPendingCost,
                 availablePoints: xpState.available
@@ -3683,11 +3743,13 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         }
         const currentValue = this.actor.system.attributes[attributeName]?.value || 0;
         const pending = this._pendingAttributeChanges[attributeName] || 0;
-        const baseline = this.#getAttributeXpBaseline(attributeName);
+        const floor = this.#attributeFloor(attributeName);
         const nextPending = pending - 1;
         const effectiveAfter = currentValue + nextPending;
-        if (effectiveAfter < baseline) {
-            ui.notifications?.warn(`Cannot lower ${attributeName} below ${baseline} (creation baseline). Ask the GM to unlock creation if you need a full rebuild.`);
+        if (effectiveAfter < floor) {
+            ui.notifications?.warn(this.#isGM()
+                ? `Cannot lower ${attributeName} below ${floor}.`
+                : `Cannot lower ${attributeName} below ${floor} (creation baseline). Ask the GM to unlock creation if you need a full rebuild.`);
             return;
         }
         this._pendingAttributeChanges[attributeName] = nextPending;
@@ -3714,7 +3776,8 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         const netPendingCost = this.#calculateAttributePendingNetCost(this._pendingAttributeChanges);
         const xpState = this.#getXpState(this.actor);
         const remainingPoints = xpState.available - netPendingCost;
-        this.#setHeaderXpDisplay(remainingPoints);
+        const isGM = this.#isGM();
+        this.#setHeaderXpDisplay(xpState.available - this.#combinedPendingNetCost());
         const totalAbsPending = Object.values(this._pendingAttributeChanges).reduce((sum, val) => sum + Math.abs(val), 0);
         html.find('#pending-attribute-changes-count').text(totalAbsPending);
         html.find('#remaining-attribute-xp').text(Math.max(0, remainingPoints));
@@ -3735,40 +3798,47 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             }
             const currentValue = this.actor.system.attributes[attrKey]?.value || 0;
             const baseline = this.#getAttributeXpBaseline(attrKey);
+            const floor = this.#attributeFloor(attrKey);
+            const effective = currentValue + pending;
+            const label = attrKey.charAt(0).toUpperCase() + attrKey.slice(1);
             const decreaseBtn = html.find(`.attr-decrease-xp[data-attribute="${attrKey}"]`);
-            const canDecrease = currentValue + pending - 1 >= baseline;
+            const canDecrease = effective - 1 >= floor;
             decreaseBtn.prop('disabled', !canDecrease);
+            if (canDecrease) {
+                const refund = effective <= baseline ? 0 : attributeBandCost(effective);
+                decreaseBtn.attr('title', refund > 0
+                    ? `Decrease ${label} to ${effective - 1}: refund ${refund} XP`
+                    : `Decrease ${label} to ${effective - 1}: no refund (below creation baseline)`);
+            }
+            else {
+                decreaseBtn.attr('title', `${label} cannot go below ${floor}`);
+            }
             const increaseBtn = html.find(`.attr-increase-xp[data-attribute="${attrKey}"]`);
             const nextPending = pending + 1;
             const effectiveAfter = currentValue + nextPending;
+            const valueEl = html.find(`.attribute-card[data-attribute="${attrKey}"] .attribute-base-value`);
             if (effectiveAfter > MAX_ATTRIBUTE) {
                 increaseBtn.prop('disabled', true);
-                increaseBtn.removeAttr('title');
+                increaseBtn.attr('title', `${label} is at the maximum (${MAX_ATTRIBUTE})`);
+                valueEl.attr('title', `${label} ${effective} (maximum)`);
             }
             else {
-                if (this.#hasFreeXp()) {
-                    increaseBtn.attr('title', 'Free XP aktiv — frei verteilbar.');
-                }
-                else {
-                    increaseBtn.removeAttr('title');
-                }
+                const stepCost = attributeBandCost(effectiveAfter);
+                const freeNote = this.#hasFreeXp() ? ' (Free XP is spent first)' : '';
+                increaseBtn.attr('title', `Increase ${label} to ${effectiveAfter}: ${stepCost} XP${freeNote}`);
+                valueEl.attr('title', `${label} ${effective} — next point (${effectiveAfter}) costs ${stepCost} XP`);
                 const simulateMap = { ...this._pendingAttributeChanges, [attrKey]: nextPending };
                 if (simulateMap[attrKey] === 0)
                     delete simulateMap[attrKey];
-                const simNet = this.#calculateAttributePendingNetCost(simulateMap);
-                increaseBtn.prop('disabled', simNet > xpState.available);
+                const simNet = this.#combinedPendingNetCost(simulateMap);
+                increaseBtn.prop('disabled', !isGM && simNet > xpState.available);
             }
         }
         const confirmBtn = html.find('#confirm-attribute-changes-btn');
         const cancelBtn = html.find('#cancel-attribute-changes-btn');
-        if (totalAbsPending > 0) {
-            confirmBtn.prop('disabled', false);
-            cancelBtn.prop('disabled', false);
-        }
-        else {
-            confirmBtn.prop('disabled', true);
-            cancelBtn.prop('disabled', true);
-        }
+        confirmBtn.prop('disabled', totalAbsPending <= 0 || remainingPoints < 0);
+        cancelBtn.prop('disabled', totalAbsPending <= 0);
+        this.#updatePendingChangesBar();
     }
     /**
      * Confirm and apply pending attribute changes
@@ -3776,22 +3846,38 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     async #onConfirmAttributeChanges(event) {
         event.preventDefault();
         event.stopPropagation();
+        if (await this.#commitAttributeChanges(true))
+            await this.render();
+    }
+    /** Apply pending Attribute changes. `payXp: false` (GM only) skips XP spending and refunds. */
+    async #commitAttributeChanges(payXp) {
+        if (!Object.keys(this._pendingAttributeChanges).length)
+            return true;
         const { assertProgressionEditable } = await import('./actor-sheet-identity.js');
         if (!assertProgressionEditable(this.actor))
-            return;
+            return false;
         if (!this.actor.isOwner) {
             ui.notifications?.warn('Only the owner can confirm Attribute Point changes.');
-            return;
+            return false;
         }
-        const xpState = this.#getXpState(this.actor);
-        const totalNetCost = this.#calculateAttributePendingNetCost(this._pendingAttributeChanges);
-        const result = await applyAttributePendingChanges(this.actor, this._pendingAttributeChanges);
+        if (!payXp && !this.#isGM()) {
+            ui.notifications?.warn('Only the GM can confirm changes without paying XP.');
+            return false;
+        }
+        const totalNetCost = payXp ? this.#calculateAttributePendingNetCost(this._pendingAttributeChanges) : 0;
+        const result = await applyAttributePendingChanges(this.actor, this._pendingAttributeChanges, {
+            payXp,
+            gmOverride: this.#isGM(),
+        });
         if (!result.ok) {
             ui.notifications?.error(result.error || 'Could not apply attribute changes.');
-            return;
+            return false;
         }
         this._pendingAttributeChanges = {};
-        if (totalNetCost > 0) {
+        if (!payXp) {
+            ui.notifications?.info('Attribute changes confirmed without XP.');
+        }
+        else if (totalNetCost > 0) {
             ui.notifications?.info(`Attribute changes confirmed! Cost: ${totalNetCost} XP, Remaining: ${this.#getXpState(this.actor).available}`);
         }
         else if (totalNetCost < 0) {
@@ -3800,7 +3886,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         else {
             ui.notifications?.info('Attribute changes confirmed.');
         }
-        await this.render();
+        return true;
     }
     /**
      * Cancel pending attribute changes
@@ -3849,11 +3935,11 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         // each intermediate level is paid (net cost checked below).
         // Simulate the new pending state
         const simulateMap = { ...this._pendingPowerLevelChanges, [itemId]: pending + 1 };
-        const netCost = this.#calculatePowerPendingNetCost(simulateMap);
+        const netCost = this.#combinedPendingNetCost(this._pendingAttributeChanges, simulateMap);
         // Combined spendable XP (Free pool is spent first, then regular).
         const availableXP = (this.actor.system.points?.xp || 0) + (this.actor.system.points?.xpFree || 0);
-        // Check affordability
-        if (netCost > availableXP) {
+        // Check affordability (the GM may stage changes past the XP balance)
+        if (!this.#isGM() && netCost > availableXP) {
             console.warn('Mastery System | #onPowerIncreaseLevel: Not enough XP', {
                 netCost,
                 availableXP
@@ -3896,16 +3982,11 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             return;
         }
         const currentLevel = item.system.level || 1;
-        const minLevel = this.#getPowerMinLevel(item);
+        const minLevel = this.#powerFloor(item);
         const pending = this._pendingPowerLevelChanges[itemId] || 0;
         const effectiveLevel = currentLevel + pending;
-        // Check if we can go below minLevel
         if (effectiveLevel <= minLevel) {
-            console.warn('Mastery System | #onPowerDecreaseLevel: Cannot go below minLevel', {
-                effectiveLevel,
-                minLevel
-            });
-            ui.notifications?.warn(`This power cannot go below level ${minLevel} (baseline from character creation).`);
+            ui.notifications?.warn(`This power cannot go below level ${minLevel}.`);
             return;
         }
         // Decrease pending (can go negative)
@@ -3926,7 +4007,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         // Combined spendable XP (Free pool is spent first, then regular).
         const availableXP = (this.actor.system.points?.xp || 0) + (this.actor.system.points?.xpFree || 0);
         const remainingXP = availableXP - netPendingCost; // Can be negative if refunding
-        this.#setHeaderXpDisplay(remainingXP);
+        const isGM = this.#isGM();
+        const maxLevel = this.#getMaxPurchasablePowerLevel();
+        this.#setHeaderXpDisplay(availableXP - this.#combinedPendingNetCost());
         // Calculate total absolute pending changes (for display)
         const totalPendingChanges = Object.values(this._pendingPowerLevelChanges).reduce((sum, val) => sum + Math.abs(val), 0);
         // Update pending changes count and remaining XP
@@ -3939,8 +4022,11 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             const pending = this._pendingPowerLevelChanges[itemId] || 0;
             const currentLevel = power.system.level || 1;
             const effectiveLevel = currentLevel + pending;
-            const minLevel = this.#getPowerMinLevel(power);
+            const minLevel = this.#powerFloor(power);
+            const paidFloor = this.#getPowerMinLevel(power);
             const display = resolvePowerSheetLevelDisplay(power.system, effectiveLevel);
+            const atMax = effectiveLevel >= maxLevel;
+            const nextCost = atMax ? 0 : this.#calculatePowerLevelCost(effectiveLevel + 1);
             // Update pending change display (signed)
             const pendingChangeEl = html.find(`.power-level-pending-change[data-item-id="${itemId}"]`);
             const pendingDeltaEl = pendingChangeEl.find('.pending-delta');
@@ -3956,7 +4042,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
                 badgeNum.text(String(effectiveLevel));
                 html
                     .find(`.power-level-badge[data-item-id="${itemId}"]`)
-                    .attr('title', `Power Level ${effectiveLevel}`);
+                    .attr('title', atMax
+                    ? `Power Level ${effectiveLevel} — maximum at your Mastery Rank (${maxLevel})`
+                    : `Power Level ${effectiveLevel} — Level ${effectiveLevel + 1} costs ${nextCost} XP`);
             }
             const specialWrap = html.find(`.power-special-compact[data-item-id="${itemId}"]`);
             const specialText = specialWrap.find('.power-special-compact-text');
@@ -3977,36 +4065,36 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             // Update decrease button state (GM only in template)
             const decreaseBtn = html.find(`.power-decrease-level[data-item-id="${itemId}"]`);
             decreaseBtn.prop('disabled', effectiveLevel <= minLevel);
+            if (effectiveLevel > minLevel) {
+                const refund = effectiveLevel <= paidFloor ? 0 : this.#calculatePowerLevelCost(effectiveLevel);
+                decreaseBtn.attr('title', refund > 0
+                    ? `GM: Decrease to Level ${effectiveLevel - 1}: refund ${refund} XP`
+                    : `GM: Decrease to Level ${effectiveLevel - 1}: no refund (below creation baseline)`);
+            }
+            else {
+                decreaseBtn.attr('title', `Cannot go below Level ${minLevel}`);
+            }
             // Consecutive Power Levels in one Upgrade Step are legal; cap = MR×2 / XP.
             const increaseBtn = html.find(`.power-increase-level[data-item-id="${itemId}"]`);
             const nextPending = pending + 1;
-            if (effectiveLevel >= this.#getMaxPurchasablePowerLevel()) {
+            if (atMax) {
                 increaseBtn.prop('disabled', true);
-                increaseBtn.removeAttr('title');
+                increaseBtn.attr('title', `Maximum Power Level at your Mastery Rank (${maxLevel})`);
             }
             else {
-                if (this.#hasFreeXp()) {
-                    increaseBtn.attr('title', 'Free XP aktiv — frei verteilbar.');
-                }
-                else {
-                    increaseBtn.removeAttr('title');
-                }
+                const freeNote = this.#hasFreeXp() ? ' (Free XP is spent first)' : '';
+                increaseBtn.attr('title', `Increase to Level ${effectiveLevel + 1}: ${nextCost} XP${freeNote}`);
                 const simulateMap = { ...this._pendingPowerLevelChanges, [itemId]: nextPending };
-                const simulateNetCost = this.#calculatePowerPendingNetCost(simulateMap);
-                increaseBtn.prop('disabled', simulateNetCost > availableXP);
+                const simulateNetCost = this.#combinedPendingNetCost(this._pendingAttributeChanges, simulateMap);
+                increaseBtn.prop('disabled', !isGM && simulateNetCost > availableXP);
             }
         }
         // Update confirm/cancel buttons (header + per-power)
         const confirmBtn = html.find('.confirm-power-level-changes');
         const cancelBtn = html.find('#cancel-power-level-changes-btn');
-        if (totalPendingChanges > 0) {
-            confirmBtn.prop('disabled', false);
-            cancelBtn.prop('disabled', false);
-        }
-        else {
-            confirmBtn.prop('disabled', true);
-            cancelBtn.prop('disabled', true);
-        }
+        confirmBtn.prop('disabled', totalPendingChanges <= 0 || remainingXP < 0);
+        cancelBtn.prop('disabled', totalPendingChanges <= 0);
+        this.#updatePendingChangesBar();
     }
     /**
      * Confirm and apply pending power level changes
@@ -4014,23 +4102,34 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     async #onConfirmPowerLevelChanges(event) {
         event.preventDefault();
         event.stopPropagation();
+        if (await this.#commitPowerLevelChanges(true))
+            await this.render();
+    }
+    /** Apply pending Power Level changes. `payXp: false` (GM only) skips XP spending and refunds. */
+    async #commitPowerLevelChanges(payXp) {
+        if (!Object.keys(this._pendingPowerLevelChanges).length)
+            return true;
         const { assertProgressionEditable } = await import('./actor-sheet-identity.js');
         if (!assertProgressionEditable(this.actor))
-            return;
+            return false;
         // Check if user is owner
         if (!this.actor.isOwner) {
             ui.notifications?.warn('Only the owner can confirm Power Level changes.');
-            return;
+            return false;
+        }
+        if (!payXp && !this.#isGM()) {
+            ui.notifications?.warn('Only the GM can confirm changes without paying XP.');
+            return false;
         }
         // Get XP state
         const xpState = this.#getXpState(this.actor);
         const availableXP = xpState.available; // combined Free + regular
         // Calculate net cost (signed - can be negative for refunds)
-        const netCost = this.#calculatePowerPendingNetCost(this._pendingPowerLevelChanges);
+        const netCost = payXp ? this.#calculatePowerPendingNetCost(this._pendingPowerLevelChanges) : 0;
         // Validate affordability (only check if net cost is positive)
         if (netCost > availableXP) {
             ui.notifications?.error(`Not enough XP! Net cost: ${netCost}, Available: ${availableXP}`);
-            return;
+            return false;
         }
         // Prepare before state for history
         const beforeState = {
@@ -4057,7 +4156,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
                     const cl = p.system.level || 1;
                     if (cl + pending > cap) {
                         ui.notifications?.error(`Pending level increases exceed your current maximum (${cap}). Adjust or cancel.`);
-                        return;
+                        return false;
                     }
                 }
             }
@@ -4068,11 +4167,15 @@ export class MasteryCharacterSheet extends BaseActorSheet {
                 const powerItem = this.actor.items.get(powerId);
                 if (powerItem) {
                     const currentLevel = powerItem.system.level || 1;
-                    const minLevel = this.#getPowerMinLevel(powerItem);
+                    const minLevel = this.#powerFloor(powerItem);
+                    const paidFloor = this.#getPowerMinLevel(powerItem);
                     const newLevel = Math.max(minLevel, Math.min(cap, currentLevel + pending)); // Clamp to [minLevel..cap]
                     // Calculate cost for this power's change
                     let powerCost = 0;
-                    if (pending > 0) {
+                    if (!payXp) {
+                        powerCost = 0;
+                    }
+                    else if (pending > 0) {
                         for (let i = 0; i < pending; i++) {
                             const targetLevel = currentLevel + i + 1;
                             powerCost += this.#calculatePowerLevelCost(targetLevel);
@@ -4082,6 +4185,8 @@ export class MasteryCharacterSheet extends BaseActorSheet {
                         const steps = Math.abs(pending);
                         for (let i = 0; i < steps; i++) {
                             const refundLevel = currentLevel - i;
+                            if (refundLevel <= paidFloor)
+                                break;
                             powerCost -= this.#calculatePowerLevelCost(refundLevel);
                         }
                     }
@@ -4117,21 +4222,23 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             }
         }
         const updates = {
-            'system.points.xp': acct.pointsXp,
-            'system.points.xpFree': acct.pointsXpFree,
-            'system.xp.totalSpent': acct.totalSpent,
-            'system.xp.freeSpent': acct.freeSpent,
             'system.xp.currentStep.attributes': [...stepAfterPow.attributes],
             'system.xp.currentStep.skills': [...stepAfterPow.skills],
             'system.xp.currentStep.powers': [...stepAfterPow.powers],
             'system.xp.currentStep.artifacts': [...stepAfterPow.artifacts],
         };
+        if (payXp) {
+            updates['system.points.xp'] = acct.pointsXp;
+            updates['system.points.xpFree'] = acct.pointsXpFree;
+            updates['system.xp.totalSpent'] = acct.totalSpent;
+            updates['system.xp.freeSpent'] = acct.freeSpent;
+        }
         // Ensure XP structure exists
         if (!this.actor.system.xp) {
             updates['system.xp.totalEarned'] = xpState.totalEarned;
             updates['system.xp.history'] = [];
         }
-        const powerHistory = buildBandedStepEntries({
+        const powerHistory = !payXp ? [] : buildBandedStepEntries({
             category: 'power',
             pendingMap: this._pendingPowerLevelChanges,
             getCurrent: key => powerLevelsBefore[key] ?? 1,
@@ -4152,7 +4259,10 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         // Clear pending changes
         this._pendingPowerLevelChanges = {};
         // Show notification
-        if (netCost > 0) {
+        if (!payXp) {
+            ui.notifications?.info('Power level changes confirmed without XP.');
+        }
+        else if (netCost > 0) {
             ui.notifications?.info(`Power level changes confirmed! Cost: ${netCost} XP, Remaining: ${newXP}`);
         }
         else if (netCost < 0) {
@@ -4161,8 +4271,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         else {
             ui.notifications?.info('Power level changes confirmed!');
         }
-        // Re-render
-        await this.render();
+        return true;
     }
     /**
      * Cancel pending power level changes
@@ -4175,6 +4284,69 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         // Update UI
         this.#updatePowerLevelUI();
         ui.notifications?.info('Pending power level changes cancelled.');
+    }
+    /** Sticky bar for all pending Attribute + Power changes (shown only while something is pending). */
+    #updatePendingChangesBar() {
+        const html = $(this.element);
+        const bar = html.find('.ms-pending-changes-bar');
+        if (!bar.length)
+            return;
+        const parts = [];
+        for (const [key, delta] of Object.entries(this._pendingAttributeChanges)) {
+            if (!delta)
+                continue;
+            const label = key.charAt(0).toUpperCase() + key.slice(1);
+            parts.push(`${label} ${delta > 0 ? '+' : ''}${delta}`);
+        }
+        for (const [id, delta] of Object.entries(this._pendingPowerLevelChanges)) {
+            if (!delta)
+                continue;
+            const item = this.actor.items.get(id);
+            if (!item)
+                continue;
+            parts.push(`${item.name} ${delta > 0 ? '+' : ''}${delta}`);
+        }
+        if (!parts.length) {
+            bar.prop('hidden', true);
+            return;
+        }
+        const net = this.#combinedPendingNetCost();
+        const available = this.#getXpState(this.actor).available;
+        const remaining = available - net;
+        const affordable = remaining >= 0;
+        bar.prop('hidden', false);
+        bar.find('.ms-pending-changes-list').text(parts.join(' · '));
+        bar
+            .find('.ms-pending-changes-xp')
+            .text(net >= 0
+            ? `Cost ${net} XP · ${Math.max(0, remaining)} XP left`
+            : `Refund ${Math.abs(net)} XP · ${remaining} XP after`)
+            .toggleClass('is-short', !affordable);
+        bar
+            .find('.ms-pending-confirm')
+            .prop('disabled', !affordable)
+            .attr('title', affordable ? 'Confirm all pending changes' : `Not enough XP (need ${net}, have ${available})`);
+    }
+    async #onPendingBarConfirm(event, payXp) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (payXp && this.#combinedPendingNetCost() > this.#getXpState(this.actor).available) {
+            ui.notifications?.warn('Not enough XP for all pending changes.');
+            return;
+        }
+        const attrsOk = await this.#commitAttributeChanges(payXp);
+        const powersOk = attrsOk ? await this.#commitPowerLevelChanges(payXp) : false;
+        if (attrsOk || powersOk)
+            await this.render();
+    }
+    #onPendingBarCancel(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        this._pendingAttributeChanges = {};
+        this._pendingPowerLevelChanges = {};
+        this.#updateAttributeXPUI();
+        this.#updatePowerLevelUI();
+        ui.notifications?.info('Pending changes cancelled.');
     }
     /**
      * Handle attribute roll — same chat card as skill rolls (TN, success, raises; flavor lists base TN + raises)

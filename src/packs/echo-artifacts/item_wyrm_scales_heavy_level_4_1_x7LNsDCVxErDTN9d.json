@@ -20,7 +20,7 @@
         "type": "bodyArmor",
         "label": "Heavy Echo Armor",
         "value": 4,
-        "note": "Heavy Armor Artifact: one slot-A Base Value — Armor or Evade (+1/level). Keeps −8 Initiative and −2d8 Physical Skills.",
+        "note": "Heavy Armor Artifact: slot-A Base Value is always Armor (+1/level). Keeps −4 Evade, −8 Initiative and −2d8 Physical Skills.",
         "isBaseline": true,
         "armorWeightClass": "heavy"
       }

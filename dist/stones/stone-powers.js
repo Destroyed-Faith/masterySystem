@@ -207,9 +207,11 @@ function compileEffectText(name, tiers, powerId) {
     const lines = tiers.map((t, i) => {
         const rank = i + 1;
         const cost = stonePowerRankCost(powerId, rank);
-        return `R${rank} (${cost}): ${t.description || t.label}`;
+        const total = cumulativeStoneCostForRank(powerId, rank);
+        return `R${rank} (+${cost}, total ${total}): ${t.description || t.label}`;
     });
-    return `${name}\n${lines.join('\n')}`;
+    const kind = isPremiumStonePower(powerId) ? 'Premium' : 'Normal';
+    return `${name} — ${kind}\n${lines.join('\n')}`;
 }
 /** Shared helper — ensure `stoneBonuses` exists with required defaults. */
 function ensureStoneBonuses(rs) {
@@ -361,12 +363,12 @@ const MIGHT_POWERS_RAW = [
         name: 'Armor',
         attribute: 'might',
         category: 'passive',
-        description: 'Gain flat temporary Armor until the start of your next turn (+4/+8/+16/+32).',
+        description: 'Gain flat temporary Armor until Round End (+4/+8/+16/+32).',
         tiers: [
-            { label: '+4 Armor', description: 'Gain +4 Armor until the start of your next turn.', value: 4 },
-            { label: '+8 Armor', description: 'Gain +8 Armor until the start of your next turn.', value: 8 },
-            { label: '+16 Armor', description: 'Gain +16 Armor until the start of your next turn.', value: 16 },
-            { label: '+32 Armor', description: 'Gain +32 Armor until the start of your next turn.', value: 32 },
+            { label: '+4 Armor', description: 'Gain +4 Armor until Round End.', value: 4 },
+            { label: '+8 Armor', description: 'Gain +8 Armor until Round End.', value: 8 },
+            { label: '+16 Armor', description: 'Gain +16 Armor until Round End.', value: 16 },
+            { label: '+32 Armor', description: 'Gain +32 Armor until Round End.', value: 32 },
         ],
         apply: async ({ actor, tier }) => {
             const combat = game.combat;
@@ -407,12 +409,12 @@ const MIGHT_POWERS_RAW = [
         name: 'Parry',
         attribute: 'might',
         category: 'passive',
-        description: 'Premium. Gain Parry Pool until the start of your next turn (R1–R4: +2/+4/+6/+8). Creates Parry if you do not have it.',
+        description: 'Premium. Gain Parry Pool until Round End (R1–R4: +2/+4/+6/+8). Creates Parry if you do not have it.',
         tiers: [
-            { label: '+2 Parry Pool', description: 'Gain +2 Parry Pool until the start of your next turn.', value: 2 },
-            { label: '+4 Parry Pool', description: 'Gain +4 Parry Pool until the start of your next turn.', value: 4 },
-            { label: '+6 Parry Pool', description: 'Gain +6 Parry Pool until the start of your next turn.', value: 6 },
-            { label: '+8 Parry Pool', description: 'Gain +8 Parry Pool until the start of your next turn.', value: 8 },
+            { label: '+2 Parry Pool', description: 'Gain +2 Parry Pool until Round End.', value: 2 },
+            { label: '+4 Parry Pool', description: 'Gain +4 Parry Pool until Round End.', value: 4 },
+            { label: '+6 Parry Pool', description: 'Gain +6 Parry Pool until Round End.', value: 6 },
+            { label: '+8 Parry Pool', description: 'Gain +8 Parry Pool until Round End.', value: 8 },
         ],
         apply: async ({ actor, tier }) => {
             const combat = game.combat;
@@ -436,12 +438,12 @@ const AGILITY_POWERS_RAW = [
         name: 'Crit',
         attribute: 'agility',
         category: 'action',
-        description: 'Premium. A number of your damaging attacks or Spells this round can have Crit(1) (R1–R4: 1/2/3/4). Declare it before the Attack Roll or Casting Roll.',
+        description: 'Premium. This Round, designate 1/2/3/4 Martial Attack Pools or damaging Spell Casting Pools (R1–R4). Each gains Critical(1): natural 4s and 8s explode. Choose each before its roll.',
         tiers: [
-            { label: '1 attack: Crit(1)', description: 'One damaging attack or Spell this round can have Crit(1). Declare it before the Attack Roll or Casting Roll.', value: 1 },
-            { label: '2 attacks: Crit(1)', description: 'Two damaging attacks or Spells this round can have Crit(1). Declare each before the Attack Roll or Casting Roll.', value: 2 },
-            { label: '3 attacks: Crit(1)', description: 'Three damaging attacks or Spells this round can have Crit(1). Declare each before the Attack Roll or Casting Roll.', value: 3 },
-            { label: '4 attacks: Crit(1)', description: 'Four damaging attacks or Spells this round can have Crit(1). Declare each before the Attack Roll or Casting Roll.', value: 4 },
+            { label: '1 pool: Critical(1)', description: 'One Martial Attack Pool or damaging Spell Casting Pool this Round gains Critical(1) (natural 4s and 8s explode). Choose it before its roll.', value: 1 },
+            { label: '2 pools: Critical(1)', description: 'Two Martial Attack Pools or damaging Spell Casting Pools this Round gain Critical(1) (natural 4s and 8s explode). Choose each before its roll.', value: 2 },
+            { label: '3 pools: Critical(1)', description: 'Three Martial Attack Pools or damaging Spell Casting Pools this Round gain Critical(1) (natural 4s and 8s explode). Choose each before its roll.', value: 3 },
+            { label: '4 pools: Critical(1)', description: 'Four Martial Attack Pools or damaging Spell Casting Pools this Round gain Critical(1) (natural 4s and 8s explode). Choose each before its roll.', value: 4 },
         ],
         apply: async ({ actor, tier }) => {
             const combat = game.combat;
@@ -459,12 +461,12 @@ const AGILITY_POWERS_RAW = [
         name: 'Evade',
         attribute: 'agility',
         category: 'passive',
-        description: 'Gain Evade until the start of your next turn (+8/+16/+24/+32).',
+        description: 'Gain Evade until Round End (+8/+16/+24/+32).',
         tiers: [
-            { label: '+8 Evade', description: 'Gain +8 Evade until the start of your next turn.', value: 8 },
-            { label: '+16 Evade', description: 'Gain +16 Evade until the start of your next turn.', value: 16 },
-            { label: '+24 Evade', description: 'Gain +24 Evade until the start of your next turn.', value: 24 },
-            { label: '+32 Evade', description: 'Gain +32 Evade until the start of your next turn.', value: 32 },
+            { label: '+8 Evade', description: 'Gain +8 Evade until Round End.', value: 8 },
+            { label: '+16 Evade', description: 'Gain +16 Evade until Round End.', value: 16 },
+            { label: '+24 Evade', description: 'Gain +24 Evade until Round End.', value: 24 },
+            { label: '+32 Evade', description: 'Gain +32 Evade until Round End.', value: 32 },
         ],
         apply: async ({ actor, tier }) => {
             const combat = game.combat;
@@ -581,7 +583,7 @@ const VITALITY_POWERS_RAW = [
         name: 'Remove Scar',
         attribute: 'vitality',
         category: 'action',
-        description: 'Seal Vitality Stones to resolve Tiers (1 / 2 / 4 / 8, cumulative). Each newly resolved Tier recovers 1 Scarred Health Bar. Tiers already resolved since the last Daily Reset are not paid again. Colorless Stones cannot pay this cost.',
+        description: 'Seal Vitality Stones to resolve Tiers (1 / 2 / 4 / 8, cumulative). Each newly resolved Tier recovers 1 Scarred Health Bar. Tiers already used since the last Safe Haven Rest cannot be repeated. Colorless Stones cannot pay this cost. Sealed Stones return only after a Safe Haven Rest. Usable outside combat.',
         tiers: [
             { label: 'Seal 1 / 1 Scar', description: 'Seal 1 Vitality Stone. Recover 1 Scarred Health Bar (Tier 1).', value: 1 },
             { label: 'Seal 3 / 2 Scars', description: 'Resolve Tiers 1–2 (Seal 3 total). Recover 1 Scarred Health Bar per newly resolved Tier.', value: 2 },
@@ -601,7 +603,7 @@ const VITALITY_POWERS_RAW = [
         attribute: 'vitality',
         category: 'action',
         oncePerCombat: true,
-        description: 'Once per combat, at the first Preparation Phase, gain 1/2/3/4 Maximizations shared between complete Damage Rolls and Healing Rolls (every die is 8). Forced 8s are not natural 8s and do not explode. The same use also doubles the attack\'s numeric Specials (everything before Vulnerability); Special-only attacks may spend a use for Specials alone. Dieselbe Nutzung verdoppelt auch die numerischen Specials des Angriffs. Cannot be activated again this combat.',
+        description: 'Once per combat, at the first Preparation Phase, gain 1/2/3/4 Maximizations shared between complete Damage Rolls and Healing Rolls (every die is 8). Forced 8s are not natural 8s and do not explode. The same use also doubles the attack\'s numeric Specials (everything before Vulnerability); Special-only attacks may spend a use for Specials alone. Apply Damage Negation first, then maximize the remaining dice. Cannot be activated again this combat.',
         tiers: [
             { label: '1 Maximization', description: 'Maximize 1 complete Damage or Healing Roll this combat.', value: 1 },
             { label: '2 Maximizations', description: 'Maximize 2 complete Damage or Healing Rolls this combat.', value: 2 },
@@ -690,12 +692,12 @@ const INTELLECT_POWERS_RAW = [
         name: 'Spell Resistance',
         attribute: 'intellect',
         category: 'passive',
-        description: 'Until the start of your next turn, gain +4 / +8 / +12 / +16 Spell Resistance. This increases the Final Spell TN of both direct Spells and Spell AoEs checked against you.',
+        description: 'Until Round End, gain +4 / +8 / +12 / +16 Spell Resistance. This increases the Final Spell TN of both direct Spells and Spell AoEs checked against you.',
         tiers: [
-            { label: '+4 Spell Resistance', description: 'Gain +4 Spell Resistance until the start of your next turn (direct Spells and Spell AoEs).', value: 4 },
-            { label: '+8 Spell Resistance', description: 'Gain +8 Spell Resistance until the start of your next turn (direct Spells and Spell AoEs).', value: 8 },
-            { label: '+12 Spell Resistance', description: 'Gain +12 Spell Resistance until the start of your next turn (direct Spells and Spell AoEs).', value: 12 },
-            { label: '+16 Spell Resistance', description: 'Gain +16 Spell Resistance until the start of your next turn (direct Spells and Spell AoEs).', value: 16 },
+            { label: '+4 Spell Resistance', description: 'Gain +4 Spell Resistance until Round End (direct Spells and Spell AoEs).', value: 4 },
+            { label: '+8 Spell Resistance', description: 'Gain +8 Spell Resistance until Round End (direct Spells and Spell AoEs).', value: 8 },
+            { label: '+12 Spell Resistance', description: 'Gain +12 Spell Resistance until Round End (direct Spells and Spell AoEs).', value: 12 },
+            { label: '+16 Spell Resistance', description: 'Gain +16 Spell Resistance until Round End (direct Spells and Spell AoEs).', value: 16 },
         ],
         apply: async ({ actor, tier }) => {
             const combat = game.combat;
@@ -740,7 +742,8 @@ const RESOLVE_POWERS_RAW = [
         name: 'Healing',
         attribute: 'resolve',
         category: 'action',
-        description: 'You or one ally within range heals HP in their current Health Bar. ' +
+        description: 'Pay in Preparation for one Healing application; trigger it later this Round (also before incoming HP damage) on yourself or one ally in Range — no extra Stones, Attack Action or Reaction. ' +
+            'Heals the current active Health Bar only; a fully Scarred Bar is not reopened. Unused Healing expires at Round End. ' +
             'T1: 4d8@2 m, T2: 8d8@4 m, T3: 12d8@8 m, T4: 16d8@16 m.',
         tiers: [
             { label: 'Heal 4d8 (2 m)', description: 'You or one ally within 2 m heals 4d8 HP in their current Health Bar.', value: 4 },
@@ -758,7 +761,7 @@ const RESOLVE_POWERS_RAW = [
         attribute: 'resolve',
         category: 'action',
         oncePerCombat: true,
-        description: 'Once per Combat, during Preparation, while you already maintain an Active Buff, extend that Buff by +1/+2/+3/+4 complete Rounds. Requires a maintained Buff — activate it first, then spend Stones here. Does not change Power Level. The allowance does not refresh when the Buff expires, is replaced, or is reactivated.',
+        description: 'Once per Combat, in any Preparation Phase, extend your currently active Buff by +1/+2/+3/+4 complete Rounds (e.g. an MR 3 Buff with Tier 2 lasts 5 complete Rounds). Choose it in the Round you activate the Buff or in any later Round while it is still running. Changes duration only — Power Level and values stay the same. The allowance stays spent for that Combat even if the Buff ends.',
         tiers: [
             {
                 label: '+1 Round',
@@ -809,12 +812,12 @@ const RESOLVE_POWERS_RAW = [
         name: 'Damage Reduction',
         attribute: 'resolve',
         category: 'passive',
-        description: 'Premium. Gain Damage Reduction until the start of your next turn (R1–R4: +10%/+20%/+30%/+40%). Creates it if you do not have it.',
+        description: 'Premium. Gain Damage Reduction until Round End (R1–R4: +10%/+20%/+30%/+40%). Creates it if you do not have it.',
         tiers: [
-            { label: '+10% DR', description: 'Gain +10% Damage Reduction until the start of your next turn.', value: 10 },
-            { label: '+20% DR', description: 'Gain +20% Damage Reduction until the start of your next turn.', value: 20 },
-            { label: '+30% DR', description: 'Gain +30% Damage Reduction until the start of your next turn.', value: 30 },
-            { label: '+40% DR', description: 'Gain +40% Damage Reduction until the start of your next turn.', value: 40 },
+            { label: '+10% DR', description: 'Gain +10% Damage Reduction until Round End.', value: 10 },
+            { label: '+20% DR', description: 'Gain +20% Damage Reduction until Round End.', value: 20 },
+            { label: '+30% DR', description: 'Gain +30% Damage Reduction until Round End.', value: 30 },
+            { label: '+40% DR', description: 'Gain +40% Damage Reduction until Round End.', value: 40 },
         ],
         apply: async ({ actor, tier }) => {
             const combat = game.combat;
@@ -833,12 +836,12 @@ const RESOLVE_POWERS_RAW = [
         name: 'Special Negation',
         attribute: 'resolve',
         category: 'passive',
-        description: 'Ward reduces every incoming hostile Special(X) by this value until the start of your next turn (+2 / +4 / +8 / +12). Creates Ward if you do not have it. Positive effects such as Regeneration are not reduced.',
+        description: 'Ward reduces every incoming hostile Special(X) by this value until Round End (+2 / +4 / +8 / +12). Creates Ward if you do not have it. Positive effects such as Regeneration are not reduced.',
         tiers: [
-            { label: 'Specials −2', description: 'Until the start of your next turn, every incoming hostile Special(X) is reduced by 2. Positive effects are not reduced.', value: 2 },
-            { label: 'Specials −4', description: 'Until the start of your next turn, every incoming hostile Special(X) is reduced by 4. Positive effects are not reduced.', value: 4 },
-            { label: 'Specials −8', description: 'Until the start of your next turn, every incoming hostile Special(X) is reduced by 8. Positive effects are not reduced.', value: 8 },
-            { label: 'Specials −12', description: 'Until the start of your next turn, every incoming hostile Special(X) is reduced by 12. Positive effects are not reduced.', value: 12 },
+            { label: 'Specials −2', description: 'Until Round End, every incoming hostile Special(X) is reduced by 2. Positive effects are not reduced.', value: 2 },
+            { label: 'Specials −4', description: 'Until Round End, every incoming hostile Special(X) is reduced by 4. Positive effects are not reduced.', value: 4 },
+            { label: 'Specials −8', description: 'Until Round End, every incoming hostile Special(X) is reduced by 8. Positive effects are not reduced.', value: 8 },
+            { label: 'Specials −12', description: 'Until Round End, every incoming hostile Special(X) is reduced by 12. Positive effects are not reduced.', value: 12 },
         ],
         apply: async ({ actor, tier }) => {
             const combat = game.combat;
@@ -942,12 +945,12 @@ const INFLUENCE_POWERS_RAW = [
         name: 'Not a Target',
         attribute: 'influence',
         category: 'reaction',
-        description: 'Premium. Enemies cannot target you with their next attack before the start of your next turn unless you are the only valid target. R1: 1@8 m, R2: 2@16 m, R3: 3@24 m, R4: 4@32 m.',
+        description: 'Premium. In Preparation, choose enemies in Range. Each cannot target you with its next attack this Round unless you are its only valid target; the restriction expires at Round End. R1: 1@8 m, R2: 2@16 m, R3: 3@24 m, R4: 4@32 m.',
         tiers: [
-            { label: '1 enemy @ 8 m', description: 'One enemy within 8 m cannot target you with its next attack before the start of your next turn unless you are the only valid target.', value: 1 },
-            { label: '2 enemies @ 16 m', description: 'Up to 2 enemies within 16 m cannot target you with their next attack before the start of your next turn unless you are the only valid target.', value: 2 },
-            { label: '3 enemies @ 24 m', description: 'Up to 3 enemies within 24 m cannot target you with their next attack before the start of your next turn unless you are the only valid target.', value: 3 },
-            { label: '4 enemies @ 32 m', description: 'Up to 4 enemies within 32 m cannot target you with their next attack before the start of your next turn unless you are the only valid target.', value: 4 },
+            { label: '1 enemy @ 8 m', description: 'One enemy within 8 m cannot target you with its next attack this Round unless you are the only valid target.', value: 1 },
+            { label: '2 enemies @ 16 m', description: 'Up to 2 enemies within 16 m cannot target you with their next attack this Round unless you are the only valid target.', value: 2 },
+            { label: '3 enemies @ 24 m', description: 'Up to 3 enemies within 24 m cannot target you with their next attack this Round unless you are the only valid target.', value: 3 },
+            { label: '4 enemies @ 32 m', description: 'Up to 4 enemies within 32 m cannot target you with their next attack this Round unless you are the only valid target.', value: 4 },
         ],
         apply: async ({ actor, tier }) => {
             const enemies = scaleStoneTier([1, 2, 3, 4], tier);

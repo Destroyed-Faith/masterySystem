@@ -122,11 +122,12 @@ function buildSection(
   saved: Set<string>,
   canUse: boolean,
   focus: boolean,
+  hidden: boolean,
 ): string {
   const eligible = attrVal >= ECHO_IMPRINT_MIN_ATTRIBUTE;
   const tier = echoImprintTierFromAttribute(attrVal);
   const defs = ECHO_IMPRINTS.filter((d) => d.attribute === attr);
-  let html = `<section class="ei-attr-section${focus ? ' ei-attr-section--focus' : ''}" id="ei-section-${attr}" data-attr="${attr}">`;
+  let html = `<section class="ei-attr-section${focus ? ' ei-attr-section--focus' : ''}" id="ei-section-${attr}" data-attr="${attr}"${hidden ? ' hidden' : ''}>`;
   html += `<h4 class="ei-attr-heading">${ATTR_LABEL[attr]} <span class="ei-attr-value">(${attrVal})</span>`;
   html += eligible ? ` <span class="ei-attr-tier">Tier ${tier}</span>` : '';
   html += `</h4>`;
@@ -209,12 +210,16 @@ export async function showEchoImprintsDialog(
   const focus = options.focusAttribute;
 
   const sections = ATTRIBUTE_ORDER.map((attr) =>
-    buildSection(attr, attrs[attr], selected, saved, isOwner, focus === attr),
+    buildSection(attr, attrs[attr], selected, saved, isOwner, focus === attr, !!focus && focus !== attr),
   ).join('');
+  const showAll = focus
+    ? `<button type="button" class="ei-show-all"><i class="fas fa-list"></i> Show all attributes</button>`
+    : '';
 
   const content = `
     <div class="echo-imprints-dialog-inner">
-      <p class="ei-slots-summary"><strong><span id="ei-count">${selected.size}</span></strong> of <strong>${mr}</strong> selected (Mastery Rank ${mr})</p>
+      <p class="ei-slots-summary"><strong><span id="ei-count">${selected.size}</span></strong> of <strong>${mr}</strong> selected (Mastery Rank ${mr})${showAll}</p>
+      <p class="ei-selected-list"></p>
       <p class="ei-hint">Echo Imprints are small, harmless echoes of former lives. Choosing them costs no Stones, XP or charges, and they never replace Powers or Skills. Each imprint requires its attribute at ${ECHO_IMPRINT_MIN_ATTRIBUTE}+; its effect text scales with the attribute tier (4 / 8 / 12 / 16 / 20).</p>
       <p class="ei-hint ei-hint--limits"><strong>Limits:</strong> Hollow Echo only points to where a Skill check should look; Catfall never negates lethal falls.</p>
       ${sections}
@@ -266,7 +271,9 @@ export async function showEchoImprintsDialog(
 
     const dialog = new Dialog(
       {
-        title: masteryLocalize('MASTERY.df2026.imprints.title', 'Echo Imprints'),
+        title:
+          masteryLocalize('MASTERY.df2026.imprints.title', 'Echo Imprints') +
+          (focus ? ` — ${ATTR_LABEL[focus]}` : ''),
         content,
         buttons,
         default: isOwner ? 'save' : 'close',
@@ -277,8 +284,25 @@ export async function showEchoImprintsDialog(
           $root.addClass('mastery-system echo-imprints-dialog-app');
 
           const syncCount = () => {
-            $html.find('#ei-count').text(String($html.find('.ei-pick:checked:not(:disabled)').length));
+            const $checked = $html.find('.ei-pick:checked:not(:disabled)');
+            $html.find('#ei-count').text(String($checked.length));
+            const names = $checked
+              .toArray()
+              .map((el) => {
+                const def = findEchoImprint(String((el as HTMLInputElement).value || ''));
+                return def ? `${def.name} (${ATTR_LABEL[def.attribute]})` : '';
+              })
+              .filter(Boolean);
+            $html
+              .find('.ei-selected-list')
+              .html(names.length ? `<strong>Selected:</strong> ${escapeHtml(names.join(', '))}` : '');
           };
+
+          $html.find('.ei-show-all').on('click', function (ev: JQuery.ClickEvent) {
+            ev.preventDefault();
+            $html.find('.ei-attr-section').prop('hidden', false);
+            $(this).remove();
+          });
 
           $html.find('.ei-pick').on('change', function () {
             const $cb = $(this);
@@ -317,7 +341,7 @@ export async function showEchoImprintsDialog(
           }
         },
       } as any,
-      { width: 680, height: 640, resizable: true } as any,
+      { width: 680, height: focus ? 'auto' : 640, resizable: true } as any,
     );
     dialog.render(true);
   });

@@ -172,9 +172,12 @@ export function calculatePowerPendingNetCost(
         net += powerLevelCost(currentLevel + i);
       }
     } else {
+      // Levels at or below the creation baseline were never bought with XP.
+      const minLevel = getPowerMinLevel(powerItem);
       const steps = Math.abs(pending);
       for (let i = 0; i < steps; i++) {
         const refundLevel = currentLevel - i;
+        if (refundLevel <= minLevel) break;
         net -= powerLevelCost(refundLevel);
       }
     }
@@ -271,15 +274,27 @@ export function buildProgressionHubContext(actor: Actor): ProgressionHubContext 
   };
 }
 
+/** Lowest value a GM may set an Attribute to from the sheet (below the creation baseline). */
+export const GM_ATTRIBUTE_FLOOR = 1;
+
+export interface ApplyAttributePendingOptions {
+  /** False: change the values without spending or refunding XP (GM only). */
+  payXp?: boolean;
+  /** GM override: allow values below the creation baseline (down to GM_ATTRIBUTE_FLOOR). */
+  gmOverride?: boolean;
+}
+
 export async function applyAttributePendingChanges(
   actor: Actor,
   pendingMap: Record<string, number>,
+  options: ApplyAttributePendingOptions = {},
 ): Promise<{ ok: boolean; error?: string }> {
   if (!assertProgressionEditable(actor)) {
     return { ok: false, error: 'Progression locked on unlinked token.' };
   }
+  const payXp = options.payXp !== false;
   const xpState = getXpState(actor);
-  const netCost = calculateAttributePendingNetCost(actor, pendingMap);
+  const netCost = payXp ? calculateAttributePendingNetCost(actor, pendingMap) : 0;
   if (netCost > xpState.available) {
     return { ok: false, error: `Not enough XP (need ${netCost}, have ${xpState.available}).` };
   }
@@ -292,8 +307,8 @@ export async function applyAttributePendingChanges(
     if (!pending) continue;
     const currentValue = actor.system.attributes[attrKey]?.value || 0;
     const newValue = currentValue + pending;
-    const baseline = getAttributeXpBaseline(actor, attrKey);
-    if (newValue < baseline || newValue > MAX_ATTRIBUTE) {
+    const floor = options.gmOverride ? GM_ATTRIBUTE_FLOOR : getAttributeXpBaseline(actor, attrKey);
+    if (newValue < floor || newValue > MAX_ATTRIBUTE) {
       return { ok: false, error: `Invalid attribute change for ${attrKey}.` };
     }
     if (pending > 0) {
@@ -304,15 +319,20 @@ export async function applyAttributePendingChanges(
     updates[`system.attributes.${attrKey}.value`] = newValue;
   }
 
+  updates['system.xp.currentStep.attributes'] = [...stepAfter.attributes];
+  updates['system.xp.currentStep.skills'] = [...stepAfter.skills];
+  updates['system.xp.currentStep.powers'] = [...stepAfter.powers];
+  updates['system.xp.currentStep.artifacts'] = [...stepAfter.artifacts];
+  if (!payXp) {
+    await actor.update(updates);
+    return { ok: true };
+  }
+
   const acct = applyXpCost(xpState, netCost);
   updates['system.points.xp'] = acct.pointsXp;
   updates['system.points.xpFree'] = acct.pointsXpFree;
   updates['system.xp.totalSpent'] = acct.totalSpent;
   updates['system.xp.freeSpent'] = acct.freeSpent;
-  updates['system.xp.currentStep.attributes'] = [...stepAfter.attributes];
-  updates['system.xp.currentStep.skills'] = [...stepAfter.skills];
-  updates['system.xp.currentStep.powers'] = [...stepAfter.powers];
-  updates['system.xp.currentStep.artifacts'] = [...stepAfter.artifacts];
 
   const historyEntries = buildBandedStepEntries({
     category: 'attribute',

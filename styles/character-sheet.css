@@ -247,6 +247,7 @@
   align-items: center;
   gap: 20px;
   flex: 1;
+  min-width: 0;
 }
 
 .mastery-system.sheet.actor.character .mastery-rank-box {
@@ -476,9 +477,9 @@
 }
 
 .mastery-system.sheet.actor.character .character-name-box {
-  flex: 1 1 auto;
+  flex: 1 1 12rem;
   min-width: 100px;
-  max-width: min(360px, 48vw);
+  max-width: none;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -617,7 +618,7 @@
 }
 
 .mastery-system.sheet.actor.character .character-name-box input {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   width: auto;
   min-width: 0;
   background: transparent;
@@ -631,11 +632,16 @@
 }
 
 .mastery-system.sheet.actor.character .character-name-box h1 {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   font-size: 24px;
   font-weight: 700;
   color: var(--df-text-primary, #d0d0d0);
   font-family: var(--df-font-head);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mastery-system.sheet.actor.character .profile-img {
@@ -1492,8 +1498,39 @@
 }
 
 .echo-imprints-dialog-inner .ei-slots-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0 0 0.5rem;
   font-size: 0.95rem;
+}
+
+.echo-imprints-dialog-inner .ei-show-all {
+  margin-left: auto;
+  width: auto;
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.echo-imprints-dialog-inner .ei-selected-list {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+.echo-imprints-dialog-inner .ei-selected-list:empty,
+.echo-imprints-dialog-inner .ei-attr-section[hidden] {
+  display: none;
+}
+
+.mastery-system.sheet.actor.character .minor-expressions-open .echo-imprints-count {
+  color: var(--df-accent, #c9a227);
+  font-weight: 700;
+}
+
+.mastery-system.sheet.actor.character .minor-expressions-open .echo-imprints-selected {
+  color: var(--df-accent, #c9a227);
+  white-space: normal;
 }
 
 .echo-imprints-dialog-inner .ei-hint {
@@ -1874,6 +1911,98 @@
 .mastery-system.sheet.actor.character .confirm-attribute-changes:disabled,
 .mastery-system.sheet.actor.character .cancel-attribute-changes:disabled {
   opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Green only while there is something to confirm. */
+.mastery-system.sheet.actor.character .confirm-attribute-changes:disabled,
+.mastery-system.sheet.actor.character .confirm-power-level-changes:disabled,
+.mastery-system.sheet.actor.character .confirm-skill-changes:disabled,
+.mastery-system.sheet.actor.character .ms-pending-confirm:disabled {
+  background: var(--df-bg-panel, #2a3136);
+  border-color: var(--df-border-primary, #3a3f44);
+  color: var(--df-text-secondary, #a0a0a0);
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: var(--df-bg-header, #1b2124);
+  border: 1px solid var(--df-accent, #c9a227);
+  border-radius: 6px;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-bar[hidden] {
+  display: none;
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 14rem;
+  font-size: 12px;
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-list {
+  color: var(--df-text-primary, #d0d0d0);
+  font-weight: 600;
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-xp {
+  color: var(--df-text-secondary, #a0a0a0);
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-xp.is-short {
+  color: #e57373;
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-actions button {
+  width: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--df-border-primary, #3a3f44);
+  background: var(--df-bg-panel, #2a3136);
+  color: var(--df-text-primary, #d0d0d0);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-actions .ms-pending-confirm:not(:disabled) {
+  background: linear-gradient(135deg, #4a9e4a 0%, #3a7e3a 100%);
+  border-color: #4a9e4a;
+  color: #fff;
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-actions .ms-pending-confirm-free {
+  border-color: var(--df-accent, #c9a227);
+  color: var(--df-accent, #c9a227);
+}
+
+.mastery-system.sheet.actor.character .ms-pending-changes-actions button:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
 }
 

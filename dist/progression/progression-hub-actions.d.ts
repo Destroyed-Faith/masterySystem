@@ -70,7 +70,15 @@ export interface ProgressionHubContext {
     hasArtifacts: boolean;
 }
 export declare function buildProgressionHubContext(actor: Actor): ProgressionHubContext;
-export declare function applyAttributePendingChanges(actor: Actor, pendingMap: Record<string, number>): Promise<{
+/** Lowest value a GM may set an Attribute to from the sheet (below the creation baseline). */
+export declare const GM_ATTRIBUTE_FLOOR = 1;
+export interface ApplyAttributePendingOptions {
+    /** False: change the values without spending or refunding XP (GM only). */
+    payXp?: boolean;
+    /** GM override: allow values below the creation baseline (down to GM_ATTRIBUTE_FLOOR). */
+    gmOverride?: boolean;
+}
+export declare function applyAttributePendingChanges(actor: Actor, pendingMap: Record<string, number>, options?: ApplyAttributePendingOptions): Promise<{
     ok: boolean;
     error?: string;
 }>;

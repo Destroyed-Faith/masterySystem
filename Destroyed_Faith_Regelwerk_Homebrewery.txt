@@ -207,6 +207,10 @@
 ---
 - #### [{{ Echo Imprint Catalogue}}{{ 331}}](#p331)
 ---
+- #### [{{ Appendix — Running Enemies}}{{ 338}}](#p338)
+---
+- #### [{{ Bestiary: Red Priests of Myrial}}{{ 340}}](#p340)
+---
 
 }}
 \page
@@ -264,7 +268,7 @@ The Homebrewery
 
 ::::::::::::::::::::::::::::::::
 {{homebreweryCredits
-Destroyed Faith — DF Core Version: v0.9.9.8 (2026-12-06)  
+Destroyed Faith — DF Core Version: v0.9.9.9 (2026-12-13)  
 
 }}
 \page
@@ -321,7 +325,7 @@ A defensive Power might manifest as hardened skin, spectral armor, a shimmering 
 ::
 ### Tactical Combat 
 
-Combat emphasizes positioning, timing, resource management, and the interaction of Powers, Stones, Specials, and defenses. Understanding these mechanics and making effective choices is an important part of the game. **Every roll uses pools of eight-sided dice (d8s), and sometimes those pools can become quite large. No other dice types are used.** If you prefer rules-light storytelling or quick, abstract combat, Destroyed Faith may not be the game for you.
+Combat emphasizes positioning, timing, resource management, and the interaction of Powers, Stones, Specials, and defenses. Understanding these mechanics and making effective choices is an important part of the game. **Every roll uses pools of eight-sided dice (d8s), and sometimes those pools can become quite large. No other dice types are used.** **You will feel at home** if you enjoy games like *Lancer*, *Pathfinder Second Edition* or the *HERO System*: tactical fights, characters you build yourself, and choices that matter every Round. **It is probably not your game** if you prefer narrative-first systems such as *Fate* or *Powered by the Apocalypse* games, where the rules step back and quick, abstract conflicts keep the story moving.
 
 
 :
@@ -1551,6 +1555,19 @@ The world of Destroyed Faith is harsh and uncertain. Resources are scarce, allie
 > A **Melee Single Target Attack** with **Might 4** minus 2 Fear: **2k2** against the Acolyte's **Evade 6**. He rolls **10** and hits: weapon damage, Power Damage, **+2d8** from Passive: Damage and his Buff's bonus.
 
 **Kai:** The Acolyte falls. The other one turns and runs. What do you do?
+
+{{note
+##### How a Round Plays
+In the **Preparation Phase**, every player answers three questions:
+
+1. **What do I want this Round?** An extra Attack, more Armor, healing for an ally?
+2. **Which Stones do I have Ready?** A Stone pays for the Stone Abilities of its own Attribute and the General ones; Colorless Stones pay for any you have unlocked.
+3. **How many come back?** At Round End you get **MR Recovery points**: an Attribute Stone costs 1, a Colorless Stone 2. Spend more and you start the next Round with less.
+
+Then everyone acts in Initiative order: **move, make one Attack, roll the Pool printed on your Power, deal its Damage or Special.** That is a Round.
+
+*A fighter with MR 3 has 4 Might Stones Ready. She wants an Extra Attack (Premium Tier 1: 2 Stones). She gets 3 back, so she spends one more on Armor (+4) and keeps the last Stone for later.*
+}}
 \page
 {{pageNumber,auto}}
 ## Glossary
@@ -2568,7 +2585,7 @@ Choose **Standard** if no capable active opponent contests the task. Choose **Co
 
 ### Standard Profession Checks and Raises
 
-1. **Describe the task:** The player explains the intended outcome and method. The GM chooses a fitting Attribute, the relevant Profession (if any), and the **Base TN = Task Level x 4** based on the task, not the actor's MR.
+1. **Set the Base TN first:** Before the player explains anything, the GM sets **Base TN = Task Level x 4** for the task itself, not for the actor's MR. Then the player explains the intended outcome, the method, and why their Profession helps. The GM approves it and chooses the fitting Attribute. A good explanation keeps the Base TN; a weaker one **raises** it. Going below the Base TN is a rare exception for a truly convincing explanation.
 2. **Declare Raises (optional):** The player declares additional feasible effects **before rolling**. Each Raise increases the Task TN by **+4**. Profession Rank grants **no Free Raises**, and there is no Rank-based Raise allowance or cap. Free Raises on Profession Checks come from **Memories** *(p. 73)*.
 3. **Roll:** Use **Attribute k MR** with any applicable Profession Advantage and declared Profession Crit. Meet or exceed **Final TN = Base TN + (4 x declared Raises)**.
 4. **Resolve:** On success, apply the basic outcome plus exactly the declared feasible additional effects. On failure, none of those effects is achieved. A high roll never grants undeclared Raises.
@@ -2604,19 +2621,13 @@ Raises improve an outcome already possible with the character's method, tools, a
 
 **Write each Profession as:** a concrete name, where or how it was learned, and a **one-sentence agreed scope**. "Woodcutter (Kalgrad forest camps) - trees, axes as work tools, timber hauling, and mountain trails" is a Profession. "Everything Outdoors" is too broad. A player may propose any credible profession or formative life background; an example catalogue is **inspirational, not a closed selection list**.
 
-**One Profession per check.** When more than one of your Professions could apply, use **one fitting Rank**, never add Ranks or combine rerolls. The player may propose an unexpected application, explain their history, and let the GM judge it. An actor can try a possible task without relevant training using the untrained rule. The GM should not arbitrarily increase the TN merely because the selected background has a different title than an expected narrow skill; genuine differences in method, risk, or circumstances may affect the task's difficulty.
+**One Profession per check.** When more than one of your Professions could apply, use **one fitting Rank**, never add Ranks or combine rerolls. The player may propose an unexpected application, explain their history, and let the GM judge it. An actor can try a possible task without relevant training using the untrained rule. **TN first, explanation second:** the GM sets the Base TN before the player explains. A good explanation keeps it, a weak one raises it; lowering it is a rare exception. Then roll.
 
 **Non-combat boundary:** Professions never replace a weapon's Attack Pool, an Attack roll, a Spell Casting roll, a Power, or a Combat Sense. They can plausibly support preparation, specialized knowledge, climbing, concealment, investigation, social leverage, or other noncombat tasks. A purported 'Assassin' must define which kinds of professional experience they possess; it does not make every combat roll trained.
 
 **Routine work:** A trained character can complete familiar work within the competence of their Profession when appropriate tools, time, and conditions are available. This grants only the basic outcome, never undeclared Raise effects. **Passive Profession Value = 2 x relevant Attribute** may settle calm eligible **Standard Profession Checks**, even with predeclared Raises, if it meets the Final TN. It never applies to Comparative Checks, urgent danger, or instability; Profession Advantage and Profession Crit require a roll.
 
-**Noticing Things:** There is **no separate Perception check**. Noticing is part of your Professions. When your character tries to spot, hear, or sense something, explain which Profession makes them perceptive here and why: a Hunter hears the wrong silence in the forest, a Sentry sees that the patrol has changed, a Pickpocket feels a hand at their purse. If the explanation fits, make a **Detection Check**: that Profession's Profession Check with the fitting Attribute. If no Profession fits, the Detection Check is untrained. A Profession may also interpret evidence (*Tracker reads old footprints*, *Investigator reconstructs a scene*). A Special Combat Sense determines *what* can be sensed, not whether the character notices it.
-
-| Attribute | Typical way of noticing |
-|---|---|
-| **Wits** | Movement, sound, hidden presence, and ambush cues |
-| **Intellect** | Visible anomalies, spatial clues, and technical inconsistencies |
-| **Resolve** | Occult/spiritual pressure, if a valid active Sense supports it |
+**Detection:** Noticing something is a normal Profession Check; there is no separate Perception check. The GM sets the TN first, then you explain why your Profession lets you notice it here, and the GM may raise the TN, or in rare cases lower it.
 
 **Creation:** Choose **four distinct Professions at Rank 2**. There is no separate creation-point pool. **Advancement:** A new Rank 1 Profession costs **4 XP**. Rank 2 also costs **4 XP**; each later Rank costs 2 XP more than the preceding one. The costs for **Ranks 1-8 are 4 / 4 / 6 / 8 / 10 / 12 / 14 / 16 XP**. Going from Rank 0 to 8 costs **74 XP**; advancing an initial Rank 2 Profession to Rank 8 costs **66 XP**. Consecutive ranks require the full cost of intermediate steps. Learning a new Profession or broadening an existing one's agreed scope needs credible events or training in the story; expanding the scope does not happen automatically from Rank increases.
 
@@ -3367,13 +3378,13 @@ Stonebound Soles grant **Tremor Sense** as an available Special Sense Slot optio
 | :--: | :-- | :-- | :--: | :--: | :--: | :-- |
 | **1** | **Anchoring Stance I**<span class="artifactTechnicalReference">Active Buff: Temporary HP (PL 4)</span> | Active Buff | Self | — | Mastery Rank Rounds | Use standard **Active Buff: Temporary HP (PL 4)**: gain **32 Temporary HP** in the activation Preparation Phase; refresh this Buff's buffer once each later active Preparation Phase. Duration: MR complete Rounds; no real HP. |
 | **2** | **Stone-Sure Step I**<span class="artifactTechnicalReference">Movement: Safe Movement (PL 4)</span> | Movement | Self | — | Instant | Move up to **8 m** along a legal ground path without provoking movement-triggered Reactions. |
-| **3** | **Stoneweave Guard I**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 2; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of **Active Buff Empowerment** when you activate an Armor-granting Active Buff. Tier 1 must still be paid normally. |
+| **3** | **Stoneweave Guard I**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 2; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tier 1 must still be paid normally. |
 | **4** | **Anchoring Stance II**<span class="artifactTechnicalReference">Active Buff: Temporary HP (PL 10)</span> | Active Buff | Self | — | Mastery Rank Rounds | Use standard **Active Buff: Temporary HP (PL 10)**: gain **77 Temporary HP** in the activation Preparation Phase; refresh this Buff's buffer once each later active Preparation Phase. Duration: MR complete Rounds; no real HP. This replaces Anchoring Stance I. |
 | **5** | **Stone-Sure Step II**<span class="artifactTechnicalReference">Movement: Safe Movement (PL 10)</span> | Movement | Self | — | Instant | Move up to **14 m** along a legal ground path without provoking movement-triggered Reactions. This replaces Stone-Sure Step I. |
-| **6** | **Stoneweave Guard II**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 3; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of **Active Buff Empowerment** when you activate an Armor-granting Active Buff. Tiers 1 and 2 must still be paid normally. This replaces Stoneweave Guard I. |
+| **6** | **Stoneweave Guard II**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 3; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tiers 1 and 2 must still be paid normally. This replaces Stoneweave Guard I. |
 | **7** | **Anchoring Stance III**<span class="artifactTechnicalReference">Active Buff: Temporary HP (PL 16)</span> | Active Buff | Self | — | Mastery Rank Rounds | Use standard **Active Buff: Temporary HP (PL 16)**: gain **122 Temporary HP** in the activation Preparation Phase; refresh this Buff's buffer once each later active Preparation Phase. Duration: MR complete Rounds; no real HP. This replaces Anchoring Stance II. |
 | **8** | **Stone-Sure Step III**<span class="artifactTechnicalReference">Movement: Safe Movement (PL 16)</span> | Movement | Self | — | Instant | Move up to **20 m** along a legal ground path without provoking movement-triggered Reactions. This replaces Stone-Sure Step II. |
-| **9** | **Stoneweave Guard III**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 4; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of **Active Buff Empowerment** when you activate an Armor-granting Active Buff. Tiers 1, 2 and 3 must still be paid normally. This replaces Stoneweave Guard II. |
+| **9** | **Stoneweave Guard III**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 4; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tiers 1, 2 and 3 must still be paid normally. This replaces Stoneweave Guard II. |
 | **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Stonebound Soles)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
 \page
 {{pageNumber,auto}}
@@ -3614,13 +3625,13 @@ The Judicator Frame channels **Wits** through armor protocols and stored Stones.
 
 | **Artifact Level** | **Artifact Name** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 | :---: | --- | --- | :---: | :---: | --- | --- |
-| **1** | **Armor Hasten I**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 2; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of **Active Buff Empowerment** when you activate an Armor-granting Active Buff. Tier 1 must still be paid normally. |
+| **1** | **Armor Hasten I**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 2; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tier 1 must still be paid normally. |
 | **2** | **Wits Core I**<span class="artifactTechnicalReference">Artifact Stone Pool: Wits (2)</span> | Stone Pool | Self | — | Passive | Store **2 Wits Stones** after each Safe Haven Rest. They may be spent only on Judicator Frame's listed Wits Stone functions. |
 | **3** | **Self Healing Support I**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 2; Self only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of Healing for yourself only. Tier 1 must still be paid normally. |
-| **4** | **Armor Hasten II**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 3; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of **Active Buff Empowerment** when you activate an Armor-granting Active Buff. Tiers 1 and 2 must still be paid normally. This replaces Armor Hasten I. |
+| **4** | **Armor Hasten II**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 3; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tiers 1 and 2 must still be paid normally. This replaces Armor Hasten I. |
 | **5** | **Wits Core II**<span class="artifactTechnicalReference">Artifact Stone Pool: Wits (4)</span> | Stone Pool | Self | — | Passive | The stored pool increases to **4 Wits Stones**. |
 | **6** | **Self Healing Support II**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 3; Self only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of Healing for yourself only. Tiers 1 and 2 must still be paid normally. This replaces Self Healing Support I. |
-| **7** | **Armor Hasten III**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 4; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of **Active Buff Empowerment** when you activate an Armor-granting Active Buff. Tiers 1, 2 and 3 must still be paid normally. This replaces Armor Hasten II. |
+| **7** | **Armor Hasten III**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 4; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tiers 1, 2 and 3 must still be paid normally. This replaces Armor Hasten II. |
 | **8** | **Wits Core III**<span class="artifactTechnicalReference">Artifact Stone Pool: Wits (8)</span> | Stone Pool | Self | — | Passive | The stored pool increases to **8 Wits Stones**. |
 | **9** | **Self Healing Support III**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 4; Self only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of Healing for yourself only. Tiers 1, 2, and 3 must still be paid normally. This replaces Self Healing Support II. |
 | **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Judicator Frame)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
@@ -6085,12 +6096,12 @@ Alaris begins with the **Moonlight Greatsword**, Sjossfur with **Heartseeker** a
 **Professions:** Hunter, Sentry, Tracker, Refugee. **Imprints:** Catfall, Living Warmth.  
 **Disadvantages:** Lost Love: Liora (3), Light Sleeper (1), Nightmares (2), Vegetarian (2).
 
-#### Sjossfur Danis — Titanborn Marksman
-*A ranged leader with stone-grey skin who always goes first, so that no one behind him gets lost.*  
+#### Sjossfur Danis — Human Marksman
+*A ranged leader from the resistance who always goes first, so that no one behind him gets lost.*  
 **Attributes:** Might 3 · Agility 4 · Vitality 3 · Intellect 2 · Resolve 2 · Influence 2 · Wits 4. **Stones:** Agility, Wits.  
-**Combat:** Attack Agility 4k2 · Evade 10 · Armor 14 · 12 HP per Bar · Initiative +4 (Passive +8, Titan Scars −4).  
+**Combat:** Attack Agility 4k2 · Evade 12 · Armor 6 (Light Armor 4, MR 2) · 12 HP per Bar · Initiative +8 (Passive).  
 **Powers:** Ranged Single Target Attack (13d8, Penetration(4)) · Ranged Single Target Special: Mark (Mark(5)) · Passive: Evade, Initiative · Reaction: Reposition · Active Buff: Critical.  
-**Artifacts:** Heartseeker (Heavy Crossbow 5d8, Precision(4); Divided Execution I: two shots, 14d8 each) · Titan Scars (+12 Armor; Titan Growth I).  
+**Artifact:** Heartseeker (Heavy Crossbow 5d8, Precision(4); Divided Execution I: two shots, 14d8 each). **Armor:** mundane Light Armor.  
 **Professions:** Resistance Scout, Tracker, Mechanist, Column Leader. **Imprints:** Needle Balance, Waymark.  
 **Disadvantages:** Hunted: The One Who Saw (2), Survivor's Guilt: The Raid (2), Oath: No One Left Behind (2), Takes Command (2).
 
@@ -6141,7 +6152,7 @@ Alaris begins with the **Moonlight Greatsword**, Sjossfur with **Heartseeker** a
 
 {{note
 ##### Why These Six?
-Together they cover every role a first group needs: a mobile striker (Alaris), a ranged leader (Sjossfur), a front-liner (Thora), a healer and supporter (Oda), a controller who opens defenses (Lor-Keth) and a protector (Fynn). Four Echoes are represented, and each character carries a thread that leads beyond the first adventure.
+Together they cover every role a first group needs: a mobile striker (Alaris), a ranged leader (Sjossfur), a front-liner (Thora), a healer and supporter (Oda), a controller who opens defenses (Lor-Keth) and a protector (Fynn). Five Echoes are represented, and each character carries a thread that leads beyond the first adventure.
 }}
 \page
 {{pageNumber,auto}}
@@ -6194,7 +6205,7 @@ When a die rolls an **8**, it explodes:
 - add the new result to the 8,
 - if the new roll is also an 8, repeat.
 
-Damage dice do **not** explode unless a rule explicitly says otherwise.
+Damage dice do **not** explode unless a rule explicitly says otherwise. Instead of rolling them, you may always count each Damage Die as **5** (*Fixed Damage*).
 
 ---
 
@@ -6560,11 +6571,12 @@ Stones are a player-facing measure of your awakened potential. In the fiction, t
 
 #### Stone States
 
-Stones exist in 4 states:
+Stones in your Pool exist in 3 states:
 - **Ready**: available to be used.
 - **Exhausted**: spent during the current combat flow. Attribute Stones can return through **Stone Recovery**. Colorless Stones can return too, but each costs **2 Recovery points** (*Stone Recovery*).
 - **Sealed**: locked by Rituals or an Ability that explicitly Seals Stones (such as Remove Scar); cannot recover at the end of a Round and returns only after a **Safe Haven Rest**.
-- **Bound**: Permanently invested (Artifacts, Summon Bonds, etc.). Bound Stones are not part of your usable pool and do not recover. They return to your Stone Pool only when the bond is **broken** or the investment is **released**.
+
+**Bound Stones** are not a state of your Pool: they have left it. A Stone invested in an Artifact, a Summon Bond or a similar bond is recorded on that Artifact or Summon (at the table: on its card), cannot be spent and does not recover. It returns to your Pool only when the bond is **broken** or the investment is **released**.
 
 ### Colorless Stones
 
@@ -6747,7 +6759,7 @@ For Healing, apply the current active-Bar HP cap. **Resolve: Healing** qualifies
 
 **Healing:** During Preparation, pay the normal cumulative Stone cost for **one Healing application**. Trigger it later in the current Round at a legal action boundary, targeting **yourself or one ally** within the listed Range. You may also trigger it **before incoming HP damage**; heal first, then resolve the hit's damage. Triggering uses **no additional Stones, Attack Action, or Reaction**. Roll once, then expend the prepared application. Unused Healing expires at Round End; Stones remain spent. Apply the cap of the target's **currently available active Health Bar**. If every Bar is Scarred, HP Healing has no eligible Bar and **cannot end Incapacitated**, even when an ally prepared and triggered it. Only Scarred-Bar recovery, such as an eligible **Restoration Active**, can reopen a Bar. Eligible **Maximization** may enhance a legal HP Healing Roll.
 
-**Active Buff Empowerment:** Once per Combat, during the Preparation Phase, when activating an Active Buff, you may extend that Buff by the listed number of additional **complete Rounds** (**+1 / +2 / +3 / +4** at Tiers 1–4). The Buff keeps its **original Power Level** and all its normal values; Empowerment changes **duration only**. For example, an MR 3 Buff with Tier 2 Empowerment lasts **5 complete Rounds** instead of 3. Choose Empowerment when you activate the Buff. The Empowerment allowance remains spent for that Combat even if the Buff ends.
+**Active Buff Empowerment:** Once per Combat, in **any** Preparation Phase, you may extend your **currently active** Buff by the listed number of additional **complete Rounds** (**+1 / +2 / +3 / +4** at Tiers 1–4). You may choose it in the Round you activate the Buff or in any later Round while the Buff is still running. The Buff keeps its **original Power Level** and all its normal values; Empowerment changes **duration only**. For example, an MR 3 Buff with Tier 2 Empowerment lasts **5 complete Rounds** instead of 3. The Empowerment allowance remains spent for that Combat even if the Buff ends.
 \page
 {{pageNumber,auto}}
 
@@ -7527,6 +7539,17 @@ Do not worry about using every defensive system listed above. Most characters fo
 A heavily armored character may rely primarily on **Armor**, while a fast character builds around **Evade**. A dedicated defender may choose **Parry**, while a durable character may invest in **Health** or **Fortitude** to endure more HP loss before Scarring. **Absorption** rewards surviving eligible Health Bars becoming Scarred from hostile damage with Stones; it does not make the character harder to injure by itself. Premium Defenses such as Damage Negation, Damage Reduction, Phasing, or Special Negation are usually added to strengthen one of these foundations rather than replace it.
 
 You are not expected to track every step in the sequence below. When resolving an effect, simply skip every step for which your character has no relevant defense. A character without Parry ignores the Parry step; a character without Special Negation ignores the Special Negation step; and a character without Absorption ends the sequence after damage has been applied. Especially when building a new character, it is usually better to develop **one clear defensive identity first** instead of investing in several incomplete defenses.
+
+{{note
+##### The Standard Attack in Five Steps
+1. **Choose target and attack:** a Standard Attack or an Active Power, in Range.
+2. **Declare Raises:** the number only; each Paid Raise is +4 TN.
+3. **Roll:** Attribute dice, keep MR. Hit on **Evade** or more (a Spell: **Spell TN**).
+4. **Damage:** roll the Damage Dice, or count each as **5**.
+5. **Armor, then Health:** subtract Armor, apply the rest and the attack's Special.
+
+That is all most characters need. In the complete sequence, every step marked ***(optional)*** belongs to a defense a character has only if they bought it: **Parry, Phasing, Special Negation, Damage Negation, Damage Reduction, Temporary HP, Damage Transfer and Absorption**. Without it, skip the step. They are not needed for a first session.
+}}
 \page
 {{pageNumber,auto}}
 
@@ -7535,7 +7558,7 @@ You are not expected to track every step in the sequence below. When resolving a
 
 ### Complete Attack and Defense Sequence
 
-Resolve each hostile effect using the applicable steps below; skip steps for effects it does not use.
+Resolve each hostile effect using the applicable steps below; skip steps for effects it does not use. Steps marked *(optional)* apply only if a character has that defense; the Standard Attack (previous page) covers the rest.
 
 #### 1. Choose the Target and Effect
 
@@ -7563,7 +7586,7 @@ AoE targets are checked separately. **Passive: Enemy Evade Reduction** and **Pas
 
 Build the Pool from the relevant Attribute and legal modifiers. **Martial attacks use only Might or Agility**: normally Might in melee, Agility at range, or Agility in melee with **Finesse**. The Architect may approve another suitable Might/Agility approach, such as Might for a heavy bow. **Spell Casting uses Vitality, Intellect, Resolve, Influence or Wits**; a learned Spell Power uses its fixed chosen Attribute. Keep dice equal to MR, no more than the dice rolled. Dedicated NPC/Summon attack profiles supply their own Pool and Keep.
 
-#### 5. Apply Parry
+#### 5. Apply Parry *(optional)*
 
 **Passive: Parry** has Martial or Spell delivery. Enter Parry at Turn start by spending an available base Attack Action or another legal Attack Action, under its own rules. **Active Buff activation does not consume the base Attack Action.** Never enter Parry for free.
 
@@ -7582,11 +7605,11 @@ Every successful hit receives its full eligible payload and legal Raise Effects.
 
 **Resolve Raise choices now:** Once the Attack/Casting Roll(s) and hit checks are resolved, the attacker chooses how the declared Paid and committed Free Raises are allocated to legal Damage and existing numeric Special effects. This choice happens **after the roll**, before applying any hit-dependent Specials or Damage. A shared AoE, Split Attack or Autofire use has **one allocation** for all its successful hits; a Special-only Attack never gains direct Damage Raises.
 
-#### 7. Resolve Phasing
+#### 7. Resolve Phasing *(optional)*
 
 Once a hit is confirmed, resolve eligible **Hit-Trigger Reactions**, including Phasing, before applying Specials or damage. If an eligible Phasing effect ignores the hit, no damage, Specials, or other hit-dependent effects are resolved against that target.
 
-#### 8. Apply Special Negation to Incoming Specials
+#### 8. Apply Special Negation *(optional)*
 
 Calculate each incoming numeric Special as **printed Special(X) + successful Raise Special Increase + applicable Intellect Special Boost + eligible attacker Passive: Special Amplification + eligible Artifact Special Investment bonus on a single-target attack + applicable target Vulnerability**. **Maximization** doubles everything before Vulnerability; the same use also maximizes the Damage Roll. Then reduce that complete incoming value by the target's **Special Negation**, separately for each eligible hostile Special delivered by the Attack or effect. A Special reduced to **0 or less** has no effect. Resolve eligible **Incoming Effect-Trigger Reactions** against the remaining value here. In Step 9, apply **all surviving Special points** according to that Special's own stacking, timing and duration rules; there is no global per-Round Special Application Limit. Existing stacks may be reduced through Cleanse.
 
@@ -7602,7 +7625,7 @@ This ignores Armor but uses the normal applicable Damage Reduction, Temporary HP
 
 Build the eligible Damage Pool only for a legal **damaging attack**. **Standard Attacks contribute no Power Damage Dice**; their matching equipment Damage and eligible modifiers still apply. Without Artifact Damage, a successful Martial Damage Attack or Autofire hit uses eligible **mundane Weapon Damage**; a Spell Damage Attack uses eligible **mundane Spell Focus Damage**. **An equipped Artifact with printed Damage may instead contribute its one complete Damage value to either legal Delivery; it replaces, rather than stacks with, a second mundane or Artifact Damage source. See Artifact Delivery Support.** **A Special-only Attack (Single Target or AoE) or pure forced-movement Power adds neither Weapon Damage nor Spell Focus Damage and never builds a direct Damage Pool.** **Instant Damage AoEs** add matching Weapon Damage (Martial) or Spell Focus Damage (Spell) once to the full common Pool together with printed Power Damage, legal Raise damage and other eligible bonuses; the same complete roll applies to all hit targets. **Special-only Attacks (Single Target and AoE)** have no direct Damage Pool: Weapon/Focus, Power Damage, Damage Buffs, Stone Attack Damage bonuses, Damage Raises and triggered Attack Damage bonuses cannot turn them into damaging Powers. Their printed Specials still apply normally, and any later Special Tick damage is independent. Non-attacking Support/placement Powers gain no delivery damage. **Hex and Sundered bonus dice use only stacks present before an eligible damaging hit; new stacks benefit later hits.**
 
-#### 11. Apply Damage Negation
+#### 11. Apply Damage Negation *(optional)*
 
 Before the Damage Pool is rolled, the target chooses how many of its assigned Damage Dice to remove, from **0 up to the full number of incoming Damage Dice**, limited only by its **total available Damage Negation** from legal sources. Each point spent removes **1 Damage Die**. The defender may remove the entire Damage Pool (for example, 8d8 becomes 0d8 by spending 8 points), in which case no Damage Dice are rolled. Spend temporary Damage Negation before the Passive Reserve; **choose the order among separate temporary pools**, track each independently, and apply its own expiry. 
 
@@ -7613,7 +7636,7 @@ For a shared **AoE or Autofire** Damage Roll, each defender declares Negation be
 
 Normally roll the remaining Damage Dice; they do not explode unless stated. For a damaging **AoE or Autofire**, roll the common eligible Damage Pool **once**; reuse those recorded die results for every successful AoE target or Autofire hit. For Autofire **and instant Damage AoEs**, that common Pool includes the eligible mundane Weapon or Spell Focus Damage **or one selected Artifact Damage contribution**, never multiple equipment Damage sources. Each hit applies its declared Damage Negation and other defenses separately; target-specific dice are resolved only for that hit. **After Damage Negation, before rolling**, you may spend one eligible use of **Passive: Maximization** or **Vitality Stone Ability: Maximization** to make every remaining die in the complete roll an **artificial 8**, with no natural-8 effects. Choose **one source per roll**, never both.
 
-**Large Damage Pools:** If **40 or more** Damage Dice remain after Damage Negation, you may count each die as **5** instead of rolling. Maximization still counts each die as 8. A damage floor above 5 (such as Mark) counts each die at that floor value instead.
+**Fixed Damage:** Instead of rolling, any creature may count each remaining Damage Die as **5**, after Damage Negation (10 dice = 50 damage). Decide before rolling. Maximization still counts each die as 8. A damage floor above 5 (such as Mark) counts each die at that floor value instead.
 
 The slotted Passive grants **1 / 2 / 3 free uses per Combat** at PL 4-7 / 8-14 / 15-16. Vitality Maximization grants **1 / 2 / 3 / 4 shared Combat uses** if paid for in the first Preparation Phase. Track them separately. One shared AoE roll costs one use; separate rolls cost separate uses. Either source may maximize a legal **Limited Power** or eligible **Healing Roll**, but adds no attack or dice. Resolve Armor, DR and other mitigation normally. **Damage Transfer** has no separate Healing Roll.
 \page
@@ -7630,13 +7653,13 @@ Start with the target's **current Armor** for this hit. Apply **Corrode(X)** pre
 
 Subtract effective Armor from the rolled damage using `Damage after Armor = Rolled Damage - Effective Armor`. Armor does not normally reduce Specials, conditions, or ongoing Special damage unless a rule explicitly states otherwise.
 
-#### 14. Apply Damage Reduction
+#### 14. Apply Damage Reduction *(optional)*
 
 Apply percentage-based **Damage Reduction (DR)** to damage remaining after Armor. Start with the character's **Passive DR**. Add eligible **Active Buff DR** up to that Buff's printed total-DR cap; then add eligible **Reaction DR** up to that Reaction's own printed total-DR cap. Each cap limits how much that particular bonus can increase the current non-Stone DR subtotal; applying a lower cap never removes DR already present. Both Buff and Reaction require the underlying Passive DR when their entries say so. Then add **Resolve Stone Ability: Damage Reduction** outside those printed Buff/Reaction caps. The final total DR cannot exceed **100%**.
 
 **Final damage after DR = ceil(max(0, Damage after Armor) × (1 − total DR / 100)).** For example, 13 damage after Armor and 30% DR becomes **10**; with 80% total DR it becomes **3**. A separate explicitly stated 50% final-damage reduction such as Bulwark applies to the already calculated final damage when its own trigger resolves; round any fractional remaining damage **up**.
 
-#### 15. Apply Temporary HP and Other Damage Buffers
+#### 15. Apply Temporary HP and Buffers *(optional)*
 
 Apply remaining damage to legal Temporary HP buffers before real HP, keeping distinct Passive, Active Buff, Stone, and Reaction sources separate. **Reaction Temporary HP protects only its triggering damage instance; any unused amount expires immediately afterward.** Temporary HP damage is not real HP loss.
 
@@ -7646,11 +7669,11 @@ Apply all remaining damage to the target's current Health Bar according to the n
 \page
 {{pageNumber,auto}}
 
-#### 17. Resolve Damage Transfer (Vampyr)
+#### 17. Resolve Damage Transfer *(optional)*
 
 For a successful **Melee Single Target Damage Transfer** or **Ranged Single Target Damage Transfer** attack or Spell, heal the attacker by the **real HP actually lost by the target from this attack** after all mitigation, Temporary HP, and other buffers. Martial Weapon Damage counts in the same damage instance; Spell delivery does not add Weapon Damage. Never count prevented damage, unused overkill, earlier damage, or HP loss from other sources. The self-healing is limited to missing HP in the attacker's **current active Health Bar**; it cannot restore Scarred bars or grant Temporary HP. No separate Healing Dice are rolled; zero real HP lost means zero healing. Maximization may modify the eligible Damage Dice, but transferred healing still equals actual real HP lost and has **no separate Healing Roll to maximize**. Damage Transfer is not one of the four permitted Limited Power identities. This fixed, single-target Transfer is not the Deathless Echo's Life Absorption Stone mechanic.
 
-#### 18. Resolve Absorption
+#### 18. Resolve Absorption *(optional)*
 
 After resolving damage, count **Health Bars newly Scarred by eligible hostile damage** while Passive: Absorption is slotted. **Each such bar consumes one of the Passive's four available triggers per combat**, even if one hit Scars multiple bars. Each valid trigger earns the Passive's Power-Level-based Stones (1 at Levels 1–2 through 8 at Levels 15–16). A qualifying Absorption Reaction may add Stones once for this damage instance; the maintained Absorption Active Buff may add Stones on the first valid trigger of the Round. Neither increases the four-trigger allowance. Voluntary Health Bar sacrifices, self-inflicted damage, and damage that does not Scar a bar generate no Absorption. Earned Stones arrive Ready in the **next Preparation Phase**. Track only triggers used (0–4), not HP lost or a damage remainder.
 
@@ -7882,11 +7905,11 @@ At the start of its Turn, after resolving all Ticks, a creature reduces one or m
 
 Some NPCs are hard to affect with one specific Special. Each trait names that Special and works like the reverse of the **Vulnerability** Disadvantage. These traits are for NPCs only.
 
-- **Resistance: Special(X):** Each time that Special is applied to the NPC, reduce its value by **X**, together with Special Negation. At 0 or less it is not applied.
+- **Resistance: Special:** Each time that Special is applied to the NPC, it counts only **half** (round down), after Special Negation. At 0 it is not applied.
 - **Immunity: Special:** That Special is never applied to the NPC and deals no damage of its own. The attack's normal damage still applies.
 - **Recovery: Special(X):** At the start of its Turn, after Ticks and Natural Special Recovery, the NPC reduces that Special by an additional **X**.
 
-Resistance and Recovery affect numeric Specials only. The Architect tells the players the first time a trait blunts their Special, so the group can change its approach.
+Resistance and Recovery affect numeric Specials only. See also **Appendix — Running Enemies**. The Architect tells the players the first time a trait blunts their Special, so the group can change its approach.
 
 ---
 
@@ -10892,7 +10915,7 @@ The Moonlight Greatsword is a two-handed Artifact Weapon forged from pale lunar 
 
 | Slot | Base Type | Artifact Functions | Binding |
 | --- | --- | --- | --- |
-| Main Hand + Off Hand | Two-Handed Weapon | Shared Artifact Damage / Inherent Finesse / Expose Base B (unlocks at Level 7) / Moonlight Functions | Bound |
+| Main Hand + Off Hand | Two-Handed Weapon | Shared Artifact Damage / Inherent Finesse / Expose on Base Value B / Moonlight Functions | Bound |
 
 Moonlight Greatsword occupies **both hand Slots**, retaining **Heavy, Balanced and Precision(2)**. Its inherent **Finesse** permits Agility for eligible Martial Attacks; its Artifact Damage supports any already legal damaging Delivery.
 
@@ -11487,7 +11510,7 @@ The Staff occupies **both hand Slots**. Like all Artifacts, it supports any lega
 
 #### **2) Profession Checks**
 
-**Starting Professions:** Four freely named **Rank-2 Professions**, including observation tasks. Describe the relevant experience; otherwise roll untrained. **Check = Attribute k MR. Profession Advantage:** Reroll once each initial die at or below Profession Rank (max 6). **Memories (optional):** Each grants 1 Free Raise per Safe Haven Rest for a trained noncombat Profession Check. **Profession Crit:** Rank 7: 1 use; Rank 8: 2 uses per Profession and Safe Haven Rest; declare before rolling to explode natural 4s and 8s. **Standard:** Task TN = **4 × Task Level**; declared Raises each add +4 TN with a feasible effect, no cap. **Comparative:** Higher roll wins; observer/defender wins ties; no Task TN, only Memory Raises. **Challenge Roll:** Architect sets a shared Success target (usually 2–3); each participant makes one fitting Standard Profession Check. Success = 1; success with 4 eligible progress Raises = 2 total (maximum). **Rank 0:** no rerolls or Raises; familiar safe tasks may succeed routinely.
+**Starting Professions:** Four freely named **Rank-2 Professions**, including observation tasks. Describe the relevant experience; otherwise roll untrained. **Check = Attribute k MR. Profession Advantage:** Reroll once each initial die at or below Profession Rank (max 6). **Memories (optional):** Each grants 1 Free Raise per Safe Haven Rest for a trained Profession Check or, in combat, an Attack or Casting Roll. **Profession Crit:** Rank 7: 1 use; Rank 8: 2 uses per Profession and Safe Haven Rest; declare before rolling to explode natural 4s and 8s. **Standard:** Task TN = **4 × Task Level**; declared Raises each add +4 TN with a feasible effect, no cap. **Comparative:** Higher roll wins; observer/defender wins ties; no Task TN, only Memory Raises. **Challenge Roll:** Architect sets a shared Success target (usually 2–3); each participant makes one fitting Standard Profession Check. Success = 1; success with 4 eligible progress Raises = 2 total (maximum). **Rank 0:** no rerolls or Raises; familiar safe tasks may succeed routinely.
 
 **Echo Imprints:** Immediately after starting Attributes, choose up to MR free Imprints tied to Attributes **4+**; they express small magic and Echo Memories.
 
@@ -11506,7 +11529,7 @@ Per Round: **1 Turn**, normally **1 Movement, 1 Attack Action, 1 Reaction**. Mov
 
 #### **5) Power Use and Attack Actions**
 
-Each **Attack Action** permits a **Standard Attack**, Combat Maneuver or eligible **Active Power**. Standard Martial: **Might/Agility**, Weapon Damage, weapon Range. Standard Spell: **Vitality/Intellect/Resolve/Influence/Wits**, **Base TN 4**, **Range 8 m**, Spell Focus Damage. Standard Attacks have no Power Damage. Repeat any eligible Active or Standard Attack with another legal Action; respect printed charges, maintenance and resource limits. Competing extra-Action grants use the highest unless explicitly stackable.
+Each **Attack Action** permits a **Standard Attack**, Combat Maneuver or eligible **Active Power**. Standard Martial: **Might/Agility**, Weapon Damage, weapon Range. Standard Spell: **Vitality/Intellect/Resolve/Influence/Wits**, **Base TN 4**, **Range 8 m**, Spell Focus Damage. Standard Attacks have no Power Damage. Repeat any eligible Active or Standard Attack with another legal Action; respect printed charges, maintenance and resource limits. Competing extra-Action grants use the highest unless explicitly stackable. **Power Weaving** (General Stone Ability) weaves eligible learned Actives into one attack with one Attack Action (p. 211).
 
 #### **6) Initiative**
 
@@ -11553,7 +11576,7 @@ Initiative remains at least 0. Exchanged Colorless Stones pay unlocked Stone cos
 
 **Artifact Damage:** One eligible equipped Artifact supplies its complete Damage **once per legal damaging Martial or Spell Damage Roll**, replacing mundane Weapon/Focus Damage. **Special-only Attacks** use any eligible Artifact Special Investment bonus instead of direct Artifact Damage. Mundane equipment follows its normal delivery rules.
 
-Damage dice explode only when their own rule allows it. Apply **Armor**, then combined **Damage Reduction (max. 100%)**.
+Damage dice explode only when their own rule allows it; instead of rolling, you may count each as **5**. Apply **Armor**, then combined **Damage Reduction (max. 100%)**.
 
 `Final Damage = ceil(max(0, Damage − Effective Armor) × (1 − total DR/100))`
 
@@ -11580,7 +11603,7 @@ Maintain **one Active Buff**; activate each named Buff **once per Combat, free d
 
 Start with **2 Attribute Stones**; earn **1 permanent Stone per 20 Lifetime XP**. Later Stones become Attribute (max **MR × 2 per Attribute**) or permanent Colorless at **2:1**. **4 Stone Ability Tiers** cost cumulatively **1/3/7/15** (normal) or **2/6/12/20** (Premium).
 
-**Ready:** available; **Exhausted:** spent; **Sealed:** until Safe Haven Rest; **Bound:** invested. At Round End spend **MR Recovery points**: 1 per Attribute Stone, 2 per Colorless Stone; Inspired Stones never recover. At Combat End, exhausted permanent Stones return and temporary Initiative Stones expire. Sealed and Bound Stones use their own rules.
+**Ready:** available; **Exhausted:** spent; **Sealed:** until Safe Haven Rest; **Bound:** invested. At Round End spend **MR Recovery points**: 1 per Attribute Stone, 2 per Colorless Stone. **Inspire** (Influence) gives allies Inspired Stones; they never recover. At Combat End, exhausted permanent Stones return and temporary Initiative Stones expire. Sealed and Bound Stones use their own rules.
 
 #### **14) Reroll Points**
 
@@ -12629,3 +12652,224 @@ Each Limited attack uses the base template's same printed Power Level, XP costs,
 | **20** | For a few minutes, trivial details seem strangely synchronized without changing any meaningful result or chance. |
 
 *The candle flame leans toward your voice. You remember a long, dark corridor, a stranger holding a lamp, and an omen that once seemed terribly important.*
+
+\page
+{{pageNumber,auto}}
+
+## Appendix — Running Enemies
+
+*For the Architect. The players carry the complexity; the world stays readable.*
+
+An enemy has **no Stones, no Stone Abilities, no Active Buffs and no Power catalogue**. It has a short profile with every value already calculated, so you only read and roll. The full calibration tables are in the **Quick Encounter Reference** on destroyedfaith.com; this appendix gives you the rules and five ready references.
+
+### The Enemy Profile
+
+| **Entry** | **Meaning** |
+|:--|:--|
+| **Mastery Rank** | Dice kept on every roll. Acolytes and common foes keep **1**, dangerous animals and elites **2**. |
+| **Initiative** | A modifier you set (see below). |
+| **Movement · Evade · Armor** | Fixed values. |
+| **Actions** | Attacks per Round; ordinary enemies have **1**. |
+| **Reactions** | Normally **none**. |
+| **Health** | **One HP value.** No Health Bars, no Health penalties. At 0 HP the enemy is defeated; death follows the fiction. |
+
+### Rules for Enemies
+
+- **Damage or Special.** Each Attack either deals its Damage **or** applies its Special, never both.
+- **No Raises,** unless the profile prints them.
+- **Fixed Damage:** count each Damage Die as **5**, like every creature.
+- **Specials** on an enemy tick, recover and decay under the normal rules, using its MR.
+- **A tougher scene:** give an ordinary enemy a **second Attack** rather than more dice.
+
+### Initiative Modifiers
+
+At combat start, roll **one MR d8 (8s explode) per enemy type** and add its modifier; minimum 0. Choose the modifier from what the players can see:
+
+| **Enemy** | **Modifier** |
+|:--|:--:|
+| Unarmored or light armor | 0 to −2 |
+| Medium armor, shield | about −4 |
+| Heavy armor, huge or slow | −4 to −8 |
+| Unusually fast | +2 or more |
+
+A heavily armored brute acting before a nimble scout feels unfair, even if the dice allowed it.
+
+\page
+{{pageNumber,auto}}
+
+### Bosses
+
+A Boss uses the same profile with more weight. It may print Attacks that combine Damage **and** a Special; that is your choice, not a rule for ordinary enemies.
+
+| **Value** | **Rule of thumb** |
+|:--|:--|
+| **Attacks per Round** | about **players × MR ÷ 2** (MR 2, four players: 4) |
+| **HP per Phase** | about **players × the value below** |
+| **Damage at MR 2** | **6–8d8** for heavy Attacks, **10d8** for a devastating one |
+| **Phases** | usually 1–2, each with its own HP |
+| **Reactions** | only if the fight needs one |
+
+| **Party MR** | **2** | **3** | **4** | **5** | **6** |
+|:--|:--:|:--:|:--:|:--:|:--:|
+| **Boss HP per player** | 150 | 250 | 400 | 625 | 750 |
+
+**Phases.** Excess damage does not carry over. **A new Phase is a new problem:** stronger or merged Attacks, new movement, fresh allies. A Boss does **not** cleanse Specials during a Phase; players may stack them as much as they like. When a new Phase begins, reset every negative Special on the Boss **to 0**, or **to half** if you want the escalation to carry on.
+
+### Adjusting During Play
+
+After the first Round, change **one** value:
+
+- The enemy misses too often: **+1 Attack die.**
+- It hits but creates no pressure: **+1d8 Damage.**
+- The fight drags on: **lower HP**; it is over too fast: raise HP next time.
+
+### Resistance and Immunity
+
+When a group leans on one Special, give the next Boss a defense against it. The group learns quickly that putting everything on one card does not pay.
+
+- **Resistance: Special** — that Special counts **half** (round down).
+- **Immunity: Special** — that Special has **no effect**; the Attack's Damage still applies.
+- At most **two** such traits, each with a story reason: a construct does not bleed, a swamp creature shrugs off Blight. Tell the players the first time it happens.
+
+### An Encounter in Three Steps
+
+1. **Pick a reference** from the Bestiary that fits the scene.
+2. **Scale the Boss** by players: Attacks and HP per Phase.
+3. **Adjust** after the first Round, one value at a time.
+
+\page
+{{pageNumber,auto}}
+
+## Bestiary: The Red Priests of Myrial
+
+*Five references from the adventure **Myrial**, for a starting group (Party MR 2). Damage shows the Fixed Damage value in brackets.*
+
+![Red Priest Acolyte](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Adventures/Myrial/Rulebook/Acolyte-noBG.png){height:260px;max-width:100%;object-fit:contain;display:block;margin:0 auto 6px auto}
+
+### Red Priest Acolyte
+
+*Fanatics with sickles, shields and medium armor: guards, patrols, reinforcements.*
+
+| **Statistic** | **Value** |
+|:--|:--|
+| **Mastery Rank** | 1 (keep 1) |
+| **Initiative** | −4 |
+| **Movement · Evade · Armor** | 8 m · 6 · 8 |
+| **Actions · Reactions** | 1 · none |
+| **Health** | **50 HP** |
+
+| **Attack** | **Roll** | **Effect** |
+|:--|:--:|:--|
+| **Sickle Strike** (melee) | 4d8 k1 | **6d8** (30) |
+| **Ruin Sickle** (melee) | 4d8 k1 | **Ruin(3)** |
+
+**Magical Acolyte:** adds **Ruin Lance**, 20 m, 4d8 k1, **Ruin(3)**. **Acolyte Handler:** always accompanied by a Bloodhound; both act.
+
+### Bloodhound
+
+*They hear, smell and run better than any Acolyte, but they do not think about dodging.*
+
+| **Statistic** | **Value** |
+|:--|:--|
+| **Mastery Rank** | 2 (keep 2) |
+| **Initiative** | −2 |
+| **Movement · Evade · Armor** | 12 m · 4 · 0 |
+| **Actions · Reactions** | 1 · none |
+| **Health** | **50 HP** |
+
+| **Attack** | **Roll** | **Effect** |
+|:--|:--:|:--|
+| **Bite** (melee) | 6d8 k2 | **7d8** (35) |
+
+\page
+{{pageNumber,auto}}
+
+![Hunter Demon of Samael](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Adventures/Myrial/Rulebook/Hunter-Demon-Trans.png){height:260px;max-width:100%;object-fit:contain;display:block;margin:0 auto 6px auto}
+
+### Hunter Demon — Elite
+
+*Sightless scent predators: silent, direct and frighteningly efficient. Even one is a major encounter. **Fear Check** the first time the characters fight one.*
+
+| **Statistic** | **Value** |
+|:--|:--|
+| **Mastery Rank** | 3 (keep 3) |
+| **Initiative** | 0 |
+| **Movement · Evade · Armor** | 12 m · 16 · 14 |
+| **Actions · Reactions** | 2 · none |
+| **Health** | **300 HP** |
+
+| **Attack** | **Roll** | **Effect** |
+|:--|:--:|:--|
+| **Rending Claw** (melee) | 8d8 k3 | **8d8** (40) |
+| **Tearing Claw** (melee) | 8d8 k3 | **Lacerate(4)** |
+| **Predator's Pounce** (up to 8 m) | 8d8 k3 | **8d8** (40); moves straight to the target first |
+
+Its threat is speed and brutal melee damage, not area effects.
+
+\page
+{{pageNumber,auto}}
+
+![Angos, Hound Priest](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Adventures/Myrial/Rulebook/Angos-Houndmaster-noBG.png){height:240px;max-width:100%;object-fit:contain;display:block;margin:0 auto 6px auto}
+
+### Angos, Hound Priest — Boss
+
+*A patient sadist who lives for the hunt. He fights from behind his Hounds and never leaves their sight; if he does, they stop fighting and follow him. Encounter: Angos, his Bloodhounds and two Acolyte Handlers.*
+
+**Phase One — The Houndmaster · 400 HP**
+
+| **Statistic** | **Value** |
+|:--|:--|
+| **Mastery Rank** | 2 (keep 2) |
+| **Initiative** | −4 |
+| **Movement · Evade · Armor** | 8 m twice per Round · 12 · 6 |
+| **Actions · Reactions** | 2 · 2 |
+
+| **Attack** | **Roll** | **Effect** |
+|:--|:--:|:--|
+| **Barbed Lash** (8 m; radius 2 m) | 8d8 k2 | **Lacerate(5)** |
+
+| **Reaction** | **Effect** |
+|:--|:--|
+| **Command Hound** (any time) | One Hound that can reach a target attacks at once with **+2d8 Damage**. |
+| **Call Hounds** (a Hound dies) | Another Hound arrives behind Angos; at most four times. |
+
+**Phase Two — Release the Pack · 200 HP**
+
+Four fresh Bloodhounds join, and Angos whirls through the characters like a dervish. Movement 8 m once per Round; **3 Actions**; Command Hound only.
+
+| **Attack** | **Roll** | **Effect** |
+|:--|:--:|:--|
+| **Barbed Lash** (8 m; radius 2 m) | 10d8 k2 | **Lacerate(5)** |
+| **Hooking Lash** (8 m; once per Round) | 10d8 k2 | **Pull(8)** |
+
+At 0 HP, Angos is defeated and his Hounds scatter.
+
+\page
+{{pageNumber,auto}}
+
+![Nargat, Master of Ruin](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Adventures/Myrial/Rulebook/Priest-Book-Final-Transparent.png){height:240px;max-width:100%;object-fit:contain;display:block;margin:0 auto 6px auto}
+
+### Nargat, Mage Priest — Boss
+
+*Cold, private and pragmatic: master of the Magical Acolytes. Nargat deals **no direct damage**; every Attack applies Ruin, and Ruin does the killing. Encounter: Nargat and four Magical Acolytes.*
+
+**Phase One — Controlled Ruin · 300 HP**
+
+| **Statistic** | **Value** |
+|:--|:--|
+| **Mastery Rank** | 2 (keep 2) |
+| **Initiative** | −4 |
+| **Movement · Evade · Armor** | 8 m · 10 · 8 |
+| **Actions · Reactions** | 3, each Attack once per Round · 1 |
+
+| **Attack** | **Roll** | **Effect** |
+|:--|:--:|:--|
+| **Ruinous Pulse** (self; radius 3 m) | 8d8 k2 | **Ruin(3)** |
+| **Ruin Lance** (20 m) | 8d8 k2 | **Ruin(5)** |
+| **Ruin Eruption** (20 m; radius 3 m) | 8d8 k2 | **Ruin(2)** |
+
+**Detonate Acolyte** (Reaction, once per Round): when an Acolyte within 20 m is hit or drops to 0 HP, destroy it; Nargat makes one **8d8 k2** Attack against every creature within 3 m of it, applying **Ruin(4)** on a hit.
+
+**Phase Two — Ruin Unbound · 300 HP**
+
+The house erupts into Ruin and fire. At the start of Phase Two and after every two Rounds, **every other creature** gains **Ruin(2)**, allies included. Nargat keeps his Attacks and Reaction; instead of Movement he uses **Ruin Step**: teleport up to **12 m** to a visible space.
