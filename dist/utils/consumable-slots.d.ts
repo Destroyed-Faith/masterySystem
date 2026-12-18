@@ -123,7 +123,7 @@ export declare function buildConsumableSlotView(actor: any): {
 export declare function equippedConsumableActionRows(actor: any): EquippedConsumableRow[];
 export declare function attackActionConsumableIds(actor: any): string[];
 export declare function parseStoredRangeMeters(range: string | undefined): number;
-export declare function storedPowerIgnoresWeapon(_snapshot?: MinorMagicSnapshot | null): boolean;
+export declare function storedPowerIgnoresWeapon(snapshot?: MinorMagicSnapshot | null): boolean;
 export declare function storedPowerKeepsSpecials(snapshot: MinorMagicSnapshot | null | undefined): string;
 export declare function consumableGrantsExtraAttack(): boolean;
 export declare function consumableUseSpendsAttackAction(): boolean;
@@ -175,7 +175,9 @@ export declare function unequipConsumable(actor: any, item: any): Promise<{
 export declare function syncConsumableSlotsToMasteryRank(actor: any): Promise<string[]>;
 export declare function rankChangeNotification(names: string[]): string;
 export declare function transferConsumableToActor(targetActor: any, sourceItem: any): Promise<any | null>;
-export declare function consumeEquippedConsumableAfterSuccess(actor: any, item: any): Promise<{
+export declare function consumeEquippedConsumableAfterSuccess(actor: any, item: any, opts?: {
+    resolve?: boolean;
+}): Promise<{
     ok: true;
 } | {
     ok: false;

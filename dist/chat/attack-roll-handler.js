@@ -1269,7 +1269,7 @@ export async function executeAttackRollFromCard(button, messageId, opts = {}) {
                     const owner = actorToRefund ?? freshAttacker;
                     const item = owner?.items?.get?.(flags.consumableItemId);
                     if (item)
-                        await consumeEquippedConsumableAfterSuccess(owner, item);
+                        await consumeEquippedConsumableAfterSuccess(owner, item, { resolve: false });
                 }
                 catch (consumeErr) {
                     console.warn('Mastery System | consumable consume after attack roll failed', consumeErr);

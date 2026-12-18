@@ -159,7 +159,18 @@ const handleEchoImprints = onceAtATime(async () => {
   }
 });
 
+const handleTrapList = onceAtATime(async () => {
+  try {
+    const { openTrapListDialog } = await import('../combat/trap-runtime.js');
+    await openTrapListDialog();
+  } catch (err) {
+    console.error('Mastery System | [ERROR] Trap list failed', err);
+    ui.notifications?.error('Trap list failed - see console');
+  }
+});
+
 const MASTERY_TOOL_HANDLERS: Record<string, () => void> = {
+  trapList: handleTrapList,
   safeHavenRestAll: handlePartySafeHavenRest,
   nightRestAll: handleNightRest,
   dayOfRestAll: handleDayOfRest,
@@ -286,6 +297,14 @@ export function initializeSceneControls(): void {
           visible: true,
           button: true,
           onClick: handleHealingBar,
+        },
+        {
+          name: 'trapList',
+          title: 'Traps (reveal / remove)',
+          icon: 'fas fa-bomb',
+          visible: true,
+          button: true,
+          onClick: handleTrapList,
         },
       ],
       activeTool: '',

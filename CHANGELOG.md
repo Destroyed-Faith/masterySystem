@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.914] - 2026-12-18
+
+### Added
+
+- **Power Delivery (Martial / Spell / Trap):** Every Active stores its Delivery, fixed when learned (GM may override via the sheet badge). Spell only for Ranged, Trap only for Melee, Martial for all; the same Power with another Delivery is a separate purchase. Learned Melee Actives without a Delivery show "Delivery wählen" on the sheet and cannot be used until chosen; unambiguous legacy powers are adopted automatically.
+- **Traps:** Trap-delivery Actives are thrown onto an empty hex within MR m (Attack Action in combat; hidden preparation outside combat, visible only to GM and owner). At most MR Traps per owner, one per hex. Any creature entering the hex — own or forced movement, in path order — triggers an automatic hit without Raises (normal defenses apply; AoE Traps hit their area). All Traps vanish at combat end. New "Traps" scene control to reveal (Detection Check) or remove.
+
+### Changed
+
+- **Casting Attributes:** Intellect, Resolve, Influence or Wits (Vitality is never an attack Attribute) — rulebook, sheets, wizard and Artifact editor.
+- **Minor Magic Items:** Store only the raw Power. The user rolls their own pool and Keep with their own Attack Action; Martial adds the user's weapon. Items can no longer be prepared as Traps. Fixed a duplicate roll card when used in combat.
+
 ## [0.9.913] - 2026-12-18
 
 ### Added

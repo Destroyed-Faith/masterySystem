@@ -16,6 +16,13 @@ import {
 } from './power-catalog.js';
 import { buildPowerItemFromCatalogEntry, type PowerSpellOptions } from './power-item-builder.js';
 import { getRulesMasteryRank } from './mastery-rank-sync.js';
+import {
+    allowedDeliveriesForTemplate,
+    learnableDeliveries,
+    powerBaseKey,
+    resolvePowerDelivery,
+    summarizeOwnedDeliveries,
+} from './power-delivery.js';
 import { readPowerFavorites, writePowerFavorites } from '../ui/power-favorites.js';
 
 export type PowerProvenanceFlags = {
@@ -218,8 +225,16 @@ export async function applyPowerReplace(
         }
     }
 
+    const allowedNew = allowedDeliveriesForTemplate(entry.templateId);
+    const oldDelivery = resolvePowerDelivery(oldItem);
+    const delivery = asSpell
+        ? 'spell'
+        : oldDelivery && oldDelivery !== 'spell' && allowedNew.includes(oldDelivery)
+            ? oldDelivery
+            : undefined;
     const plan = planPowerReplace(oldItem, entry, {
         isSpell: asSpell,
+        delivery,
         castingAttribute: asSpell ? spell.castingAttribute : undefined,
         spellResolution: asSpell ? (spell.spellResolution ?? 'spellAttack') : undefined,
     });

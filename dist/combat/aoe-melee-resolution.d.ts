@@ -222,6 +222,10 @@ export declare function resolveAoeMeleeSecondaries(params: {
      * once for the whole set of hits.
      */
     sharedDamage?: SharedAoeDamagePayload | null;
+    /** Dive for Cover offered before payload (default true). */
+    allowDiveForCover?: boolean;
+    /** Chat heading prefix (default 'AoE'). */
+    label?: string;
 }): Promise<void>;
 /**
  * Resolve an entire Instant AoE from ONE shared Attack/Casting roll. No Primary

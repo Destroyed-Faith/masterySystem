@@ -29,7 +29,7 @@ import { SummonBondDialog } from '../stones/summon-bond-dialog.js';
 import { SummonNaturalTaskDialog } from '../stones/summon-natural-task-dialog.js';
 import { RitualWorkshopController } from '../stones/ritual-workshop-dialog.js';
 import { MinorMagicPanel } from '../stones/minor-magic-dialog.js';
-import { canGiveBackMinorMagic, dismissMinorMagicByLedgerKey, dismissMinorMagicItem, giveMinorMagicItemToActor, listMinorMagicGiveTargets, minorMagicSheetView, readMinorMagicFlag, returnMinorMagicItemToCreator, useMinorMagicItem, } from '../utils/minor-magic-items.js';
+import { canGiveBackMinorMagic, dismissMinorMagicByLedgerKey, dismissMinorMagicItem, giveMinorMagicItemToActor, listMinorMagicGiveTargets, minorMagicSheetView, readMinorMagicFlag, returnMinorMagicItemToCreator, } from '../utils/minor-magic-items.js';
 import { applySafeHavenRest, SAFE_HAVEN_REST_INFO } from '../utils/safe-haven-rest.js';
 import { buildConsumableSlotView, equippedConsumableActionRows, equipConsumableToSlot, isConsumableItem, itemOccupyingConsumableSlot, listCarriedConsumableItems, readConsumableSlotIndex, transferConsumableToActor, unequipConsumable, useEquippedConsumable, validateUnequipConsumable, } from '../utils/consumable-slots.js';
 import { dissolveSummonBond, getSummonBondsFromActor, tokensSummary, } from '../stones/summon-bond-bind.js';
@@ -452,6 +452,23 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         }
     }
     /** GM: replace a power with another of the same category and level (0 XP). */
+    async #onPowerDeliveryBadge(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const $button = $(event.currentTarget);
+        const itemId = String($button.attr('data-item-id') || $button.closest('.power-card').attr('data-item-id') || '');
+        const item = itemId ? this.actor.items.get(itemId) : null;
+        if (!item || item.type !== 'power')
+            return;
+        const { promptPowerDeliveryChoice } = await import('./power-delivery-dialog.js');
+        await promptPowerDeliveryChoice(this.actor, item);
+    }
+    async #onChoosePendingDeliveries(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const { promptPendingPowerDeliveries } = await import('./power-delivery-dialog.js');
+        await promptPendingPowerDeliveries(this.actor);
+    }
     async #onReplacePower(event) {
         event.preventDefault();
         event.stopPropagation();
@@ -1386,6 +1403,13 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         }
         if (context.creationComplete) {
             context.powersByTypeGroups = this.#buildPowersByTypeGroups(context.items?.powers || []);
+            try {
+                const { buildPowerDeliveryContext } = await import('./power-delivery-dialog.js');
+                Object.assign(context, buildPowerDeliveryContext(this.actor));
+            }
+            catch (err) {
+                console.warn('Mastery System | power delivery context failed', err);
+            }
             context.powersListDetailsOpen = true;
             context.powersGroupsExpanded = true;
         }
@@ -2894,20 +2918,6 @@ export class MasteryCharacterSheet extends BaseActorSheet {
                 ui.notifications?.warn(res.error);
             this.render(false);
         });
-        html.on('click.minorMagic', '.js-sheet-minor-magic-trap', async (ev) => {
-            ev.preventDefault();
-            const id = ev.currentTarget.dataset.itemId;
-            const item = id ? this.actor.items.get(id) : null;
-            if (!item)
-                return;
-            const trigger = window.prompt?.('Simple trigger for this Trap (prototype):', 'A creature enters the chosen area');
-            if (trigger == null)
-                return;
-            const res = await useMinorMagicItem(this.actor, item, 'trap', trigger.trim() || 'A creature enters the chosen area');
-            if (!res.ok)
-                ui.notifications?.warn(res.error);
-            this.render(false);
-        });
         html.on('click.minorMagic', '.js-sheet-minor-magic-dismiss', async (ev) => {
             ev.preventDefault();
             const id = ev.currentTarget.dataset.itemId;
@@ -3034,6 +3044,8 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         bindReliableControlClick(html, '.open-manual-combat-package-btn', this.#onOpenManualCombatPackage.bind(this));
         bindReliableControlClick(html, '.add-power-btn, .gm-add-power-btn', this.#onAddPower.bind(this));
         bindReliableControlClick(html, '.power-replace-btn', this.#onReplacePower.bind(this));
+        bindReliableControlClick(html, '.power-delivery-badge', this.#onPowerDeliveryBadge.bind(this));
+        bindReliableControlClick(html, '.power-delivery-choose-all', this.#onChoosePendingDeliveries.bind(this));
         // Echo creation / deck interactions
         bindReliableControlClick(html, '.sheet-echo-btn, [data-action="openEchoInfo"]', this.#onEchoInfoOpen.bind(this));
         bindReliableControlClick(html, '.choose-echo-btn', this.#onEchoChoose.bind(this));

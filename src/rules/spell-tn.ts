@@ -37,7 +37,7 @@ export function zoneCreationTn(powerLevel: number, paidRaises: number): number {
   return spellBaseTnFromPowerLevel(powerLevel) + Math.max(0, Math.floor(Number(paidRaises) || 0)) * 4;
 }
 
-export const LEGAL_CASTING_ATTRIBUTES = ['intellect', 'resolve', 'influence'] as const;
+export const LEGAL_CASTING_ATTRIBUTES = ['intellect', 'resolve', 'influence', 'wits'] as const;
 export type CastingAttributeName = (typeof LEGAL_CASTING_ATTRIBUTES)[number];
 
 export function isLegalCastingAttribute(value: string | null | undefined): value is CastingAttributeName {

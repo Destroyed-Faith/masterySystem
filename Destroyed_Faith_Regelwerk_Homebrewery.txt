@@ -67,7 +67,7 @@
 ---
 - #### [{{ Choose your Powers}}{{ 126}}](#p126)
 ---
-- #### [{{ Martial or Spell}}{{ 127}}](#p127)
+- #### [{{ Martial, Spell or Trap}}{{ 127}}](#p127)
 ---
 - #### [{{ Your First Passives}}{{ 129}}](#p129)
 ---
@@ -1647,7 +1647,7 @@ Then everyone acts in Initiative order: **move, make one Attack, roll the Pool p
 
 **Death Move** — Optional module. When a player character's Broken Bar is Scarred, the player chooses Last Flare, Hold Fast or All In. *(p. 229)*
 
-**Delivery** — How a Power is rolled and resisted: Martial (Attack Roll against Evade) or Spell (Casting Roll against Spell TN). *(p. 212)*
+**Delivery** — How a Power reaches its target, fixed when it is learned: Martial (Attack Roll against Evade), Spell (Casting Roll against Spell TN) or Trap (hits automatically when its hex is entered). *(pp. 126, 212)*
 
 **Detection Check** — A Profession Check to notice something, using a Profession whose experience explains it, or untrained. There is no separate Perception check. *(p. 66)*
 
@@ -1719,7 +1719,7 @@ Then everyone acts in Initiative order: **move, make one Attack, roll the Pool p
 
 **Mastery Rank (MR)** — Your overall tier, normally 2 to 8 for heroes. It sets Keep, Base Evade, the Power Level cap and Passive Slots, and rises with Lifetime Experience. *(p. 242)*
 
-**Maximization** — Every die of a Damage or Healing Roll counts as an 8, without explosions; numeric Specials of the same attack are doubled. *(p. 174)*
+**Maximization** — Every die of a Damage or Healing Roll counts as an 8, without explosions; numeric Specials of the same attack are doubled, also on an attack without Damage Dice. *(p. 174)*
 
 **Memory (character)** — Optional module. Something that changed your character for good; the first is the Background Story. Once per Safe Haven Rest, each grants 1 Free Raise on a trained Profession Check or a combat roll with Raises. Memories stack. *(p. 73)*
 \page
@@ -3282,16 +3282,16 @@ The Ringchain supports the **Influence Ability: Not a Target** Stone Ability. No
 
 | **Artifact Level** | **Artifact Name** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 | :--: | :-- | :-- | :--: | :--: | :--: | :-- |
-| **1** | **Kept from Sight I**<span class="artifactTechnicalReference">Influence Ability: Not a Target (Stone Power Support, Tier 2)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2**. Tier 1 must still be paid normally. |
+| **1** | **Kept from Sight I**<span class="artifactTechnicalReference">Influence Ability: Not a Target (Stone Power Support, Tier 2)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2**. |
 | **2** | **Burden Lifted I**<span class="artifactTechnicalReference">Ranged Single Target Cleanse (PL 4)</span> | Active, Support | 20 m | None | Instant | Remove up to **6 total points** of eligible negative Special value from one creature. The reduction may be distributed across one or more eligible negative Specials. |
 | **3** | **Hearth Circle I**<span class="artifactTechnicalReference">Melee AoE Restoration (PL 4)</span> | Active, Support | Self | Radius 2 m | Instant | Distribute up to **2 full Scarred Bar restorations** among eligible allies inside the radius using **one shared pool per Safe Haven Rest** (1 point per Bar). |
 | **4** | **Remembered Hands I**<span class="artifactTechnicalReference">Ranged Single Target Restoration (PL 10)</span> | Active, Support | 44 m | None | Instant | Restore up to **6 fully refilled Scarred Health Bars** on one legal creature using the remaining shared Recovery Pool per Safe Haven Rest (1 point per Bar). |
-| **5** | **Kept from Sight II**<span class="artifactTechnicalReference">Influence Ability: Not a Target (Stone Power Support, Tier 3)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3**. Tiers 1 and 2 must still be paid normally. |
+| **5** | **Kept from Sight II**<span class="artifactTechnicalReference">Influence Ability: Not a Target (Stone Power Support, Tier 3)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3**. |
 | **6** | **Burden Lifted II**<span class="artifactTechnicalReference">Ranged Single Target Cleanse (PL 10)</span> | Active, Support | 44 m | None | Instant | Remove up to **10 total points** of eligible negative Special value from one creature. The reduction may be distributed across one or more eligible negative Specials. This replaces Burden Lifted I. |
 | **7** | **Remembered Hands II**<span class="artifactTechnicalReference">Ranged Single Target Restoration (PL 16)</span> | Active, Support | 68 m | None | Instant | Restore up to **10 fully refilled Scarred Health Bars** on one legal creature from the upgraded Recovery Pool per Safe Haven Rest; replaces Remembered Hands I, without duplicating its resource. |
 | **8** | **Hearth Circle II**<span class="artifactTechnicalReference">Melee AoE Restoration (PL 16)</span> | Active, Support | Self | Radius 4 m | Instant | Distribute up to **10 full Scarred Bar restorations** among eligible allies using **one shared pool per Safe Haven Rest**; replaces Hearth Circle I and resolves immediately on activation. |
-| **9** | **Kept from Sight III**<span class="artifactTechnicalReference">Influence Ability: Not a Target (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. Tiers 1, 2, and 3 must still be paid normally. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Ringchain of Kept Names)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **9** | **Kept from Sight III**<span class="artifactTechnicalReference">Influence Ability: Not a Target (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Ringchain of Kept Names)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 \page
 {{pageNumber,auto}}
 
@@ -3378,14 +3378,14 @@ Stonebound Soles grant **Tremor Sense** as an available Special Sense Slot optio
 | :--: | :-- | :-- | :--: | :--: | :--: | :-- |
 | **1** | **Anchoring Stance I**<span class="artifactTechnicalReference">Active Buff: Temporary HP (PL 4)</span> | Active Buff | Self | — | Mastery Rank Rounds | Use standard **Active Buff: Temporary HP (PL 4)**: gain **32 Temporary HP** in the activation Preparation Phase; refresh this Buff's buffer once each later active Preparation Phase. Duration: MR complete Rounds; no real HP. |
 | **2** | **Stone-Sure Step I**<span class="artifactTechnicalReference">Movement: Safe Movement (PL 4)</span> | Movement | Self | — | Instant | Move up to **8 m** along a legal ground path without provoking movement-triggered Reactions. |
-| **3** | **Stoneweave Guard I**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 2; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tier 1 must still be paid normally. |
+| **3** | **Stoneweave Guard I**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 2; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. |
 | **4** | **Anchoring Stance II**<span class="artifactTechnicalReference">Active Buff: Temporary HP (PL 10)</span> | Active Buff | Self | — | Mastery Rank Rounds | Use standard **Active Buff: Temporary HP (PL 10)**: gain **77 Temporary HP** in the activation Preparation Phase; refresh this Buff's buffer once each later active Preparation Phase. Duration: MR complete Rounds; no real HP. This replaces Anchoring Stance I. |
 | **5** | **Stone-Sure Step II**<span class="artifactTechnicalReference">Movement: Safe Movement (PL 10)</span> | Movement | Self | — | Instant | Move up to **14 m** along a legal ground path without provoking movement-triggered Reactions. This replaces Stone-Sure Step I. |
-| **6** | **Stoneweave Guard II**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 3; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tiers 1 and 2 must still be paid normally. This replaces Stoneweave Guard I. |
+| **6** | **Stoneweave Guard II**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 3; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. This replaces Stoneweave Guard I. |
 | **7** | **Anchoring Stance III**<span class="artifactTechnicalReference">Active Buff: Temporary HP (PL 16)</span> | Active Buff | Self | — | Mastery Rank Rounds | Use standard **Active Buff: Temporary HP (PL 16)**: gain **122 Temporary HP** in the activation Preparation Phase; refresh this Buff's buffer once each later active Preparation Phase. Duration: MR complete Rounds; no real HP. This replaces Anchoring Stance II. |
 | **8** | **Stone-Sure Step III**<span class="artifactTechnicalReference">Movement: Safe Movement (PL 16)</span> | Movement | Self | — | Instant | Move up to **20 m** along a legal ground path without provoking movement-triggered Reactions. This replaces Stone-Sure Step II. |
 | **9** | **Stoneweave Guard III**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 4; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tiers 1, 2 and 3 must still be paid normally. This replaces Stoneweave Guard II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Stonebound Soles)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Stonebound Soles)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 \page
 {{pageNumber,auto}}
 
@@ -3473,14 +3473,14 @@ Lyrian Focus supports the **Agility Ability: Crit** Stone Ability. Crit is a **P
 | :--: | :-- | :-- | :--: | :--: | :--: | :-- |
 | **1** | **Otherworld Reflex I**<span class="artifactTechnicalReference">Reaction: Evade (PL 4)</span> | Reaction | Self | — | Triggering attack only | Gain **+4 Evade** against the triggering attack. |
 | **2** | **Lyrian Cling I**<span class="artifactTechnicalReference">Movement: Wall Walk (PL 4)</span> | Movement | Self | — | Instant | Move up to **10 m** along walls, ceilings, or similar solid surfaces. |
-| **3** | **Lyrian Focus I**<span class="artifactTechnicalReference">Agility Ability: Crit (Stone Power Support, Tier 2)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2**. Tier 1 must still be paid normally. |
+| **3** | **Lyrian Focus I**<span class="artifactTechnicalReference">Agility Ability: Crit (Stone Power Support, Tier 2)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2**. |
 | **4** | **Otherworld Reflex II**<span class="artifactTechnicalReference">Reaction: Evade (PL 10)</span> | Reaction | Self | — | Triggering attack only | Gain **+10 Evade** against the triggering attack. This replaces Otherworld Reflex I. |
 | **5** | **Lyrian Cling II**<span class="artifactTechnicalReference">Movement: Wall Walk (PL 10)</span> | Movement | Self | — | Instant | Move up to **25 m** along walls, ceilings, or similar solid surfaces. This replaces Lyrian Cling I. |
-| **6** | **Lyrian Focus II**<span class="artifactTechnicalReference">Agility Ability: Crit (Stone Power Support, Tier 3)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3**. Tiers 1 and 2 must still be paid normally. |
+| **6** | **Lyrian Focus II**<span class="artifactTechnicalReference">Agility Ability: Crit (Stone Power Support, Tier 3)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3**. |
 | **7** | **Otherworld Reflex III**<span class="artifactTechnicalReference">Reaction: Evade (PL 16)</span> | Reaction | Self | — | Triggering attack only | Gain **+16 Evade** against the triggering attack. This replaces Otherworld Reflex II. |
 | **8** | **Lyrian Cling III**<span class="artifactTechnicalReference">Movement: Wall Walk (PL 16)</span> | Movement | Self | — | Instant | Move up to **28 m** along walls, ceilings, or similar solid surfaces. This replaces Lyrian Cling II. |
-| **9** | **Lyrian Focus III**<span class="artifactTechnicalReference">Agility Ability: Crit (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. Tiers 1, 2, and 3 must still be paid normally. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Lyrian Stride)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **9** | **Lyrian Focus III**<span class="artifactTechnicalReference">Agility Ability: Crit (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Lyrian Stride)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 \page
 {{pageNumber,auto}}
 
@@ -3588,7 +3588,7 @@ The Oracle Frame channels **Influence** through coordination, Stone Pool storage
 | **6** | **Influence Core II**<span class="artifactTechnicalReference">Artifact Stone Pool: Influence (4)</span> | Stone Pool | Self | — | Passive | The stored pool increases to **4 Influence Stones**. |
 | **8** | **Oracle Evade Reduction III**<span class="artifactTechnicalReference">Influence Ability: Enemy Evade Reduction (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. Tiers 1, 2, and 3 must still be paid. |
 | **9** | **Influence Core III**<span class="artifactTechnicalReference">Artifact Stone Pool: Influence (8)</span> | Stone Pool | Self | — | Passive | The stored pool increases to **8 Influence Stones**. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Oracle Frame)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Oracle Frame)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 ---
 
@@ -3612,7 +3612,7 @@ The Bastion Frame channels **Resolve** through healing, stabilization, and Speci
 | **7** | **Single Restoration III**<span class="artifactTechnicalReference">Ranged Single Target Restoration (PL 16; Artifact Range 8 m)</span> | Active, Support | 8 m | None | Instant | Restore up to **10 full Scarred Health Bars** on one legal creature from this Power's shared pool per Safe Haven Rest. Replaces Single Restoration II without a second pool. |
 | **8** | **Healing Support II**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. Tiers 1, 2, and 3 must still be paid. |
 | **9** | **Special Negation Support II**<span class="artifactTechnicalReference">Resolve Ability: Special Negation (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. Tiers 1, 2, and 3 must still be paid. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Bastion Frame)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Bastion Frame)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 ---
 ![SentinelsRed](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Sentinel%20Frame.png){position:absolute,top:680px,right:320px,width:200px}
@@ -3625,16 +3625,16 @@ The Judicator Frame channels **Wits** through armor protocols and stored Stones.
 
 | **Artifact Level** | **Artifact Name** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 | :---: | --- | --- | :---: | :---: | --- | --- |
-| **1** | **Armor Hasten I**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 2; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tier 1 must still be paid normally. |
+| **1** | **Armor Hasten I**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 2; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. |
 | **2** | **Wits Core I**<span class="artifactTechnicalReference">Artifact Stone Pool: Wits (2)</span> | Stone Pool | Self | — | Passive | Store **2 Wits Stones** after each Safe Haven Rest. They may be spent only on Judicator Frame's listed Wits Stone functions. |
-| **3** | **Self Healing Support I**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 2; Self only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of Healing for yourself only. Tier 1 must still be paid normally. |
-| **4** | **Armor Hasten II**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 3; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tiers 1 and 2 must still be paid normally. This replaces Armor Hasten I. |
+| **3** | **Self Healing Support I**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 2; Self only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of Healing for yourself only. |
+| **4** | **Armor Hasten II**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 3; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. This replaces Armor Hasten I. |
 | **5** | **Wits Core II**<span class="artifactTechnicalReference">Artifact Stone Pool: Wits (4)</span> | Stone Pool | Self | — | Passive | The stored pool increases to **4 Wits Stones**. |
-| **6** | **Self Healing Support II**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 3; Self only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of Healing for yourself only. Tiers 1 and 2 must still be paid normally. This replaces Self Healing Support I. |
+| **6** | **Self Healing Support II**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 3; Self only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of Healing for yourself only. This replaces Self Healing Support I. |
 | **7** | **Armor Hasten III**<span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 4; Armor Buffs only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of **Active Buff Empowerment** when you empower an Armor-granting Active Buff. Tiers 1, 2 and 3 must still be paid normally. This replaces Armor Hasten II. |
 | **8** | **Wits Core III**<span class="artifactTechnicalReference">Artifact Stone Pool: Wits (8)</span> | Stone Pool | Self | — | Passive | The stored pool increases to **8 Wits Stones**. |
-| **9** | **Self Healing Support III**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 4; Self only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of Healing for yourself only. Tiers 1, 2, and 3 must still be paid normally. This replaces Self Healing Support II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Judicator Frame)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **9** | **Self Healing Support III**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 4; Self only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of Healing for yourself only. This replaces Self Healing Support II. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Judicator Frame)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 ---
 ![SentinelsRed](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Judicator%20Frame.png){position:absolute,top:750px,right:320px,width:200px}
@@ -3741,7 +3741,7 @@ Titan Scars count as Medium Armor for all rules that care about armor weight, ar
 | **7** | **Titan Growth III**<span class="artifactTechnicalReference">Artifact Function: Transformation (Growth 3)</span> | Transformation | Self | 37 occupied Hexes | Unlimited | You may assume **Growth 3**. Grants three 0-penalty Growth Health Bars and +6 m Melee Reach; reduces Push/Pull by **3 × MR m**. Physical Ranged and Spell Range remain doubled once. Replaces Growth II. |
 | **8** | **Titan Might III**<span class="artifactTechnicalReference">Might Ability: Damage (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. Tiers 1, 2, and 3 must still be paid. |
 | **9** | **Titan Healing III**<span class="artifactTechnicalReference">Vitality Ability: Remove Scar (Stone Power Support, Tier 4)</span> | Stone Power Support | Self / Touch | — | Instant | Pre-fill **Tier 4** of Remove Scar. Tiers 1, 2, and 3 must still be paid. Remove Scar may also be used on one willing creature you touch. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Titan Scars)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Titan Scars)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 \page
 {{pageNumber,auto}}
 
@@ -3826,7 +3826,7 @@ Wyrm Scales are Echo-bound and cannot normally be removed or replaced.
 | **7** | **Dragon Wings III**<span class="artifactTechnicalReference">Movement: Flight (PL 16)</span> | Movement | Self | — | Instant | Fly up to **24 m**. This replaces Dragon Wings II. |
 | **8** | **Wyrm Scales III**<span class="artifactTechnicalReference">Active Buff: Armor (PL 16)</span> | Active Buff | Self | — | Mastery Rank Rounds | Use standard **Active Buff: Armor (PL 16)**: gain **+32 Armor** for Mastery Rank Rounds. This replaces Wyrm Scales II. |
 | **9** | **Armor Stone Support III**<span class="artifactTechnicalReference">Might Ability: Armor (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. Tiers 1, 2, and 3 must still be paid. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Wyrm Scales)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Wyrm Scales)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 \page
 {{pageNumber,auto}}
 
@@ -3875,7 +3875,7 @@ Serpent Scales are Echo-bound and cannot normally be removed or replaced.
 | **7** | **Dragon Wings III**<span class="artifactTechnicalReference">Movement: Flight (PL 16)</span> | Movement | Self | — | Instant | Fly up to **24 m**. This replaces Dragon Wings II. |
 | **8** | **Serpent Evasion III**<span class="artifactTechnicalReference">Active Buff: Evade (PL 16)</span> | Active Buff | Self | — | Mastery Rank Rounds | Gain **+32 Evade** from the standard Active Buff: Evade (PL 16). This replaces Serpent Evasion II. |
 | **9** | **Evasion Stone Support III**<span class="artifactTechnicalReference">Agility Ability: Evade (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. Tiers 1, 2, and 3 must still be paid. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Serpent Scales)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Serpent Scales)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 \page
 {{pageNumber,auto}}
 
@@ -3955,7 +3955,7 @@ Breath Weapon can be used a number of times per Safe Haven Rest equal to half th
 | **7** | **Breath Weapon III**<span class="artifactTechnicalReference">Melee AoE Attack (PL 16) OR Melee AoE Special: Ruin (PL 16)</span> | Artifact Active | Self | Radius 8 m | Instant | Choose **Damage Breath** (Melee AoE Attack PL 16: **13d8** Power Damage (plus matching Bite Weapon Damage), radius 8 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 16: **Ruin(9)**, radius 8 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon II. |
 | **8** | **Draconic Roar III**<span class="artifactTechnicalReference">Active Buff: Armor Aura (PL 16)</span> | Active Buff, Aura | Self | Radius 3 m | Mastery Rank Rounds | You and every ally inside the Aura gain **+29 Armor**. This replaces Draconic Roar II. |
 | **9** | **Draconic Recovery III**<span class="artifactTechnicalReference">Artifact Active: Stone Refresh (PL 16)</span> | Artifact Active, Support | Self | — | Instant | As an Attack Action, once per Safe Haven Rest, restore **4 spent Stones** of the chosen Attribute. This replaces Draconic Recovery II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Dragon Head)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Dragon Head)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 ---
 
@@ -4017,7 +4017,7 @@ Claw / Tail Damage is Weapon Damage. Penetration and Precision apply to Claw and
 | **7** | **Damage Support III**<span class="artifactTechnicalReference">Might Ability: Damage (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. Tiers 1, 2, and 3 must still be paid. |
 | **8** | **Rending Spiral III**<span class="artifactTechnicalReference">Melee AoE Special: Lacerate (PL 16)</span> | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(9)** to each hit creature; **no direct Attack Damage**. This replaces Rending Spiral II. |
 | **9** | **Tail Sweep III**<span class="artifactTechnicalReference">Melee Push / Pull: Push (PL 16)</span> | Active, Control | Melee Reach | — | Instant | Make one melee control Attack Roll against one target; on hit **Push 32 m** plus Claw / Tail Weapon Damage; no AoE or purchased Power Damage. This replaces Tail Sweep II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Dragon Claws)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Dragon Claws)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 ---
 \page
@@ -4133,7 +4133,7 @@ When Predator Crown is created, choose one Predator Stone path. This choice is p
 | **7** | **Predator Stone III**<span class="artifactTechnicalReference">Might Ability: Damage / Wits Ability: Initiative Boost / Intellect Ability: Raises (same choice, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of the same Predator Stone choice. Tiers 1, 2, and 3 must still be paid. |
 | **8** | **Retaliatory Bite III**<span class="artifactTechnicalReference">Reaction: Damage (PL 16; Artifact Delivery Restriction)</span> | Reaction | Melee Reach | — | Triggering damage instance only | Use Reaction: Damage at PL 16 with the same delivery restriction. This replaces Retaliatory Bite II. |
 | **9** | **Red Hunt III**<span class="artifactTechnicalReference">Active Buff: Damage (PL 16)</span> | Active Buff | Self | — | Mastery Rank Rounds | Use the normal Damage Active Buff profile at PL 16. This replaces Red Hunt II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Predator Crown)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Predator Crown)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 ---
 ![DragonHead](https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Print/Beasthead.png){position:absolute,top:700px,right:290px,width:230px}
@@ -4185,15 +4185,15 @@ Primal Vestment is an explicit Beast Echo Artifact exception. It may contain **t
 | **Artifact Level** | **Artifact Name**                                                                                                                             | **Type**            | **Range** | **AoE** | **Duration** | **Effect**                                                                                                                         |
 | :----------------: | :-------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ | :-------: | :-----: | :----------: | :--------------------------------------------------------------------------------------------------------------------------------- |
 |        **1**       | —                                                                                                                                             | —                   |     —     |    —    |       —      | —                                                                                                                                  |
-|        **2**        | **Flesh Remembers I**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 2; Self only)</span>        | Stone Power Support |   Self    |    —    |   Instant    | Pre-fill **Tier 2** of Healing for yourself only. Tier 1 must still be paid normally.                                               |
-|        **3**       | **Rage Unbound I**<span class="artifactTechnicalReference">Stone Ability: Extra Attack (Stone Power Support, Tier 2)</span>                   | Stone Power Support |    Self   |    —    |    Instant   | Pre-fill **Tier 2** of Extra Attack. Tier 1 must still be paid normally.                                                           |
+|        **2**        | **Flesh Remembers I**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 2; Self only)</span>        | Stone Power Support |   Self    |    —    |   Instant    | Pre-fill **Tier 2** of Healing for yourself only.                                               |
+|        **3**       | **Rage Unbound I**<span class="artifactTechnicalReference">Stone Ability: Extra Attack (Stone Power Support, Tier 2)</span>                   | Stone Power Support |    Self   |    —    |    Instant   | Pre-fill **Tier 2** of Extra Attack.                                                           |
 |        **4**       | —                                                                                                                                             | —                   |     —     |    —    |       —      | —                                                                                                                                  |
-|        **5**        | **Flesh Remembers II**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 3; Self only)</span>       | Stone Power Support |   Self    |    —    |   Instant    | Pre-fill **Tier 3** of Healing for yourself only. Tiers 1 and 2 must still be paid normally. This replaces Flesh Remembers I.       |
-|        **6**       | **Rage Unbound II**<span class="artifactTechnicalReference">Stone Ability: Extra Attack (Stone Power Support, Tier 3)</span>                  | Stone Power Support |    Self   |    —    |    Instant   | Pre-fill **Tier 3** of Extra Attack. Tiers 1 and 2 must still be paid normally. This replaces Rage Unbound I.                      |
+|        **5**        | **Flesh Remembers II**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 3; Self only)</span>       | Stone Power Support |   Self    |    —    |   Instant    | Pre-fill **Tier 3** of Healing for yourself only. This replaces Flesh Remembers I.       |
+|        **6**       | **Rage Unbound II**<span class="artifactTechnicalReference">Stone Ability: Extra Attack (Stone Power Support, Tier 3)</span>                  | Stone Power Support |    Self   |    —    |    Instant   | Pre-fill **Tier 3** of Extra Attack. This replaces Rage Unbound I.                      |
 |        **7**       | —                                                                                                                                             | —                   |     —     |    —    |       —      | —                                                                                                                                  |
-|        **8**        | **Flesh Remembers III**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 4; Self only)</span>      | Stone Power Support |   Self    |    —    |   Instant    | Pre-fill **Tier 4** of Healing for yourself only. Tiers 1, 2, and 3 must still be paid normally. This replaces Flesh Remembers II.  |
-|        **9**       | **Rage Unbound III**<span class="artifactTechnicalReference">Stone Ability: Extra Attack (Stone Power Support, Tier 4)</span>                 | Stone Power Support |    Self   |    —    |    Instant   | Pre-fill **Tier 4** of Extra Attack. Tiers 1, 2, and 3 must still be paid normally. This replaces Rage Unbound II.                 |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Primal Vestment)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+|        **8**        | **Flesh Remembers III**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 4; Self only)</span>      | Stone Power Support |   Self    |    —    |   Instant    | Pre-fill **Tier 4** of Healing for yourself only. This replaces Flesh Remembers II.  |
+|        **9**       | **Rage Unbound III**<span class="artifactTechnicalReference">Stone Ability: Extra Attack (Stone Power Support, Tier 4)</span>                 | Stone Power Support |    Self   |    —    |    Instant   | Pre-fill **Tier 4** of Extra Attack. This replaces Rage Unbound II.                 |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Primal Vestment)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 \page
 {{pageNumber,auto}}
 
@@ -4283,7 +4283,7 @@ The Staff is a Spell Focus Weapon. Tradition Special is determined by the chosen
 | **7** | **Witch Stone III**<span class="artifactTechnicalReference">Intellect Ability: Raises (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**. Tiers 1, 2, and 3 must still be paid. |
 | **8** | **Binding Circle III**<span class="artifactTechnicalReference">Ranged AoE Special: Root (PL 16)</span> | Active, Spell | 68 m | Radius 8 m | Instant | Make one Casting Roll and compare it against the Final Spell TN of each creature in the area; Dive for Cover applies. Each creature hit gains **Root(6)**; **no Power damage**. This replaces Binding Circle II. |
 | **9** | **Main Spell III**<span class="artifactTechnicalReference">Ranged Single Target Special: Weaken (Root) / Ranged Single Target Special: Ruin (Ruin) / Ranged Single Target Special: Blight (Blight), PL 16</span> | Active, Spell | 68 m | None | Instant | Use the Main Spell of this Staff's tradition at PL 16: Root = **Weaken(4)**; Ruin = **Ruin(13)**; Blight = **Blight(16)**. One creature; **no Power damage**. This replaces Main Spell II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Witch Staff)</span> | Artifact Function | Self | — | Special | Use the universal **Artifact Awakening** rules for this Artifact's granted Powers, Stone support, and Stone resources. Permanent Passives remain unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Witch Staff)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 ---
 
@@ -4356,10 +4356,10 @@ The Alchemist Coat is reinforced armor fitted with sealed vials, hidden needles,
 | Level | Granted Feature / Technical Reference | Effect |
 |:---:|:---|:---|
 | **1** | **Red Potion I** <span class="artifactTechnicalReference">Active Buff: Damage (PL 4)</span> | Normal Damage Active Buff; lasts **MR Rounds**. |
-| **2** | **Alchemist Stone I** <span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 2; Red or Black Potion only)</span> | Pre-fill **Tier 2** of **Active Buff Empowerment** for Red or Black Potion. Tier 1 must still be paid normally. |
+| **2** | **Alchemist Stone I** <span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 2; Red or Black Potion only)</span> | Pre-fill **Tier 2** of **Active Buff Empowerment** for Red or Black Potion. |
 | **3** | **Black Potion I** <span class="artifactTechnicalReference">Active Buff: Critical (PL 4)</span> | Normal Critical Active Buff; lasts **MR Rounds**. |
 | **4** | **Red Potion II** <span class="artifactTechnicalReference">Active Buff: Damage (PL 10)</span> | Replaces Red Potion I. |
-| **5** | **Alchemist Stone II** <span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 3; Red or Black Potion only)</span> | Pre-fill **Tier 3** of **Active Buff Empowerment** for Red or Black Potion. Tiers 1 and 2 must still be paid normally. Replaces I. |
+| **5** | **Alchemist Stone II** <span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 3; Red or Black Potion only)</span> | Pre-fill **Tier 3** of **Active Buff Empowerment** for Red or Black Potion. Replaces I. |
 | **6** | **Black Potion II** <span class="artifactTechnicalReference">Active Buff: Critical (PL 10)</span> | Replaces Black Potion I. |
 | **7** | **Red Potion III** <span class="artifactTechnicalReference">Active Buff: Damage (PL 16)</span> | Replaces Red Potion II. |
 | **8** | **Alchemist Stone III** <span class="artifactTechnicalReference">Resolve Ability: Active Buff Empowerment (Stone Power Support, Tier 4; Red or Black Potion only)</span> | Pre-fill **Tier 4** of **Active Buff Empowerment** for Red or Black Potion. Tiers 1, 2 and 3 must still be paid normally. Replaces II. |
@@ -4736,29 +4736,39 @@ A **Power Level (PL)** selects the matching entry in that Power's progression ta
 
 ---
 
-### Delivery: Martial or Spell
+### Delivery: Martial, Spell or Trap
 
-Every Active is delivered either **Martially**, with weapon or body against the target's Evade, or as a **Spell**, through the Veil against a Spell TN. The next page shows the difference at a glance.
+Every Active is delivered in one of three ways: **Martially**, with weapon or body against the target's Evade; as a **Spell**, through the Veil against a Spell TN; or as a **Trap**, thrown onto the ground and triggered by whoever steps on it.
+
+**The Delivery belongs to the Power.** You choose it when you learn the Power, and it never changes. A Ruin you learned as a melee strike stays a melee strike; the same Ruin as a Spell or as a Trap is a separate Power you must learn. The next page shows the three Deliveries at a glance.
+
+#### Traps
+
+A **Trap** is a Melee Active learned with Trap delivery: a bomb, a scatter of caltrops, a rune scratched into the floor.
+
+- **Throw:** As your **Attack Action**, place the Trap on an **empty hex up to MR meters away**. At most **MR** of your Traps lie at once, never two on one hex; placing another removes one of your choice.
+- **Trigger:** **Any creature**, ally or enemy, that enters the hex by its own or forced movement triggers it. The Power **hits automatically**: no roll and **no Raises**. It deals its Damage plus your **Weapon or Artifact Damage**, with the values it had when thrown. Phasing, Special Negation, Armor and all other defenses apply. Then the Trap is gone. A creature dragged across several Traps triggers each in turn; an AoE Trap hits its area around that hex.
+- **Visible or hidden:** Traps lie until the end of combat and everyone can see them. Traps placed while preparing the battlefield before a fight are **hidden** until found with a Detection Check.
 \page
 {{pageNumber,auto}}
 
-### Martial or Spell? At a Glance
+### Martial, Spell or Trap? At a Glance
 
-Every Active Power is delivered in one of two ways. The choice changes **how you roll** and **what defends against you**. It never changes what the Power does: Power Level, Range, Damage, AoE and Specials stay the same.
+The Delivery changes **how the Power reaches its target** and **what defends against it**. It never changes what the Power does: Power Level, Damage, AoE and Specials stay the same.
 
-| | **Martial** | **Spell** |
-|:--|:--|:--|
-| **You roll** | **Might or Agility**, keeping MR. Normally Might in melee; Agility at range or with Finesse. Other Attributes cannot make Martial attacks. | **Vitality, Intellect, Resolve, Influence or Wits**, keeping MR. Fix the Attribute when learning a Spell Power; choose it for each Standard Spell Attack. |
-| **You must reach** | the target's **Evade** | **Spell Base TN + Spell Resistance**: Base TN is 4 × used PL for a Spell Power, or **4** for a Standard Spell Attack. |
-| **Extra damage from** | your **weapon** | a **Spell Focus** (Wand or Runestaff) |
-| **What protects against it** | Evade, Martial Parry, Armor | Spell Resistance, Spell Parry (Counterspell), Armor |
-| **Which Powers** | every Active | only **Ranged** Actives |
-| **Within an enemy's Melee Reach** | melee attacks as normal; ranged weapon attacks have Disadvantage | every Casting Roll has Disadvantage |
-| **Boosted by** | **Sundered** on the target | **Hex** on the target |
-| **Limit** | none | at most **MR** Spell Powers without a Special |
-| **Choose it if** | your hero fights with weapon and body | your hero shapes the Veil |
+| | **Martial** | **Spell** | **Trap** |
+|:--|:--|:--|:--|
+| **You roll** | **Might or Agility**, keeping MR. Normally Might in melee; Agility at range or with Finesse. | **Intellect, Resolve, Influence or Wits**, keeping MR, fixed when you learn the Spell. | **nothing**: a triggered Trap hits automatically, **without Raises** |
+| **You must reach** | the target's **Evade** | **Spell Base TN + Spell Resistance**: 4 × used PL, or **4** for a Standard Spell Attack | the target must **enter the hex** |
+| **Extra damage from** | your **weapon** | a **Spell Focus** (Wand or Runestaff) | your **weapon or Artifact** |
+| **What protects against it** | Evade, Martial Parry, Armor | Spell Resistance, Spell Parry (Counterspell), Armor | staying out of the hex; Phasing, Armor |
+| **Which Powers** | every Active | only **Ranged** Actives | only **Melee** Actives |
+| **Within an enemy's Melee Reach** | melee attacks as normal; ranged weapon attacks have Disadvantage | every Casting Roll has Disadvantage | as normal |
+| **Boosted by** | **Sundered** on the target | **Hex** on the target | **Push and Pull** into its hex |
+| **Limit** | none | at most **MR** Spell Powers without a Special | at most **MR** Traps on the field |
+| **Choose it if** | your hero fights with weapon and body | your hero shapes the Veil | your hero prepares the ground |
 
-You may mix both: a sword fighter can use a Spell Focus, and a caster can carry a dagger. Standard Attacks are available to everyone (p. 186); each learned Power's delivery is chosen when you learn it.
+You may mix Deliveries across your Powers: a sword fighter can learn a Spell, and a caster can carry bombs. Standard Attacks are available to everyone (p. 186).
 
 {{note
 ##### Full Rules
@@ -4841,7 +4851,7 @@ If you are unsure where to begin, choose in this order:
 3. **Choose a Reaction that protects your plan.** For example **Reaction: Armor**, **Reaction: Evade**, **Reaction: Phasing**, **Reaction: Ally Armor** for protectors, **Reaction: Cleanse** or **Reaction: Reposition**.
 4. **Choose two Actives.** Usually one that deals damage and one that prepares or supports: a Special, Restoration, Cleanse, a Barrier, or Push / Pull. Two support Actives are just as legal.
 5. **Choose an Active Buff that amplifies your plan.** For example **Active Buff: Damage**, **Armor**, **Evade**, **Critical**, **Temporary HP**, **Armor Aura**, **Spell Resistance**, **Self Cleanse** or **Invisibility**.
-6. **Choose Delivery and names.** Decide whether each Active is Martial or a Spell, then name your Powers the way your character would.
+6. **Choose Delivery and names.** Decide whether each Active is Martial, a Spell or a Trap; this choice is permanent. Then name your Powers the way your character would.
 
 ---
 
@@ -4895,7 +4905,7 @@ Each of the thirteen Character Concepts (p. 46) shows a complete and legal set o
 | **Single Target Cleanse** (Melee / Ranged) | Touch / 12 m | Remove up to **Cleanse(5)** from one creature |
 | **Ranged Barrier** | 12 m, Radius 2 m | A Barrier with **10 HP** for 4 Rounds |
 
-Martial attacks use **Might or Agility** against Evade. Eligible Spell Powers use **Vitality, Intellect, Resolve, Influence or Wits** against **4 × used PL + Spell Resistance**. Everyone also has Standard Attacks without a Power (p. 186).
+Martial attacks use **Might or Agility** against Evade. Eligible Spell Powers use **Intellect, Resolve, Influence or Wits** against **4 × used PL + Spell Resistance**. Everyone also has Standard Attacks without a Power (p. 186).
 
 #### Reactions at PL 4
 
@@ -6719,7 +6729,7 @@ Stone Ability costs reset each **Preparation Phase** unless an Ability explicitl
 
 **Maximization:** Activate once in the **first Preparation Phase of combat**. Pay **1 / 3 / 7 / 15 Stones** (eligible Colorless Stones allowed); the Stones become Exhausted. Gain **1 / 2 / 3 / 4 shared uses** for that combat. The Tier cannot change and unused uses expire at combat end.
 
-Spend one use **before an eligible complete Damage or Healing Roll**: each d8 counts as **8**, without triggering any **natural-8** effect. The same use doubles the attack's numeric Specials. For damage, apply **Damage Negation first** and maximize only the remaining dice, then resolve Armor and other mitigation. A complete roll includes eligible Weapon, Power, and Limited dice. Martial, Spell, Reaction, and Artifact damage qualify. **One shared AoE roll uses one charge; separate rolls each use one.** No targets, Range, AoE, or Action costs change.
+Spend one use **before an eligible complete Damage or Healing Roll**: each d8 counts as **8**, without triggering any **natural-8** effect. The same use doubles the attack's numeric Specials. An attack without Damage Dice may spend one use to double its numeric Specials. For damage, apply **Damage Negation first** and maximize only the remaining dice, then resolve Armor and other mitigation. A complete roll includes eligible Weapon, Power, and Limited dice. Martial, Spell, Reaction, and Artifact damage qualify. **One shared AoE roll uses one charge; separate rolls each use one.** No targets, Range, AoE, or Action costs change.
 
 For Healing, apply the current active-Bar HP cap. **Resolve: Healing** qualifies only where an active Bar exists; **ordinary HP Healing never reopens a fully Scarred Bar**, including on an Incapacitated target. **Restoration** has no Healing Roll. **Damage Transfer** heals only actual HP lost, even after Maximization of its Damage Roll.
 
@@ -6839,9 +6849,9 @@ Every creature can spend **1 Attack Action** on a **Standard Attack against one 
 | Delivery | Roll and TN | Base Damage and Range |
 |:--|:--|:--|
 | **Martial** | **Might or Agility k MR** against **Evade**. Normally Might in melee; Agility at range or with Finesse. | The attacking weapon's **Weapon Damage**. Melee Reach is normally **2 m**, modified by Reach; use a ranged or thrown weapon's printed Range. **Unarmed: 1d8 at 2 m.** |
-| **Spell** | Choose **Vitality, Intellect, Resolve, Influence or Wits**, roll that Attribute **k MR** against **4 + effective Spell Resistance**. | The usable **Spell Focus's Damage**, at **8 m**: Wand **2d8**, Runestaff **4d8**. Their separate 1d8 Martial Damage is not added. |
+| **Spell** | Choose **Intellect, Resolve, Influence or Wits**, roll that Attribute **k MR** against **4 + effective Spell Resistance**. | The usable **Spell Focus's Damage**, at **8 m**: Wand **2d8**, Runestaff **4d8**. Their separate 1d8 Martial Damage is not added. |
 
-**Attribute boundaries:** Martial attacks use only **Might or Agility**. Spell Casting uses only the other five Attributes. Weapon properties determine the usual Martial choice; the Architect may approve another appropriate Might/Agility approach. Learned Spell Powers retain their fixed chosen Casting Attribute.
+**Attribute boundaries:** Martial attacks use only **Might or Agility**. Spell Casting uses only Intellect, Resolve, Influence or Wits; Vitality is never an attack Attribute. Weapon properties determine the usual Martial choice; the Architect may approve another appropriate Might/Agility approach. Learned Spell Powers retain their fixed chosen Casting Attribute.
 
 **Standard Spell Attack:** **Base TN 4**, plus Spell Resistance and Paid Raises; **no PL**. Use a Spell Focus or eligible equipped damaging Artifact. Apply threatened-casting Disadvantage and normal Spell defenses. This Standard Attack sits outside the MR limit on learned Special-less Spell Powers.
 
@@ -7584,7 +7594,7 @@ AoE targets are checked separately. **Passive: Enemy Evade Reduction** and **Pas
 
 #### 4. Build the Attack or Spell Pool
 
-Build the Pool from the relevant Attribute and legal modifiers. **Martial attacks use only Might or Agility**: normally Might in melee, Agility at range, or Agility in melee with **Finesse**. The Architect may approve another suitable Might/Agility approach, such as Might for a heavy bow. **Spell Casting uses Vitality, Intellect, Resolve, Influence or Wits**; a learned Spell Power uses its fixed chosen Attribute. Keep dice equal to MR, no more than the dice rolled. Dedicated NPC/Summon attack profiles supply their own Pool and Keep.
+Build the Pool from the relevant Attribute and legal modifiers. **Martial attacks use only Might or Agility**: normally Might in melee, Agility at range, or Agility in melee with **Finesse**. The Architect may approve another suitable Might/Agility approach, such as Might for a heavy bow. **Spell Casting uses Intellect, Resolve, Influence or Wits**; a learned Spell Power uses its fixed chosen Attribute. Keep dice equal to MR, no more than the dice rolled. Dedicated NPC/Summon attack profiles supply their own Pool and Keep.
 
 #### 5. Apply Parry *(optional)*
 
@@ -7611,7 +7621,7 @@ Once a hit is confirmed, resolve eligible **Hit-Trigger Reactions**, including P
 
 #### 8. Apply Special Negation *(optional)*
 
-Calculate each incoming numeric Special as **printed Special(X) + successful Raise Special Increase + applicable Intellect Special Boost + eligible attacker Passive: Special Amplification + eligible Artifact Special Investment bonus on a single-target attack + applicable target Vulnerability**. **Maximization** doubles everything before Vulnerability; the same use also maximizes the Damage Roll, and a Special-only Attack may spend a use for the doubling alone. Then reduce that complete incoming value by the target's **Special Negation**, separately for each eligible hostile Special delivered by the Attack or effect. A Special reduced to **0 or less** has no effect. Resolve eligible **Incoming Effect-Trigger Reactions** against the remaining value here. In Step 9, apply **all surviving Special points** according to that Special's own stacking, timing and duration rules; there is no global per-Round Special Application Limit. Existing stacks may be reduced through Cleanse.
+Calculate each incoming numeric Special as **printed Special(X) + successful Raise Special Increase + applicable Intellect Special Boost + eligible attacker Passive: Special Amplification + eligible Artifact Special Investment bonus on a single-target attack + applicable target Vulnerability**. **Maximization** doubles everything before Vulnerability; the same use also maximizes the Damage Roll. Then reduce that complete incoming value by the target's **Special Negation**, separately for each eligible hostile Special delivered by the Attack or effect. A Special reduced to **0 or less** has no effect. Resolve eligible **Incoming Effect-Trigger Reactions** against the remaining value here. In Step 9, apply **all surviving Special points** according to that Special's own stacking, timing and duration rules; there is no global per-Round Special Application Limit. Existing stacks may be reduced through Cleanse.
 
 #### 9. Resolve Hit Effects
 
@@ -7638,7 +7648,7 @@ Normally roll the remaining Damage Dice; they do not explode unless stated. For 
 
 **Fixed Damage:** Instead of rolling, any creature may count each remaining Damage Die as **5**, after Damage Negation (10 dice = 50 damage). Decide before rolling. Maximization still counts each die as 8. A damage floor above 5 (such as Mark) counts each die at that floor value instead.
 
-The slotted Passive grants **1 / 2 / 3 free uses per Combat** at PL 4-7 / 8-14 / 15-16. Vitality Maximization grants **1 / 2 / 3 / 4 shared Combat uses** if paid for in the first Preparation Phase. Track them separately. One shared AoE roll costs one use; separate rolls cost separate uses. Either source may maximize a legal **Limited Power** or eligible **Healing Roll**, but adds no attack or dice. A successful **Special-only Attack** (no Damage Roll) may also spend one use: its numeric Specials are doubled before Vulnerability and Special Negation (for example, **Expose(5)** becomes **Expose(10)**). Resolve Armor, DR and other mitigation normally. **Damage Transfer** has no separate Healing Roll.
+The slotted Passive grants **1 / 2 / 3 free uses per Combat** at PL 4-7 / 8-14 / 15-16. Vitality Maximization grants **1 / 2 / 3 / 4 shared Combat uses** if paid for in the first Preparation Phase. Track them separately. One shared AoE roll costs one use; separate rolls cost separate uses. Either source may maximize a legal **Limited Power** or eligible **Healing Roll**, but adds no attack or dice. Resolve Armor, DR and other mitigation normally. **Damage Transfer** has no separate Healing Roll.
 \page
 {{pageNumber,auto}}
 
@@ -7762,7 +7772,7 @@ Delivery-specific rules remain delivery-specific:
 
 ### Casting Attribute
 
-Spell Casting uses one of **Vitality, Intellect, Resolve, Influence or Wits**. When learning a Spell Power, choose one of these Attributes; it remains fixed for that Power. Choose among these five when declaring a Standard Spell Attack. Might and Agility are reserved for Martial attacks.
+Spell Casting uses one of **Intellect, Resolve, Influence or Wits**. When learning a Spell Power, choose one of these Attributes; it remains fixed for that Power. Choose among these four when declaring a Standard Spell Attack. Might and Agility are reserved for Martial attacks.
 
 ---
 \page
@@ -7780,7 +7790,7 @@ When casting a Spell, roll:
 
 ---
 
-Use the Spell Power's chosen **Vitality, Intellect, Resolve, Influence or Wits**; a Standard Spell Attack may choose any of these five. Spells do **not** roll against Evade. A **Standard Spell Attack has fixed Base TN 4**. A **Spell Power** instead uses the Power Level actually chosen for that casting, never caster MR:
+Use the Spell Power's chosen **Intellect, Resolve, Influence or Wits**; a Standard Spell Attack may choose any of these four. Spells do **not** roll against Evade. A **Standard Spell Attack has fixed Base TN 4**. A **Spell Power** instead uses the Power Level actually chosen for that casting, never caster MR:
 
 `Spell Power Base TN = used Power Level × 4`
 
@@ -9030,7 +9040,7 @@ Use any available Stone; its color need not match the described approach. The st
 
 ### Additional Raises Do Not Rewrite a Ritual
 
-The printed **Raise table (0-4)** establishes the ritual's distinctive supernatural effects. Other declared Raises may improve only appropriate secondary features using the normal Raise effect catalogue: **Scope**, **Speed**, **Quality**, **Efficiency**, **Insight**, or **Safety**. For example, **Speed 1** can halve a normal 1-Tyhran-Hour ritual to **1 Forearm**. **Insight 1** can reveal one further supportable clue *within the named tier already reached*. Scope cannot circumvent a ritual's fixed targets, range restrictions, or named area upgrades. **Efficiency never reduces Sealed-Stone costs**; Safety cannot cancel explicit ritual dangers. No optional Raise supplies a spell, an entirely new magical effect, a higher printed tier, or a bypass of Ritual Limits.
+The printed **Raise table (0-4)** establishes the ritual's distinctive supernatural effects. Other declared Raises may improve only appropriate secondary features using the normal Raise effect catalogue: **Scope**, **Speed**, **Quality**, **Efficiency**, **Insight**, or **Safety**. For example, **Speed 1** can halve a normal 1-Tyhran-Hour ritual to **1 Forearm**. **Insight 1** can reveal one further supportable clue *within the step of the table already reached*. Scope cannot circumvent a ritual's fixed targets, range restrictions, or named area upgrades. **Efficiency never reduces Sealed-Stone costs**; Safety cannot cancel explicit ritual dangers. No optional Raise supplies a spell, an entirely new magical effect, a higher step of the table, or a bypass of Ritual Limits.
 
 ---
 
@@ -9819,11 +9829,11 @@ This alternative trades much of the standard Wolf's Evade and its second attack 
 
 ## Minor Magic Items
 
-Minor Magic Items allow characters to store their own eligible Active Powers in temporary magical objects. A Minor Magic Item may take any appropriate form, such as a potion, grenade, rune, prepared weapon, mechanical trap, or enchanted charm. The chosen form does not change the stored Power.
+Minor Magic Items allow characters to store their own eligible Active Powers in temporary magical objects. A Minor Magic Item may take any appropriate form, such as a potion, food, a grenade, an oil for a blade, a rune or an enchanted charm. The chosen form does not change the stored Power. **Minor Magic Items let a group share Powers**, above all Specials, so a character can bring an effect into the fight that they never learned.
 
 ### Creating Minor Magic Items
 
-During a **Safe Haven Rest**, a character may create up to **Mastery Rank Minor Magic Items** for the coming rest cycle. Each Minor Magic Item is a **single-use consumable** storing one activation of an eligible Active Power. It counts toward the creator's MR limit until consumed, destroyed, dismissed, or automatically expired at the **start of that creator's next Safe Haven Rest**. Items do **not** carry forward across Safe Haven Rests, even if given to another creature or left as an armed Trap. An unused item then loses its magic, spoils, breaks, disappears, or becomes permanently inert as appropriate to its form; it cannot be activated afterward. New items may be made during that next rest, subject to the new cycle's MR limit. An **eligible Active Power** is an Active Power the creator currently has access to when the item is created. This includes the character's own Active Powers and Active Powers granted by an equipped Item or Artifact.
+During a **Safe Haven Rest**, a character may create up to **Mastery Rank Minor Magic Items** for the coming rest cycle. Each Minor Magic Item is a **single-use consumable** storing one activation of an eligible Active Power. It counts toward the creator's MR limit until consumed, destroyed, dismissed, or automatically expired at the **start of that creator's next Safe Haven Rest**. Items do **not** carry forward across Safe Haven Rests, even if given to another creature. An unused item then loses its magic, spoils, breaks, disappears, or becomes permanently inert as appropriate to its form; it cannot be activated afterward. New items may be made during that next rest, subject to the new cycle's MR limit. An **eligible Active Power** is an Active Power the creator currently has access to when the item is created. This includes the character's own Active Powers and Active Powers granted by an equipped Item or Artifact.
 
 A Power belonging only to another creature cannot be copied. Only Active Powers may be stored. Active Buffs, Passives, Reactions, Movement Powers, Rituals, Stone Abilities, Artifact Functions, and other Power types are not eligible. If the stored Power is granted by an Item or Artifact, use the values currently granted by that Item or Artifact, but never values above the **Artifact Level 4–6 / Power Level 10** band. If the source currently grants lower values, use those lower values. Values from Artifact Level 7 or higher, Power Level 16, or Ultimate progression cannot be stored in a Minor Magic Item.
 
@@ -9836,33 +9846,29 @@ Creating a Minor Magic Item requires no Stones, currency, or special materials. 
 
 ### Stored Values
 
-The Minor Magic Item records the Power at the moment of its creation, including:
+**Only the raw Power is stored**, at the moment of creation:
 
-* Its **chosen and fixed Power Level** at item creation (a documented lower profile may be chosen then, but not on activation).
-* Its purchased Effects and Specials for that stored PL.
-* The creator’s relevant Attack Pool or Spell Casting Pool.
-* The creator's relevant Keep value.
+* Its **chosen and fixed Power Level** (a documented lower profile may be chosen then, but not on activation).
+* Its purchased Effects and Specials for that Power Level.
 * Its Damage, Area, Targets, and other Power values.
 
-Later changes to the character or Power do not alter an existing Minor Magic Item. The recorded Keep value is the Keep value the creator had when the item was created. It remains unchanged even if the creator's Mastery Rank or other values later change. The item stores and resolves only the pure Active Power. Temporary bonuses, Active Buffs, auras, Artifact Effects, Weapon Damage Dice, Weapon Specials, and other modifiers that are not part of the stored Power are ignored both when the item is created and when it resolves.
+The item stores **no Attack Pool, Casting Pool or Keep value**. Later changes to the creator or the Power do not alter an existing item. Temporary bonuses, Active Buffs, auras and Artifact Effects of the creator are not stored.
 
-If the stored Power requires an Attack Roll or Spell Casting Roll, roll normally using the recorded applicable Pool and Keep value. A stored Spell uses **Spell Base TN = 4 × its recorded Power Level**, plus any effective target Spell Resistance and applicable Paid Raises; it never uses the activator's MR to determine Spell Base TN. A Minor Magic Item does not hit or cast automatically.
-
-An offensive Minor Magic Item deals only the Damage of the stored Power. It never adds the Damage Dice or Specials of a weapon used as its physical form. Specials purchased as part of the Power still apply. A Single Target Power remains Single Target. It does not become an Area Power merely because the Minor Magic Item is described as a grenade or explosive device.
+The **user** resolves the item as their own Power use: they roll **their own** Attack Pool or Casting Pool with **their own** Keep. A Martial delivery uses the user's weapon, so its Weapon Damage Dice and Weapon Specials apply as with any Power attack. A stored Spell uses **Spell Base TN = 4 x its recorded Power Level**, plus any effective target Spell Resistance and applicable Paid Raises. A Minor Magic Item never hits or casts automatically. A Single Target Power remains Single Target, even if the item is described as a grenade.
 
 ---
 
 ### Using Minor Magic Items
 
-A Minor Magic Item may be activated directly or prepared as a Trap. Activating or arming it requires the same type of Action as the stored Power. When prepared as a Trap, the character determines its location, orientation, affected area, and one simple trigger. When that trigger occurs, the stored Power resolves from the Trap’s location using its recorded values. If several prepared Traps share a trigger and that trigger occurs, all of them trigger. Resolve each Trap separately using its own recorded values. There is no once-per-Round limit on the number of Traps that can trigger at the same time.
+**Using a Minor Magic Item costs the user's Attack Action**, exactly like drinking a healing potion. Throwing a grenade, striking with an oiled blade or reading a rune is that Round's Attack Action; the user's other Actions and Reactions stay available.
 
-**Each Minor Magic Item can resolve only once.** When activated or triggered, its stored Power is expended. Activating an item does not spend the creator's learned Power, lock any other item, or prevent further legal Power uses during the Round. Multiple different consumables may activate in the same Round if the required Actions or Triggers allow it.
+**Each Minor Magic Item can resolve only once.** Immediately after the stored Power resolves, the item is **consumed**: it breaks, burns out, spoils, disappears, or otherwise becomes unusable. It cannot be recharged. Using it does not spend the creator's learned Power.
 
-Immediately after the stored Power resolves, the Minor Magic Item is **consumed**: it breaks, burns out, spoils, disappears, or otherwise becomes unusable. It cannot be recharged or activated again.
+Minor Magic Items **cannot be prepared as Traps**.
 
-> ##### Example: Prepared Crossbow
+> ##### Example: Borrowed Corrode
 >
-> A character stores their Single Target Attack in a loaded crossbow and places it as part of an ambush. When a creature enters the chosen area, the stored Attack Pool is rolled with the Keep value recorded when the Trap was created. On a hit, the Trap deals the Damage and applies the Specials of the stored Single Target Attack. The crossbow’s Weapon Damage Dice and Weapon Specials are not added.
+> Thora stores her **Corrode** attack in a flask of oil and gives it to Alaris before the fight. In Round 2, Alaris spends her Attack Action, coats her greatsword and strikes. She rolls **her own** Attack Pool with **her own** Keep; on a hit she deals her weapon's damage plus the stored Power's damage and applies its **Corrode**. The flask is then empty.
 
 \page
 {{pageNumber,auto}}
@@ -9923,7 +9929,7 @@ Unlike ordinary Artifacts, Echo Artifacts are part of the character’s origin a
 
 ### Artifact Delivery and Damage
 
-**Artifacts only:** A bound, equipped and usable Artifact with printed Damage may support **any legal direct damaging Martial or Spell Delivery already available to its wielder**, regardless of the Artifact's form or a Weapon/Spell Focus label. The chosen Standard Attack or Power still determines Delivery, Attack/Casting Roll, defenses, Range, targets and other requirements. **This does not apply to mundane weapons or mundane Spell Foci**, which retain all their existing restrictions. An Artifact grants no additional Powers, Deliveries, Actions or targeting permissions.
+**Artifacts only:** A bound, equipped and usable Artifact with printed Damage may support **any legal direct damaging Martial, Spell or Trap Delivery already available to its wielder**, regardless of the Artifact's form or a Weapon/Spell Focus label. The chosen Standard Attack or Power still determines Delivery, Attack/Casting Roll, defenses, Range, targets and other requirements. **This does not apply to mundane weapons or mundane Spell Foci**, which retain all their existing restrictions. An Artifact grants no additional Powers, Deliveries, Actions or targeting permissions.
 
 - **One source per Damage Roll:** Select one eligible Artifact Damage source. Use its complete printed total, including any mundane weapon dice already incorporated into that Artifact total. Do **not** add a second Artifact's Damage, mundane Weapon Damage, or mundane Spell Focus Damage to the same roll, except where **Two-Weapon Fighting** expressly allows a second weapon contribution on a legal Martial melee attack.
 - **Power Damage remains separate:** Add the Power's printed Damage and eligible bonuses normally. **Limited** multiplies **printed Power Damage only**, never Artifact Damage.
@@ -10956,7 +10962,7 @@ Moonlight Greatsword occupies **both hand Slots**, retaining **Heavy, Balanced a
 | **7** | **Moonlight Mending III**<span class="artifactTechnicalReference">Ranged Single Target Restoration (PL 16)</span> | Active, Support | 68 m | None | Instant | Restore up to **10 Scarred Bars at full HP** on one creature (shared pool per Safe Haven Rest). Replaces Moonlight Mending II. |
 | **8** | **Moonlight Judgment III**<span class="artifactTechnicalReference">Limited Ranged AoE Attack (Spell delivery; PL 16)</span> | Artifact Active, Spell | 68 m | Radius 8 m | Instant | Cast **Limited Ranged AoE Attack (PL 16)** as a Spell: **8d8** printed Power Damage becomes **32d8 Limited Power Damage**. Add the Greatsword's complete Artifact Damage **once** to the shared Damage Roll. |
 | **9** | **Moonlight Shadow III**<span class="artifactTechnicalReference">Active Buff: Sundered Aura (PL 16)</span> | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Use the official **Sundered Aura (PL 16)**: automatically apply **Sundered(10)** to all creatures in range except its caster (including allies), at most once per target per combat Round under the normal Special Aura timing and stacking rules. The Aura applies its printed Special. This replaces Moonlight Shadow II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Moonlight Greatsword)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Moonlight Greatsword)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 **Moonlight Judgment** uses the character's **one global Limited use per Safe Haven Rest**, spent on declaration even on a miss or resistance.
 
@@ -11017,7 +11023,7 @@ The Soul Sigil's protective soul-shell turns blows aside rather than absorbing t
 | **7** | **Soul Shell III**<span class="artifactTechnicalReference">Temporary HP Stone Power (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of the Temporary HP Stone Power. Tiers 1, 2, and 3 must still be paid. This replaces Soul Shell II. |
 | **8** | **Uncanny Soul III**<span class="artifactTechnicalReference">Reaction: Temporary HP (PL 16)</span> | Reaction | Self | — | Triggering damage instance only | Gain **80 Temporary HP** against the triggering damage instance. Any unused Temporary HP expires immediately after that damage instance. This replaces Uncanny Soul II. |
 | **9** | **Resting Soul III**<span class="artifactTechnicalReference">Resolve Ability: Healing (Stone Power Support, Tier 4; Self only)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of **Resolve: Healing** for yourself. Pay Tiers 1–3 normally. Replaces Resting Soul II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Soul Sigil)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Soul Sigil)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 \page
 {{pageNumber,auto}}
@@ -11123,7 +11129,7 @@ Shield Armor stacks with other Armor as normal.
 | **7** | **Frozen Reserve III**<span class="artifactTechnicalReference">Temporary HP Stone Power (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of the Temporary HP Stone Power. Tiers 1, 2, and 3 must still be paid. This replaces Frozen Reserve II. |
 | **8** | **Glacial Intercept III**<span class="artifactTechnicalReference">Reaction: Ally Armor (PL 16)</span> | Reaction | 4 m | — | Triggering event | When an ally within range is hit or would take damage, that ally gains **+31 Armor** against the triggering attack or damage instance. This replaces Glacial Intercept II. |
 | **9** | **Frostwave III**<span class="artifactTechnicalReference">Melee AoE Special: Slow (PL 16)</span> | Artifact Active, Special | Self | Radius 8 m | Instant | Make one AoE Attack Roll and compare it separately against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Slow(9)**. This replaces Frostwave II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Heart of Winter)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Heart of Winter)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 \page
 {{pageNumber,auto}}
@@ -11187,7 +11193,7 @@ Penetration and Precision apply only to attacks made with Heartseeker.
 | **7** | **Divided Execution III**<span class="artifactTechnicalReference">Ranged Split Attack (PL 16, Heartseeker only)</span> | Active | 68 m | — | Instant | Make up to **4 ranged weapon attacks** with Heartseeker. Split your Attack Pool between them. Each successful attack rolls its full Damage Pool equal to Heartseeker's Weapon Damage + **21d8 damage**. This replaces Divided Execution II. |
 | **8** | **Killing Focus III**<span class="artifactTechnicalReference">Agility Ability: Crit (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of **Agility Ability: Crit**. **Tiers 1, 2 and 3** must still be paid (Premium cumulative: 12 Stones). This replaces Killing Focus II. |
 | **9** | **Armorbreaker III**<span class="artifactTechnicalReference">Ranged Single Target Special: Corrode (PL 16)</span> | Artifact Active (Special) | 68 m | — | Instant | Make one ranged Special Attack against one creature. On a hit apply **Corrode(11)**. This replaces Armorbreaker II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Heartseeker)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Heartseeker)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 \page
 {{pageNumber,auto}}
@@ -11245,7 +11251,7 @@ Predator Sense is a fixed **Special Sense Option** used through the Special Sens
 | **7** | **Falcon Initiative III**<span class="artifactTechnicalReference">Wits Ability: Initiative Boost (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of **Wits Ability: Initiative Boost**. Tiers 1, 2, and 3 must still be paid. This replaces Falcon Initiative II. |
 | **8** | **Falcon Step III**<span class="artifactTechnicalReference">Reaction: Reposition (PL 16)</span> | Reaction | Self | — | Instant | After the triggering event resolves, move up to **8 m** using normal legal movement. This replaces Falcon Step II. |
 | **9** | **Falcon Momentum III**<span class="artifactTechnicalReference">Reaction: Initiative (PL 16)</span> | Reaction | Self | — | Permanent | After the triggering attack resolves, gain **+32 Initiative**. This replaces Falcon Momentum II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Falcon Wide Brim)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Falcon Wide Brim)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 \page
 {{pageNumber,auto}}
@@ -11295,7 +11301,7 @@ Shadowgrave Armor is **Light Armor** with **Evade** as its Base Value: 4 Armor a
 | **7** | **Shadow Shell III**<span class="artifactTechnicalReference">Temporary HP Stone Power (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of the Temporary HP Stone Power. Tiers 1, 2, and 3 must still be paid. This replaces Shadow Shell II. |
 | **8** | **Grave Call III**<span class="artifactTechnicalReference">Melee Push / Pull: Push (PL 16)</span> | Active, Control | Melee Reach | — | Instant | Make the normal **Melee Push / Pull** melee Attack Roll; on hit **Push 32 m**. This replaces Grave Call II. |
 | **9** | **Deathly Reprisal III**<span class="artifactTechnicalReference">Reaction: Damage + Push (PL 16)</span> | Reaction | 2 m | — | Triggering attack only | When a creature hits you with a melee attack, deal **12d8 damage** to the triggering creature and push it **8 m**. The triggering creature applies all legal mitigation normally. This replaces Deathly Reprisal II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Shadowgrave Armor)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Shadowgrave Armor)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 \page
 {{pageNumber,auto}}
@@ -11346,7 +11352,7 @@ The Staff of the Dark occupies **one hand Slot**. Its Spell functions use **Reso
 | **7** | **Might of the Dark III**<span class="artifactTechnicalReference">Ranged Single Target Special: Hex (PL 16; Spell delivery)</span> | Active, Spell, Special | 68 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Hex(11)**. This replaces Might of the Dark II. |
 | **8** | **Life Taken III**<span class="artifactTechnicalReference">Ranged Single Target Damage Transfer (PL 16; Spell delivery)</span> | Artifact Active, Spell | 68 m | — | Instant | Make a ranged Spell attack; on hit, deal **16d8 printed Power Damage** plus the Staff's **one eligible current Artifact damage contribution**. Use the Artifact's damage contribution once. Heal yourself for the actual HP removed from the target after mitigation, limited to your current active Health Bar. This replaces Life Taken II. |
 | **9** | **Vision of the End III**<span class="artifactTechnicalReference">Ranged Single Target Special: Soulburn (PL 16; Spell delivery)</span> | Active, Spell, Special | 68 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Soulburn(4)**. This replaces Vision of the End II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Staff of the Dark)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Staff of the Dark)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 \page
 {{pageNumber,auto}}
@@ -11398,7 +11404,7 @@ Shield Value stacks with Armor Value as normal Armor resolution.
 | **7** | **Force Reversal III**<span class="artifactTechnicalReference">Reaction: Damage + Push (PL 16)</span> | Reaction | 2 m | — | Triggering attack only | When a creature within range hits you with an attack, deal **12d8 damage** to the triggering creature and push it **8 m**. This replaces Force Reversal II. |
 | **8** | **Crystalized III**<span class="artifactTechnicalReference">Ranged AoE Special: Root (PL 16; Spell delivery)</span> | Artifact Active, Spell, Special | 68 m | Radius 8 m | Instant | Use **Ranged AoE Special: Root (PL 16)** with Spell delivery. Apply **Root(6)** to hit creatures. This replaces Crystalized II. |
 | **9** | **Crystal Rain III**<span class="artifactTechnicalReference">Ranged AoE Attack (PL 16; Spell delivery)</span> | Artifact Active, Spell | 68 m | Radius 8 m | Instant | Use **Ranged AoE Attack (PL 16)** with Spell delivery. Each creature hit takes **+8d8 printed Power Damage** from one shared Damage Roll. The Forceshield's Crystal Rain deals its **printed Power Damage**. This replaces Crystal Rain II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Starfallen Forceshield)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Starfallen Forceshield)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 \page
 {{pageNumber,auto}}
@@ -11490,7 +11496,7 @@ The Staff occupies **both hand Slots**. Like all Artifacts, it supports any lega
 | **7** | **Giant Shock Strike III**<span class="artifactTechnicalReference">Melee Single Target Special: Expose (PL 16)</span> | Active, Special | Melee Reach | — | Instant | Make one melee Special-only Attack. On a hit, apply **Expose(10)**. **No direct Attack Damage, Weapon Damage or Damage Roll.** This replaces Giant Shock Strike II. |
 | **8** | **Titanstorm Guard III**<span class="artifactTechnicalReference">Reaction: Armor (PL 16)</span> | Reaction | Self | — | Triggering event | Choose Hit Trigger or Damage Trigger when this Function is gained. Gain **+32 Armor** against the triggering attack or damage instance. This replaces Titanstorm Guard II. |
 | **9** | **Stormbreaker III**<span class="artifactTechnicalReference">Might Ability: Armor Reduction (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Preparation Phase | Pre-fill **Tier 4** of **Might: Armor Reduction**. Tiers 1, 2 and 3 must still be activated and paid normally (**7 Stones total**). This replaces Stormbreaker II. |
-| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Lor-Keth's Titanstorm Staff)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. |
+| **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Lor-Keth's Titanstorm Staff)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
 
 \page
 {{pageNumber,auto}}
@@ -11572,7 +11578,7 @@ Initiative remains at least 0. Exchanged Colorless Stones pay unlocked Stone cos
 
 #### **9) Damage**
 
-**Artifact Damage:** One eligible equipped Artifact supplies its complete Damage **once per legal damaging Martial or Spell Damage Roll**, replacing mundane Weapon/Focus Damage. **Special-only Attacks** use any eligible Artifact Special Investment bonus instead of direct Artifact Damage. Mundane equipment follows its normal delivery rules.
+**Artifact Damage:** One eligible equipped Artifact supplies its complete Damage **once per legal damaging Martial, Spell or Trap Damage Roll**, replacing mundane Weapon/Focus Damage. **Special-only Attacks** use any eligible Artifact Special Investment bonus instead of direct Artifact Damage. Mundane equipment follows its normal delivery rules.
 
 Damage dice explode only when their own rule allows it; instead of rolling, you may count each as **5**. Apply **Armor**, then combined **Damage Reduction (max. 100%)**.
 
@@ -12678,6 +12684,7 @@ An enemy has **no Stones, no Stone Abilities, no Active Buffs and no Power catal
 - **Fixed Damage:** count each Damage Die as **5**, like every creature.
 - **Specials** on an enemy tick, recover and decay under the normal rules, using its MR.
 - **A tougher scene:** give an ordinary enemy a **second Attack** rather than more dice.
+- **Traps:** enemies see visible Traps and go around them unless forced or desperate. Enemies may use Traps too.
 
 ### Initiative Modifiers
 

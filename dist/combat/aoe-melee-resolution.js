@@ -664,6 +664,7 @@ export async function resolveAoeFullPayloadOnTarget(params) {
  */
 export async function resolveAoeMeleeSecondaries(params) {
     const { attacker, secondaryTokenIds } = params;
+    const label = params.label || 'AoE';
     const isSpell = params.isSpell === true;
     const attackTotal = Math.floor(Number(params.attackTotal) || 0);
     const raiseSlots = Math.max(0, Math.floor(Number(params.declaredRaiseSlots) || 0));
@@ -743,7 +744,7 @@ export async function resolveAoeMeleeSecondaries(params) {
             tok,
             attackTotal,
             evadeTn: finalTn,
-            allowDiveForCover: true,
+            allowDiveForCover: params.allowDiveForCover !== false,
         });
         if (gate.outcome !== 'ready')
             continue;
@@ -872,7 +873,7 @@ export async function resolveAoeMeleeSecondaries(params) {
                     });
                     rollerMitLine = mit?.breakdownLine || rollerMitLine;
                     if (!mit?.phased) {
-                        await resolveForcedMovementAfterDamage(attacker, roller.defender, damageResult.specialsUsed, 'AoE');
+                        await resolveForcedMovementAfterDamage(attacker, roller.defender, damageResult.specialsUsed, label);
                     }
                 }
             }
@@ -881,8 +882,8 @@ export async function resolveAoeMeleeSecondaries(params) {
                 ? `<p><strong>Specials:</strong> ${statusSpecials.map((s) => String(s)).join(', ')}</p>`
                 : '';
             const heading = damageResult.totalDamage > 0 || !statusSpecials.length
-                ? `AoE Damage: ${damageResult.totalDamage}`
-                : `AoE Effect (no Power damage)`;
+                ? `${label} Damage: ${damageResult.totalDamage}`
+                : `${label} Effect (no Power damage)`;
             try {
                 const details = Array.isArray(damageResult.rollDetails)
                     ? damageResult.rollDetails.map((l) => `<li>${String(l)}</li>`).join('')

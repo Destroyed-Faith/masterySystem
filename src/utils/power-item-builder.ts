@@ -5,6 +5,7 @@
 import type {
     CastingAttribute,
     ChosenSpecial,
+    PowerDelivery,
     EmbeddedPowerData,
     PowerLevelKey,
     PowerSpecial,
@@ -14,6 +15,7 @@ import { renderRange, renderAoe, renderDuration } from './power-rendering.js';
 import { getRulesMasteryRank } from './mastery-rank-sync.js';
 import { getEffectById } from './special-effects.js';
 import { bindPoolSpecialsOnRow } from './powers/pool-special-ranks.js';
+import { initialDeliveryForNewPower } from './power-delivery.js';
 import {
     actorAlreadyHasPower,
     activeTemplateCanBeSpell,
@@ -32,12 +34,15 @@ export interface PowerGrantSpec {
     special?: string | null;
     rank: number;
     isSpell?: boolean;
+    delivery?: PowerDelivery;
     castingAttribute?: CastingAttribute;
     spellResolution?: SpellResolution;
 }
 
 export interface PowerSpellOptions {
     isSpell: boolean;
+    /** Delivery chosen at learning; omitted = derived from isSpell / ask later. */
+    delivery?: PowerDelivery;
     castingAttribute?: CastingAttribute;
     spellResolution?: SpellResolution;
 }
@@ -173,6 +178,9 @@ export function buildPowerItemFromCatalogEntry(
             subfamily: entry.subfamily,
             chosenSpecial,
             isSpell: spell.isSpell,
+            delivery: template.category === 'active'
+                ? initialDeliveryForNewPower(entry.templateId, { delivery: spell.delivery, isSpell: spell.isSpell })
+                : '',
             castingAttribute: spell.castingAttribute,
             spellResolution: spell.isSpell ? 'spellAttack' : spell.spellResolution,
             limited:
@@ -207,7 +215,7 @@ export async function grantPowerSpecs(actor: Actor, specs: PowerGrantSpec[]): Pr
         if (!entry) {
             throw new Error(`Catalog entry not found: ${spec.templateId}${spec.special ? ` (${spec.special})` : ''}`);
         }
-        if (actorAlreadyHasPower(existing, entry)) continue;
+        if (actorAlreadyHasPower(existing, entry) && !spec.delivery) continue;
 
         const canSpell = activeTemplateCanBeSpell(entry.templateId);
         const asSpell = canSpell && !!spec.isSpell;
@@ -219,6 +227,7 @@ export async function grantPowerSpecs(actor: Actor, specs: PowerGrantSpec[]): Pr
         }
         const itemData = buildPowerItemFromCatalogEntry(entry, spec.rank, {
             isSpell: asSpell,
+            delivery: spec.delivery,
         castingAttribute: canSpell ? spec.castingAttribute : undefined,
         spellResolution: canSpell ? spec.spellResolution : undefined,
     });

@@ -147,6 +147,8 @@ export async function showPowerReplaceDialog(actor, powerItem) {
             <select id="pr-casting-attr" class="power-form-select">
               <option value="intellect"${oldCasting === 'intellect' ? ' selected' : ''}>Intellect</option>
               <option value="resolve"${oldCasting === 'resolve' ? ' selected' : ''}>Resolve</option>
+              <option value="influence"${oldCasting === 'influence' ? ' selected' : ''}>Influence</option>
+              <option value="wits"${oldCasting === 'wits' ? ' selected' : ''}>Wits</option>
             </select>
           </div>
           <div class="form-group">

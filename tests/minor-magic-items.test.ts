@@ -29,6 +29,8 @@ import {
   listMinorMagicGiveTargets,
   minorMagicSheetView,
   returnMinorMagicItemToCreator,
+  isMinorMagicForm,
+  userAttackPoolForSnapshot,
 } from '../src/utils/minor-magic-items';
 
 function powerItem(overrides: Record<string, unknown> = {}) {
@@ -350,10 +352,11 @@ describe('limit and ledger', () => {
 });
 
 describe('snapshot', () => {
-  it('freezes power level, specials, and the creator attack pool', () => {
+  it('freezes power level and specials but stores no attack pool', () => {
     const snap = snapshotPowerForMinorMagic(actorStub(2), powerItem());
     expect(snap.powerLevel).toBe(3);
-    expect(snap.attackPool).toEqual({ attribute: 'might', numDice: 16, keepDice: 2 });
+    expect(snap.attackPool).toBeUndefined();
+    expect(snap.delivery).toBe('martial');
     expect(snap.damage).toBe('3d8');
     expect(snap.specials).toMatch(/bleed/i);
     expect(snap.aoeShape).toBe('single');
@@ -367,7 +370,13 @@ describe('snapshot', () => {
     expect(defaultMinorMagicName('grenade', snap.powerName)).toBe('Grenade of Single Attack');
   });
 
-  it('uses the spell casting attribute for the stored attack pool', () => {
+  it('rolls the user pool and Keep, not the creator', () => {
+    const snap = snapshotPowerForMinorMagic(actorStub(2), powerItem());
+    const user = { system: { mastery: { rank: 4 }, attributes: { might: { value: 7 } } } };
+    expect(userAttackPoolForSnapshot(user, snap)).toEqual({ attribute: 'might', numDice: 7, keepDice: 4 });
+  });
+
+  it('uses the spell casting attribute for the user pool', () => {
     const power = powerItem({
       system: {
         ...powerItem().system,
@@ -384,8 +393,10 @@ describe('snapshot', () => {
       },
     };
     const snap = snapshotPowerForMinorMagic(actor, power);
-    expect(snap.attackPool.attribute).toBe('intellect');
-    expect(snap.attackPool.numDice).toBe(12);
+    expect(snap.delivery).toBe('spell');
+    const pool = userAttackPoolForSnapshot(actor, snap);
+    expect(pool.attribute).toBe('intellect');
+    expect(pool.numDice).toBe(12);
   });
 
 });
@@ -408,7 +419,7 @@ describe('default names', () => {
     expect(defaultMinorMagicName('potion', 'Heal')).toBe('Potion of Heal');
     expect(defaultMinorMagicName('rune', 'Heal')).toBe('Rune of Heal');
     expect(defaultMinorMagicName('weapon', 'Single Attack')).toBe('Prepared Single Attack');
-    expect(defaultMinorMagicName('trap', 'Single Attack')).toBe('Trap: Single Attack');
+    expect(isMinorMagicForm('trap')).toBe(false);
     expect(defaultMinorMagicName('charm', 'Ward')).toBe('Charm of Ward');
   });
 });

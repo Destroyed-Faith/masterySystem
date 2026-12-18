@@ -382,6 +382,7 @@
       "subfamily": "",
       "chosenSpecial": null,
       "isSpell": false,
+      "delivery": "",
       "castingAttribute": "",
       "spellResolution": "",
       "overcast": 0,

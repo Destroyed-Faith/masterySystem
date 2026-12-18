@@ -879,8 +879,13 @@ export async function resolveAoeMeleeSecondaries(params: {
    * once for the whole set of hits.
    */
   sharedDamage?: SharedAoeDamagePayload | null;
+  /** Dive for Cover offered before payload (default true). */
+  allowDiveForCover?: boolean;
+  /** Chat heading prefix (default 'AoE'). */
+  label?: string;
 }): Promise<void> {
   const { attacker, secondaryTokenIds } = params;
+  const label = params.label || 'AoE';
   const isSpell = params.isSpell === true;
   const attackTotal = Math.floor(Number(params.attackTotal) || 0);
   const raiseSlots = Math.max(0, Math.floor(Number(params.declaredRaiseSlots) || 0));
@@ -967,7 +972,7 @@ export async function resolveAoeMeleeSecondaries(params: {
       tok,
       attackTotal,
       evadeTn: finalTn,
-      allowDiveForCover: true,
+      allowDiveForCover: params.allowDiveForCover !== false,
     });
     if (gate.outcome !== 'ready') continue;
 
@@ -1127,7 +1132,7 @@ export async function resolveAoeMeleeSecondaries(params: {
             attacker,
             roller.defender,
             damageResult.specialsUsed,
-            'AoE',
+            label,
           );
         }
       }
@@ -1138,8 +1143,8 @@ export async function resolveAoeMeleeSecondaries(params: {
       : '';
     const heading =
       damageResult.totalDamage > 0 || !statusSpecials.length
-        ? `AoE Damage: ${damageResult.totalDamage}`
-        : `AoE Effect (no Power damage)`;
+        ? `${label} Damage: ${damageResult.totalDamage}`
+        : `${label} Effect (no Power damage)`;
     try {
       const details = Array.isArray(damageResult.rollDetails)
         ? damageResult.rollDetails.map((l) => `<li>${String(l)}</li>`).join('')

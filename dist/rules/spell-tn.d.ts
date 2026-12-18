@@ -16,7 +16,7 @@ export declare function finalSpellTn(opts: {
 }): number;
 /** Creation TN for placed / persistent zones. */
 export declare function zoneCreationTn(powerLevel: number, paidRaises: number): number;
-export declare const LEGAL_CASTING_ATTRIBUTES: readonly ["intellect", "resolve", "influence"];
+export declare const LEGAL_CASTING_ATTRIBUTES: readonly ["intellect", "resolve", "influence", "wits"];
 export type CastingAttributeName = (typeof LEGAL_CASTING_ATTRIBUTES)[number];
 export declare function isLegalCastingAttribute(value: string | null | undefined): value is CastingAttributeName;
 //# sourceMappingURL=spell-tn.d.ts.map

@@ -5,6 +5,7 @@
 import { CATEGORY_LABELS, actorAlreadyHasPower, activeTemplateCanBeSpell, canLearnAnotherSpeciallessSpell, countSpeciallessSpells, powerHasConfiguredSpecial, resolvePowerCategoryFromItem, } from './power-catalog.js';
 import { buildPowerItemFromCatalogEntry } from './power-item-builder.js';
 import { getRulesMasteryRank } from './mastery-rank-sync.js';
+import { allowedDeliveriesForTemplate, resolvePowerDelivery, } from './power-delivery.js';
 import { readPowerFavorites, writePowerFavorites } from '../ui/power-favorites.js';
 function readMsFlag(item, key) {
     try {
@@ -136,8 +137,16 @@ export async function applyPowerReplace(actor, oldItem, entry, spell) {
             };
         }
     }
+    const allowedNew = allowedDeliveriesForTemplate(entry.templateId);
+    const oldDelivery = resolvePowerDelivery(oldItem);
+    const delivery = asSpell
+        ? 'spell'
+        : oldDelivery && oldDelivery !== 'spell' && allowedNew.includes(oldDelivery)
+            ? oldDelivery
+            : undefined;
     const plan = planPowerReplace(oldItem, entry, {
         isSpell: asSpell,
+        delivery,
         castingAttribute: asSpell ? spell.castingAttribute : undefined,
         spellResolution: asSpell ? (spell.spellResolution ?? 'spellAttack') : undefined,
     });

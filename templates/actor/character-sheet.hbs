@@ -1822,6 +1822,13 @@
           <i class="fas fa-bolt"></i> Powers <span class="powers-list-details-sub">({{items.powers.length}})</span>
         </summary>
         <div class="radial-maneuver-prefs-body powers-list-details-body">
+          {{#if pendingDeliveryPowers.length}}
+          <div class="power-delivery-notice">
+            <i class="fas fa-triangle-exclamation"></i>
+            <span><strong>Delivery wählen:</strong> {{pendingDeliveryPowers.length}} Active Power(s) need Martial, Spell or Trap before they can be used. The choice is fixed afterwards.</span>
+            <button type="button" class="power-delivery-choose-all"><i class="fas fa-route"></i> Choose now</button>
+          </div>
+          {{/if}}
           {{#each powersByTypeGroups}}
           <details class="radial-maneuver-prefs-group powers-by-type-group powers-type-group-details" open>
             <summary class="radial-maneuver-prefs-group-label powers-type-group-details-summary">
@@ -1842,7 +1849,7 @@
                     <i class="fas fa-star"></i>
                   </label>
                   <input type="text" class="power-display-name-input" data-item-id="{{this.id}}" value="{{this.name}}" title="Display name — rename anytime (sheet &amp; rolls use this label)"  name="ms-power-display-name-input" form="ms-ui-only"/>
-                  <span class="power-level-badge" data-item-id="{{this.id}}" title="Power Level {{default this.system.level 1}}"><strong>Level <span class="power-level-badge-num">{{default this.system.level 1}}</span></strong></span>{{#with (lookup this.flags 'mastery-system')}}{{#if this.v0996Retired}}<span class="power-retired-badge" title="{{this.v0996Note}}"><i class="fas fa-ban"></i> Retired (Actives v0.9.9.6)</span>{{/if}}{{#if this.v0996Conflict}}<span class="power-retired-badge" title="{{this.v0996Note}}"><i class="fas fa-triangle-exclamation"></i> v0.9.9.6 conflict</span>{{/if}}{{/with}}
+                  <span class="power-level-badge" data-item-id="{{this.id}}" title="Power Level {{default this.system.level 1}}"><strong>Level <span class="power-level-badge-num">{{default this.system.level 1}}</span></strong></span>{{#with (lookup @root.powerDeliveryById this.id)}}<button type="button" class="power-delivery-badge delivery-{{this.key}}{{#if this.pending}} is-pending{{/if}}" data-item-id="{{../id}}" title="{{this.title}}"><i class="fas {{this.icon}}"></i> {{this.label}}</button>{{/with}}{{#with (lookup this.flags 'mastery-system')}}{{#if this.v0996Retired}}<span class="power-retired-badge" title="{{this.v0996Note}}"><i class="fas fa-ban"></i> Retired (Actives v0.9.9.6)</span>{{/if}}{{#if this.v0996Conflict}}<span class="power-retired-badge" title="{{this.v0996Note}}"><i class="fas fa-triangle-exclamation"></i> v0.9.9.6 conflict</span>{{/if}}{{/with}}
                   <span class="power-level-pending-change" data-item-id="{{this.id}}" style="display:none;">
                     <span class="pending-delta">+0</span>
                   </span>
@@ -2415,7 +2422,6 @@
             <div class="summons-bond-actions">
               {{#unless this.givenAway}}
               <button type="button" class="js-sheet-minor-magic-use dialog-btn dialog-btn-primary" data-item-id="{{this.id}}">Use</button>
-              <button type="button" class="js-sheet-minor-magic-trap dialog-btn" data-item-id="{{this.id}}">Arm Trap</button>
               <button type="button" class="js-sheet-minor-magic-give dialog-btn" data-item-id="{{this.id}}" title="Hand this item to another player">Give</button>
               {{#if this.canGiveBack}}
               <button type="button" class="js-sheet-minor-magic-give-back dialog-btn" data-item-id="{{this.id}}">Give Back</button>

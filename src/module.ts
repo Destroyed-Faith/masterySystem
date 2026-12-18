@@ -3489,6 +3489,31 @@ Hooks.once('ready', async function() {
   }
 });
 
+Hooks.once('setup', async function () {
+  try {
+    const { registerTrapRuntime } = await import('./combat/trap-runtime.js');
+    registerTrapRuntime();
+  } catch (err) {
+    console.error('Mastery System | Trap runtime registration failed', err);
+  }
+});
+
+Hooks.once('ready', async function () {
+  try {
+    const { registerTrapRuntime, refreshTrapLayer } = await import('./combat/trap-runtime.js');
+    registerTrapRuntime();
+    refreshTrapLayer();
+  } catch (err) {
+    console.error('Mastery System | Trap runtime ready failed', err);
+  }
+  try {
+    const { notifyPendingPowerDeliveries } = await import('./sheets/power-delivery-dialog.js');
+    notifyPendingPowerDeliveries();
+  } catch (err) {
+    console.warn('Mastery System | pending Delivery notice failed', err);
+  }
+});
+
 Hooks.once('ready', async function () {
   try {
     const { syncConsumableSlotsToMasteryRank } = await import('./utils/consumable-slots.js');

@@ -1,7 +1,7 @@
 /**
  * Shared utilities for building embedded power Items from catalog entries.
  */
-import type { CastingAttribute, SpellResolution } from '../types/item.js';
+import type { CastingAttribute, PowerDelivery, SpellResolution } from '../types/item.js';
 import { type CatalogEntry } from './power-catalog.js';
 export type { CatalogEntry };
 export interface PowerGrantSpec {
@@ -9,11 +9,14 @@ export interface PowerGrantSpec {
     special?: string | null;
     rank: number;
     isSpell?: boolean;
+    delivery?: PowerDelivery;
     castingAttribute?: CastingAttribute;
     spellResolution?: SpellResolution;
 }
 export interface PowerSpellOptions {
     isSpell: boolean;
+    /** Delivery chosen at learning; omitted = derived from isSpell / ask later. */
+    delivery?: PowerDelivery;
     castingAttribute?: CastingAttribute;
     spellResolution?: SpellResolution;
 }

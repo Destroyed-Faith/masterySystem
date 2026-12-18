@@ -855,8 +855,26 @@ export async function handleChosenCombatOption(token, option) {
         await postWeaponSwapCard(actor, token);
         return;
     }
+    let isTrapDelivery = false;
+    if (option.source === 'power' && option.item && token?.actor) {
+        const { powerNeedsDeliveryChoice, effectivePowerDelivery } = await import('./utils/power-delivery.js');
+        if (powerNeedsDeliveryChoice(option.item, token.actor)) {
+            closeRadialMenu();
+            ui.notifications?.warn(`${option.item.name}: choose a Delivery (Martial / Spell / Trap) before using this Power.`);
+            const { promptPowerDeliveryChoice } = await import('./sheets/power-delivery-dialog.js');
+            await promptPowerDeliveryChoice(token.actor, option.item);
+            return;
+        }
+        isTrapDelivery = effectivePowerDelivery(option.item, token.actor) === 'trap';
+    }
     // Check combat exists
     const combat = game.combat;
+    if (isTrapDelivery && !combat?.started) {
+        closeRadialMenu();
+        const { startTrapThrow } = await import('./combat/trap-runtime.js');
+        await startTrapThrow(token, option);
+        return;
+    }
     if (!combat) {
         ui.notifications?.warn('Not in combat!');
         return;
@@ -916,6 +934,16 @@ export async function handleChosenCombatOption(token, option) {
     }
     catch {
         /* ignore */
+    }
+    if (isTrapDelivery) {
+        if (getAvailableAttackActions(actor, combat) <= 0) {
+            ui.notifications?.warn('No Attack Actions remaining.');
+            return;
+        }
+        closeRadialMenu();
+        const { startTrapThrow } = await import('./combat/trap-runtime.js');
+        await startTrapThrow(token, option);
+        return;
     }
     // Check and consume movement action if needed
     if (option.costsMovement) {

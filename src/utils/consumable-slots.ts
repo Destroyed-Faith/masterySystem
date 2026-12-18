@@ -10,7 +10,9 @@ import {
   MINOR_MAGIC_TRANSFER_DELETE,
   prepareMinorMagicFlagForTransfer,
   readMinorMagicFlag,
+  snapshotIsSpell,
   snapshotSummaryLines,
+  userAttackPoolForSnapshot,
   type MinorMagicSnapshot,
 } from './minor-magic-items.js';
 
@@ -325,8 +327,8 @@ export function parseStoredRangeMeters(range: string | undefined): number {
   return 8;
 }
 
-export function storedPowerIgnoresWeapon(_snapshot?: MinorMagicSnapshot | null): boolean {
-  return true;
+export function storedPowerIgnoresWeapon(snapshot?: MinorMagicSnapshot | null): boolean {
+  return snapshot ? snapshotIsSpell(snapshot) : false;
 }
 
 export function storedPowerKeepsSpecials(snapshot: MinorMagicSnapshot | null | undefined): string {
@@ -375,6 +377,7 @@ export function buildConsumableAttackOption(actor: any, item: any): any {
   // radial shadow path reports missing-identity even though the stored power is known.
   const templateId = snapshot?.templateId ? String(snapshot.templateId).trim() : '';
   const powerLevel = snapshot?.powerLevel ?? snapshot?.definitionRank ?? null;
+  const isSpell = snapshot ? snapshotIsSpell(snapshot) : false;
   return {
     id: `consumable-${item.id}`,
     name: `${badge}: ${displayName}`,
@@ -393,15 +396,16 @@ export function buildConsumableAttackOption(actor: any, item: any): any {
         templateName: snapshot?.templateName || undefined,
         powerType: 'active',
         category: snapshot?.category || 'active',
-        isSpell: snapshot?.isSpell ?? false,
+        isSpell,
+        delivery: isSpell ? 'spell' : 'martial',
         castingAttribute: snapshot?.castingAttribute,
+        tree: snapshot?.tree || undefined,
         level: powerLevel,
         rank: powerLevel,
         chosenSpecialKey: snapshot?.chosenSpecialKey || undefined,
         specials: snapshotSpecialsList(snapshot),
         roll: {
           damage: snapshot?.damage && snapshot.damage !== '—' ? snapshot.damage : '',
-          attribute: snapshot?.attackPool?.attribute,
         },
         range: snapshot?.range,
         aoe: snapshot?.aoe,
@@ -413,8 +417,7 @@ export function buildConsumableAttackOption(actor: any, item: any): any {
     tags: ['consumable', 'minor-magic'],
     costsAction: true,
     consumableItemId: String(item.id || ''),
-    storedAttackPool: snapshot?.attackPool ?? null,
-    ignoreWeaponDamage: true,
+    ignoreWeaponDamage: isSpell,
     rank: powerLevel != null ? Number(powerLevel) : undefined,
     powerData: {
       specials: snapshotSpecialsList(snapshot),
@@ -450,17 +453,17 @@ export function buildConsumablePrintEntries(actor: any): Array<{
 }> {
   return equippedConsumableActionRows(actor).map((row) => {
     const snap = row.snapshot;
-    const pool = snap?.attackPool;
+    const pool = snap ? userAttackPoolForSnapshot(actor, snap) : null;
     return {
       name: row.powerName ? `${row.name} (${row.powerName})` : row.name,
       powerName: row.powerName,
       effect: row.summary,
       phase: 'Active' as const,
-      attackRoll: pool ? `${pool.numDice}k${pool.keepDice} (${pool.attribute})` : '',
+      attackRoll: pool && pool.numDice > 0 ? `${pool.numDice}k${pool.keepDice} (${pool.attribute})` : '',
       damageRoll: snap?.damage && snap.damage !== '—' ? snap.damage : '',
       battleFootnote: localizeConsumable(
         'MASTERY.consumable.printFootnote',
-        'Consumable — stored Power only. No weapon dice or weapon Specials.',
+        'Consumable — stored Power, your own pool and Keep; Martial adds your weapon.',
       ),
       hideRank: true,
       fromConsumable: true,
@@ -590,10 +593,11 @@ export async function transferConsumableToActor(targetActor: any, sourceItem: an
 export async function consumeEquippedConsumableAfterSuccess(
   actor: any,
   item: any,
+  opts?: { resolve?: boolean },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const { useMinorMagicItem, readMinorMagicFlag: readFlag } = await import('./minor-magic-items.js');
   if (readFlag(item)) {
-    const used = await useMinorMagicItem(actor, item, 'use');
+    const used = await useMinorMagicItem(actor, item, { resolve: opts?.resolve !== false });
     if (!used.ok) return used;
     return { ok: true };
   }

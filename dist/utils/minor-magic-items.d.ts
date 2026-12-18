@@ -1,18 +1,20 @@
 /**
  * Minor Magic Items — store one use of a purchased Active Power in a
- * temporary object (potion, grenade, rune, prepared weapon, trap, charm).
+ * temporary object (potion, grenade, rune, prepared weapon, charm).
  *
  * Create / replace only during a Safe Haven Rest. Give and Shatter anytime.
- * No Stones.
+ * No Stones. Only the raw Power is stored; the user rolls their own pool and
+ * Keep (Martial: with their own weapon). Never prepared as a Trap.
  */
 export declare const MINOR_MAGIC_FLAG = "minorMagic";
 export declare const MINOR_MAGIC_LEDGER_FLAG = "minorMagicLedger";
 export declare const MINOR_MAGIC_REST_FLAG = "minorMagicRest";
-export declare const MINOR_MAGIC_FORMS: readonly ["potion", "grenade", "rune", "weapon", "trap", "charm"];
+export declare const MINOR_MAGIC_FORMS: readonly ["potion", "grenade", "rune", "weapon", "charm"];
 export type MinorMagicForm = (typeof MINOR_MAGIC_FORMS)[number];
 /** True for a PC assigned to a player — not GM-only character sheets or NPCs. */
 export declare function isPlayerCharacterActor(actor: any): boolean;
-export declare const MINOR_MAGIC_FORM_LABELS: Record<MinorMagicForm, string>;
+export declare const MINOR_MAGIC_FORM_LABELS: Record<string, string>;
+export declare function minorMagicFormLabel(form: string | null | undefined): string;
 export interface MinorMagicAttackPool {
     attribute: string;
     numDice: number;
@@ -29,7 +31,12 @@ export interface MinorMagicSnapshot {
     actionCost: string;
     isSpell: boolean;
     castingAttribute: string;
-    attackPool: MinorMagicAttackPool;
+    /** Martial or Spell (a Trap-delivery Power resolves as Martial from an item). */
+    delivery?: 'martial' | 'spell';
+    /** Power tree / school — picks the user's Martial attack Attribute. */
+    tree?: string;
+    /** Legacy (pre-rework) items only: the creator's pool. Never read for rolls. */
+    attackPool?: MinorMagicAttackPool;
     damage: string;
     healing: string;
     range: string;
@@ -48,8 +55,6 @@ export interface MinorMagicItemFlag {
     instanceId?: string;
     form: MinorMagicForm;
     released?: boolean;
-    armedAsTrap?: boolean;
-    trapTrigger?: string;
     snapshot: MinorMagicSnapshot;
 }
 export interface MinorMagicLedger {
@@ -132,6 +137,14 @@ export declare function readMinorMagicFlag(item: {
 export declare function listMinorMagicItemsOnActor(actor: {
     items?: Iterable<any>;
 }): any[];
+/**
+ * The user's own pool for a stored Power: Casting Attribute for a Spell,
+ * otherwise the Martial attack Attribute of the Power's tree; Keep = the
+ * user's Mastery Rank. Nothing about the creator is read.
+ */
+export declare function userAttackPoolForSnapshot(user: {
+    system?: any;
+}, snapshot: Pick<MinorMagicSnapshot, 'isSpell' | 'castingAttribute' | 'tree'>): MinorMagicAttackPool;
 export declare function snapshotPowerForMinorMagic(actor: {
     id?: string;
     name?: string;
@@ -142,6 +155,7 @@ export declare function snapshotPowerForMinorMagic(actor: {
     system?: any;
 }): MinorMagicSnapshot;
 export declare function formatAttackPool(pool: MinorMagicAttackPool): string;
+export declare function snapshotIsSpell(snapshot: Pick<MinorMagicSnapshot, 'isSpell' | 'delivery'>): boolean;
 export declare function snapshotSummaryLines(snapshot: MinorMagicSnapshot): string[];
 export declare function findInventorySlotForMinorMagic(actor: {
     items?: Iterable<any>;
@@ -204,22 +218,27 @@ export declare function releaseMinorMagicItem(actor: any, item: any): Promise<{
     ok: false;
     error: string;
 }>;
-export declare function consumeMinorMagicItem(actor: any, item: any, mode: 'use' | 'trap' | 'dismiss', trapTrigger?: string): Promise<{
+export declare function consumeMinorMagicItem(actor: any, item: any, _mode?: 'use' | 'dismiss'): Promise<{
     ok: true;
     flag: MinorMagicItemFlag;
 } | {
     ok: false;
     error: string;
 }>;
-export declare function buildMinorMagicChatHtml(itemName: string, flag: MinorMagicItemFlag, mode: 'use' | 'trap' | 'dismiss'): string;
+export declare function buildMinorMagicChatHtml(itemName: string, flag: MinorMagicItemFlag, mode: 'use' | 'dismiss'): string;
 /**
- * PG "Using Minor Magic Items": the stored Power resolves using its recorded
- * values. If it requires an attack, roll the recorded Attack Pool with the
- * recorded Keep value — a Minor Magic Item never hits automatically. Damage
- * is the stored Power's damage only (no weapon dice / weapon specials).
+ * Out-of-combat use (PG "Using Minor Magic Items"): the user rolls their own
+ * Attack / Casting Pool with their own Keep — never an automatic hit. In
+ * combat the radial attack pipeline resolves the item instead.
  */
-export declare function resolveMinorMagicSnapshot(actor: any, itemName: string, flag: MinorMagicItemFlag, mode: 'use' | 'trap'): Promise<void>;
-export declare function useMinorMagicItem(actor: any, item: any, mode?: 'use' | 'trap', trapTrigger?: string): Promise<{
+export declare function resolveMinorMagicSnapshot(actor: any, itemName: string, flag: MinorMagicItemFlag): Promise<void>;
+/**
+ * Spend the item. `resolve: false` when the combat attack pipeline already
+ * rolled it (radial consumable attack).
+ */
+export declare function useMinorMagicItem(actor: any, item: any, opts?: {
+    resolve?: boolean;
+}): Promise<{
     ok: true;
 } | {
     ok: false;

@@ -5,7 +5,7 @@
  * from the actor's current Mastery Rank (no parallel inventory).
  */
 import { isCarriedUnequippedItem } from './inventory-grid.js';
-import { MINOR_MAGIC_TRANSFER_DELETE, prepareMinorMagicFlagForTransfer, readMinorMagicFlag, snapshotSummaryLines, } from './minor-magic-items.js';
+import { MINOR_MAGIC_TRANSFER_DELETE, prepareMinorMagicFlagForTransfer, readMinorMagicFlag, snapshotIsSpell, snapshotSummaryLines, userAttackPoolForSnapshot, } from './minor-magic-items.js';
 export const CONSUMABLE_SLOT_FLAG = 'consumableSlot';
 export const CONSUMABLE_I18N_KEYS = [
     'MASTERY.consumable.title',
@@ -225,8 +225,8 @@ export function parseStoredRangeMeters(range) {
         return Math.max(1, Number(match[1]));
     return 8;
 }
-export function storedPowerIgnoresWeapon(_snapshot) {
-    return true;
+export function storedPowerIgnoresWeapon(snapshot) {
+    return snapshot ? snapshotIsSpell(snapshot) : false;
 }
 export function storedPowerKeepsSpecials(snapshot) {
     return snapshot?.specials && snapshot.specials !== '—' ? snapshot.specials : '';
@@ -269,6 +269,7 @@ export function buildConsumableAttackOption(actor, item) {
     // radial shadow path reports missing-identity even though the stored power is known.
     const templateId = snapshot?.templateId ? String(snapshot.templateId).trim() : '';
     const powerLevel = snapshot?.powerLevel ?? snapshot?.definitionRank ?? null;
+    const isSpell = snapshot ? snapshotIsSpell(snapshot) : false;
     return {
         id: `consumable-${item.id}`,
         name: `${badge}: ${displayName}`,
@@ -287,15 +288,16 @@ export function buildConsumableAttackOption(actor, item) {
                 templateName: snapshot?.templateName || undefined,
                 powerType: 'active',
                 category: snapshot?.category || 'active',
-                isSpell: snapshot?.isSpell ?? false,
+                isSpell,
+                delivery: isSpell ? 'spell' : 'martial',
                 castingAttribute: snapshot?.castingAttribute,
+                tree: snapshot?.tree || undefined,
                 level: powerLevel,
                 rank: powerLevel,
                 chosenSpecialKey: snapshot?.chosenSpecialKey || undefined,
                 specials: snapshotSpecialsList(snapshot),
                 roll: {
                     damage: snapshot?.damage && snapshot.damage !== '—' ? snapshot.damage : '',
-                    attribute: snapshot?.attackPool?.attribute,
                 },
                 range: snapshot?.range,
                 aoe: snapshot?.aoe,
@@ -307,8 +309,7 @@ export function buildConsumableAttackOption(actor, item) {
         tags: ['consumable', 'minor-magic'],
         costsAction: true,
         consumableItemId: String(item.id || ''),
-        storedAttackPool: snapshot?.attackPool ?? null,
-        ignoreWeaponDamage: true,
+        ignoreWeaponDamage: isSpell,
         rank: powerLevel != null ? Number(powerLevel) : undefined,
         powerData: {
             specials: snapshotSpecialsList(snapshot),
@@ -327,15 +328,15 @@ export function buildConsumableRadialOptions(actor, opts) {
 export function buildConsumablePrintEntries(actor) {
     return equippedConsumableActionRows(actor).map((row) => {
         const snap = row.snapshot;
-        const pool = snap?.attackPool;
+        const pool = snap ? userAttackPoolForSnapshot(actor, snap) : null;
         return {
             name: row.powerName ? `${row.name} (${row.powerName})` : row.name,
             powerName: row.powerName,
             effect: row.summary,
             phase: 'Active',
-            attackRoll: pool ? `${pool.numDice}k${pool.keepDice} (${pool.attribute})` : '',
+            attackRoll: pool && pool.numDice > 0 ? `${pool.numDice}k${pool.keepDice} (${pool.attribute})` : '',
             damageRoll: snap?.damage && snap.damage !== '—' ? snap.damage : '',
-            battleFootnote: localizeConsumable('MASTERY.consumable.printFootnote', 'Consumable — stored Power only. No weapon dice or weapon Specials.'),
+            battleFootnote: localizeConsumable('MASTERY.consumable.printFootnote', 'Consumable — stored Power, your own pool and Keep; Martial adds your weapon.'),
             hideRank: true,
             fromConsumable: true,
             battleCompact: true,
@@ -441,10 +442,10 @@ export async function transferConsumableToActor(targetActor, sourceItem) {
     }
     return items[items.length - 1] ?? null;
 }
-export async function consumeEquippedConsumableAfterSuccess(actor, item) {
+export async function consumeEquippedConsumableAfterSuccess(actor, item, opts) {
     const { useMinorMagicItem, readMinorMagicFlag: readFlag } = await import('./minor-magic-items.js');
     if (readFlag(item)) {
-        const used = await useMinorMagicItem(actor, item, 'use');
+        const used = await useMinorMagicItem(actor, item, { resolve: opts?.resolve !== false });
         if (!used.ok)
             return used;
         return { ok: true };

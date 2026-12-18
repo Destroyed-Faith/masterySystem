@@ -460,6 +460,8 @@
             <select class="js-tw-casting-attr" data-grant-key="{{this.grantKey}}" name="ms-js-tw-casting-attr" form="ms-ui-only">
               <option value="intellect" {{#if (eq this.override.castingAttribute 'intellect')}}selected{{/if}}>Intellect</option>
               <option value="resolve" {{#if (eq this.override.castingAttribute 'resolve')}}selected{{/if}}>Resolve</option>
+              <option value="influence" {{#if (eq this.override.castingAttribute 'influence')}}selected{{/if}}>Influence</option>
+              <option value="wits" {{#if (eq this.override.castingAttribute 'wits')}}selected{{/if}}>Wits</option>
             </select>
           </label>
           <label class="tower-wizard-field js-tw-spell-fields" data-grant-key="{{this.grantKey}}" {{#unless this.override.isSpell}}style="display:none"{{/unless}}>

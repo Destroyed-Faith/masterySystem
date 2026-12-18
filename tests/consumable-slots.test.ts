@@ -268,12 +268,13 @@ describe('attack economy and consume rules', () => {
 });
 
 describe('stored power payload', () => {
-  it('17. weapon damage and weapon specials are not added', () => {
+  it('17. Martial item uses the user weapon and own pool; no stored pool', () => {
     const snap = consumableItem('c1', 0).flags['mastery-system'].minorMagic.snapshot;
-    expect(storedPowerIgnoresWeapon(snap)).toBe(true);
+    expect(storedPowerIgnoresWeapon(snap)).toBe(false);
     const option = buildConsumableAttackOption(actorStub(2), consumableItem('c1', 0));
-    expect(option.ignoreWeaponDamage).toBe(true);
-    expect(option.storedAttackPool).toEqual({ attribute: 'might', numDice: 5, keepDice: 3 });
+    expect(option.ignoreWeaponDamage).toBe(false);
+    expect(option.storedAttackPool).toBeUndefined();
+    expect(storedPowerIgnoresWeapon({ ...snap, isSpell: true, delivery: 'spell' })).toBe(true);
   });
 
   it('18. power effects and specials stay on the stored snapshot', () => {

@@ -3316,6 +3316,88 @@
   text-align: center;
 }
 
+.mastery-system.sheet.actor.character .power-delivery-badge {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0 0 0 8px;
+  padding: 3px 8px;
+  font-size: 11px;
+  line-height: 1.2;
+  border-radius: 5px;
+  border: 1px solid rgba(200, 200, 200, 0.45);
+  background: rgba(30, 30, 30, 0.55);
+  color: #e8e0d0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mastery-system.sheet.actor.character .power-delivery-badge.delivery-spell {
+  border-color: rgba(140, 170, 255, 0.7);
+  color: #cfdcff;
+}
+
+.mastery-system.sheet.actor.character .power-delivery-badge.delivery-trap {
+  border-color: rgba(230, 170, 70, 0.75);
+  color: #ffe2b0;
+}
+
+.mastery-system.sheet.actor.character .power-delivery-badge.is-pending {
+  border-color: rgba(255, 120, 80, 0.9);
+  background: rgba(120, 30, 10, 0.65);
+  color: #ffd6c8;
+  font-weight: 700;
+}
+
+.mastery-system.sheet.actor.character .power-delivery-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 120, 80, 0.8);
+  border-radius: 6px;
+  background: rgba(110, 30, 10, 0.45);
+  color: #ffe0d4;
+}
+
+.mastery-system.sheet.actor.character .power-delivery-notice span {
+  flex: 1 1 auto;
+}
+
+.mastery-system.sheet.actor.character .power-delivery-notice button {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.ms-power-delivery-dialog .pd-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.ms-power-delivery-dialog .pd-choice {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  border: 1px solid rgba(160, 160, 160, 0.4);
+  border-radius: 5px;
+}
+
+.ms-power-delivery-dialog .pd-hint {
+  grid-column: 2 / -1;
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.ms-power-delivery-dialog .pd-casting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .mastery-system.sheet.actor.character .power-retired-badge {
   font-size: 11px;
   padding: 3px 8px;

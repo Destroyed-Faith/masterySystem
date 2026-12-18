@@ -1,9 +1,10 @@
 /**
  * Minor Magic Items — store one use of a purchased Active Power in a
- * temporary object (potion, grenade, rune, prepared weapon, trap, charm).
+ * temporary object (potion, grenade, rune, prepared weapon, charm).
  *
  * Create / replace only during a Safe Haven Rest. Give and Shatter anytime.
- * No Stones.
+ * No Stones. Only the raw Power is stored; the user rolls their own pool and
+ * Keep (Martial: with their own weapon). Never prepared as a Trap.
  */
 
 import { collectInventoryBandRects, findFirstFit } from './inventory-grid.js';
@@ -25,7 +26,6 @@ export const MINOR_MAGIC_FORMS = [
   'grenade',
   'rune',
   'weapon',
-  'trap',
   'charm',
 ] as const;
 
@@ -47,21 +47,25 @@ export function isPlayerCharacterActor(actor: any): boolean {
   });
 }
 
-export const MINOR_MAGIC_FORM_LABELS: Record<MinorMagicForm, string> = {
+export const MINOR_MAGIC_FORM_LABELS: Record<string, string> = {
   potion: 'Potion',
   grenade: 'Grenade',
   rune: 'Rune',
   weapon: 'Prepared Weapon',
-  trap: 'Trap',
   charm: 'Charm',
+  /** Legacy items made before Traps were removed from Minor Magic. */
+  trap: 'Charm',
 };
+
+export function minorMagicFormLabel(form: string | null | undefined): string {
+  return MINOR_MAGIC_FORM_LABELS[String(form || '')] ?? 'Item';
+}
 
 const FORM_ICONS: Record<MinorMagicForm, string> = {
   potion: 'systems/mastery-system/assets/icons/items/gear/Glass Bottle.png',
   grenade: 'systems/mastery-system/assets/icons/items/gear/Glass Bottle.png',
   rune: 'icons/svg/aura.svg',
   weapon: 'systems/mastery-system/assets/icons/items/weapons/shortsword.png',
-  trap: 'icons/svg/item-bag.svg',
   charm: 'icons/svg/aura.svg',
 };
 
@@ -82,7 +86,12 @@ export interface MinorMagicSnapshot {
   actionCost: string;
   isSpell: boolean;
   castingAttribute: string;
-  attackPool: MinorMagicAttackPool;
+  /** Martial or Spell (a Trap-delivery Power resolves as Martial from an item). */
+  delivery?: 'martial' | 'spell';
+  /** Power tree / school — picks the user's Martial attack Attribute. */
+  tree?: string;
+  /** Legacy (pre-rework) items only: the creator's pool. Never read for rolls. */
+  attackPool?: MinorMagicAttackPool;
   damage: string;
   healing: string;
   range: string;
@@ -102,8 +111,6 @@ export interface MinorMagicItemFlag {
   instanceId?: string;
   form: MinorMagicForm;
   released?: boolean;
-  armedAsTrap?: boolean;
-  trapTrigger?: string;
   snapshot: MinorMagicSnapshot;
 }
 
@@ -281,15 +288,13 @@ export function defaultMinorMagicName(form: MinorMagicForm, powerName: string): 
       return `Rune of ${power}`;
     case 'weapon':
       return `Prepared ${power}`;
-    case 'trap':
-      return `Trap: ${power}`;
     case 'charm':
       return `Charm of ${power}`;
   }
 }
 
 export function iconForMinorMagicForm(form: MinorMagicForm): string {
-  return FORM_ICONS[form];
+  return FORM_ICONS[form] ?? FORM_ICONS.charm;
 }
 
 export function actorMasteryRank(actor: { system?: { mastery?: { rank?: unknown } } }): number {
@@ -559,22 +564,24 @@ function readLevelRow(power: { system?: any }): PowerLevelRow | null {
   return readLevelRowAt(power, Math.max(1, Math.floor(Number(sys.rank ?? sys.level ?? 1) || 1)));
 }
 
-function snapshotAttackPool(
-  actor: { system?: any },
-  power: { system?: any },
+/**
+ * The user's own pool for a stored Power: Casting Attribute for a Spell,
+ * otherwise the Martial attack Attribute of the Power's tree; Keep = the
+ * user's Mastery Rank. Nothing about the creator is read.
+ */
+export function userAttackPoolForSnapshot(
+  user: { system?: any },
+  snapshot: Pick<MinorMagicSnapshot, 'isSpell' | 'castingAttribute' | 'tree'>,
 ): MinorMagicAttackPool {
-  const sys = power.system || {};
   let attribute = 'might';
-  if (sys.isSpell && sys.castingAttribute) {
-    attribute = String(sys.castingAttribute).toLowerCase();
+  if (snapshot.isSpell && snapshot.castingAttribute) {
+    attribute = String(snapshot.castingAttribute).toLowerCase();
   } else {
-    const fromTree = getAttackAttributeForPowerTreeOrSchool(sys.tree);
+    const fromTree = getAttackAttributeForPowerTreeOrSchool(snapshot.tree);
     if (fromTree) attribute = fromTree;
-    else if (sys.roll?.attribute) attribute = String(sys.roll.attribute).toLowerCase();
-    else if (sys.newRoll?.attribute) attribute = String(sys.newRoll.attribute).toLowerCase();
   }
-  const numDice = Math.max(0, Math.floor(Number(actor.system?.attributes?.[attribute]?.value) || 0));
-  const keepDice = actorMasteryRank(actor);
+  const numDice = Math.max(0, Math.floor(Number(user.system?.attributes?.[attribute]?.value) || 0));
+  const keepDice = actorMasteryRank(user);
   return { attribute, numDice, keepDice };
 }
 
@@ -636,7 +643,8 @@ export function snapshotPowerForMinorMagic(
     actionCost,
     isSpell: sys.isSpell === true,
     castingAttribute: String(sys.castingAttribute || ''),
-    attackPool: snapshotAttackPool(actor, power),
+    delivery: sys.isSpell === true ? 'spell' : 'martial',
+    tree: String(sys.tree || ''),
     damage: snapshotDamage(sys, row),
     healing: snapshotHealing(sys, row),
     range: row ? renderRange(row.range as RangeSpec | null) : String(sys.range || '—'),
@@ -659,12 +667,21 @@ export function formatAttackPool(pool: MinorMagicAttackPool): string {
   return `${pool.numDice}k${pool.keepDice} (${attr})`;
 }
 
+export function snapshotIsSpell(snapshot: Pick<MinorMagicSnapshot, 'isSpell' | 'delivery'>): boolean {
+  return snapshot.delivery ? snapshot.delivery === 'spell' : snapshot.isSpell === true;
+}
+
 export function snapshotSummaryLines(snapshot: MinorMagicSnapshot): string[] {
+  const spell = snapshotIsSpell(snapshot);
   const lines = [
     `${snapshot.powerName} · Rank ${snapshot.powerLevel}`,
-    `Action: ${snapshot.actionCost}`,
-    `Attack Pool: ${formatAttackPool(snapshot.attackPool)}`,
-    `Damage: ${snapshot.damage} (Power only — no weapon dice)`,
+    `Action: Attack Action of the user`,
+    spell
+      ? `Spell: user's own Casting Pool + Keep · Spell Base TN 4 × ${snapshot.powerLevel} + Spell Resistance`
+      : `Martial: user's own Attack Pool + Keep and weapon`,
+    spell
+      ? `Damage: ${snapshot.damage}`
+      : `Damage: ${snapshot.damage} + user's Weapon Damage Dice`,
   ];
   if (snapshot.healing && snapshot.healing !== '—') lines.push(`Healing: ${snapshot.healing}`);
   lines.push(`Range: ${snapshot.range}`);
@@ -747,11 +764,11 @@ export function validateCreateMinorMagic(
 }
 
 function itemDescription(form: MinorMagicForm, snapshot: MinorMagicSnapshot): string {
-  const formLabel = MINOR_MAGIC_FORM_LABELS[form];
+  const formLabel = minorMagicFormLabel(form);
   return [
     `Minor Magic Item (${formLabel}). Stores one use of ${snapshot.powerName}.`,
     ...snapshotSummaryLines(snapshot),
-    'The form is flavor only. A grenade does not become an Area Power. Weapon dice and Weapon Specials are never added.',
+    'The form is flavor only. A grenade does not become an Area Power. Only the raw Power is stored — the user rolls their own pool and Keep. Cannot be prepared as a Trap.',
   ].join('\n');
 }
 
@@ -993,15 +1010,10 @@ export async function releaseMinorMagicItem(
 export async function consumeMinorMagicItem(
   actor: any,
   item: any,
-  mode: 'use' | 'trap' | 'dismiss',
-  trapTrigger?: string,
+  _mode: 'use' | 'dismiss' = 'use',
 ): Promise<{ ok: true; flag: MinorMagicItemFlag } | { ok: false; error: string }> {
   const flag = readMinorMagicFlag(item);
   if (!flag) return { ok: false, error: 'Not a Minor Magic Item.' };
-  if (mode === 'trap' && trapTrigger) {
-    flag.armedAsTrap = true;
-    flag.trapTrigger = trapTrigger;
-  }
   const released = await releaseMinorMagicItem(actor, item);
   if (!released.ok) return released;
   if (item.id && actor.items?.get?.(item.id)) {
@@ -1013,49 +1025,41 @@ export async function consumeMinorMagicItem(
 export function buildMinorMagicChatHtml(
   itemName: string,
   flag: MinorMagicItemFlag,
-  mode: 'use' | 'trap' | 'dismiss',
+  mode: 'use' | 'dismiss',
 ): string {
-  const formLabel = MINOR_MAGIC_FORM_LABELS[flag.form];
+  const formLabel = minorMagicFormLabel(flag.form);
   const lines = snapshotSummaryLines(flag.snapshot)
     .map((line) => `<li>${line}</li>`)
     .join('');
   if (mode === 'dismiss') {
     return `<div class="minor-magic-chat"><h4>Dismissed ${itemName}</h4><p>The ${formLabel} loses its magic and no longer counts against the creator’s limit. An empty place can only be filled during a Safe Haven Rest.</p></div>`;
   }
-  const heading =
-    mode === 'trap'
-      ? `Trap: ${itemName}`
-      : `Used ${itemName}`;
-  const trapLine = mode === 'trap' && flag.trapTrigger
-    ? `<p><em>Trigger:</em> ${flag.trapTrigger}</p>`
-    : '';
   return `
     <div class="minor-magic-chat">
-      <h4>${heading}</h4>
+      <h4>Used ${itemName}</h4>
       <p>${formLabel} — stored ${flag.snapshot.powerName} (creator: ${flag.creatorName || 'unknown'}).</p>
-      ${trapLine}
       <ul>${lines}</ul>
       <p><em>The item is spent and no longer counts against the creator’s limit. An empty place can only be filled during a Safe Haven Rest.</em></p>
     </div>
   `;
 }
 
-/** True when the stored Power resolves via an attack roll (has an attack pool). */
+/** True when the stored Power resolves via an attack roll. */
 function snapshotRequiresAttack(snapshot: MinorMagicSnapshot): boolean {
-  return snapshot.attackPool.numDice > 0 && String(snapshot.actionCost) !== 'none';
+  const dmg = String(snapshot.damage || '').trim();
+  const specials = String(snapshot.specials || '').trim();
+  return (!!dmg && dmg !== '—') || (!!specials && specials !== '—');
 }
 
 /**
- * PG "Using Minor Magic Items": the stored Power resolves using its recorded
- * values. If it requires an attack, roll the recorded Attack Pool with the
- * recorded Keep value — a Minor Magic Item never hits automatically. Damage
- * is the stored Power's damage only (no weapon dice / weapon specials).
+ * Out-of-combat use (PG "Using Minor Magic Items"): the user rolls their own
+ * Attack / Casting Pool with their own Keep — never an automatic hit. In
+ * combat the radial attack pipeline resolves the item instead.
  */
 export async function resolveMinorMagicSnapshot(
   actor: any,
   itemName: string,
   flag: MinorMagicItemFlag,
-  mode: 'use' | 'trap',
 ): Promise<void> {
   const g = globalThis as any;
   const RollCls = g.Roll;
@@ -1063,19 +1067,25 @@ export async function resolveMinorMagicSnapshot(
   if (!RollCls || !ChatMessage?.create) return;
 
   const snapshot = flag.snapshot;
+  const spell = snapshotIsSpell(snapshot);
   const rolls: any[] = [];
   const parts: string[] = [];
 
   if (snapshotRequiresAttack(snapshot)) {
-    const pool = snapshot.attackPool;
-    const keep = Math.max(1, Math.min(pool.keepDice, pool.numDice));
-    const attackRoll = new RollCls(`${pool.numDice}d8kh${keep}`);
-    await attackRoll.evaluate();
-    rolls.push(attackRoll);
-    parts.push(
-      `<p><strong>Attack:</strong> ${formatAttackPool(pool)} → <strong>${attackRoll.total}</strong> ` +
-        `(recorded pool; compare vs the target's TN — no auto-hit).</p>`,
-    );
+    const pool = userAttackPoolForSnapshot(actor, snapshot);
+    if (pool.numDice > 0) {
+      const keep = Math.max(1, Math.min(pool.keepDice, pool.numDice));
+      const attackRoll = new RollCls(`${pool.numDice}d8kh${keep}`);
+      await attackRoll.evaluate();
+      rolls.push(attackRoll);
+      const tn = spell
+        ? `Spell Base TN ${4 * snapshot.powerLevel} + Spell Resistance`
+        : `the target's Evade`;
+      parts.push(
+        `<p><strong>${spell ? 'Cast' : 'Attack'}:</strong> ${formatAttackPool(pool)} → <strong>${attackRoll.total}</strong> ` +
+          `(your own pool; compare vs ${tn} — no auto-hit).</p>`,
+      );
+    }
   }
 
   const dmg = String(snapshot.damage || '').trim();
@@ -1084,8 +1094,8 @@ export async function resolveMinorMagicSnapshot(
     await dmgRoll.evaluate();
     rolls.push(dmgRoll);
     parts.push(
-      `<p><strong>Damage (on hit):</strong> ${dmg} → <strong>${dmgRoll.total}</strong> ` +
-        `(stored Power only — no weapon dice or Weapon Specials).</p>`,
+      `<p><strong>Power Damage (on hit):</strong> ${dmg} → <strong>${dmgRoll.total}</strong>` +
+        `${spell ? '' : ' — add your Weapon Damage Dice and Weapon Specials'}.</p>`,
     );
   }
   const heal = String(snapshot.healing || '').trim();
@@ -1107,34 +1117,35 @@ export async function resolveMinorMagicSnapshot(
     rolls,
     content: `
       <div class="minor-magic-chat">
-        <h4>${mode === 'trap' ? 'Trap triggers' : 'Resolving'}: ${itemName}</h4>
+        <h4>Resolving: ${itemName}</h4>
         ${parts.join('')}
       </div>
     `,
   });
 }
 
+/**
+ * Spend the item. `resolve: false` when the combat attack pipeline already
+ * rolled it (radial consumable attack).
+ */
 export async function useMinorMagicItem(
   actor: any,
   item: any,
-  mode: 'use' | 'trap' = 'use',
-  trapTrigger?: string,
+  opts?: { resolve?: boolean },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const itemName = String(item.name || 'Minor Magic Item');
-  const result = await consumeMinorMagicItem(actor, item, mode, trapTrigger);
+  const result = await consumeMinorMagicItem(actor, item, 'use');
   if (!result.ok) return result;
   const ChatMessage = (globalThis as any).ChatMessage;
   if (ChatMessage?.create) {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker?.({ actor }) ?? {},
-      content: buildMinorMagicChatHtml(itemName, result.flag, mode),
+      content: buildMinorMagicChatHtml(itemName, result.flag, 'use'),
     });
   }
-  // Direct use resolves immediately; an armed Trap resolves when triggered,
-  // so its rolls are made by the GM via the same resolver at trigger time.
-  if (mode === 'use') {
+  if (opts?.resolve !== false) {
     try {
-      await resolveMinorMagicSnapshot(actor, itemName, result.flag, mode);
+      await resolveMinorMagicSnapshot(actor, itemName, result.flag);
     } catch (err) {
       console.warn('Mastery System | Minor Magic resolution failed', err);
     }
@@ -1300,7 +1311,7 @@ export function minorMagicSheetView(actor: any): {
     return {
       id: it.id,
       name: it.name,
-      formLabel: MINOR_MAGIC_FORM_LABELS[flag.form],
+      formLabel: minorMagicFormLabel(flag.form),
       powerName: flag.snapshot.powerName,
       summary: snapshotSummaryLines(flag.snapshot).slice(0, 3).join(' · '),
       actionCost: flag.snapshot.actionCost,

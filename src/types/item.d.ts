@@ -26,7 +26,10 @@ export type PowerLevelKey =
 export type PowerRollKind = string;
 
 /** Casting attribute available when an Active is turned into a Spell. */
-export type CastingAttribute = 'intellect' | 'resolve';
+export type CastingAttribute = 'intellect' | 'resolve' | 'influence' | 'wits';
+
+/** How an Active reaches its target (Core: Delivery: Martial, Spell or Trap). */
+export type PowerDelivery = 'martial' | 'spell' | 'trap';
 /**
  * How a Spell resolves. Saving throws were removed from the rules — every
  * Spell now resolves through the caster's roll (attack vs Evade / Casting TN).
@@ -698,6 +701,8 @@ export interface EmbeddedPowerData {
 
   /** Item-only: the user turned this Active into a Spell at creation time. */
   isSpell?: boolean;
+  /** Item-only: Active Delivery fixed at learning; '' = player still has to choose. */
+  delivery?: PowerDelivery | '';
   /** Item-only: which attribute the Spell is cast with. Required if isSpell. */
   castingAttribute?: CastingAttribute;
   /** Item-only: chosen resolution mode for the Spell. */

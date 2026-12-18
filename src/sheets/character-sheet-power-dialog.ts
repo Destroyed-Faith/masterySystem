@@ -7,8 +7,9 @@
  *   - Active Buffs: no Kind filter — browse/search the final 18
  *   - Other categories: Kind (subfamily) + search (unchanged)
  *
- * For Actives, a Spell panel exposes "Cast this Active as a Spell?" and the
- * casting attribute (Intellect/Resolve). Spell Delivery uses a Casting Roll
+ * For Actives, a Delivery panel picks Martial / Spell (Ranged only) / Trap
+ * (Melee only); the choice is fixed on the item. Spell Delivery adds the
+ * Casting Attribute (Intellect/Resolve/Influence/Wits) and uses a Casting Roll
  * against Final Spell TN (Spell Base TN + Spell Resistance).
  */
 
@@ -18,7 +19,6 @@ import type {
     SpellResolution,
 } from '../types/item.js';
 import { calculateMaxPowerLevel } from '../utils/calculations.js';
-import { castingBaseTnForMasteryRank } from '../combat/spell-roll-handler.js';
 import { powerLevelCost } from '../utils/constants.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
 import {
@@ -68,6 +68,15 @@ import {
 } from '../utils/power-purchase-ui-filters.js';
 import type { PowerTemplate } from '../utils/powers/templates/index.js';
 import { creationBaselineRank } from '../utils/power-xp-refund.js';
+import {
+    POWER_DELIVERY_LABELS,
+    allowedDeliveriesForTemplate,
+    isPowerDelivery,
+    learnableDeliveries,
+    powerBaseKey,
+    summarizeOwnedDeliveries,
+    type PowerDelivery,
+} from '../utils/power-delivery.js';
 
 /**
  * Show the template-based Power picker.
@@ -170,16 +179,17 @@ export async function showPowerCreationDialog(
         <div id="pc-level-table" class="power-level-table-container"></div>
       </div>
       <div class="form-group power-form-group pc-spell-panel" id="pc-spell-panel" style="display:none; border:1px solid #555; padding:8px; border-radius:4px;">
-        <label class="power-form-label power-form-checkbox-label">
-          <input type="checkbox" id="pc-is-spell" class="power-form-checkbox" />
-          <span><strong>Cast this Active as a Spell</strong></span>
-        </label>
+        <span class="power-form-label"><strong>Delivery</strong> — fixed once learned</span>
+        <div class="pc-delivery-choices" id="pc-delivery-choices"></div>
+        <p class="power-form-hint pc-delivery-hint" id="pc-delivery-hint"></p>
         <div class="pc-spell-fields" id="pc-spell-fields" style="display:none; margin-top:6px;">
           <div class="form-group">
             <label class="power-form-label">Casting Attribute:</label>
             <select id="pc-casting-attr" class="power-form-select">
               <option value="intellect">Intellect</option>
               <option value="resolve">Resolve</option>
+              <option value="influence">Influence</option>
+              <option value="wits">Wits</option>
             </select>
           </div>
           <div class="form-group">
@@ -261,9 +271,32 @@ export async function showPowerCreationDialog(
                         rank = 1;
                     }
 
+                    const existingForDelivery = (actor as any).items.filter((i: any) => i.type === 'power');
+                    const learnable = entry.category === 'active'
+                        ? learnableDeliveries(
+                            entry.templateId,
+                            summarizeOwnedDeliveries(existingForDelivery, powerBaseKey(entry)),
+                        )
+                        : [];
+                    const pickedDelivery = String(
+                        $html.find('input[name="pc-delivery-choice"]:checked').val() || '',
+                    );
+                    const delivery: PowerDelivery | undefined = entry.category === 'active'
+                        ? (isPowerDelivery(pickedDelivery) && learnable.includes(pickedDelivery)
+                            ? pickedDelivery
+                            : learnable.length === 1 ? learnable[0] : undefined)
+                        : undefined;
+                    if (entry.category === 'active' && !delivery) {
+                        ui.notifications?.warn(
+                            learnable.length
+                                ? 'Choose a Delivery (Martial, Spell or Trap) for this Active.'
+                                : 'You already own this Power with every legal Delivery.',
+                        );
+                        return false;
+                    }
                     const isSpell = entry.category === 'active'
                         && activeTemplateCanBeSpell(entry.templateId)
-                        && !!$html.find('#pc-is-spell').prop('checked');
+                        && delivery === 'spell';
                     const castingAttribute = isSpell
                         ? (($html.find('#pc-casting-attr').val() as CastingAttribute) || 'intellect')
                         : undefined;
@@ -297,7 +330,12 @@ export async function showPowerCreationDialog(
                         }
                     }
 
-                    const itemData = buildPowerItemFromCatalogEntry(entry, rank, { isSpell, castingAttribute, spellResolution });
+                    const itemData = buildPowerItemFromCatalogEntry(entry, rank, {
+                        isSpell,
+                        delivery,
+                        castingAttribute,
+                        spellResolution,
+                    });
                     if (!itemData) {
                         ui.notifications?.error(`Rank ${rank} data not found for this power`);
                         return false;
@@ -320,7 +358,7 @@ export async function showPowerCreationDialog(
                     }
 
                     const existingPowers = (actor as any).items.filter((i: any) => i.type === 'power');
-                    if (actorAlreadyHasPower(existingPowers, entry)) {
+                    if (entry.category !== 'active' && actorAlreadyHasPower(existingPowers, entry)) {
                         const specialSuffix = entry.chosenSpecial?.key
                             ? ` (${entry.chosenSpecial.key})`
                             : '';
@@ -403,19 +441,19 @@ export async function showPowerCreationDialog(
 
                     if (!creationComplete) {
                         ui.notifications?.info(
-                            `Created ${entry.name} (Rank ${rank})${isSpell ? ' as a Spell' : ''}`,
+                            `Created ${entry.name} (Rank ${rank})${delivery ? ` (${POWER_DELIVERY_LABELS[delivery]})` : ''}`,
                         );
                     } else if (startingPower) {
                         ui.notifications?.info(
-                            `Startfähigkeit ${entry.name} at Rank ${rank} (0 XP)${isSpell ? ' as a Spell' : ''}`,
+                            `Startfähigkeit ${entry.name} at Rank ${rank} (0 XP)${delivery ? ` (${POWER_DELIVERY_LABELS[delivery]})` : ''}`,
                         );
                     } else if (gmGrant) {
                         ui.notifications?.info(
-                            `GM granted ${entry.name} at Level ${rank} (0 XP)${isSpell ? ' as a Spell' : ''}`,
+                            `GM granted ${entry.name} at Level ${rank} (0 XP)${delivery ? ` (${POWER_DELIVERY_LABELS[delivery]})` : ''}`,
                         );
                     } else {
                         ui.notifications?.info(
-                            `Added ${entry.name} at Level ${rank} (−${powerLevelCost(1)} XP)${isSpell ? ' as a Spell' : ''}`,
+                            `Added ${entry.name} at Level ${rank} (−${powerLevelCost(1)} XP)${delivery ? ` (${POWER_DELIVERY_LABELS[delivery]})` : ''}`,
                         );
                     }
                     return true;
@@ -453,7 +491,10 @@ export async function showPowerCreationDialog(
             const $levelTable = html.find('#pc-level-table');
             const $count = html.find('#pc-count');
             const $spellPanel = html.find('#pc-spell-panel');
-            const $isSpell = html.find('#pc-is-spell');
+            const $deliveryChoices = html.find('#pc-delivery-choices');
+            const $deliveryHint = html.find('#pc-delivery-hint');
+            const chosenDelivery = (): string =>
+                String(html.find('input[name="pc-delivery-choice"]:checked').val() || '');
             const $spellFields = html.find('#pc-spell-fields');
             const $castingAttr = html.find('#pc-casting-attr');
             const $resolution = html.find('#pc-resolution');
@@ -558,7 +599,7 @@ export async function showPowerCreationDialog(
                     $effectSelect.val('');
                     $deliverySelect.val('');
                     $specialSelect.val('');
-                    $isSpell.prop('checked', false);
+                    $deliveryChoices.empty();
                     $spellFields.hide();
                     $spellPanel.hide();
                 }
@@ -566,12 +607,40 @@ export async function showPowerCreationDialog(
 
             const refreshSpellEligibility = (entry?: CatalogEntry) => {
                 const category = ($categorySelect.val() as string) || '';
-                const canSpell = category === 'active' && !!entry && activeTemplateCanBeSpell(entry.templateId);
-                $spellPanel.toggle(canSpell);
-                if (!canSpell) {
-                    $isSpell.prop('checked', false);
-                    $spellFields.hide();
+                const isActiveEntry = category === 'active' && !!entry && entry.category === 'active';
+                $deliveryChoices.empty();
+                $spellFields.hide();
+                $spellPanel.toggle(isActiveEntry);
+                if (!isActiveEntry || !entry) {
+                    $deliveryHint.text('');
+                    return;
                 }
+                const powers = (actor as any).items.filter((i: any) => i.type === 'power');
+                const learnable = learnableDeliveries(
+                    entry.templateId,
+                    summarizeOwnedDeliveries(powers, powerBaseKey(entry)),
+                );
+                for (const d of allowedDeliveriesForTemplate(entry.templateId)) {
+                    const free = learnable.includes(d);
+                    const label = document.createElement('label');
+                    label.className = 'power-form-checkbox-label pc-delivery-choice';
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = 'pc-delivery-choice';
+                    input.value = d;
+                    input.disabled = !free;
+                    if (free && learnable.length === 1) input.checked = true;
+                    label.append(input, ` ${POWER_DELIVERY_LABELS[d]}${free ? '' : ' (already owned)'}`);
+                    $deliveryChoices.append(label);
+                }
+                $deliveryHint.text(
+                    entry.templateId.startsWith('active-melee-')
+                        ? 'Martial: weapon vs Evade. Trap: thrown onto an empty hex (MR m); triggers automatically, no Raises.'
+                        : entry.templateId.startsWith('active-ranged-')
+                            ? 'Martial: weapon vs Evade. Spell: Casting Attribute vs 4 × PL + Spell Resistance.'
+                            : '',
+                );
+                $spellFields.toggle(chosenDelivery() === 'spell');
             };
 
             const refreshSpecialDropdown = () => {
@@ -648,10 +717,17 @@ export async function showPowerCreationDialog(
                     actorSubChoiceKey,
                 });
 
-                const ownedKeys = collectOwnedPowerIdentityKeys(
-                    (actor as any).items.filter((i: any) => i.type === 'power'),
-                );
-                const available = entries.filter((e) => !ownedKeys.has(powerIdentityKeyFromEntry(e)));
+                const ownedPowers = (actor as any).items.filter((i: any) => i.type === 'power');
+                const ownedKeys = collectOwnedPowerIdentityKeys(ownedPowers);
+                const available = entries.filter((e) => {
+                    if (e.category === 'active') {
+                        return learnableDeliveries(
+                            e.templateId,
+                            summarizeOwnedDeliveries(ownedPowers, powerBaseKey(e)),
+                        ).length > 0;
+                    }
+                    return !ownedKeys.has(powerIdentityKeyFromEntry(e));
+                });
 
                 appendPowerOptions(available);
                 const skipped = entries.length - available.length;
@@ -683,7 +759,7 @@ export async function showPowerCreationDialog(
                 if (!$spellHint.length) return;
                 const powerName = ($powerSelect.val() as string) || '';
                 const ent = powerName ? findCatalogEntryByName(powerName) : undefined;
-                const showSpell = $isSpell.prop('checked') === true
+                const showSpell = chosenDelivery() === 'spell'
                     && ($categorySelect.val() as string) === 'active'
                     && !!ent
                     && activeTemplateCanBeSpell(ent.templateId);
@@ -691,10 +767,9 @@ export async function showPowerCreationDialog(
                     $spellHint.text('');
                     return;
                 }
-                const castingTn = castingBaseTnForMasteryRank(masteryRank);
                 $spellHint.html(
-                    `<strong>Spell attack:</strong> Roll your casting attribute (keep = Mastery Rank) vs <strong>Casting TN ${castingTn}</strong> ` +
-                        `((8 × Mastery Rank ${masteryRank}) − 2; + Target Spell Resistance). ` +
+                    `<strong>Spell attack:</strong> Roll your Casting Attribute (keep = Mastery Rank ${masteryRank}) vs ` +
+                        `<strong>Spell Base TN 4 × used Power Level</strong> + Target Spell Resistance. ` +
                         `<strong>Declared Raises</strong> before the roll add +4 each to that TN. ` +
                         `<strong>Raises</strong> after a successful hit can improve damage, special potency, Range, AoE, and other riders (per spell rules).`,
                 );
@@ -724,8 +799,8 @@ export async function showPowerCreationDialog(
             $specialSelect.on('change', refreshList);
             $searchInput.on('input', refreshList);
 
-            $isSpell.on('change', () => {
-                $spellFields.toggle($isSpell.prop('checked') as boolean);
+            html.on('change', 'input[name="pc-delivery-choice"]', () => {
+                $spellFields.toggle(chosenDelivery() === 'spell');
                 updatePcSpellRulesHint();
             });
             $resolution.on('change', updatePcSpellRulesHint);
