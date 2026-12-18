@@ -4624,7 +4624,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
                 content,
                 buttons: {
                     roll: {
-                        label: '<i class="fas fa-dice-d20"></i> Roll',
+                        label: '<i class="fas fa-dice-d8"></i> Roll',
                         callback: (html) => {
                             if (contestSection && readCheckContestMode(html) === 'contest') {
                                 const contest = readContestDialogChoice(html);
@@ -5330,7 +5330,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
                 content,
                 buttons: {
                     roll: {
-                        label: '<i class="fas fa-dice-d20"></i> Roll',
+                        label: '<i class="fas fa-dice-d8"></i> Roll',
                         callback: (html) => {
                             const $html = (html instanceof HTMLElement) ? $(html) : $(html);
                             const tn = parseInt($html.find('[name="tn"]').val());

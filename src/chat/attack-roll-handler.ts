@@ -123,7 +123,7 @@ export async function executeAttackRollFromCard(
     }
 
     const resetRollButton = () => {
-      button.prop('disabled', false).html('<i class="fas fa-dice-d20"></i> Roll');
+      button.prop('disabled', false).html('<i class="fas fa-dice-d8"></i> Roll');
       rollAttackMessageLocks.delete(lockId);
     };
 

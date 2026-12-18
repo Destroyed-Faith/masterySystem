@@ -45,7 +45,7 @@ function buildSummaryHtml(session: EpicMasteryRollSession): string {
 
   return `
     <div class="mastery-epic-roll-summary">
-      <h3 class="emr-summary-title"><i class="fas fa-dice-d20"></i> ${title}</h3>
+      <h3 class="emr-summary-title"><i class="fas fa-dice-d8"></i> ${title}</h3>
       <p class="emr-summary-meta">${escapeHtml(rollLabel)} · ${countResolvedParticipants(session)}/${session.participants.length} resolved</p>
       ${flavor}
       ${tnLine}

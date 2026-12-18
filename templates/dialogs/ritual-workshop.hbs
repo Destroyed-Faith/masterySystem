@@ -22,9 +22,6 @@
       <span class="rw-chip" title="{{meta.castingTime}}"><span class="rw-chip-k">Time</span> {{meta.castingTime}}</span>
       <span class="rw-chip" title="{{meta.duration}}"><span class="rw-chip-k">Duration</span> {{meta.duration}}</span>
       <span class="rw-chip" title="{{meta.baseTnNote}}"><span class="rw-chip-k">Base TN</span> {{meta.baseTnNote}}</span>
-      {{#if meta.exampleApproaches}}
-      <span class="rw-chip rw-chip-hover"><span class="rw-chip-k">Approaches</span><span class="rw-tip-pop">{{meta.exampleApproaches}}</span></span>
-      {{/if}}
       {{#if meta.requirement}}
       <span class="rw-chip rw-chip-hover" title="{{meta.requirement}}"><span class="rw-chip-k">Requirement</span><span class="rw-tip-pop">{{meta.requirement}}</span></span>
       {{/if}}
@@ -59,113 +56,177 @@
     </table>
 
     <div class="rw-perform">
-      <div class="rw-controls">
-        <label class="rw-field">{{localize "MASTERY.df2026.rituals.approach"}}
-          <input type="text" class="js-rw-approach" value="{{approach}}" placeholder="How do you perform it?"  name="ms-js-rw-approach" form="ms-ui-only"/>
-        </label>
-        {{#if approachChips.length}}
-        <div class="rw-approach-chips">
-          {{#each approachChips}}
-          <button type="button" class="js-rw-approach-chip rw-chip" data-text="{{this.text}}" title="{{this.text}}">{{this.label}}</button>
-          {{/each}}
-        </div>
-        {{/if}}
-        <label class="rw-field">{{localize "MASTERY.df2026.rituals.taskLevel"}}
-          <input type="number" class="js-rw-task-level" min="1" step="1" value="{{taskLevel}}"  name="ms-js-rw-task-level" form="ms-ui-only"/>
-        </label>
-        <label class="rw-field">Situational TN
-          <input type="number" class="js-rw-gm-mod" step="4" value="{{gmMod}}"  name="ms-js-rw-gm-mod" form="ms-ui-only"/>
-        </label>
-        <label class="rw-field">{{localize "MASTERY.df2026.rituals.declaredRaises"}}
-          <select class="js-rw-raises" name="ms-js-rw-raises" form="ms-ui-only">
-            {{#each raiseOptions}}
-            <option value="{{this.count}}" {{#if this.selected}}selected{{/if}}>{{this.count}}</option>
-            {{/each}}
-          </select>
-        </label>
-        {{#if sealPassage}}
-        <label class="rw-field">{{localize "MASTERY.df2026.rituals.sealMode"}}
-          <select class="js-rw-seal-mode" name="ms-js-rw-seal-mode" form="ms-ui-only">
-            <option value="seal" {{#unless sealOpen}}selected{{/unless}}>{{localize "MASTERY.df2026.rituals.sealModeSeal"}}</option>
-            <option value="open" {{#if sealOpen}}selected{{/if}}>{{localize "MASTERY.df2026.rituals.sealModeOpen"}}</option>
-          </select>
-        </label>
-        {{/if}}
-        <label class="rw-field">
-          <input type="checkbox" class="js-rw-speed" name="ms-js-rw-speed" form="ms-ui-only" {{#if speed}}checked{{/if}} />
-          {{localize "MASTERY.df2026.rituals.speed"}}
-        </label>
-        <label class="rw-field">Optional Profession
-          <select class="js-rw-spec" name="ms-js-rw-spec" form="ms-ui-only">
-            {{#each specOptions}}
-            <option value="{{this.key}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
-            {{/each}}
-          </select>
-        </label>
-        <label class="rw-field">How this Profession supports the method
-          <input type="text" class="js-rw-profession-why" maxlength="200" value="{{professionWhy}}" placeholder="GM approves relevance — otherwise roll without Profession benefits" name="ms-js-rw-profession-why" form="ms-ui-only" />
-        </label>
-        <label class="rw-field">
-          <input type="checkbox" class="js-rw-training-crit" name="ms-js-rw-training-crit" form="ms-ui-only" {{#if declareTrainingCrit}}checked{{/if}} {{#unless canDeclareTrainingCrit}}disabled{{/unless}} />
-          Profession Crit (if Profession approved)
-        </label>
-        {{#if showMemories}}
-        <div class="rw-field rw-memories">
-          <span class="rw-label">Memories nutzen / Use Memories</span>
-          {{#each unusedMemories}}
-          <label class="rw-memory-row">
-            <input type="checkbox" class="js-rw-memory" name="ms-js-rw-memory" form="ms-ui-only" value="{{this.id}}" {{#if this.selected}}checked{{/if}} />
-            {{this.title}}
+      {{#if gmPendingRequest}}
+      <div class="rw-banner">
+        <span>A player request for a Ritual is waiting for you.</span>
+        <button type="button" class="js-rw-review rw-btn">Review request</button>
+      </div>
+      {{/if}}
+      {{#if otherRequest}}
+      <div class="rw-banner">
+        <span>Your open request: <strong>{{otherRequest.name}}</strong></span>
+        <button type="button" class="js-rw-goto-request rw-btn" data-id="{{otherRequest.id}}">Show</button>
+      </div>
+      {{/if}}
+
+      <div class="rw-sections">
+        <section class="rw-section">
+          <h4 class="rw-section-title">Your Ritual</h4>
+          <label class="rw-field">{{localize "MASTERY.df2026.rituals.approach"}}
+            <input type="text" class="js-rw-approach" value="{{approach}}" placeholder="How do you perform it?" name="ms-js-rw-approach" form="ms-ui-only" {{#if locked}}disabled{{/if}} />
           </label>
-          {{/each}}
-          <p class="rw-hint notes">Each selected Memory grants 1 Free Raise (no TN bump), spent on success like the declared Raises. Marked used on the roll.</p>
-        </div>
-        {{/if}}
-        <p class="rw-hint notes">No Profession? The Ritual still uses full Attribute k MR with no mundane Untrained Disadvantage.</p>
-        <label class="rw-field">Attribute
-          <select class="js-rw-attr" name="ms-js-rw-attr" form="ms-ui-only">
-            {{#each attrOptions}}
-            <option value="{{this.key}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+          {{#if approachChips.length}}
+          {{#unless locked}}
+          <div class="rw-approach-chips">
+            {{#each approachChips}}
+            <button type="button" class="js-rw-approach-chip rw-approach-chip" data-text="{{this.text}}" title="{{this.text}}">{{this.label}}</button>
             {{/each}}
-          </select>
-        </label>
+          </div>
+          {{/unless}}
+          {{/if}}
+          <div class="rw-row">
+            <label class="rw-field">Attribute
+              <select class="js-rw-attr" name="ms-js-rw-attr" form="ms-ui-only" {{#if locked}}disabled{{/if}}>
+                {{#each attrOptions}}
+                <option value="{{this.key}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+                {{/each}}
+              </select>
+            </label>
+            <label class="rw-field">{{localize "MASTERY.df2026.rituals.declaredRaises"}}
+              <select class="js-rw-raises" name="ms-js-rw-raises" form="ms-ui-only" {{#if locked}}disabled{{/if}}>
+                {{#each raiseOptions}}
+                <option value="{{this.count}}" {{#if this.selected}}selected{{/if}}>{{this.count}}</option>
+                {{/each}}
+              </select>
+            </label>
+            {{#if sealPassage}}
+            <label class="rw-field">{{localize "MASTERY.df2026.rituals.sealMode"}}
+              <select class="js-rw-seal-mode" name="ms-js-rw-seal-mode" form="ms-ui-only" {{#if locked}}disabled{{/if}}>
+                <option value="seal" {{#unless sealOpen}}selected{{/unless}}>{{localize "MASTERY.df2026.rituals.sealModeSeal"}}</option>
+                <option value="open" {{#if sealOpen}}selected{{/if}}>{{localize "MASTERY.df2026.rituals.sealModeOpen"}}</option>
+              </select>
+            </label>
+            {{/if}}
+          </div>
+          <label class="rw-check">
+            <input type="checkbox" class="js-rw-speed" name="ms-js-rw-speed" form="ms-ui-only" {{#if speed}}checked{{/if}} {{#if locked}}disabled{{/if}} />
+            <span>{{localize "MASTERY.df2026.rituals.speed"}}</span>
+          </label>
+        </section>
+
+        <section class="rw-section">
+          <h4 class="rw-section-title">Profession <span class="rw-optional">optional</span></h4>
+          <label class="rw-field">Profession
+            <select class="js-rw-spec" name="ms-js-rw-spec" form="ms-ui-only" {{#if locked}}disabled{{/if}}>
+              {{#each specOptions}}
+              <option value="{{this.key}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+              {{/each}}
+            </select>
+          </label>
+          {{#if specSelected}}
+          <label class="rw-field">How it supports your method
+            <input type="text" class="js-rw-profession-why" maxlength="200" value="{{professionWhy}}" placeholder="The GM judges whether it fits" name="ms-js-rw-profession-why" form="ms-ui-only" {{#if locked}}disabled{{/if}} />
+          </label>
+          {{#if canDeclareTrainingCrit}}
+          <label class="rw-check">
+            <input type="checkbox" class="js-rw-training-crit" name="ms-js-rw-training-crit" form="ms-ui-only" {{#if declareTrainingCrit}}checked{{/if}} {{#if locked}}disabled{{/if}} />
+            <span>Use a Profession Crit (explode on 4 and 8)</span>
+          </label>
+          {{/if}}
+          {{else}}
+          <p class="rw-hint">Without a Profession you still roll Attribute k MR — no Untrained Disadvantage.</p>
+          {{/if}}
+          {{#if showMemories}}
+          <div class="rw-memories">
+            <span class="rw-label">Memories — 1 Free Raise each</span>
+            {{#each unusedMemories}}
+            <label class="rw-check">
+              <input type="checkbox" class="js-rw-memory" name="ms-js-rw-memory" form="ms-ui-only" value="{{this.id}}" {{#if this.selected}}checked{{/if}} {{#if ../locked}}disabled{{/if}} />
+              <span>{{this.title}}</span>
+            </label>
+            {{/each}}
+          </div>
+          {{/if}}
+        </section>
+
+        <section class="rw-section rw-section-gm">
+          <h4 class="rw-section-title">GM</h4>
+          {{#if isGM}}
+          <label class="rw-field">{{localize "MASTERY.df2026.rituals.taskLevel"}}
+            <input type="number" class="js-rw-task-level" min="1" step="1" value="{{taskLevel}}" name="ms-js-rw-task-level" form="ms-ui-only" />
+          </label>
+          <label class="rw-field">Situational TN
+            <input type="number" class="js-rw-gm-mod" step="4" value="{{gmMod}}" name="ms-js-rw-gm-mod" form="ms-ui-only" />
+          </label>
+          {{else if isPending}}
+          <p class="rw-status is-pending"><i class="fas fa-hourglass-half"></i> Waiting for the GM…</p>
+          {{else if isApproved}}
+          <p class="rw-status is-approved"><i class="fas fa-check"></i> Approved — Task Level {{taskLevel}}{{#if gmMod}}, situational {{gmMod}}{{/if}}</p>
+          {{#if professionVerdict}}<p class="rw-hint">{{professionVerdict}}</p>{{/if}}
+          {{#if gmNote}}<p class="rw-hint">“{{gmNote}}”</p>{{/if}}
+          {{else if isDeclined}}
+          <p class="rw-status is-declined"><i class="fas fa-xmark"></i> Declined</p>
+          {{#if gmNote}}<p class="rw-hint">“{{gmNote}}”</p>{{/if}}
+          <p class="rw-hint">Adjust your Ritual and ask again.</p>
+          {{else}}
+          <p class="rw-hint">The GM sets the Task Level (TN at least 12) and judges your Profession. Then you place the Stones and roll.</p>
+          {{/if}}
+        </section>
       </div>
 
       <div class="rw-tn">
+        {{#if tnKnown}}
         <span>Base <strong>{{baseTn}}</strong></span>
+        {{/if}}
         <span>Raises <strong>{{totalRaises}}</strong> (+{{paidRaises}}×4 TN)</span>
+        {{#if tnKnown}}
         <span>{{localize "MASTERY.df2026.rituals.finalTn"}} <strong>{{finalTn}}</strong></span>
+        {{/if}}
         <span>{{localize "MASTERY.df2026.rituals.sealedStones"}} <strong>{{stoneCost}}</strong></span>
         {{#if outcomePreview}}<span class="rw-outcome-preview">{{outcomePreview}}</span>{{/if}}
         {{#if planError}}<span class="rw-error">{{planError}}</span>{{/if}}
       </div>
 
-      <div class="rw-pools" aria-label="Available stones">
-        {{#each pools}}
-        <div class="rw-pool">
-          <span class="rw-pool-label">{{this.label}}</span>
-          <div class="rw-pool-gems">
-            {{#each this.gemSlots}}
-            <button type="button" class="js-rw-pool-gem rw-gem" data-attr="{{this.attr}}" title="{{../label}}" style="--gem-fill: {{this.fill}}; --gem-stroke: {{this.stroke}};"></button>
-            {{/each}}
+      {{#if showStones}}
+      <div class="rw-stones">
+        <div class="rw-pools" aria-label="Available stones">
+          {{#each pools}}
+          <div class="rw-pool">
+            <span class="rw-pool-label">{{this.label}}</span>
+            <div class="rw-pool-gems">
+              {{#each this.gemSlots}}
+              <button type="button" class="js-rw-pool-gem rw-gem" data-attr="{{this.attr}}" title="{{../label}}" style="--gem-fill: {{this.fill}}; --gem-stroke: {{this.stroke}};"></button>
+              {{/each}}
+            </div>
           </div>
+          {{/each}}
         </div>
-        {{/each}}
+        <div class="rw-slots" aria-label="Stone slots">
+          {{#each slots}}
+          {{#if this.filled}}
+          <button type="button" class="js-rw-slot-filled rw-slot is-filled" data-index="{{this.index}}" title="{{this.label}} — click to return">
+            <span class="rw-gem" style="--gem-fill: {{this.gemStyle.fill}}; --gem-stroke: {{this.gemStyle.stroke}};"></span>
+          </button>
+          {{else}}
+          <span class="rw-slot is-empty" data-index="{{this.index}}"></span>
+          {{/if}}
+          {{/each}}
+        </div>
       </div>
+      {{/if}}
 
-      <div class="rw-slots" aria-label="Stone slots">
-        {{#each slots}}
-        {{#if this.filled}}
-        <button type="button" class="js-rw-slot-filled rw-slot is-filled" data-index="{{this.index}}" title="{{this.label}} — click to return">
-          <span class="rw-gem" style="--gem-fill: {{this.gemStyle.fill}}; --gem-stroke: {{this.gemStyle.stroke}};"></span>
-        </button>
+      <div class="rw-actions">
+        {{#if isGM}}
+        <button type="button" class="js-rw-roll rw-roll" {{#unless canRoll}}disabled{{/unless}} title="Place the required Stones first">Roll Ritual</button>
+        {{else if isPending}}
+        <button type="button" class="js-rw-withdraw rw-btn">Withdraw request</button>
+        {{else if isApproved}}
+        <button type="button" class="js-rw-withdraw rw-btn">Cancel</button>
+        <button type="button" class="js-rw-roll rw-roll" {{#unless canRoll}}disabled{{/unless}} title="Place the required Stones first">Roll Ritual</button>
         {{else}}
-        <span class="rw-slot is-empty" data-index="{{this.index}}"></span>
+        <button type="button" class="js-rw-request rw-roll" {{#unless canRequest}}disabled{{/unless}} title="Describe your method first">Ask the GM</button>
         {{/if}}
-        {{/each}}
       </div>
-
-      <button type="button" class="js-rw-roll rw-roll" {{#unless canRoll}}disabled{{/unless}} title="Place the required Stones first">Roll Ritual</button>
     </div>
     {{/if}}
   </div>

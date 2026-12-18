@@ -114,13 +114,13 @@ export async function performRitualRoll(
   actor: Actor,
   ritual: CoreRitualDefinition,
   opts: PerformRitualRollOptions,
-): Promise<void> {
+): Promise<boolean> {
   const system = (actor as any).system;
   const masteryRank = getRulesMasteryRank(actor);
 
   if (!ATTRIBUTE_KEYS.has(opts.attributeKey)) {
     ui.notifications?.error('Choose an Attribute for the Ritual.');
-    return;
+    return false;
   }
 
   const specRank = Math.max(0, Math.floor(Number(opts.specialization?.rank) || 0));
@@ -139,7 +139,7 @@ export async function performRitualRoll(
   let plan = planRitualRaises({ ...planInput, memoryFreeRaises: plannedMemoryRaises });
   if (!plan.ok) {
     ui.notifications?.warn(plan.error ?? 'Invalid Ritual Raises.');
-    return;
+    return false;
   }
 
   const gmMod = Math.floor(Number(opts.gmMod) || 0);
@@ -150,20 +150,20 @@ export async function performRitualRoll(
   const placed = Array.isArray(opts.placedAttrs) ? opts.placedAttrs.filter(Boolean) : [];
   if (placed.length && placed.length !== cost) {
     ui.notifications?.warn(`Place exactly ${cost} stone(s) for ${ritual.name} before rolling.`);
-    return;
+    return false;
   }
   if (!placed.length) {
     const { available } = availableStones(system);
     if (available < cost) {
       ui.notifications?.warn(`Need ${cost} available stone(s) for ${ritual.name} (have ${available}).`);
-      return;
+      return false;
     }
   }
 
   const sealed = await sealRitualStones(actor, cost, placed.length ? placed : undefined);
   if (!sealed) {
     ui.notifications?.warn(`Need ${cost} available stone(s) for ${ritual.name}.`);
-    return;
+    return false;
   }
 
   let numDice = Number(system.attributes?.[opts.attributeKey]?.value) || 0;
@@ -180,12 +180,12 @@ export async function performRitualRoll(
     const remaining = getSkillCritUsesRemaining(actor, specId, specRank);
     if (remaining <= 0) {
       ui.notifications?.warn('No Profession Crit uses remaining for this Profession today.');
-      return;
+      return false;
     }
     const spent = await consumeSkillCritUse(actor, specId, specRank);
     if (!spent) {
       ui.notifications?.warn('Failed to spend Profession Crit use.');
-      return;
+      return false;
     }
     trainingCrit = true;
   }
@@ -318,5 +318,6 @@ export async function performRitualRoll(
       </div>
     `,
   } as any);
+  return true;
 }
 

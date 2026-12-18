@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.913] - 2026-12-18
+
+### Added
+
+- **Rituals:** Player → GM request flow. Players declare only their side (method, Attribute, Raise count, Speed / Seal mode, optional Profession, Memories) and click "Ask the GM"; the GM gets a pop-up to set Task Level / situational TN, judge the Profession and approve or decline. After approval the player places the Stones and rolls with exactly those values. Pending requests pop up when a GM logs in; GMs still roll directly.
+
+### Changed
+
+- **Ritual Workshop layout:** Controls grouped into "Your Ritual", "Profession (optional)" and "GM" sections; fields appear only when relevant, proper checkboxes and hints; perform area no longer sticky over the Raise table. Example approaches become short Profession chips (click fills the sentence).
+- **Dice icons:** All roll buttons use the d8 icon instead of d20.
+
 ## [0.9.912] - 2026-12-18
 
 ### Changed

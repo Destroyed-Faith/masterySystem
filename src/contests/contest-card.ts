@@ -85,7 +85,7 @@ function opponentPromptHtml(state: AttributeContestState): string {
   const buttons = state.opponent.choices
     .map((key) => {
       const label = contestAttributeLabel(key);
-      return `<button type="button" class="ms-contest-answer-btn" data-action="ms-contest-answer" data-attribute="${esc(key)}"><i class="fas fa-dice-d20"></i> ${esc(label)}</button>`;
+      return `<button type="button" class="ms-contest-answer-btn" data-action="ms-contest-answer" data-attribute="${esc(key)}"><i class="fas fa-dice-d8"></i> ${esc(label)}</button>`;
     })
     .join('');
   const dis = state.opponent.disadvantage
@@ -507,7 +507,7 @@ export async function promptContestAttribute(
           content,
           buttons: {
             roll: {
-              icon: '<i class="fas fa-dice-d20"></i>',
+              icon: '<i class="fas fa-dice-d8"></i>',
               label: 'Roll',
               callback: (html: any) => {
                 const attr = String(html?.find?.('[name="attribute"]')?.val?.() ?? html?.querySelector?.('[name="attribute"]')?.value ?? best);

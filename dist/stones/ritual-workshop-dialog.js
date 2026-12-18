@@ -9,6 +9,7 @@ import { CORE_RITUALS, coreRitualTierText, getCoreRitualById, isSealPassage, rit
 import { RITUAL_MAX_NAMED_TIER, RITUAL_MAX_TOTAL_RAISES, planRitualRaises, ritualFreeRaisesFromSpecialization, ritualSealedStoneCost, } from '../rules/ritual-tn.js';
 import { getSkillCritUsesRemaining, skillCritDailyAllowance, } from '../rules/skill-advantage.js';
 import { ensureCharacterMemories, getUnusedMemories, memoriesEligibleForCheck, } from '../rules/memories.js';
+import { clearRitualRequest, readRitualRequest, reviewRitualRequest, submitRitualRequest, } from './ritual-request.js';
 import { poolSpendableStones } from '../utils/artifact-actor-rules.js';
 import { getStoneGemStyle } from '../utils/stone-attribute-ui.js';
 import { masteryLocalize } from '../utils/mastery-localize.js';
@@ -36,18 +37,19 @@ function attrLabel(key) {
 function specKeyOf(spec, index) {
     return String(spec.id || `${spec.field ?? ''}:${spec.name}` || `spec-${index}`);
 }
-/** Split `exampleApproaches` ("Occult (…), Science & Craft (…).") into individual chips. */
+/** Split `exampleApproaches` ("a Mason taps …; a Woodcutter lays ….") into chips labelled by Profession. */
 function parseExampleApproaches(text) {
     const cleaned = stripRitualMarkdown(text).replace(/\.\s*$/, '');
     if (!cleaned)
         return [];
     return cleaned
-        .split(/(?<=\))\s*,\s*/)
+        .split(/\s*;\s*/)
         .map((part) => part.trim())
         .filter(Boolean)
         .map((part) => {
-        const m = part.match(/^(.*?)\s*\((.*)\)$/);
-        return m ? { label: m[1].trim(), text: part } : { label: part, text: part };
+        const m = part.match(/^(?:an?|the)\s+((?:[A-Z][\w'-]*\s+)*[A-Z][\w'-]*)/);
+        const sentence = part.charAt(0).toUpperCase() + part.slice(1);
+        return { label: m ? m[1] : part.split(/\s+/).slice(0, 2).join(' '), text: sentence };
     });
 }
 export class RitualWorkshopController {
@@ -75,11 +77,69 @@ export class RitualWorkshopController {
     placed = [];
     uiScrollTop = 0;
     onRefresh;
+    /** `${id}:${status}` of the request last copied into the fields. */
+    #syncedRequestKey = '';
     constructor(actor, opts) {
         this.actor = actor;
         this.onRefresh = opts.onRefresh;
-        const initial = (opts.ritualId && getCoreRitualById(opts.ritualId)) || CORE_RITUALS[0];
+        const pending = this.#isGM() ? null : readRitualRequest(actor);
+        const initial = (opts.ritualId && getCoreRitualById(opts.ritualId)) ||
+            (pending && getCoreRitualById(pending.ritualId)) ||
+            CORE_RITUALS[0];
         this.selectedId = initial?.id ?? '';
+    }
+    #isGM() {
+        return !!game.user?.isGM;
+    }
+    /** The player's own request for the selected Ritual (GMs roll directly). */
+    #request() {
+        if (this.#isGM())
+            return null;
+        return readRitualRequest(this.actor);
+    }
+    #mode() {
+        if (this.#isGM())
+            return 'gm';
+        const req = this.#request();
+        if (!req || req.ritualId !== this.selectedId)
+            return 'draft';
+        return req.status;
+    }
+    /** Copy a sent / answered request back into the fields once per id + status. */
+    #syncFromRequest() {
+        const req = this.#request();
+        if (!req || req.ritualId !== this.selectedId)
+            return;
+        const key = `${req.id}:${req.status}`;
+        if (key === this.#syncedRequestKey)
+            return;
+        this.#syncedRequestKey = key;
+        this.approach = req.approach;
+        this.attributeKey = POOL_ATTRS.includes(req.attributeKey)
+            ? req.attributeKey
+            : POOL_ATTRS[0];
+        this.declaredRaises = req.declaredRaises;
+        this.speed = req.speed;
+        this.sealOpen = req.sealOpen;
+        this.specKey = req.specKey;
+        this.professionWhy = req.professionWhy;
+        this.declareTrainingCrit = req.declareTrainingCrit;
+        this.selectedMemoryIds = [...(req.selectedMemoryIds ?? [])];
+        if (req.status === 'approved') {
+            this.taskLevel = Math.max(1, Math.floor(Number(req.taskLevel) || 3));
+            this.gmMod = Math.floor(Number(req.gmMod) || 0);
+        }
+        this.placed = [];
+    }
+    /** Profession whose benefits apply: the GM's own pick, or the player's once the GM approved it. */
+    #effectiveSpec() {
+        const spec = this.#selectedSpec();
+        if (!spec)
+            return null;
+        const mode = this.#mode();
+        if (mode === 'approved')
+            return this.#request()?.professionApproved ? spec : null;
+        return spec;
     }
     select(ritualId) {
         const ritual = getCoreRitualById(ritualId);
@@ -90,6 +150,7 @@ export class RitualWorkshopController {
         this.speed = false;
         this.sealOpen = false;
         this.placed = [];
+        this.#syncedRequestKey = '';
     }
     #selectedRitual() {
         return getCoreRitualById(this.selectedId) ?? CORE_RITUALS[0];
@@ -126,7 +187,7 @@ export class RitualWorkshopController {
             this.specKey = '';
     }
     #memoryFreeRaises() {
-        const trained = Math.max(0, Math.floor(Number(this.#selectedSpec()?.rank) || 0)) > 0;
+        const trained = Math.max(0, Math.floor(Number(this.#effectiveSpec()?.rank) || 0)) > 0;
         if (!memoriesEligibleForCheck({ actor: this.actor, trained }))
             return 0;
         const unused = new Set(getUnusedMemories(ensureCharacterMemories(this.actor.system).memories).map((m) => m.id));
@@ -141,7 +202,7 @@ export class RitualWorkshopController {
             openMode: this.sealOpen,
             tableMax: ritual ? ritualTableMax(ritual, this.sealOpen) : RITUAL_MAX_NAMED_TIER,
             memoryFreeRaises: this.#memoryFreeRaises(),
-            specializationRank: this.#selectedSpec()?.rank ?? 0,
+            specializationRank: this.#effectiveSpec()?.rank ?? 0,
         });
     }
     #trimPlacedToCost() {
@@ -150,6 +211,9 @@ export class RitualWorkshopController {
             this.placed = this.placed.slice(0, cost);
     }
     #canRoll(plan) {
+        const mode = this.#mode();
+        if (mode !== 'gm' && mode !== 'approved')
+            return false;
         return (!!this.#selectedRitual() &&
             plan.ok &&
             this.placed.length === plan.sealedStones &&
@@ -157,10 +221,19 @@ export class RitualWorkshopController {
     }
     prepareContext() {
         const ritual = this.#selectedRitual();
+        this.#syncFromRequest();
         this.#clampRaises();
         this.#trimPlacedToCost();
         const plan = this.#plan();
-        const spec = this.#selectedSpec();
+        const spec = this.#effectiveSpec();
+        const mode = this.#mode();
+        const request = this.#request();
+        const ownRequest = request && request.ritualId === this.selectedId ? request : null;
+        const otherRequest = request && request.ritualId !== this.selectedId
+            ? { id: request.ritualId, name: getCoreRitualById(request.ritualId)?.name ?? request.ritualId }
+            : null;
+        const gmPendingRequest = this.#isGM() && readRitualRequest(this.actor)?.status === 'pending';
+        const tnKnown = mode === 'gm' || mode === 'approved';
         const stoneCost = plan.sealedStones;
         const baseTn = plan.baseTn + this.gmMod;
         const finalTn = plan.finalTn + this.gmMod;
@@ -271,6 +344,24 @@ export class RitualWorkshopController {
                         : '',
                 }
                 : null,
+            mode,
+            isGM: mode === 'gm',
+            locked: mode === 'pending' || mode === 'approved',
+            tnKnown,
+            showStones: tnKnown,
+            isPending: mode === 'pending',
+            isApproved: mode === 'approved',
+            isDeclined: mode === 'declined',
+            canRequest: (mode === 'draft' || mode === 'declined') && plan.ok && !otherRequest && !!String(this.approach).trim(),
+            gmNote: ownRequest?.gmNote ?? '',
+            professionVerdict: ownRequest?.specName
+                ? ownRequest.professionApproved
+                    ? `Profession ${ownRequest.specName} approved`
+                    : `Profession ${ownRequest.specName} not approved — roll without Profession benefits`
+                : '',
+            otherRequest,
+            gmPendingRequest,
+            specSelected: !!this.#selectedSpec(),
             approach: this.approach,
             professionWhy: this.professionWhy,
             canDeclareTrainingCrit: !!this.#selectedSpec() &&
@@ -289,10 +380,9 @@ export class RitualWorkshopController {
             specOptions,
             hasSpecializations: specs.length > 0,
             specRank: spec?.rank ?? 0,
-            showMemories: (() => {
-                const trained = Math.max(0, Math.floor(Number(spec?.rank) || 0)) > 0;
-                return memoriesEligibleForCheck({ actor: this.actor, trained });
-            })(),
+            showMemories: Math.max(0, Math.floor(Number(spec?.rank) || 0)) > 0 &&
+                memoriesEligibleForCheck({ actor: this.actor, trained: true }) &&
+                getUnusedMemories(ensureCharacterMemories(this.actor.system).memories).length > 0,
             unusedMemories: (() => {
                 const trained = Math.max(0, Math.floor(Number(spec?.rank) || 0)) > 0;
                 if (!memoriesEligibleForCheck({ actor: this.actor, trained }))
@@ -460,6 +550,62 @@ export class RitualWorkshopController {
             ev.stopPropagation();
             void this.#roll();
         });
+        root.querySelector('.js-rw-request')?.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            void this.#sendRequest();
+        });
+        root.querySelector('.js-rw-withdraw')?.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            void clearRitualRequest(this.actor).then(() => refresh());
+        });
+        root.querySelector('.js-rw-review')?.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            void reviewRitualRequest(this.actor);
+        });
+        root.querySelector('.js-rw-goto-request')?.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const id = ev.currentTarget.dataset.id ?? '';
+            if (!id)
+                return;
+            this.select(id);
+            refresh(false);
+        });
+    }
+    async #sendRequest() {
+        const ritual = this.#selectedRitual();
+        if (!ritual)
+            return;
+        this.#clampRaises();
+        const plan = this.#plan();
+        if (!plan.ok) {
+            ui.notifications?.warn(plan.error ?? 'Invalid Ritual Raises.');
+            return;
+        }
+        if (!String(this.approach).trim()) {
+            ui.notifications?.warn('Describe how you perform the Ritual first.');
+            return;
+        }
+        const spec = this.#selectedSpec();
+        await submitRitualRequest(this.actor, {
+            ritualId: ritual.id,
+            approach: String(this.approach).trim(),
+            attributeKey: this.attributeKey,
+            declaredRaises: this.declaredRaises,
+            speed: this.speed,
+            sealOpen: this.sealOpen,
+            specKey: spec ? this.specKey : '',
+            specName: spec?.name ?? '',
+            specRank: spec?.rank ?? 0,
+            professionWhy: spec ? String(this.professionWhy || '').trim() : '',
+            declareTrainingCrit: !!spec && this.declareTrainingCrit,
+            selectedMemoryIds: spec ? [...this.selectedMemoryIds] : [],
+        });
+        ui.notifications?.info('Ritual request sent to the GM.');
+        await this.onRefresh();
     }
     async #roll() {
         const ritual = this.#selectedRitual();
@@ -473,12 +619,13 @@ export class RitualWorkshopController {
         }
         if (!this.#canRoll(plan))
             return;
-        const spec = this.#selectedSpec();
+        const fromRequest = this.#mode() === 'approved';
+        const spec = this.#effectiveSpec();
         const why = String(this.professionWhy || '').trim();
         const approachWithWhy = spec && why
             ? `${String(this.approach || '').trim()}${this.approach ? ' ' : ''}(Profession link: ${why})`
             : this.approach;
-        await performRitualRoll(this.actor, ritual, {
+        const rolled = await performRitualRoll(this.actor, ritual, {
             attributeKey: this.attributeKey,
             taskLevel: this.taskLevel,
             approach: approachWithWhy,
@@ -491,8 +638,12 @@ export class RitualWorkshopController {
             gmMod: this.gmMod,
             placedAttrs: [...this.placed],
             declareTrainingCrit: this.declareTrainingCrit && !!spec,
-            selectedMemoryIds: [...this.selectedMemoryIds],
+            selectedMemoryIds: spec ? [...this.selectedMemoryIds] : [],
         });
+        if (!rolled)
+            return;
+        if (fromRequest)
+            await clearRitualRequest(this.actor);
         this.placed = [];
         this.selectedMemoryIds = [];
         await this.onRefresh();

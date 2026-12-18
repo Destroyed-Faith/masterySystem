@@ -3727,6 +3727,14 @@ Hooks.once('ready', async function() {
   }
 
   try {
+    const { registerRitualRequestHooks, reviewPendingRitualRequests } = await import('./stones/ritual-request.js');
+    registerRitualRequestHooks();
+    void reviewPendingRitualRequests();
+  } catch (error) {
+    console.warn('Mastery System | Ritual request hooks failed', error);
+  }
+
+  try {
     const { runBurnedStonesMigration } = await import('./migrations/burned-stones-migration.js');
     await runBurnedStonesMigration();
   } catch (error) {

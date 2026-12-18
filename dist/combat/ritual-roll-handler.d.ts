@@ -38,5 +38,5 @@ export interface PerformRitualRollOptions {
     /** Unused Memory ids → Free Raises (trained Profession, out of combat). */
     selectedMemoryIds?: string[];
 }
-export declare function performRitualRoll(actor: Actor, ritual: CoreRitualDefinition, opts: PerformRitualRollOptions): Promise<void>;
+export declare function performRitualRoll(actor: Actor, ritual: CoreRitualDefinition, opts: PerformRitualRollOptions): Promise<boolean>;
 //# sourceMappingURL=ritual-roll-handler.d.ts.map

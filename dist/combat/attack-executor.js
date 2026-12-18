@@ -1401,7 +1401,7 @@ export async function createAttackCard(attackerToken, targetToken, option, attac
             data-use-crit="0"`;
     const buttonHtml = `
     <button class="roll-attack-btn" ${buttonAttrs}>
-      <i class="fas fa-dice-d20"></i> Roll
+      <i class="fas fa-dice-d8"></i> Roll
     </button>
     ${critButtonHtml}
     ${skipAwaitedHtml}

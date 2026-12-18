@@ -98,7 +98,7 @@ export async function executeAttackRollFromCard(button, messageId, opts = {}) {
             console.warn('Mastery System | reaction entitlement flag failed', entitleErr);
         }
         const resetRollButton = () => {
-            button.prop('disabled', false).html('<i class="fas fa-dice-d20"></i> Roll');
+            button.prop('disabled', false).html('<i class="fas fa-dice-d8"></i> Roll');
             rollAttackMessageLocks.delete(lockId);
         };
         // Disable button during roll

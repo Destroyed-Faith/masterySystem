@@ -539,7 +539,7 @@
               
               <!-- Roll Button -->
               <button type="button" class="attribute-roll" data-attribute="might" title="Roll Might">
-                <i class="fas fa-dice-d20"></i> Roll Might
+                <i class="fas fa-dice-d8"></i> Roll Might
               </button>
             </div>
           {{/with}}
@@ -588,7 +588,7 @@
               {{/if}}
               
               <button type="button" class="attribute-roll" data-attribute="agility">
-                <i class="fas fa-dice-d20"></i> Roll Agility
+                <i class="fas fa-dice-d8"></i> Roll Agility
               </button>
             </div>
           {{/with}}
@@ -637,7 +637,7 @@
               {{/if}}
               
               <button type="button" class="attribute-roll" data-attribute="vitality">
-                <i class="fas fa-dice-d20"></i> Roll Vitality
+                <i class="fas fa-dice-d8"></i> Roll Vitality
               </button>
             </div>
           {{/with}}
@@ -686,7 +686,7 @@
               {{/if}}
               
               <button type="button" class="attribute-roll" data-attribute="wits">
-                <i class="fas fa-dice-d20"></i> Roll Wits
+                <i class="fas fa-dice-d8"></i> Roll Wits
               </button>
             </div>
           {{/with}}
@@ -740,7 +740,7 @@
               {{/if}}
               
               <button type="button" class="attribute-roll" data-attribute="intellect">
-                <i class="fas fa-dice-d20"></i> Roll Intellect
+                <i class="fas fa-dice-d8"></i> Roll Intellect
               </button>
             </div>
           {{/with}}
@@ -789,7 +789,7 @@
               {{/if}}
               
               <button type="button" class="attribute-roll" data-attribute="resolve">
-                <i class="fas fa-dice-d20"></i> Roll Resolve
+                <i class="fas fa-dice-d8"></i> Roll Resolve
               </button>
             </div>
           {{/with}}
@@ -838,7 +838,7 @@
               {{/if}}
               
               <button type="button" class="attribute-roll" data-attribute="influence">
-                <i class="fas fa-dice-d20"></i> Roll Influence
+                <i class="fas fa-dice-d8"></i> Roll Influence
               </button>
             </div>
           {{/with}}
@@ -1311,7 +1311,7 @@
           </div>
 
           <div class="manual-adjustments-card manual-rolls-card">
-            <h4><i class="fas fa-dice-d20"></i> Roll Bonuses</h4>
+            <h4><i class="fas fa-dice-d8"></i> Roll Bonuses</h4>
             <div class="manual-rolls-grid">
               <span></span>
               <span class="manual-rolls-header" title="Extra d8 mastery dice">+d8</span>
@@ -1368,7 +1368,7 @@
           <h3><i class="fas fa-graduation-cap"></i> Professions</h3>
           <div class="specializations-header-actions">
             <button type="button" class="spec-roll spec-roll-untrained" data-spec-id="" title="Untrained roll: full Attribute pool, no Profession Advantage, Crit, or Raises.">
-              <i class="fas fa-dice-d20"></i> Untrained Roll
+              <i class="fas fa-dice-d8"></i> Untrained Roll
             </button>
             {{#if canEditSpecializations}}
             {{#if needsProfessionMapping}}
@@ -1405,7 +1405,7 @@
           {{#each specializations}}
           <div class="spec-row" data-spec-id="{{this.id}}">
             <button type="button" class="spec-roll" data-spec-id="{{this.id}}" title="Roll {{this.name}} (Rank {{this.rank}})">
-              <i class="fas fa-dice-d20"></i>
+              <i class="fas fa-dice-d8"></i>
             </button>
             <div class="spec-main">
               <span class="spec-name">{{this.name}}</span>
