@@ -958,8 +958,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             const def = findEchoImprint(id);
             if (!def)
                 continue;
+            const line = def.tagline ? `${def.name}: ${def.tagline}` : def.name;
             const prev = echoImprintsByAttr[def.attribute];
-            echoImprintsByAttr[def.attribute] = prev ? `${prev}, ${def.name}` : def.name;
+            echoImprintsByAttr[def.attribute] = prev ? `${prev}\n${line}` : line;
             echoImprintCountByAttr[def.attribute] = (echoImprintCountByAttr[def.attribute] ?? 0) + 1;
         }
         context.echoImprintsByAttr = echoImprintsByAttr;

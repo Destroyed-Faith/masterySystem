@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.908] - 2026-12-18
+
+### Changed
+
+- **Echo Imprints:** Sheet buttons show only the chosen count, e.g. "Echo Imprints (2)"; hover tooltip lists each chosen imprint with name and short description.
+
 ## [0.9.907] - 2026-12-18
 
 ### Added
