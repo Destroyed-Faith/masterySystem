@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.912] - 2026-12-18
+
+### Changed
+
+- **Stones:** Burned is no longer a Stone state. Pool math, Stone Audit (column removed), Safe Haven Rest, respec, unblock and Remove Scar use only Sealed; blocked-pool hint reads "sealed — Safe Haven Rest".
+- **Rulebook:** Maximization may be spent on a successful Special-only Attack to double its numeric Specials (e.g. Expose(5) → Expose(10)). Rules journals rebuilt.
+
+### Migration
+
+- On GM load, leftover Burned stones (world actors and unlinked tokens) become Sealed and the `burned` field is removed.
+
 ## [0.9.911] - 2026-12-18
 
 ### Changed

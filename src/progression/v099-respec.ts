@@ -149,7 +149,6 @@ export function v099RespecUpdate(actor: any, plan: V099RespecPlan): Record<strin
     updates[`system.stonePools.${key}.current`] = plan.stones[key];
     updates[`system.stonePools.${key}.sustained`] = 0;
     updates[`system.stonePools.${key}.sealed`] = 0;
-    updates[`system.stonePools.${key}.burned`] = 0;
   }
   const colorless = Math.max(0, Math.floor(Number(plan.permanentColorless) || 0));
   updates['system.progression.permanentColorless'] = colorless;

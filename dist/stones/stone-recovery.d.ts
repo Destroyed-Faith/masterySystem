@@ -20,7 +20,7 @@ export interface StoneRecoveryPoolInput {
     max: number;
     /** Stones currently sitting in the pool. */
     current: number;
-    /** Capacity tied up by Sustain / Bound / Sealed / Burned — never refills. */
+    /** Capacity tied up by Sustain / Summon Bond / Sealed — never refills. */
     sustained: number;
 }
 export interface StoneRecoveryRow {

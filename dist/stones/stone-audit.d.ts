@@ -23,7 +23,6 @@ export interface StoneAuditPoolRow {
     max: number;
     current: number;
     sealed: number;
-    burned: number;
     sustained: number;
     summonBound: number;
     readyExpected: number;

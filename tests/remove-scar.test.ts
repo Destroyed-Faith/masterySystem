@@ -51,7 +51,6 @@ function makeActor(opts: { bars?: Array<{ max: number; current: number }>; curre
           max: 20,
           sustained: 0,
           sealed: opts.sealed ?? 0,
-          burned: 0,
         },
       },
     },
@@ -207,7 +206,7 @@ describe('payAndApplyRemoveScar', () => {
     expect(ok).toBe(true);
     expect(actor.system.stonePools.vitality.sealed).toBe(cost);
     expect(actor.system.stonePools.vitality.current).toBe(20 - cost);
-    expect(actor.system.stonePools.vitality.burned).toBe(0);
+    expect(actor.system.stonePools.vitality.burned).toBeUndefined();
     expect(getRemoveScarResolvedMaxTier(actor)).toBe(tier);
     expect(4 - actor.system.health.scarred).toBe(bars);
   });
@@ -269,7 +268,6 @@ describe('payAndApplyRemoveScar', () => {
     expect(actor.system.stonePools.vitality).toMatchObject({
       current: 2,
       sealed: 0,
-      burned: 0,
       max: 2,
     });
   });

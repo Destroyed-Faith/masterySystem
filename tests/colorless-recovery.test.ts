@@ -48,9 +48,9 @@ function makeActor(id: string) {
   };
   const system: any = {
     stonePools: {
-      influence: { current: 20, max: 20, sealed: 0, sustained: 0, burned: 0 },
-      colorless: { current: 0, max: 2, sealed: 0, bound: 0, sustained: 0, burned: 0 },
-      might: { current: 0, max: 4, sustained: 0, sealed: 0, burned: 0 },
+      influence: { current: 20, max: 20, sealed: 0, sustained: 0 },
+      colorless: { current: 0, max: 2, sealed: 0, bound: 0, sustained: 0 },
+      might: { current: 0, max: 4, sustained: 0, sealed: 0 },
     },
     mastery: { rank: 3 },
   };
@@ -211,7 +211,7 @@ describe('Round-End Colorless Recovery (A1)', () => {
 
   it('does not recover Inspired or Bound Colorless Stones', async () => {
     const inspired = makeActor('inspired');
-    inspired.system.stonePools.colorless = { current: 0, max: 0, sealed: 0, bound: 0, sustained: 0, burned: 0 };
+    inspired.system.stonePools.colorless = { current: 0, max: 0, sealed: 0, bound: 0, sustained: 0 };
     await addInspiredColorlessStones(inspired, 2);
     await syncColorlessStoneLedger(inspired);
     expect(listColorlessStones(inspired).filter((row) => row.source === 'inspired')).toHaveLength(2);
@@ -224,7 +224,7 @@ describe('Round-End Colorless Recovery (A1)', () => {
 
     // Bound Stones have left the pool: no ledger row, nothing to recover.
     const bound = makeActor('bound');
-    bound.system.stonePools.colorless = { current: 0, max: 2, sealed: 0, bound: 1, sustained: 0, burned: 0 };
+    bound.system.stonePools.colorless = { current: 0, max: 2, sealed: 0, bound: 1, sustained: 0 };
     const boundRows = await syncColorlessStoneLedger(bound);
     const permanentRows = boundRows.filter((row) => row.source === 'permanent');
     expect(permanentRows).toHaveLength(1);

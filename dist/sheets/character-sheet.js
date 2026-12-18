@@ -6768,7 +6768,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             return;
         const confirmed = await Dialog.confirm({
             title: 'Steine entblocken',
-            content: '<p>Alle Steine in den Attribut-Pools und die permanenten Colorless-Steine werden wieder <strong>Ready</strong>. Exhausted, Sustained (auch Summon), Sealed und Burned fällt weg (auch auf Token-Actors). Word-of-Recall-Mark wird entfernt. Die Zuweisung bleibt. Für eine Übersicht mit Summon-Erhalt: <em>Stone-Übersicht</em>.</p>',
+            content: '<p>Alle Steine in den Attribut-Pools und die permanenten Colorless-Steine werden wieder <strong>Ready</strong>. Exhausted, Sustained (auch Summon) und Sealed fällt weg (auch auf Token-Actors). Word-of-Recall-Mark wird entfernt. Die Zuweisung bleibt. Für eine Übersicht mit Summon-Erhalt: <em>Stone-Übersicht</em>.</p>',
         });
         if (!confirmed)
             return;

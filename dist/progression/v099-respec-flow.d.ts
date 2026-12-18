@@ -79,7 +79,7 @@ export declare function placeColorlessPair(order: readonly (string | null)[], in
 export declare function releaseAllStoneSlots(order: readonly (string | null)[]): (string | null)[];
 /**
  * GM unblock: Attribute pools and Permanent Colorless return to Ready.
- * Assignment is unchanged. Exhausted, Sustained, Sealed and Burned are cleared.
+ * Assignment is unchanged. Exhausted, Sustained and Sealed are cleared.
  * Caps use the same resolution as Safe Haven (v0.9.9 assignments / stored max),
  * not a possibly stale `pool.max` of 0.
  */

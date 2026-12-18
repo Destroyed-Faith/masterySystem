@@ -106,7 +106,7 @@ function makeMockActor(): MockActor {
         ],
         currentBar: 1,
       },
-      stonePools: { vitality: { current: 2, max: 3, sustained: 0, sealed: 0, burned: 0 } },
+      stonePools: { vitality: { current: 2, max: 3, sustained: 0, sealed: 0 } },
       mastery: { rank: 2 },
       statusEffects: [{ id: 'ruin', name: 'Ruin (X)', value: 6 }],
     },

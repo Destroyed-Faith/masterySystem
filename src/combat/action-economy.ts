@@ -2021,13 +2021,13 @@ export function getStonePool(actor: Actor, attribute: AttributeKey): { current: 
 
 /**
  * Stones in a pool that must NOT come back through regen / refills:
- * Sustain, Sealed (Rituals / Remove Scar / Last Breath — return on Safe Haven
- * Rest) and Burned (lost until Safe Haven Rest).
+ * Sustain and Sealed (Rituals / Remove Scar / Last Breath — return on Safe
+ * Haven Rest).
  */
 export function stonePoolReservedStones(system: any, attr: string): number {
   const p = system?.stonePools?.[attr] ?? {};
   const n = (v: unknown) => Math.max(0, Math.floor(Number(v) || 0));
-  return n(p.sustained) + n(p.sealed) + n(p.burned);
+  return n(p.sustained) + n(p.sealed);
 }
 
 /**

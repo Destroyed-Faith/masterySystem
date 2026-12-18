@@ -1,5 +1,5 @@
 /**
- * Keep Ready / Sealed / Burned stone pools in sync across world actors and
+ * Keep Ready / Sealed stone pools in sync across world actors and
  * unlinked token actors. Seals written via getActionEconomyActor often land on
  * the token while Safe Haven / sheet GM tools update the world prototype.
  */
@@ -179,7 +179,7 @@ export function listStonePoolSyncActors(actor: any): any[] {
   return out;
 }
 
-/** Plain stonePools object with Sealed/Burned cleared (Word of Recall hold respected). */
+/** Plain stonePools object with Sealed cleared (Word of Recall hold respected). */
 export function buildReadyStonePoolsObject(
   system: any,
   sealHold?: StonePoolSealHold | null,
@@ -187,10 +187,10 @@ export function buildReadyStonePoolsObject(
   progressionDonor?: any,
   /**
    * Sustained counts to keep (Summon Bonds / Familiars). Safe Haven Rest must
-   * not wipe these — only combat Sealed/Burned/spent return to Ready.
+   * not wipe these — only combat Sealed/spent return to Ready.
    */
   sustainedHold?: Record<string, number> | null,
-): Record<string, { current: number; max: number; sustained: number; sealed: number; burned: number }> {
+): Record<string, { current: number; max: number; sustained: number; sealed: number }> {
   const holdAttrs: Record<string, number> = {};
   for (const [attr, n] of Object.entries(sealHold?.attrCounts ?? {})) {
     const v = Math.max(0, Math.floor(Number(n) || 0));
@@ -201,7 +201,7 @@ export function buildReadyStonePoolsObject(
     : system;
   const next: Record<
     string,
-    { current: number; max: number; sustained: number; sealed: number; burned: number }
+    { current: number; max: number; sustained: number; sealed: number }
   > = {};
   const existing = system?.stonePools ?? {};
   for (const attr of POOL_KEYS) {
@@ -218,7 +218,6 @@ export function buildReadyStonePoolsObject(
       current: Math.max(0, maxStones - heldSealed - heldSustained),
       sustained: heldSustained,
       sealed: heldSealed,
-      burned: 0,
     };
   }
   return next;
@@ -236,14 +235,13 @@ export function buildReadyStonePoolUpdates(
     updates[`system.stonePools.${attr}.current`] = pool.current;
     updates[`system.stonePools.${attr}.sustained`] = pool.sustained;
     updates[`system.stonePools.${attr}.sealed`] = pool.sealed;
-    updates[`system.stonePools.${attr}.burned`] = pool.burned;
   }
   return updates;
 }
 
 /**
  * Align stonePools.max/current and stoneAssignments with the Lifetime track.
- * Does not clear Sealed/Burned — only repairs caps that still follow ÷8.
+ * Does not clear Sealed — only repairs caps that still follow ÷8.
  * Uses world progression when the target is a token delta without the track.
  */
 export async function syncStonePoolCapsFromAssignments(actor: any): Promise<boolean> {
@@ -271,8 +269,7 @@ export async function syncStonePoolCapsFromAssignments(actor: any): Promise<bool
     const current = Math.max(0, Math.floor(Number(pool.current) || 0));
     const sustained = Math.max(0, Math.floor(Number(pool.sustained) || 0));
     const sealed = Math.max(0, Math.floor(Number(pool.sealed) || 0));
-    const burned = Math.max(0, Math.floor(Number(pool.burned) || 0));
-    const reserved = sustained + sealed + burned;
+    const reserved = sustained + sealed;
     const readyCap = Math.max(0, want - reserved);
     const storedAssign = Math.max(
       0,

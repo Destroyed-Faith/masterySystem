@@ -8,7 +8,7 @@
  *
  * Formula (Lifetime track):
  *   max = assigned stones on the Lifetime XP track
- *   readyExpected = max − sealed − burned − max(sustained, summon/familiar hold)
+ *   readyExpected = max − sealed − max(sustained, summon/familiar hold)
  *
  * Does NOT use Attribute÷8, pool.current, or retired artifact activation flags
  * for Available. `pool.current` is only mirrored for Audit mismatch notes.
@@ -38,7 +38,6 @@ export interface AttrStoneReadyView {
   /** Live pool.current (Audit "Ready" column only — not used for Available). */
   current: number;
   sealed: number;
-  burned: number;
   sustained: number;
   summonBound: number;
   /**
@@ -86,10 +85,9 @@ function livePoolFields(actor: any, attr: string): {
   current: number;
   max: number;
   sealed: number;
-  burned: number;
   sustained: number;
 } {
-  const acc = { current: 0, max: 0, sealed: 0, burned: 0, sustained: 0 };
+  const acc = { current: 0, max: 0, sealed: 0, sustained: 0 };
   const currents: number[] = [];
   const seen = new Set<string>();
   const add = (a: any) => {
@@ -106,7 +104,6 @@ function livePoolFields(actor: any, attr: string): {
       // spent-down incorrectly; under-reading them would inflate Available).
       acc.max = Math.max(acc.max, Math.max(0, Math.floor(Number(pool.max) || 0)));
       acc.sealed = Math.max(acc.sealed, Math.max(0, Math.floor(Number(pool.sealed) || 0)));
-      acc.burned = Math.max(acc.burned, Math.max(0, Math.floor(Number(pool.burned) || 0)));
       acc.sustained = Math.max(acc.sustained, Math.max(0, Math.floor(Number(pool.sustained) || 0)));
     }
   };
@@ -155,7 +152,7 @@ export function getAttrStoneReadyView(actor: any, attr: string): AttrStoneReadyV
     max: lifetimeStoneMode ? assigned : Math.max(assigned, live.max),
   });
   const hold = Math.max(live.sustained, summonBound);
-  const readyExpected = Math.max(0, max - live.sealed - live.burned - hold);
+  const readyExpected = Math.max(0, max - live.sealed - hold);
 
   return {
     key: attr,
@@ -163,7 +160,6 @@ export function getAttrStoneReadyView(actor: any, attr: string): AttrStoneReadyV
     max,
     current: live.current,
     sealed: live.sealed,
-    burned: live.burned,
     sustained: live.sustained,
     summonBound,
     readyExpected,
@@ -210,14 +206,13 @@ export async function alignStonePoolsToAuditReady(actor: any): Promise<boolean> 
       const want = Math.max(0, Math.floor(Number((assignments as any)[attr]) || 0));
       const pool = target?.system?.stonePools?.[attr] ?? {};
       const sealed = Math.max(0, Math.floor(Number(pool.sealed) || 0));
-      const burned = Math.max(0, Math.floor(Number(pool.burned) || 0));
       let sustained = Math.max(0, Math.floor(Number(pool.sustained) || 0));
       const bound = Math.max(0, Math.floor(Number(boundMap[attr]) || 0));
       if (bound > sustained) {
         sustained = bound;
         updates[`system.stonePools.${attr}.sustained`] = sustained;
       }
-      const readyExpected = Math.max(0, want - sealed - burned - Math.max(sustained, bound));
+      const readyExpected = Math.max(0, want - sealed - Math.max(sustained, bound));
       const curMax = Math.max(0, Math.floor(Number(pool.max) || 0));
       const curCurrent = Math.max(0, Math.floor(Number(pool.current) || 0));
       if (curMax !== want) updates[`system.stonePools.${attr}.max`] = want;

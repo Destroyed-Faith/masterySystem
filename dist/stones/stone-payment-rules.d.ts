@@ -67,8 +67,8 @@ export declare function stonePoolBlockedReason(pool: {
     available: number;
     sustained: number;
     artifactBound: number;
-    /** Sealed (Remove Scar / Rituals) + Burned (until Safe Haven Rest). */
-    sealedBurned?: number;
+    /** Sealed (Remove Scar / Rituals / Last Breath) until Safe Haven Rest. */
+    sealed?: number;
     /** Ready pool before dialog reservations. */
     current?: number;
     /**

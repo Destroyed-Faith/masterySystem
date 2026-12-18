@@ -7,7 +7,7 @@
  * Ability's normal cost. Spending one makes it Exhausted. Round-End Recovery
  * can return Exhausted Colorless Stones for **2 Recovery points** each (no
  * designation required). They disappear when combat ends — Ready or Exhausted
- * — and can never be Burned, Sealed, or Bound.
+ * — and can never be Sealed or held by a Summon Bond.
  *
  * Item-granted stones stay on the actor and follow that item's own rule
  * (Absorption: vanish when spent, gone at the end of the next turn). Combat

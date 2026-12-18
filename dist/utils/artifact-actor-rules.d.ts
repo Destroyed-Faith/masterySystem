@@ -64,7 +64,7 @@ export declare function canArtifactLink(_masteryRank?: number): boolean;
  * Spendable (Ready) stones for payment / Stone Powers gems.
  *
  * Live `pool.current`, capped by Audit `readyExpected` (Lifetime − seals −
- * burned − sustain/summons). Never ignore spent stones: round 2+ recovery
+ * sustain/summons). Never ignore spent stones: round 2+ recovery
  * (Mastery Rank) only makes sense when depleted `current` is visible.
  */
 export declare function poolSpendableStones(actor: any, attr: string): number;

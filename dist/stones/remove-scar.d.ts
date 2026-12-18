@@ -5,7 +5,7 @@
  * A Tier already resolved since the last Safe Haven Rest is not paid or
  * resolved again. Artifact Support pre-fills its printed Tier; every lower
  * unresolved Tier stays payable. Colorless Stones cannot pay this cost.
- * Stones become Sealed (not Exhausted / Burned). Each newly resolved Tier
+ * Stones become Sealed (not Exhausted). Each newly resolved Tier
  * recovers 1 Scarred Health Bar.
  */
 import { type AttributeKey } from '../combat/action-economy.js';

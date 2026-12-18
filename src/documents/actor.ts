@@ -212,20 +212,17 @@ export class MasteryActor extends Actor {
               max: maxStones,
               sustained: 0,
               sealed: 0,
-              burned: 0,
             };
           } else {
             // Update max based on attribute
             system.stonePools[attrKey].max = maxStones;
             if (system.stonePools[attrKey].sealed == null) system.stonePools[attrKey].sealed = 0;
-            if (system.stonePools[attrKey].burned == null) system.stonePools[attrKey].burned = 0;
 
-            // Capacity that must not refill: Sustain + Sealed (Remove Scar / Rituals)
-            // + Burned (Last Breath). Sealed stones return only on Safe Haven Rest.
+            // Capacity that must not refill: Sustain + Sealed (Remove Scar / Rituals /
+            // Last Breath). Sealed stones return only on Safe Haven Rest.
             const sustained = Math.max(0, Number(system.stonePools[attrKey].sustained) || 0);
             const sealed = Math.max(0, Number(system.stonePools[attrKey].sealed) || 0);
-            const burned = Math.max(0, Number(system.stonePools[attrKey].burned) || 0);
-            const effectiveMax = Math.max(0, maxStones - sustained - sealed - burned);
+            const effectiveMax = Math.max(0, maxStones - sustained - sealed);
 
             // Initialize/refill current if:
             // - missing/undefined/null -> set to effectiveMax
@@ -237,7 +234,7 @@ export class MasteryActor extends Actor {
             // used to lock leftover empty pools as "spent this round".
             const combat = (game as any).combat;
             const inLiveCombat = actorInStartedCombat(this, combat);
-            const reserved = sustained + sealed + burned;
+            const reserved = sustained + sealed;
             if (current === undefined || current === null) {
               system.stonePools[attrKey].current = effectiveMax;
             } else if (current === 0 && maxStones > 0 && reserved === 0 && !inLiveCombat) {
@@ -267,20 +264,17 @@ export class MasteryActor extends Actor {
               max: permanentColorless,
               sustained: 0,
               sealed: 0,
-              burned: 0,
             };
           } else {
             system.stonePools.colorless.max = permanentColorless;
             if (system.stonePools.colorless.sealed == null) system.stonePools.colorless.sealed = 0;
-            if (system.stonePools.colorless.burned == null) system.stonePools.colorless.burned = 0;
             const sustained = Math.max(0, Number(system.stonePools.colorless.sustained) || 0);
             const sealed = Math.max(0, Number(system.stonePools.colorless.sealed) || 0);
-            const burned = Math.max(0, Number(system.stonePools.colorless.burned) || 0);
-            const effectiveMax = Math.max(0, permanentColorless - sustained - sealed - burned);
+            const effectiveMax = Math.max(0, permanentColorless - sustained - sealed);
             const current = system.stonePools.colorless.current;
             const combat = (game as any).combat;
             const inLiveCombat = actorInStartedCombat(this, combat);
-            const reserved = sustained + sealed + burned;
+            const reserved = sustained + sealed;
             if (current === undefined || current === null) {
               system.stonePools.colorless.current = effectiveMax;
             } else if (current === 0 && permanentColorless > 0 && reserved === 0 && !inLiveCombat) {

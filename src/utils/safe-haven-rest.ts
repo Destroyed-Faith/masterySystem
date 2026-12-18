@@ -187,8 +187,7 @@ export function buildSafeHavenRestUpdates(
     }
   }
 
-  // Sealed (Rituals, Remove Scar, Last Breath) and Burned (daily effects)
-  // stones return on Safe Haven Rest. Use a fixed key list — Foundry
+  // Sealed stones (Rituals, Remove Scar, Last Breath) return on Safe Haven Rest. Use a fixed key list — Foundry
   // DataModel / SchemaField pools often yield Object.keys([]) so a dynamic
   // loop would skip every attribute and leave Sealed stuck forever.
   // Sustained from combat buffs is cleared here; Summon/Familiar holds are
@@ -201,7 +200,6 @@ export function buildSafeHavenRestUpdates(
       const maxStones = safeHavenPoolMax(system, attr, poolData ?? {});
       const heldSealed = Math.min(holdAttrs[attr] ?? 0, maxStones);
       updates[`system.stonePools.${attr}.sealed`] = heldSealed;
-      updates[`system.stonePools.${attr}.burned`] = 0;
       updates[`system.stonePools.${attr}.sustained`] = 0;
       updates[`system.stonePools.${attr}.max`] = maxStones;
       updates[`system.stonePools.${attr}.current`] = Math.max(0, maxStones - heldSealed);

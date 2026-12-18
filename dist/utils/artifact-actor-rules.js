@@ -83,7 +83,7 @@ function economyActor(actor) {
  * Spendable (Ready) stones for payment / Stone Powers gems.
  *
  * Live `pool.current`, capped by Audit `readyExpected` (Lifetime − seals −
- * burned − sustain/summons). Never ignore spent stones: round 2+ recovery
+ * sustain/summons). Never ignore spent stones: round 2+ recovery
  * (Mastery Rank) only makes sense when depleted `current` is visible.
  */
 export function poolSpendableStones(actor, attr) {
@@ -107,7 +107,6 @@ export function debugPoolSpendableSnapshot(actor, attr) {
         poolCurrent: view.current,
         sustained: view.sustained,
         sealed: view.sealed,
-        burned: view.burned,
         summonBound: view.summonBound,
         readyExpected: view.readyExpected,
         spendable,

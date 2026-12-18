@@ -31,10 +31,10 @@ describe('stone audit', () => {
           resolve: { value: 4 },
         },
         stonePools: {
-          might: { max: 3, current: 3, sealed: 0, burned: 0, sustained: 0 },
-          intellect: { max: 2, current: 2, sealed: 0, burned: 0, sustained: 0 },
-          vitality: { max: 2, current: 2, sealed: 0, burned: 0, sustained: 0 },
-          resolve: { max: 1, current: 1, sealed: 0, burned: 0, sustained: 0 },
+          might: { max: 3, current: 3, sealed: 0, sustained: 0 },
+          intellect: { max: 2, current: 2, sealed: 0, sustained: 0 },
+          vitality: { max: 2, current: 2, sealed: 0, sustained: 0 },
+          resolve: { max: 1, current: 1, sealed: 0, sustained: 0 },
         },
         points: { xp: 0, xpFree: 150 },
         skills: {},
@@ -72,7 +72,7 @@ describe('stone audit', () => {
       progression: { v099Stones: true, stoneAssignments: { might: 3 } },
       attributes: { might: { value: 8 } },
       stonePools: {
-        might: { max: 3, current: 0, sealed: 1, burned: 0, sustained: 2 },
+        might: { max: 3, current: 0, sealed: 1, sustained: 2 },
       },
     };
     const pools = buildReadyStonePoolsObject(system, null, system, { might: 2 });
@@ -81,7 +81,6 @@ describe('stone audit', () => {
       current: 1,
       sustained: 2,
       sealed: 0,
-      burned: 0,
     });
   });
 });

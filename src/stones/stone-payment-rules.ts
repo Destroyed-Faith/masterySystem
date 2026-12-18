@@ -147,8 +147,8 @@ export function stonePoolBlockedReason(pool: {
   available: number;
   sustained: number;
   artifactBound: number;
-  /** Sealed (Remove Scar / Rituals) + Burned (until Safe Haven Rest). */
-  sealedBurned?: number;
+  /** Sealed (Remove Scar / Rituals / Last Breath) until Safe Haven Rest. */
+  sealed?: number;
   /** Ready pool before dialog reservations. */
   current?: number;
   /**
@@ -166,8 +166,8 @@ export function stonePoolBlockedReason(pool: {
     return 'no Stones assigned to this Attribute';
   }
   if (pool.available > 0) return '';
-  const sealedBurned = Math.max(0, Math.floor(Number(pool.sealedBurned) || 0));
-  if (sealedBurned > 0) return 'sealed / burned — Safe Haven Rest';
+  const sealed = Math.max(0, Math.floor(Number(pool.sealed) || 0));
+  if (sealed > 0) return 'sealed — Safe Haven Rest';
   if (pool.sustained > 0) return 'held by Sustain / Summon Bond';
   const current = Math.max(0, Math.floor(Number(pool.current) || 0));
   if (current <= 0) return 'pool empty — GM: Steine entblocken';

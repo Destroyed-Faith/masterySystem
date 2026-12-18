@@ -8,7 +8,7 @@
  *
  * Formula (Lifetime track):
  *   max = assigned stones on the Lifetime XP track
- *   readyExpected = max − sealed − burned − max(sustained, summon/familiar hold)
+ *   readyExpected = max − sealed − max(sustained, summon/familiar hold)
  *
  * Does NOT use Attribute÷8, pool.current, or retired artifact activation flags
  * for Available. `pool.current` is only mirrored for Audit mismatch notes.
@@ -21,7 +21,6 @@ export interface AttrStoneReadyView {
     /** Live pool.current (Audit "Ready" column only — not used for Available). */
     current: number;
     sealed: number;
-    burned: number;
     sustained: number;
     summonBound: number;
     /**

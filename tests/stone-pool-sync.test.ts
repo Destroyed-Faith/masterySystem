@@ -43,7 +43,7 @@ describe('buildReadyStonePoolsObject', () => {
       {
         attributes: { vitality: { value: 16 } },
         stonePools: {
-          vitality: { current: 0, max: 2, sealed: 2, burned: 0, sustained: 1 },
+          vitality: { current: 0, max: 2, sealed: 2, sustained: 1 },
         },
       },
       null,
@@ -53,7 +53,6 @@ describe('buildReadyStonePoolsObject', () => {
       current: 2,
       sustained: 0,
       sealed: 0,
-      burned: 0,
     });
   });
 
@@ -62,7 +61,7 @@ describe('buildReadyStonePoolsObject', () => {
       {
         attributes: { vitality: { value: 16 } },
         stonePools: {
-          vitality: { current: 0, max: 2, sealed: 2, burned: 0, sustained: 0 },
+          vitality: { current: 0, max: 2, sealed: 2, sustained: 0 },
         },
       },
       { attrCounts: { vitality: 1 } },

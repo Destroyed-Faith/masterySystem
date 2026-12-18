@@ -591,8 +591,8 @@ export declare function getStonePool(actor: Actor, attribute: AttributeKey): {
 };
 /**
  * Stones in a pool that must NOT come back through regen / refills:
- * Sustain, Sealed (Rituals / Remove Scar / Last Breath — return on Safe Haven
- * Rest) and Burned (lost until Safe Haven Rest).
+ * Sustain and Sealed (Rituals / Remove Scar / Last Breath — return on Safe
+ * Haven Rest).
  */
 export declare function stonePoolReservedStones(system: any, attr: string): number;
 /**

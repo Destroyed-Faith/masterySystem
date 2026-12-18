@@ -140,7 +140,7 @@ describe('artifact link stone helpers', () => {
     const actor = {
       system: {
         stonePools: {
-          vitality: { current: 1, max: 3, sustained: 2, sealed: 0, burned: 0 },
+          vitality: { current: 1, max: 3, sustained: 2, sealed: 0 },
         },
       },
     };
@@ -167,7 +167,7 @@ describe('artifact link stone helpers', () => {
           stoneSlotOrder: ['might', 'might', 'might'],
         },
         stonePools: {
-          might: { current: 0, max: 1, sustained: 0, sealed: 0, burned: 0 },
+          might: { current: 0, max: 1, sustained: 0, sealed: 0 },
         },
       },
     };
@@ -175,7 +175,7 @@ describe('artifact link stone helpers', () => {
     expect(poolSpendableStones(actor, 'might')).toBe(0);
   });
 
-  it('subtracts sealed/burned and summon-hold from Lifetime Ready', () => {
+  it('subtracts sealed and summon-hold from Lifetime Ready', () => {
     const actor = {
       system: {
         progression: {
@@ -184,11 +184,11 @@ describe('artifact link stone helpers', () => {
           stoneSlotOrder: ['vitality', 'vitality', 'vitality', 'vitality'],
         },
         stonePools: {
-          vitality: { current: 99, max: 1, sustained: 1, sealed: 1, burned: 0 },
+          vitality: { current: 99, max: 1, sustained: 1, sealed: 1 },
         },
       },
     };
-    // 4 − sealed1 − burned0 − max(sustained1, summon0) = 2
+    // 4 − sealed1 − max(sustained1, summon0) = 2
     expect(poolSpendableStones(actor, 'vitality')).toBe(2);
   });
 

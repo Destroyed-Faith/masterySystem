@@ -668,7 +668,6 @@ export class StonePowersDialog extends BaseDialog {
         const lifetimeStoneMode = readyViews.some((v) => v.lifetimeStoneMode);
         const pools = readyViews.map((view) => {
             const attr = view.key;
-            const sealedBurned = view.sealed + view.burned;
             const spendable = poolSpendableStones(this.actor, attr);
             const reserved = this.#reservedStonesInDialogForAttr(attr);
             const poolDisplay = Math.max(0, spendable - reserved);
@@ -679,7 +678,7 @@ export class StonePowersDialog extends BaseDialog {
                 available: poolDisplay,
                 sustained: Math.max(view.sustained, view.summonBound),
                 artifactBound: 0,
-                sealedBurned,
+                sealed: view.sealed,
                 current: spendable,
                 lifetimeStoneMode: view.lifetimeStoneMode,
             });
@@ -689,7 +688,7 @@ export class StonePowersDialog extends BaseDialog {
                 current: spendable,
                 max: view.max,
                 sustained: Math.max(view.sustained, view.summonBound),
-                sealedBurned,
+                sealed: view.sealed,
                 artifactBound: 0,
                 available: spendable,
                 gemStyle,
@@ -720,7 +719,7 @@ export class StonePowersDialog extends BaseDialog {
             current: colorlessHave,
             max: colorless.max,
             sustained: 0,
-            sealedBurned: colorless.permReserved,
+            sealed: colorless.permReserved,
             artifactBound: 0,
             available: colorlessHave,
             gemStyle: COLORLESS_GEM_STYLE,
@@ -1604,7 +1603,7 @@ export class StonePowersDialog extends BaseDialog {
             key: String(pool.key),
             max: pool.max,
             current: pool.current,
-            sustained: pool.sustained + (pool.sealedBurned ?? 0),
+            sustained: pool.sustained + (pool.sealed ?? 0),
         }));
     }
     /**
@@ -1680,8 +1679,7 @@ export class StonePowersDialog extends BaseDialog {
                 max: Number(pool?.max ?? pool?.maximum ?? 0) || 0,
                 current: Number(pool?.current ?? pool?.value ?? 0) || 0,
                 sustained: (Number(pool?.sustained ?? 0) || 0) +
-                    Math.max(0, Number(pool?.sealed) || 0) +
-                    Math.max(0, Number(pool?.burned) || 0),
+                    Math.max(0, Number(pool?.sealed) || 0),
             };
         });
         return {
@@ -1707,8 +1705,7 @@ export class StonePowersDialog extends BaseDialog {
         const perm = getPermanentColorlessStones(source);
         const permPool = source.system?.stonePools?.colorless ?? {};
         const permReserved = Math.max(0, Math.floor(Number(permPool.sustained) || 0)) +
-            Math.max(0, Math.floor(Number(permPool.sealed) || 0)) +
-            Math.max(0, Math.floor(Number(permPool.burned) || 0));
+            Math.max(0, Math.floor(Number(permPool.sealed) || 0));
         const initExhausted = getExhaustedInitiativeColorlessStones(source);
         const initTotal = getInitiativeColorlessTotal(source);
         const initReady = Math.max(0, initTotal - initExhausted);
@@ -1784,7 +1781,7 @@ export class StonePowersDialog extends BaseDialog {
     /**
      * GM override steppers: the GM can always add or take away Ready stones on
      * every pool, independent of Stone Recovery. Bounded by 0 and the pool's
-     * free capacity (max − sustained − sealed/burned).
+     * free capacity (max − sustained − sealed).
      */
     #buildGmPoolAdjust(pools) {
         const isGM = !!game.user?.isGM;
@@ -1804,13 +1801,13 @@ export class StonePowersDialog extends BaseDialog {
                 if (perm.max <= 0)
                     continue;
                 current = perm.current;
-                cap = Math.max(0, perm.max - Math.max(0, Math.floor(Number(pool.sealedBurned) || 0)));
+                cap = Math.max(0, perm.max - Math.max(0, Math.floor(Number(pool.sealed) || 0)));
             }
             else {
                 if (pool.max <= 0)
                     continue;
                 current = Math.max(0, Math.floor(Number(pool.current) || 0));
-                cap = Math.max(0, pool.max - pool.sustained - pool.sealedBurned);
+                cap = Math.max(0, pool.max - pool.sustained - pool.sealed);
             }
             pool.gmAdjustShow = true;
             pool.gmAdjustCanAdd = current < cap;
@@ -1840,8 +1837,7 @@ export class StonePowersDialog extends BaseDialog {
                 const sys = owner.system ?? {};
                 const p = sys.stonePools?.[attr] ?? {};
                 const reserved = Math.max(0, Math.floor(Number(p.sustained) || 0)) +
-                    Math.max(0, Math.floor(Number(p.sealed) || 0)) +
-                    Math.max(0, Math.floor(Number(p.burned) || 0));
+                    Math.max(0, Math.floor(Number(p.sealed) || 0));
                 const cap = Math.max(0, pool.max - reserved);
                 const next = Math.max(0, Math.min(cap, pool.current + step));
                 if (next === pool.current)

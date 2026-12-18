@@ -81,11 +81,11 @@ describe('buildSafeHavenRestUpdates', () => {
     const updates = buildSafeHavenRestUpdates({
       attributes: { vitality: { value: 16 } },
       stonePools: {
-        vitality: { current: 1, max: 2, sustained: 0, sealed: 1, burned: 0 },
+        vitality: { current: 1, max: 2, sustained: 0, sealed: 1 },
       },
     });
     expect(updates['system.stonePools.vitality.sealed']).toBe(0);
-    expect(updates['system.stonePools.vitality.burned']).toBe(0);
+    expect(updates['system.stonePools.vitality.burned']).toBeUndefined();
     expect(updates['system.stonePools.vitality.sustained']).toBe(0);
     expect(updates['system.stonePools.vitality.max']).toBe(2);
     expect(updates['system.stonePools.vitality.current']).toBe(2);
@@ -94,7 +94,7 @@ describe('buildSafeHavenRestUpdates', () => {
   it('still releases Sealed stones when stonePools keys are non-enumerable (Foundry DataModel)', () => {
     const stonePools: Record<string, unknown> = {};
     Object.defineProperty(stonePools, 'vitality', {
-      value: { current: 0, max: 2, sustained: 1, sealed: 2, burned: 0 },
+      value: { current: 0, max: 2, sustained: 1, sealed: 2 },
       enumerable: false,
       configurable: true,
     });
@@ -123,7 +123,7 @@ describe('buildSafeHavenRestUpdates', () => {
       attributes: { vitality: { value: 10 } },
       progression: { v099Stones: true, stoneAssignments: { vitality: 2 } },
       stonePools: {
-        vitality: { current: 0, max: 2, sustained: 0, sealed: 1, burned: 0 },
+        vitality: { current: 0, max: 2, sustained: 0, sealed: 1 },
       },
     });
     expect(updates['system.stonePools.vitality.sealed']).toBe(0);
@@ -135,8 +135,8 @@ describe('buildSafeHavenRestUpdates', () => {
       {
         attributes: { vitality: { value: 16 }, intellect: { value: 16 } },
         stonePools: {
-          vitality: { current: 0, max: 2, sustained: 0, sealed: 2, burned: 0 },
-          intellect: { current: 1, max: 2, sustained: 0, sealed: 1, burned: 0 },
+          vitality: { current: 0, max: 2, sustained: 0, sealed: 2 },
+          intellect: { current: 1, max: 2, sustained: 0, sealed: 1 },
         },
       },
       { sealHold: { attrCounts: { vitality: 2 }, generic: 0 } },

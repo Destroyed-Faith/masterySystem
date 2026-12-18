@@ -5,7 +5,7 @@
  * A Tier already resolved since the last Safe Haven Rest is not paid or
  * resolved again. Artifact Support pre-fills its printed Tier; every lower
  * unresolved Tier stays payable. Colorless Stones cannot pay this cost.
- * Stones become Sealed (not Exhausted / Burned). Each newly resolved Tier
+ * Stones become Sealed (not Exhausted). Each newly resolved Tier
  * recovers 1 Scarred Health Bar.
  */
 import { getActionEconomyActor } from '../combat/action-economy.js';
@@ -172,14 +172,12 @@ export async function sealVitalityStones(actor, amount) {
     if (current < n)
         return false;
     const sealedNow = Math.max(0, Math.floor(Number(pool.sealed) || 0));
-    const burnedNow = Math.max(0, Math.floor(Number(pool.burned) || 0));
     const sustainedNow = Math.max(0, Math.floor(Number(pool.sustained) || 0));
     await owner?.update?.({
         'system.stonePools.vitality.current': current - n,
         'system.stonePools.vitality.sealed': sealedNow + n,
         // Ensure schema fields exist so Foundry does not drop Sealed on the next prepare.
         'system.stonePools.vitality.sustained': sustainedNow,
-        'system.stonePools.vitality.burned': burnedNow,
     });
     return true;
 }

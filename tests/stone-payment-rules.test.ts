@@ -219,10 +219,10 @@ describe('pool blocked reason', () => {
         available: 0,
         sustained: 0,
         artifactBound: 0,
-        sealedBurned: 2,
+        sealed: 2,
         current: 0,
       }),
-    ).toBe('sealed / burned — Safe Haven Rest');
+    ).toBe('sealed — Safe Haven Rest');
     expect(stonePoolBlockedReason({ max: 2, available: 0, sustained: 2, artifactBound: 0 })).toBe(
       'held by Sustain / Summon Bond',
     );

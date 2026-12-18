@@ -16,7 +16,6 @@ function makeActor(pools: Record<string, { current: number; max?: number }>, fla
       max: v.max ?? 5,
       current: v.current,
       sealed: 0,
-      burned: 0,
       sustained: 0,
     };
   }

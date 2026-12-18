@@ -25,9 +25,9 @@ describe('stone-ready (Audit = Available)', () => {
         vitality: { value: 3 },
       },
       stonePools: {
-        might: { max: 1, current: 0, sealed: 0, burned: 0, sustained: 0 },
-        agility: { max: 0, current: 0, sealed: 0, burned: 0, sustained: 0 },
-        vitality: { max: 1, current: 1, sealed: 0, burned: 0, sustained: 1 },
+        might: { max: 1, current: 0, sealed: 0, sustained: 0 },
+        agility: { max: 0, current: 0, sealed: 0, sustained: 0 },
+        vitality: { max: 1, current: 1, sealed: 0, sustained: 1 },
       },
     },
     items: [],
@@ -55,7 +55,7 @@ describe('stone-ready (Audit = Available)', () => {
         ...base.system,
         stonePools: {
           ...base.system.stonePools,
-          might: { max: 3, current: 9, sealed: 0, burned: 0, sustained: 0 },
+          might: { max: 3, current: 9, sealed: 0, sustained: 0 },
         },
       },
     };
@@ -70,7 +70,7 @@ describe('stone-ready (Audit = Available)', () => {
         ...base.system,
         stonePools: {
           ...base.system.stonePools,
-          might: { max: 3, current: 3, sealed: 0, burned: 0, sustained: 0 },
+          might: { max: 3, current: 3, sealed: 0, sustained: 0 },
         },
         summonBonds: [
           { id: 'b1', name: 'Wolf', stoneAttributes: ['might', 'might'] },

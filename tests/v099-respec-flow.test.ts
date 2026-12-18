@@ -208,8 +208,8 @@ describe('Per-slot Stones', () => {
       {
         progression: { stoneAssignments: { might: 1 }, permanentColorless: 1 },
         stonePools: {
-          might: { current: 0, max: 1, sustained: 1, sealed: 0, burned: 0 },
-          colorless: { current: 0, max: 1, sealed: 1, burned: 0, sustained: 0 },
+          might: { current: 0, max: 1, sustained: 1, sealed: 0 },
+          colorless: { current: 0, max: 1, sealed: 1, sustained: 0 },
         },
       },
       [null, null],
@@ -225,12 +225,12 @@ describe('Per-slot Stones', () => {
     const update = unblockStonePoolsUpdate({
       stonePools: {
         might: { current: 1, max: 4, sustained: 1, sealed: 1, burned: 1 },
-        colorless: { current: 0, max: 2, sustained: 0, sealed: 2, burned: 0 },
+        colorless: { current: 0, max: 2, sustained: 0, sealed: 2 },
       },
     });
     expect(update['system.stonePools.might.current']).toBe(4);
     expect(update['system.stonePools.might.sealed']).toBe(0);
-    expect(update['system.stonePools.might.burned']).toBe(0);
+    expect(update['system.stonePools.might.burned']).toBeUndefined();
     expect(update['system.stonePools.colorless.current']).toBe(2);
     expect(update['system.stonePools.colorless.sealed']).toBe(0);
     expect(update['system.progression.stoneAssignments.might']).toBeUndefined();
@@ -241,7 +241,7 @@ describe('Per-slot Stones', () => {
       attributes: { vitality: { value: 10 } },
       progression: { v099Stones: true, stoneAssignments: { vitality: 2 } },
       stonePools: {
-        vitality: { current: 0, max: 0, sustained: 0, sealed: 2, burned: 0 },
+        vitality: { current: 0, max: 0, sustained: 0, sealed: 2 },
       },
     });
     expect(update['system.stonePools.vitality.max']).toBe(2);

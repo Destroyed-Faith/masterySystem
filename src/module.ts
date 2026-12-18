@@ -3726,6 +3726,13 @@ Hooks.once('ready', async function() {
     console.warn('Mastery System | Echo stone-support resync failed', error);
   }
 
+  try {
+    const { runBurnedStonesMigration } = await import('./migrations/burned-stones-migration.js');
+    await runBurnedStonesMigration();
+  } catch (error) {
+    console.warn('Mastery System | Burned → Sealed migration failed', error);
+  }
+
   // One-shot Paperdoll Slot canonicalization (GM-only, guarded by world setting).
   // Maps legacy slot keys (helmet/chest/boot/necklace/ring1/ring2/cloak/glove/belt/leggings)
   // onto the canonical 7-slot vocabulary (mainhand/offhand/body/head/feet/amulet/ring).
@@ -4190,8 +4197,8 @@ Hooks.once('ready', async function() {
         const attrValue = attributes[attrKey]?.value || 0;
         const maxStones = resolvedStonePoolMax(system, attrKey, attrValue);
         const sustained = pool.sustained ?? 0;
-        const sealedBurned = (Math.max(0, Number(pool.sealed) || 0)) + (Math.max(0, Number(pool.burned) || 0));
-        const effectiveMax = Math.max(0, maxStones - sustained - sealedBurned);
+        const sealed = Math.max(0, Number(pool.sealed) || 0);
+        const effectiveMax = Math.max(0, maxStones - sustained - sealed);
         
         // Only fix if max > 0 (actor has stones)
         if (maxStones > 0) {

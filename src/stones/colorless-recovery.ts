@@ -87,9 +87,7 @@ function poolNumbers(actor: any): { max: number; ready: number; sealed: number; 
   const pool = actor?.system?.stonePools?.colorless ?? {};
   const max = Math.max(0, Math.floor(Number(pool.max) || 0));
   const ready = Math.max(0, Math.floor(Number(pool.current) || 0));
-  const sealed =
-    Math.max(0, Math.floor(Number(pool.sealed) || 0)) +
-    Math.max(0, Math.floor(Number(pool.burned) || 0));
+  const sealed = Math.max(0, Math.floor(Number(pool.sealed) || 0));
   const bound = Math.max(0, Math.floor(Number(pool.bound) || 0));
   return { max, ready: Math.min(ready, max), sealed: Math.min(sealed, max), bound: Math.min(bound, max) };
 }

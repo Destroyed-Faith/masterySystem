@@ -35,7 +35,6 @@
           <th>Max</th>
           <th>Ready</th>
           <th>Sealed</th>
-          <th>Burned</th>
           <th>Sustained</th>
           <th>Summon</th>
           <th>Erwartet Ready</th>
@@ -50,7 +49,6 @@
           <td>{{max}}</td>
           <td>{{current}}</td>
           <td>{{sealed}}</td>
-          <td>{{burned}}</td>
           <td>{{sustained}}</td>
           <td>{{summonBound}}</td>
           <td>{{readyExpected}}</td>
@@ -73,10 +71,10 @@
   {{/if}}
 
   <footer class="stone-audit-actions">
-    <button type="button" class="dialog-btn dialog-btn-secondary js-audit-sync" title="Caps und Assignments an die Lifetime-Leiste anpassen. Sealed/Burned/Summon bleiben.">
+    <button type="button" class="dialog-btn dialog-btn-secondary js-audit-sync" title="Caps und Assignments an die Lifetime-Leiste anpassen. Sealed/Summon bleiben.">
       Sync von Lifetime-Leiste
     </button>
-    <button type="button" class="dialog-btn dialog-btn-primary js-audit-ready" title="Sealed/Burned/spent → Ready. Summon-/Familiar-Steine bleiben Sustained.">
+    <button type="button" class="dialog-btn dialog-btn-primary js-audit-ready" title="Sealed/spent → Ready. Summon-/Familiar-Steine bleiben Sustained.">
       Ready (Summon behalten)
     </button>
     <button type="button" class="dialog-btn dialog-btn-secondary js-audit-ready-all" title="Alles Ready inkl. Summon-Sustained (wie Steine entblocken).">

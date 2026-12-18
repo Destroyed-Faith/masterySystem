@@ -343,7 +343,6 @@ export function stoneOrderActorUpdate(
       updates[`system.stonePools.${key}.current`] = 0;
       updates[`system.stonePools.${key}.sustained`] = 0;
       updates[`system.stonePools.${key}.sealed`] = 0;
-      updates[`system.stonePools.${key}.burned`] = 0;
     } else {
       updates[`system.stonePools.${key}.current`] = Math.max(0, Math.min(next, current + (next - prev[key])));
     }
@@ -358,7 +357,6 @@ export function stoneOrderActorUpdate(
       updates['system.stonePools.colorless.current'] = 0;
       updates['system.stonePools.colorless.sustained'] = 0;
       updates['system.stonePools.colorless.sealed'] = 0;
-      updates['system.stonePools.colorless.burned'] = 0;
     } else {
       updates['system.stonePools.colorless.current'] = Math.max(
         0,
@@ -407,7 +405,7 @@ export function releaseAllStoneSlots(order: readonly (string | null)[]): (string
 
 /**
  * GM unblock: Attribute pools and Permanent Colorless return to Ready.
- * Assignment is unchanged. Exhausted, Sustained, Sealed and Burned are cleared.
+ * Assignment is unchanged. Exhausted, Sustained and Sealed are cleared.
  * Caps use the same resolution as Safe Haven (v0.9.9 assignments / stored max),
  * not a possibly stale `pool.max` of 0.
  */
@@ -422,7 +420,6 @@ export function unblockStonePoolsUpdate(system: any): Record<string, unknown> {
     updates[`system.stonePools.${key}.current`] = max;
     updates[`system.stonePools.${key}.sustained`] = 0;
     updates[`system.stonePools.${key}.sealed`] = 0;
-    updates[`system.stonePools.${key}.burned`] = 0;
   }
   return updates;
 }

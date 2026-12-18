@@ -45,7 +45,6 @@ export interface StoneAuditPoolRow {
   max: number;
   current: number;
   sealed: number;
-  burned: number;
   sustained: number;
   summonBound: number;
   readyExpected: number;
@@ -168,7 +167,6 @@ export function buildStoneAuditReport(actor: any): StoneAuditReport {
       max: view.max,
       current: view.current,
       sealed: view.sealed,
-      burned: view.burned,
       sustained: view.sustained,
       summonBound: view.summonBound,
       readyExpected: view.readyExpected,

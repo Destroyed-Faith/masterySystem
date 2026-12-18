@@ -107,7 +107,6 @@ export function buildStoneAuditReport(actor) {
             max: view.max,
             current: view.current,
             sealed: view.sealed,
-            burned: view.burned,
             sustained: view.sustained,
             summonBound: view.summonBound,
             readyExpected: view.readyExpected,
