@@ -791,6 +791,12 @@
   opacity: 0.92;
 }
 
+.status-icon.is-unloaded {
+  box-shadow: 0 0 0 2px rgba(200, 40, 40, 0.9);
+  filter: grayscale(0.6);
+  border-radius: 4px;
+}
+
 .status-icon.status-effect-token {
   width: 40px;
   height: 40px;

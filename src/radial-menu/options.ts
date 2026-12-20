@@ -46,6 +46,7 @@ import { formatRadialPowerDisplayName } from './power-radial-label.js';
 import { splitTargetsForPowerLevel } from '../combat/split-attack-targets.js';
 import { buildArtifactRadialOptions } from './artifact-options.js';
 import { resolveEquippedWeaponForAttackType } from '../utils/unarmed-fallback.js';
+import { equippedLoadWeapons, isWeaponUnloaded } from '../utils/weapon-properties.js';
 import { filterCatalog } from '../utils/power-catalog.js';
 import { buildPowerItemFromCatalogEntry } from '../utils/power-item-builder.js';
 import {
@@ -1231,17 +1232,7 @@ export async function getAllCombatOptionsForActor(actor: any): Promise<RadialCom
       }
       // Reload only appears while an equipped Load weapon is actually Unloaded.
       if (maneuver.id === 'reload') {
-        const items: any[] = actor?.items ? Array.from(actor.items) : [];
-        const hasUnloaded = items.some(
-          (it: any) =>
-            it.type === 'weapon' &&
-            it.system?.equipped === true &&
-            Array.isArray(it.system?.innateAbilities) &&
-            it.system.innateAbilities.some((a: unknown) => /^load\b/i.test(String(a).trim())) &&
-            (it.getFlag?.('mastery-system', 'weaponUnloaded') === true ||
-              it.flags?.['mastery-system']?.weaponUnloaded === true),
-        );
-        if (!hasUnloaded) continue;
+        if (!equippedLoadWeapons(actor).some((it: any) => isWeaponUnloaded(it))) continue;
       }
     }
     

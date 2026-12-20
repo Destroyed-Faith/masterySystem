@@ -21,9 +21,12 @@ describe('GM restore scroll + chat composer', () => {
     expect(sheetSrc).not.toMatch(/Power ranks cannot exceed Mastery Rank/);
   });
 
-  it('preserves ApplicationV2 window-content scroll across sheet re-renders', () => {
-    expect(sheetSrc).toContain("scrollPositions['window-content']");
-    expect(sheetSrc).toMatch(/windowContent\.scrollTop\(scrollPositions\['window-content'\]\)/);
+  it('preserves sheet-body and window-content scroll across sheet re-renders', () => {
+    expect(sheetSrc).toContain("out.push(['sheet-body', body])");
+    expect(sheetSrc).toContain("out.push(['window-content', content])");
+    // Chained renders must not read the fresh DOM (scrollTop 0) as the new position.
+    expect(sheetSrc).toMatch(/if \(\$el && \$el\.length > 0 && !this\.#scrollRestorePending\)/);
+    expect(sheetSrc).toMatch(/this\.#bindScrollCache\(root\);\s*this\.#restoreScrollFromCache\(\);/);
   });
 
   it('restores health/stress without Foundry auto-render scroll jumps', () => {

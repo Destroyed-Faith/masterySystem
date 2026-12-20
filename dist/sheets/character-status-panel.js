@@ -4,6 +4,7 @@
 import { getEffectById } from '../utils/special-effects.js';
 import { raiseStatusEffectAt, readActorStatusEffects, reduceStatusEffectAt, STATUS_STACK_MAX, statusEntryId, } from '../system/active-specials.js';
 import { writeActorStatusList } from '../system/assign-status.js';
+import { formatTempHPSources } from '../combat/passive-triggers.js';
 import { invisibilityTokenEffectEnabled, isInvisibleStatusId, } from '../combat/invisibility-presentation.js';
 export function buildCharacterStatusRows(actor) {
     const rows = [];
@@ -36,11 +37,12 @@ export function buildCharacterStatusRows(actor) {
     }
     const tempHP = Math.max(0, Math.floor(Number(actor?.system?.health?.tempHP ?? 0) || 0));
     if (tempHP > 0) {
+        const tempHPSourcesLine = formatTempHPSources(actor);
         rows.push({
             kind: 'tempHP',
             index: -1,
             id: 'tempHP',
-            name: 'Temp HP',
+            name: tempHPSourcesLine ? `Temp HP (${tempHPSourcesLine})` : 'Temp HP',
             value: tempHP,
             hasValue: true,
             canReduce: false,

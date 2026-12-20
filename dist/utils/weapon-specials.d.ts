@@ -18,6 +18,11 @@ export declare function addCatalogSpecialRank(specials: Array<{
 export declare function specialKeyFromLabel(label: string): string;
 /** Parse a weapon special string or `{ specialId, value }` into a raisable catalog Special. */
 export declare function parseWeaponSpecialRaw(raw: unknown): WeaponSpecialEntry | null;
+/**
+ * Catalog weapons print their Special column as one line
+ * ("Penetration(4), Precision(2)"); each Special must be its own entry.
+ */
+export declare function splitWeaponSpecialList(list: unknown): unknown[];
 export declare function weaponSpecialEntries(weapon: any): WeaponSpecialEntry[];
 /**
  * Power Specials stay on the hit. Weapon Specials stay off until a Raise.

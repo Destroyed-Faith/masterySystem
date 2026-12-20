@@ -38,6 +38,12 @@ import { normalizeManualAdjustments } from '../utils/manual-adjustments.js';
 import { getActiveSpecialValue, hasActiveSpecial } from '../system/active-specials.js';
 import { getActorInventoryLoadZone, movementPenaltyForLoad } from '../utils/encumbrance.js';
 import { defensiveEvadeBonus } from '../utils/weapon-properties.js';
+import {
+  getTempHPSources,
+  reconcileTempHPSources,
+  rewriteDirectTempHPWrite,
+  sumTempHPSources,
+} from '../combat/passive-triggers.js';
 import { getRoundState } from '../combat/action-economy.js';
 import {
   getRulesMasteryRank,
@@ -167,6 +173,7 @@ export class MasteryActor extends Actor {
       (this as any).flags?.['mastery-system']?.[LEGACY_SKILL_QUARANTINE_FLAG],
     );
     if (dropped.length) console.warn(`Mastery System | Dropped legacy skill write on ${(this as any).name}:`, dropped);
+    rewriteDirectTempHPWrite(this, changed);
     return super._preUpdate(changed, options, user);
   }
 
@@ -1404,6 +1411,9 @@ export class MasteryActor extends Actor {
     const idx = Math.max(0, Math.min(Number(system.health?.currentBar ?? 0), bars.length - 1));
     const bar = bars[idx] ?? { current: 0, max: 0 };
     
+    if (system.health && Object.keys(getTempHPSources(this)).length > 0) {
+      system.health.tempHP = sumTempHPSources(reconcileTempHPSources(this));
+    }
     // Include tempHP in value ONLY (not in max)
     const tempHP = Number(system.health?.tempHP ?? 0);
     

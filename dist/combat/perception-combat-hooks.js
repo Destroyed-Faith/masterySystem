@@ -186,7 +186,9 @@ export function registerPerceptionCombatHooks() {
             console.error('Mastery System | perception combatStart invisibility sync failed', err);
         }
     });
-    Hooks.on('updateCombat', async (combat, changes) => {
+    Hooks.on('updateCombat', async (combat, changes, options) => {
+        if (options?.masteryCombatUndo === true)
+            return;
         try {
             const round = Math.max(0, Math.floor(Number(combat?.round) || 0));
             if (round > 0 && round !== lastRound) {

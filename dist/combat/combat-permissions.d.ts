@@ -26,6 +26,12 @@ export declare function findConnectedPlayerOwners(actor: Actor | null | undefine
     isGM?: boolean;
     active?: boolean;
 }>;
+/**
+ * Hook-driven writes (Active Buff Temp HP, round upkeep) must run on exactly
+ * one client: the active GM, or without a GM the first connected owner.
+ * Every other client would write from a stale copy of the same actor.
+ */
+export declare function isDesignatedActorWriter(actor: any): boolean;
 export declare function setSimulatePlayerEncounter(combatId: string | null): void;
 export declare function getSimulatePlayerEncounterId(): string | null;
 /**

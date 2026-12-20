@@ -9,7 +9,6 @@ import {
   resetRoundState,
   setRoundState,
   clearCombatStoneTurnBonusesForActor,
-  armDefensiveStoneExpiry,
 } from '../src/combat/action-economy';
 import {
   damageNegationReserveForLevel,
@@ -210,6 +209,7 @@ describe('3. Reaction one-instance Temporary HP', () => {
 
   it('does not strip Buff Temporary HP when clearing reaction leftovers', async () => {
     const actor = makeActor();
+    actor.effects.push({ id: 'eff1' });
     const buffSrc: TempHPSource = {
       value: 32,
       declared: 32,
@@ -395,14 +395,13 @@ describe('9. Round boundary + multi-hit Stone DN', () => {
     rs.stoneBonuses!.tempDamageNegation = 0;
     await setRoundState(actor, rs);
 
-    await armDefensiveStoneExpiry(actor, combat);
     await resetRoundState(actor, { getFlag: () => undefined } as any, {
       ...combat,
       round: 2,
     } as any);
     const after = getRoundState(actor, { ...combat, round: 2 });
     expect(after.stoneBonuses?.tempDamageNegation ?? 0).toBe(0);
-    expect(after.stoneBonuses?.tempArmor).toBe(8);
+    expect(after.stoneBonuses?.tempArmor ?? 0).toBe(0);
   });
 });
 

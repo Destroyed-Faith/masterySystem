@@ -164,6 +164,26 @@ export function findConnectedPlayerOwners(actor: Actor | null | undefined): Arra
   );
 }
 
+/**
+ * Hook-driven writes (Active Buff Temp HP, round upkeep) must run on exactly
+ * one client: the active GM, or without a GM the first connected owner.
+ * Every other client would write from a stale copy of the same actor.
+ */
+export function isDesignatedActorWriter(actor: any): boolean {
+  const user = typeof game !== 'undefined' ? (game as any)?.user : null;
+  if (!user) return true;
+  if (hasActiveGm()) {
+    if (!user.isGM) return false;
+    const active = (game as any).users?.activeGM;
+    return active?.id ? String(active.id) === String(user.id) : true;
+  }
+  const owners = findConnectedPlayerOwners(actor)
+    .map((u) => String(u.id))
+    .sort();
+  if (owners.length) return owners[0] === String(user.id);
+  return canCurrentUserUpdateDocument(actor);
+}
+
 /** When set to a combat id, the local user sees encounter dialogs (player-view test). */
 let simulatePlayerEncounterId: string | null = null;
 

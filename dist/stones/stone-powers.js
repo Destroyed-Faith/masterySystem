@@ -546,10 +546,8 @@ const VITALITY_POWERS_RAW = [
             }
             // Tiers are cumulative TOTALS (20/40/80/160), not per-wave increments.
             const hp = scaleStoneTier([20, 40, 80, 160], tier);
-            // Canonical field is `tempHP` (capital P) — the damage pipeline and all
-            // health math read/consume that. Persists until depleted or combat ends.
-            const current = Math.max(0, Number(actor.system?.health?.tempHP ?? 0) || 0);
-            await actor.update?.({ 'system.health.tempHP': current + hp });
+            const { grantStoneTempHP } = await import('../combat/passive-triggers.js');
+            await grantStoneTempHP(actor, hp, game.combat ?? null);
             await markTempHpStoneUsedThisCombat(c, actor);
             ui.notifications?.info(`${actor.name}: ${hp} Temp HP until depleted or combat ends.`);
         },

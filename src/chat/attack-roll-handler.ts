@@ -257,18 +257,9 @@ export async function executeAttackRollFromCard(
       let loadWeaponToUnload: any = null;
       if (!isFaithReroll && flags.attackType === 'ranged' && flags.isSpell !== true && !flags.npcAttackSource) {
         try {
-          const { hasLoadProperty, isWeaponUnloaded } = await import('../utils/weapon-properties.js');
-          const items: any[] = freshAttacker.items ? Array.from(freshAttacker.items) : [];
-          const weapon =
-            (flags.weaponId ? freshAttacker.items?.get?.(flags.weaponId) : null) ??
-            items.find(
-              (it: any) =>
-                it.type === 'weapon' &&
-                it.system?.equipped === true &&
-                String(it.system?.weaponType || '') === 'ranged',
-            ) ??
-            null;
-          if (weapon && hasLoadProperty(weapon)) {
+          const { findLoadWeaponForAttack, isWeaponUnloaded } = await import('../utils/weapon-properties.js');
+          const weapon = findLoadWeaponForAttack(freshAttacker, flags.weaponId);
+          if (weapon) {
             if (isWeaponUnloaded(weapon)) {
               ui.notifications?.warn(
                 `${weapon.name} is Unloaded — reload first (1 Attack Action or Quick Load).`,

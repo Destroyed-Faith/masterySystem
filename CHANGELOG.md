@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.916] - 2026-12-20
+
+### Fixed
+
+- **Temp HP:** Passive, Active Buff, Stone and Reaction pools stay separate; they no longer stack every Round or vanish incorrectly, and damage drains each source on its own.
+- **Crossbow Load:** Unloaded state is tracked for equipped Load weapons (including artifacts and hand slots), shown on the sheet and combat carousel, and restored by combat undo.
+- **Precision in the damage Raise menu:** Combined weapon Special strings such as `Penetration(4), Precision(2)` split correctly, so Precision (and other printed weapon Specials) appear as Raise options. Raising turns the printed Special on at printed rank + MR.
+- **Multiple nearby Reactions:** Several allies can react on the same event; player writes go through the GM relay and concurrent spends merge instead of overwriting each other.
+- **Defensive Stones (Ward / Special Negation, Armor, Evade, Parry, DR, Spell Resistance):** Expire at Round End per the rulebook, not at the start of the owner's next Turn.
+- **Profession Check popups:** Invited characters again get an automatic proposal popup for their players, and an automatic roll popup after GM approval.
+
+### Changed
+
+- **Weapon Specials (rulebook):** A printed Weapon Special is a Raise option, not an automatic hit effect. The first Special Raise turns it on at printed rank + MR; further Raises add +MR. Power-printed Specials still apply on every successful hit.
+
 ## [0.9.915] - 2026-12-18
 
 ### Changed

@@ -9,16 +9,12 @@
  * Declared early so circular imports (ledger → pool-sync → here) never see `undefined`.
  */
 /**
- * Defensive Stone bonuses that last until the start of the owner's next turn.
- * Vitality Stone Damage Negation is intentionally excluded — it is a Round-End
- * temporary pool (see `tempDamageNegation` on stoneBonuses / resetRoundState).
+ * Defensive Stone bonuses that survive the owner's spotlight end and expire
+ * at Round End, not at the start of the owner's next turn.
  */
 export declare const DEFENSIVE_STONE_KEYS: readonly ["evadeBonus", "tempArmor", "spellResistanceBonus", "damageReductionBoostPct", "incomingSpecialReduction", "tempWard", "tempParryPool"];
 export type DefensiveStoneSnapshot = Partial<Record<(typeof DEFENSIVE_STONE_KEYS)[number], number>>;
 export declare function snapshotDefensiveStones(sb: object | null | undefined): DefensiveStoneSnapshot;
-export declare function defensiveSnapshotPending(snap: DefensiveStoneSnapshot | null | undefined): boolean;
-/** Subtract the snapshot taken at the previous spotlight end. Later purchases stay. */
-export declare function applyDefensiveStoneExpiry<T extends object>(sb: T, snap: DefensiveStoneSnapshot | null | undefined): T;
 export declare const STONE_POOL_ATTRIBUTE_KEYS: readonly ["might", "agility", "vitality", "intellect", "resolve", "influence", "wits"];
 export type AttributeKey = 'might' | 'agility' | 'vitality' | 'intellect' | 'resolve' | 'influence' | 'wits';
 /** Doubling costs reset each turn. Exchange Passive is retired. */
@@ -257,7 +253,7 @@ export interface RoundState {
         evadeBonus?: number;
         /** Legacy: number of attacks-this-round that may have Crit(1). Consumed by attack-roll-handler. */
         critRaises?: number;
-        /** Might.Armor — flat temp armor until start of next turn. */
+        /** Might.Armor — flat temp armor until Round End. */
         tempArmor?: number;
         /** Intellect Raises still unspent and unassigned this Round. */
         freeRaises?: number;
@@ -290,7 +286,7 @@ export interface RoundState {
         specialBoost?: number;
         /** @deprecated Use spellRaiseTnBonus — legacy bonus-d8 path removed. */
         spellAutoRaises?: number;
-        /** Intellect.SpellResistance — +TN vs Spells that directly target you until next turn. */
+        /** Intellect.SpellResistance — +TN vs Spells that directly target you until Round End. */
         spellResistanceBonus?: number;
         /**
          * Intellect.SpellAction — retired. Reads strip this pile out of
@@ -313,17 +309,15 @@ export interface RoundState {
         donatedAttackActions?: number;
         /** @deprecated Mirror of specialBoost. Kept so older turn-cleanup still sees the bonus. */
         spellSpecialBoost?: number;
-        /** Resolve.Damage Reduction — additional %DR until next turn (creates DR if missing). */
+        /** Resolve.Damage Reduction — additional %DR until Round End (creates DR if missing). */
         damageReductionBoostPct?: number;
         /** Resolve.Ward / legacy Special Reduction — minus to incoming eligible hostile Special(X). */
         incomingSpecialReduction?: number;
-        /** Resolve.Ward — SET total until the start of your next turn. */
+        /** Resolve.Ward — SET total until Round End. */
         tempWard?: number;
-        /** Might.Parry — temporary Parry Pool until the start of your next turn. */
+        /** Might.Parry — temporary Parry Pool until Round End. */
         tempParryPool?: number;
-        /** Snapshot of defensive stones taken when this actor's spotlight ended. */
-        defensiveExpiry?: DefensiveStoneSnapshot | null;
-        /** Vitality.Damage Negation — temporary negation reserve until the start of your next turn. */
+        /** Vitality.Damage Negation — expendable pool until Round End. */
         tempDamageNegation?: number;
         /** Wits.Phasing — phasing charges granted by stone power (consumed by phasing system). */
         phasingChargesFromStones?: number;
@@ -666,17 +660,11 @@ export declare function initializeCombatRoundState(combat: Combat): Promise<void
 export declare function resetTurnState(actor: Actor, combat: Combat | null): Promise<void>;
 /**
  * Clear offensive / casting "this turn" stone bonuses when the spotlight ends.
- * Defensive stones that last until the start of the next own turn
- * (Parry, Armor, Evade, Damage Reduction, Spell Resistance, Special Negation /
- * Ward) are preserved here and armed via `armDefensiveStoneExpiry`.
- * Stone Damage Negation is a Round-End pool — preserved here, cleared in
- * `resetRoundState`.
+ * Defensive stones (Parry, Armor, Evade, Damage Reduction, Spell Resistance,
+ * Special Negation / Ward) and the Damage Negation pool are preserved here and
+ * cleared at Round End in `resetRoundState`.
  */
 export declare function clearCombatStoneTurnBonusesForActor(actor: Actor, combat: Combat | null): Promise<void>;
-/** Remember defensive stones when this actor's spotlight ends. Do not remove them yet. */
-export declare function armDefensiveStoneExpiry(actor: Actor, combat: Combat | null): Promise<void>;
-/** At the start of this actor's next turn, drop the stones snapshotted last spotlight. */
-export declare function releaseDefensiveStoneExpiry(actor: Actor, combat: Combat | null): Promise<void>;
 /**
  * Reset round state (called on round change)
  * Clears bonuses and re-applies initiative shop for new round

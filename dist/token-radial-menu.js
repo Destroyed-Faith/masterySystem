@@ -10,7 +10,7 @@
  * - radial-menu/info-panel.ts: Info panel display
  * - radial-menu/rendering.ts: Rendering functions (slices, rings, segments)
  */
-import { MS_OUTER_RING_OUTER, hasGridEnabled, getGridType, getGridTypeName } from './radial-menu/types.js';
+import { MS_OUTER_RING_OUTER, radialMenuWorldScale, hasGridEnabled, getGridType, getGridTypeName } from './radial-menu/types.js';
 import { getAllCombatOptionsForActor, getSegmentIdForOption } from './radial-menu/options.js';
 import { clearRangePreview, clearRadialMenuRange } from './radial-menu/range-preview.js';
 import { hideRadialInfoPanel } from './radial-menu/info-panel.js';
@@ -94,6 +94,28 @@ export async function refreshRadialMenuActionLabelsIfOpenForActor(actor) {
 /**
  * Close the radial menu and clean up
  */
+let msRadialPanHookId = null;
+/**
+ * Place the menu at the token centre with `worldScale` relative to the canvas
+ * stage, whatever container it is parented to (HUD layers may not zoom).
+ */
+function syncRadialMenuTransform(root, center, worldScale) {
+    const parent = root.parent;
+    const stage = canvas?.stage;
+    if (!parent || !stage) {
+        root.position.set(center.x, center.y);
+        root.scale.set(worldScale);
+        return;
+    }
+    const global = stage.toGlobal(new PIXI.Point(center.x, center.y));
+    const local = parent.toLocal(global);
+    root.position.set(local.x, local.y);
+    const st = stage.worldTransform;
+    const pt = parent.worldTransform;
+    const stageScale = Math.hypot(st.a, st.b) || 1;
+    const parentScale = Math.hypot(pt.a, pt.b) || 1;
+    root.scale.set((stageScale * worldScale) / parentScale);
+}
 export function closeRadialMenu() {
     clearRangePreview();
     clearRadialMenuRange();
@@ -108,6 +130,10 @@ export function closeRadialMenu() {
     if (msRadialCloseHandler) {
         window.removeEventListener('mousedown', msRadialCloseHandler, true);
         msRadialCloseHandler = null;
+    }
+    if (msRadialPanHookId != null) {
+        Hooks.off('canvasPan', msRadialPanHookId);
+        msRadialPanHookId = null;
     }
     // Notify turn indicator that radial menu closed
     if (previousTokenId) {
@@ -284,9 +310,16 @@ export function openRadialMenuForActor(token, allOptions) {
     Hooks.call('masterySystem.radialMenuOpened', token.id);
     // Add to canvas layer
     hudContainer.addChild(root);
-    // Center on token
+    // Center on token, sized in world space: the menu zooms with the canvas and
+    // stays proportional to the token (inner ring just outside the token edge).
     const tokenCenter = token.center;
-    root.position.set(tokenCenter.x, tokenCenter.y);
+    const menuScale = radialMenuWorldScale(token);
+    const syncTransform = () => syncRadialMenuTransform(root, tokenCenter, menuScale);
+    syncTransform();
+    msRadialPanHookId = Hooks.on('canvasPan', () => {
+        if (msRadialMenu === root)
+            syncTransform();
+    });
     // State management functions
     const getCurrentSegmentId = () => currentSegmentId;
     msRadialGetCurrentSegmentId = getCurrentSegmentId;
@@ -388,7 +421,7 @@ export function openRadialMenuForActor(token, allOptions) {
         const dy = canvasPoint.y - tokenCenter.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
         // If click is outside the outer ring (with some margin for easier clicking), close
-        if (distance > MS_OUTER_RING_OUTER + 30) {
+        if (distance > (MS_OUTER_RING_OUTER + 30) * menuScale) {
             closeRadialMenu();
         }
     };

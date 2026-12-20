@@ -167,9 +167,13 @@ function applyOneRaiseEffect(snap, raise, masteryRank) {
             const key = String(raise.targetSpecialKey || '').trim().toLowerCase();
             if (!key)
                 break;
+            const mr = Math.max(1, Math.floor(masteryRank));
             const sp = snap.specials.find((s) => s.key === key);
+            const printed = Math.max(0, Math.floor(Number(raise.printedRank) || 0));
             if (sp)
-                sp.rank += Math.max(1, Math.floor(masteryRank));
+                sp.rank += mr;
+            else if (printed > 0)
+                snap.specials.push({ key, rank: printed + mr });
             break;
         }
         default:

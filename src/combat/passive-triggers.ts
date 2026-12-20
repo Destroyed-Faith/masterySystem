@@ -30,16 +30,11 @@
  * - Different sources: separate pools; mirror = sum of all.
  * - Damage consumption order: **one-shot pools first**, refresh pools last;
  *   inside each group, oldest first (stable createdAt sort).
- * - Manual / unsourced temp HP remains untouched by damage until all tracked
- *   pools are exhausted; on combatEnd we subtract *only* the sourced portion
- *   from the mirror, leaving manual residuals intact.
- *
- * ### Edge cases (acknowledged, not handled here)
- *
- * - Non-combat tempHP sources (rituals, safe-haven heals) are out of scope.
- * - If a GM manually edits `tempHP` mid-combat while sources exist, the
- *   delta-based updater will propagate the manual change correctly on the
- *   next upsert (the source values are not auto-rebalanced).
+ * - The mirror is always the sum of the pools. Direct writes of the total
+ *   (sheet input, GM edit, rest) are rewritten into the `manual` pool or a
+ *   drain by `MasteryActor._preUpdate`; derived data re-sums the pools so a
+ *   stale scalar write cannot add or erase Temp HP.
+ * - Stone Temp HP is its own `stone` pool (once per combat).
  */
 
 import type { PowerMechanics, PowerMechanicsTriggers } from '../types/item';
@@ -78,7 +73,7 @@ export interface TempHPSource {
      * existing sources treats absent `ownerKind` as `'passive'` for
      * backward compatibility.
      */
-    ownerKind?: 'passive' | 'buff' | 'reaction';
+    ownerKind?: 'passive' | 'buff' | 'reaction' | 'stone' | 'manual';
     /**
      * Alias for ownerId. Kept under the historical `powerId` name so the
      * persisted flag shape stays stable across the 0.4.272 → 0.4.273
@@ -86,12 +81,14 @@ export interface TempHPSource {
      */
     powerId: string;
     name: string;
-    triggerKind: TriggerKind | 'reactionInstance';
+    triggerKind: TriggerKind | 'reactionInstance' | 'stone' | 'manual';
   };
   /** Combat this source belongs to; cleared on matching `combatEnd`. */
   combatId: string;
   /** Monotonic timestamp for stable damage-consumption ordering. */
   createdAt: number;
+  /** Preparation refresh already applied (`prepTempHP:<combatId>:<round>`). */
+  refreshKey?: string;
 }
 
 export type TempHPSourcesFlag = Record<string, TempHPSource>;
@@ -101,7 +98,22 @@ export interface TempHPConsumptionResult {
   reducedBy: number;
   /** Leftover damage that still needs to hit the health bars. */
   remainingDamage: number;
+  /** Per-source absorption, in consumption order. */
+  breakdown?: TempHPAbsorbed[];
 }
+
+export interface TempHPAbsorbed {
+  key: string;
+  name: string;
+  ownerKind: NonNullable<TempHPSource['origin']['ownerKind']>;
+  taken: number;
+  left: number;
+}
+
+/** Unsourced Temp HP (GM edits, sheet input, legacy residue) lives under this key. */
+export const MANUAL_TEMP_HP_KEY = 'manual:tempHP';
+/** Vitality Stone "Temporary HP" — once per combat, lasts until depleted or combat end. */
+export const STONE_TEMP_HP_KEY = 'stone:vitality-tempHp';
 
 // ---------------------------------------------------------------------------
 // Injectable roller (tests only)
@@ -190,15 +202,108 @@ export function getTempHPSources(actor: any): TempHPSourcesFlag {
   return out;
 }
 
-function sumSources(src: TempHPSourcesFlag): number {
+export function sumTempHPSources(src: TempHPSourcesFlag): number {
   let sum = 0;
-  for (const s of Object.values(src)) sum += Math.max(0, Number(s?.value) || 0);
+  for (const s of Object.values(src)) sum += Math.max(0, Math.floor(Number(s?.value) || 0));
   return sum;
 }
 
-function currentTempHP(actor: any): number {
-  const n = Number(actor?.system?.health?.tempHP);
+/** Persisted scalar (before derived data replaces it with the source sum). */
+function storedTempHP(actor: any): number {
+  const raw = actor?._source?.system?.health?.tempHP ?? actor?.system?.health?.tempHP;
+  const n = Math.floor(Number(raw));
   return Number.isFinite(n) ? Math.max(0, n) : 0;
+}
+
+function liveEffectIds(actor: any): Set<string> | null {
+  const effects = actor?.effects;
+  if (!effects) return null;
+  const list: any[] = Array.isArray(effects)
+    ? effects
+    : Array.isArray(effects.contents)
+      ? effects.contents
+      : typeof effects[Symbol.iterator] === 'function'
+        ? Array.from(effects)
+        : [];
+  const ids = new Set<string>();
+  for (const e of list) {
+    const id = String(e?.id ?? e?._id ?? '').trim();
+    if (id) ids.add(id);
+  }
+  return ids;
+}
+
+function manualSource(value: number, previous?: TempHPSource): TempHPSource {
+  return {
+    value,
+    declared: value,
+    kind: 'one-shot',
+    origin: { ownerKind: 'manual', powerId: 'manual', name: 'Temp HP', triggerKind: 'manual' },
+    combatId: previous?.combatId ?? String((globalThis as any).game?.combat?.id ?? ''),
+    createdAt: previous?.createdAt ?? Date.now(),
+  };
+}
+
+/**
+ * Sources map that every write starts from:
+ * - buff pools whose ActiveEffect no longer exists are dropped (they would
+ *   otherwise keep stacking onto the total round after round);
+ * - an unsourced scalar residue (pre-source data) becomes the manual source.
+ */
+export function reconcileTempHPSources(actor: any): TempHPSourcesFlag {
+  const sources = getTempHPSources(actor);
+  const effectIds = liveEffectIds(actor);
+  if (effectIds) {
+    for (const [k, s] of Object.entries(sources)) {
+      if (s.origin?.ownerKind === 'buff' && s.origin.powerId && !effectIds.has(String(s.origin.powerId))) {
+        delete sources[k];
+      }
+    }
+  }
+  for (const [k, s] of Object.entries(sources)) {
+    if (Math.max(0, Math.floor(Number(s?.value) || 0)) <= 0) delete sources[k];
+  }
+  const residue = storedTempHP(actor) - sumTempHPSources(getTempHPSources(actor));
+  if (residue > 0) {
+    const prev = sources[MANUAL_TEMP_HP_KEY];
+    sources[MANUAL_TEMP_HP_KEY] = manualSource(Math.max(0, prev?.value ?? 0) + residue, prev);
+  }
+  return sources;
+}
+
+function sortedConsumptionKeys(sources: TempHPSourcesFlag): string[] {
+  return Object.keys(sources).sort((a, b) => {
+    const sa = sources[a];
+    const sb = sources[b];
+    const ka = tempHPKindPriority(sa.kind);
+    const kb = tempHPKindPriority(sb.kind);
+    if (ka !== kb) return ka - kb;
+    return (Number(sa.createdAt) || 0) - (Number(sb.createdAt) || 0);
+  });
+}
+
+/** Take `amount` from the pools in consumption order (mutates `sources`). */
+function drainSources(sources: TempHPSourcesFlag, amount: number): TempHPAbsorbed[] {
+  const out: TempHPAbsorbed[] = [];
+  let toReduce = Math.max(0, Math.floor(amount));
+  for (const k of sortedConsumptionKeys(sources)) {
+    if (toReduce <= 0) break;
+    const s = sources[k];
+    const before = Math.max(0, Math.floor(Number(s.value) || 0));
+    const take = Math.min(before, toReduce);
+    if (take <= 0) continue;
+    s.value = before - take;
+    toReduce -= take;
+    out.push({
+      key: k,
+      name: String(s.origin?.name || 'Temp HP'),
+      ownerKind: s.origin?.ownerKind ?? 'passive',
+      taken: take,
+      left: s.value,
+    });
+    if (s.value <= 0) delete sources[k];
+  }
+  return out;
 }
 
 async function safeActorUpdate(actor: any, patch: Record<string, unknown>): Promise<void> {
@@ -221,10 +326,9 @@ async function safeActorUpdate(actor: any, patch: Record<string, unknown>): Prom
 function buildSourcesPatch(
   nextSources: TempHPSourcesFlag,
   previousKeys: string[],
-  nextTempHP: number,
 ): Record<string, unknown> {
   const patch: Record<string, unknown> = {
-    'system.health.tempHP': nextTempHP,
+    'system.health.tempHP': sumTempHPSources(nextSources),
   };
   const nextKeySet = new Set(Object.keys(nextSources));
   for (const k of previousKeys) {
@@ -402,13 +506,138 @@ export async function upsertTempHPSource(
   source: TempHPSource,
 ): Promise<void> {
   if (!actor || !key) return;
-  const previous = getTempHPSources(actor);
-  const prevKeys = Object.keys(previous);
-  const oldValue = Math.max(0, previous[key]?.value ?? 0);
-  const next = { ...previous, [key]: source };
-  const delta = Math.max(0, source.value) - oldValue;
-  const nextTempHP = Math.max(0, currentTempHP(actor) + delta);
-  await safeActorUpdate(actor, buildSourcesPatch(next, prevKeys, nextTempHP));
+  const prevKeys = Object.keys(getTempHPSources(actor));
+  const next = reconcileTempHPSources(actor);
+  if (Math.max(0, Math.floor(Number(source.value) || 0)) > 0) next[key] = source;
+  else delete next[key];
+  await safeActorUpdate(actor, buildSourcesPatch(next, prevKeys));
+}
+
+/** Remove one source by key; the total drops by exactly that pool. */
+export async function removeTempHPSource(actor: any, key: string): Promise<number> {
+  if (!actor || !key) return 0;
+  const prevKeys = Object.keys(getTempHPSources(actor));
+  const next = reconcileTempHPSources(actor);
+  const removed = Math.max(0, Math.floor(Number(next[key]?.value) || 0));
+  if (!prevKeys.includes(key) && removed <= 0) return 0;
+  delete next[key];
+  await safeActorUpdate(actor, buildSourcesPatch(next, prevKeys));
+  return removed;
+}
+
+/** Vitality Stone Temporary HP as its own pool (until depleted or combat end). */
+export async function grantStoneTempHP(actor: any, amount: number, combat?: any): Promise<number> {
+  const n = Math.max(0, Math.floor(Number(amount) || 0));
+  if (!actor || n <= 0) return 0;
+  const existing = getTempHPSources(actor)[STONE_TEMP_HP_KEY];
+  await upsertTempHPSource(actor, STONE_TEMP_HP_KEY, {
+    value: n,
+    declared: n,
+    kind: 'one-shot',
+    origin: { ownerKind: 'stone', powerId: 'vitality.tempHp', name: 'Stone: Temporary HP', triggerKind: 'stone' },
+    combatId: String(combat?.id ?? (globalThis as any).game?.combat?.id ?? ''),
+    createdAt: existing?.createdAt ?? Date.now(),
+  });
+  return n;
+}
+
+/**
+ * Flat patch that turns a direct write of the Temp HP total (sheet input,
+ * GM edit, rest/reset) into source changes: a raise goes to the manual pool,
+ * a reduction drains pools in damage order.
+ */
+export function buildTempHPTotalPatch(actor: any, total: number): Record<string, unknown> {
+  const target = Math.max(0, Math.floor(Number(total) || 0));
+  const prevKeys = Object.keys(getTempHPSources(actor));
+  const next = reconcileTempHPSources(actor);
+  const current = sumTempHPSources(next);
+  if (target > current) {
+    const prev = next[MANUAL_TEMP_HP_KEY];
+    next[MANUAL_TEMP_HP_KEY] = manualSource(Math.max(0, prev?.value ?? 0) + (target - current), prev);
+  } else if (target < current) {
+    drainSources(next, current - target);
+  }
+  return buildSourcesPatch(next, prevKeys);
+}
+
+function setNestedPath(target: Record<string, any>, path: string, value: unknown): void {
+  const parts = path.split('.');
+  let node = target;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const p = parts[i];
+    if (!node[p] || typeof node[p] !== 'object') node[p] = {};
+    node = node[p];
+  }
+  node[parts[parts.length - 1]] = value;
+}
+
+function touchesTempHPSources(changed: Record<string, any>): boolean {
+  if (Object.keys(changed).some((k) => k.startsWith('flags.mastery-system.') && k.includes('tempHPSources'))) {
+    return true;
+  }
+  const ms = changed.flags?.['mastery-system'];
+  if (!ms || typeof ms !== 'object') return false;
+  return Object.keys(ms).some((k) => k.includes('tempHPSources'));
+}
+
+/**
+ * `_preUpdate` guard: a write of `system.health.tempHP` that does not come
+ * with a sources patch is re-expressed through the pools. Returns true when
+ * `changed` was rewritten.
+ */
+export function rewriteDirectTempHPWrite(actor: any, changed: Record<string, any>): boolean {
+  if (!actor || !changed || typeof changed !== 'object') return false;
+  const flat = Object.prototype.hasOwnProperty.call(changed, 'system.health.tempHP');
+  const health = changed.system?.health;
+  const nested = !!health && typeof health === 'object' && Object.prototype.hasOwnProperty.call(health, 'tempHP');
+  if (!flat && !nested) return false;
+  if (touchesTempHPSources(changed)) return false;
+  const total = flat ? changed['system.health.tempHP'] : health.tempHP;
+  const patch = buildTempHPTotalPatch(actor, Number(total));
+  for (const [path, value] of Object.entries(patch)) {
+    if (flat) changed[path] = value;
+    else setNestedPath(changed, path, value);
+  }
+  return true;
+}
+
+export interface TempHPSourceSummary {
+  key: string;
+  name: string;
+  ownerKind: NonNullable<TempHPSource['origin']['ownerKind']>;
+  value: number;
+}
+
+/** Live pools in consumption order (for tooltips / sheet breakdown). */
+export function describeTempHPSources(actor: any): TempHPSourceSummary[] {
+  const sources = getTempHPSources(actor);
+  return sortedConsumptionKeys(sources)
+    .map((k) => ({
+      key: k,
+      name: String(sources[k].origin?.name || 'Temp HP'),
+      ownerKind: sources[k].origin?.ownerKind ?? 'passive',
+      value: Math.max(0, Math.floor(Number(sources[k].value) || 0)),
+    }))
+    .filter((s) => s.value > 0);
+}
+
+const TEMP_HP_KIND_LABEL: Record<string, string> = {
+  passive: 'Passive',
+  buff: 'Active Buff',
+  stone: 'Stone',
+  reaction: 'Reaction',
+  manual: 'Manual',
+};
+
+export function tempHPKindLabel(kind: string | undefined): string {
+  return TEMP_HP_KIND_LABEL[String(kind ?? 'passive')] ?? 'Temp HP';
+}
+
+/** "Stone: Temporary HP 20 · Aegis 12" style one-liner. */
+export function formatTempHPSources(actor: any): string {
+  return describeTempHPSources(actor)
+    .map((s) => (s.ownerKind === 'manual' ? `${tempHPKindLabel(s.ownerKind)} ${s.value}` : `${s.name} ${s.value}`))
+    .join(' · ');
 }
 
 /**
@@ -472,9 +701,8 @@ async function applyTriggerToOwners(
   combat: any,
 ): Promise<void> {
   const combatId = String(combat?.id ?? '');
-  const sources = getTempHPSources(actor);
-  const prevKeys = Object.keys(sources);
-  let accumDelta = 0;
+  const prevKeys = Object.keys(getTempHPSources(actor));
+  const sources = reconcileTempHPSources(actor);
   let anyChange = false;
 
   for (const owner of owners) {
@@ -530,7 +758,6 @@ async function applyTriggerToOwners(
         }
         const rolled = await rollTempHPFormula(formula);
         if (rolled <= 0) continue;
-        const oldValue = existing?.value ?? 0;
         sources[key] = {
           value: rolled,
           declared: rolled,
@@ -547,14 +774,12 @@ async function applyTriggerToOwners(
         if (legacyKey && legacyKey !== key && sources[legacyKey]) {
           delete sources[legacyKey];
         }
-        accumDelta += rolled - oldValue;
         anyChange = true;
       } else if (triggerKind === 'turnStartSelf') {
         const target = await rollTempHPFormula(formula);
         if (target <= 0) continue;
         const currentValue = existing?.value ?? 0;
         const newValue = Math.max(currentValue, target);
-        const delta = newValue - currentValue;
         sources[key] = {
           value: newValue,
           declared: target,
@@ -571,8 +796,7 @@ async function applyTriggerToOwners(
         if (legacyKey && legacyKey !== key && sources[legacyKey]) {
           delete sources[legacyKey];
         }
-        if (delta !== 0 || !existing || existing.combatId !== combatId) {
-          accumDelta += delta;
+        if (newValue !== currentValue || !existing || existing.combatId !== combatId) {
           anyChange = true;
         }
       }
@@ -580,8 +804,7 @@ async function applyTriggerToOwners(
   }
 
   if (!anyChange) return;
-  const nextTempHP = Math.max(0, currentTempHP(actor) + accumDelta);
-  await safeActorUpdate(actor, buildSourcesPatch(sources, prevKeys, nextTempHP));
+  await safeActorUpdate(actor, buildSourcesPatch(sources, prevKeys));
 }
 
 /**
@@ -595,24 +818,20 @@ export async function clearTempHPSourcesForBuffEffect(
   effectId: string,
 ): Promise<void> {
   if (!actor || !effectId) return;
-  const sources = getTempHPSources(actor);
-  const prevKeys = Object.keys(sources);
+  const raw = getTempHPSources(actor);
+  const prevKeys = Object.keys(raw);
   if (prevKeys.length === 0) return;
+  const hadThisBuff = Object.values(raw).some(
+    (src) => src.origin?.ownerKind === 'buff' && src.origin.powerId === effectId,
+  );
+  if (!hadThisBuff) return;
 
-  let removedValue = 0;
   const next: TempHPSourcesFlag = {};
-  for (const [k, src] of Object.entries(sources)) {
-    const isThisBuff =
-      src.origin?.ownerKind === 'buff' && src.origin.powerId === effectId;
-    if (isThisBuff) {
-      removedValue += Math.max(0, src.value ?? 0);
-      continue;
-    }
+  for (const [k, src] of Object.entries(reconcileTempHPSources(actor))) {
+    if (src.origin?.ownerKind === 'buff' && src.origin.powerId === effectId) continue;
     next[k] = src;
   }
-  if (removedValue === 0 && Object.keys(next).length === prevKeys.length) return;
-  const nextTempHP = Math.max(0, currentTempHP(actor) - removedValue);
-  await safeActorUpdate(actor, buildSourcesPatch(next, prevKeys, nextTempHP));
+  await safeActorUpdate(actor, buildSourcesPatch(next, prevKeys));
 }
 
 export interface TempHPConsumptionPreview extends TempHPConsumptionResult {
@@ -652,47 +871,21 @@ export function previewTempHPConsumption(
     return { reducedBy: 0, remainingDamage: Math.max(0, damage), patch: emptyPatch };
   }
 
-  const mirror = currentTempHP(actor);
-  if (mirror <= 0) {
-    return { reducedBy: 0, remainingDamage: damage, patch: emptyPatch };
+  const prevKeys = Object.keys(getTempHPSources(actor));
+  const sources = reconcileTempHPSources(actor);
+  const total = sumTempHPSources(sources);
+  if (total <= 0) {
+    return { reducedBy: 0, remainingDamage: damage, patch: emptyPatch, breakdown: [] };
   }
 
-  const absorbed = Math.min(mirror, damage);
-  const remainingDamage = damage - absorbed;
-  const nextTempHP = mirror - absorbed;
-
-  const sources = getTempHPSources(actor);
-  const prevKeys = Object.keys(sources);
-  const sortedKeys = prevKeys.slice().sort((a, b) => {
-    const sa = sources[a];
-    const sb = sources[b];
-    const ka = tempHPKindPriority(sa.kind);
-    const kb = tempHPKindPriority(sb.kind);
-    if (ka !== kb) return ka - kb;
-    return (Number(sa.createdAt) || 0) - (Number(sb.createdAt) || 0);
-  });
-
-  let toReduce = absorbed;
-  for (const k of sortedKeys) {
-    if (toReduce <= 0) break;
-    const s = sources[k];
-    const take = Math.min(Math.max(0, s.value), toReduce);
-    if (take > 0) {
-      s.value = Math.max(0, s.value - take);
-      toReduce -= take;
-    }
-    if (s.value <= 0) {
-      delete sources[k];
-    }
-  }
-  // Remaining `toReduce` > 0 means the mirror had unsourced residual; it is
-  // implicitly consumed by the mirror-subtract below and needs no
-  // per-source tracking.
+  const absorbed = Math.min(total, damage);
+  const breakdown = drainSources(sources, absorbed);
 
   return {
     reducedBy: absorbed,
-    remainingDamage,
-    patch: buildSourcesPatch(sources, prevKeys, nextTempHP),
+    remainingDamage: damage - absorbed,
+    patch: buildSourcesPatch(sources, prevKeys),
+    breakdown,
   };
 }
 
@@ -751,13 +944,12 @@ export async function grantReactionInstanceTempHP(
  */
 export async function clearReactionInstanceTempHP(actor: any): Promise<number> {
   if (!actor) return 0;
-  const sources = getTempHPSources(actor);
-  const prevKeys = Object.keys(sources);
+  const prevKeys = Object.keys(getTempHPSources(actor));
   if (prevKeys.length === 0) return 0;
 
   let removed = 0;
   const next: TempHPSourcesFlag = {};
-  for (const [k, src] of Object.entries(sources)) {
+  for (const [k, src] of Object.entries(reconcileTempHPSources(actor))) {
     if (src.kind === 'reaction-instance' || src.origin?.ownerKind === 'reaction') {
       removed += Math.max(0, Number(src.value) || 0);
       continue;
@@ -765,8 +957,7 @@ export async function clearReactionInstanceTempHP(actor: any): Promise<number> {
     next[k] = src;
   }
   if (removed <= 0) return 0;
-  const nextTempHP = Math.max(0, currentTempHP(actor) - removed);
-  await safeActorUpdate(actor, buildSourcesPatch(next, prevKeys, nextTempHP));
+  await safeActorUpdate(actor, buildSourcesPatch(next, prevKeys));
   return removed;
 }
 
@@ -798,11 +989,15 @@ export async function clearTempHPSourcesOnCombatEnd(
     : prevKeys.slice();
   if (toRemove.length === 0) return;
 
-  const removedSum = toRemove.reduce((s, k) => s + Math.max(0, sources[k].value || 0), 0);
-  for (const k of toRemove) delete sources[k];
+  let residue = Math.max(0, storedTempHP(actor) - sumTempHPSources(sources));
+  for (const k of toRemove) {
+    if (sources[k].origin?.ownerKind === 'manual') residue += Math.max(0, Math.floor(Number(sources[k].value) || 0));
+    delete sources[k];
+  }
 
-  const nextTempHP = Math.max(0, currentTempHP(actor) - removedSum);
-  await safeActorUpdate(actor, buildSourcesPatch(sources, prevKeys, nextTempHP));
+  const patch = buildSourcesPatch(sources, prevKeys);
+  patch['system.health.tempHP'] = sumTempHPSources(sources) + residue;
+  await safeActorUpdate(actor, patch);
 }
 
 /**

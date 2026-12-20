@@ -5,12 +5,11 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  armDefensiveStoneExpiry,
   clearCombatStoneTurnBonusesForActor,
   getAvailableAttackActions,
   getAvailableMovementActions,
   isFleeLocked,
-  releaseDefensiveStoneExpiry,
+  resetRoundState,
   setRoundState,
 } from '../src/combat/action-economy';
 import { commitFlee } from '../src/combat/flee';
@@ -179,7 +178,7 @@ describe('Rules-runtime integration v0.9.9.5', () => {
   });
 
   describe('B — Defensive stones across enemy turns', () => {
-    it('keeps Armor stone through spotlight end and enemy hit; clears at next own turn', async () => {
+    it('keeps Armor stone through spotlight end and enemy hit; clears at Round End', async () => {
       const defender = combatActor('stone-def', { armor: 4, bars: [{ current: 40, max: 40 }] });
       const combat = (globalThis as any).game.combat;
       await setRoundState(defender, {
@@ -202,7 +201,6 @@ describe('Rules-runtime integration v0.9.9.5', () => {
       });
 
       await clearCombatStoneTurnBonusesForActor(defender, combat);
-      await armDefensiveStoneExpiry(defender, combat);
       const mid = defender.getFlag('mastery-system', 'roundState') as any;
       expect(mid.stoneBonuses.tempArmor).toBe(8);
       expect(mid.stoneBonuses.damageReductionBoostPct).toBe(25);
@@ -216,7 +214,7 @@ describe('Rules-runtime integration v0.9.9.5', () => {
       // 20−12=8 → ceil(8×0.75)=ceil(6)=6
       expect(hit.mitigatedDamage).toBe(6);
 
-      await releaseDefensiveStoneExpiry(defender, combat);
+      await resetRoundState(defender, { getFlag: () => undefined } as any, { ...combat, round: 2 });
       const after = defender.getFlag('mastery-system', 'roundState') as any;
       expect(after.stoneBonuses.tempArmor).toBe(0);
       expect(after.stoneBonuses.damageReductionBoostPct).toBe(0);

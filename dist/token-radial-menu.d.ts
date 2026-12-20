@@ -18,9 +18,6 @@ export type { RadialCombatOption, InnerSegment, TargetGroup, AoEShape } from './
  * Live-Sync: Innenring-Zahlen + äußerer Ring (Ranges nach RoundState / Steinen) — ohne Stone-Dialog-UI.
  */
 export declare function refreshRadialMenuActionLabelsIfOpenForActor(actor: Actor): Promise<void>;
-/**
- * Close the radial menu and clean up
- */
 export declare function closeRadialMenu(): void;
 /**
  * Open the radial menu for an actor's token

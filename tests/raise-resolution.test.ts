@@ -260,7 +260,18 @@ describe('raise menu eligibility', () => {
     expect(weaponOnly.map((o) => o.effect)).toContain('damage');
   });
 
-  it('Special Raise cannot invent a missing Special', () => {
+  it('Special Raise cannot invent a Special without a printed rank', () => {
+    const none = resolvePowerSnapshot({
+      base: { ...examplePower(), specials: [] },
+      declaredRaises: [{ effect: 'specialPlus', targetSpecialKey: 'precision', slots: 1 }],
+      outcome: 'full',
+      masteryRank: 2,
+      isSpell: false,
+    });
+    expect(none.specials).toEqual([]);
+  });
+
+  it('Special Raise on a parked weapon Special adds MR to the printed rank', () => {
     const declared = declaredRaiseFromOptionId(
       'special:precision',
       buildAvailableRaiseOptions(
@@ -268,14 +279,14 @@ describe('raise menu eligibility', () => {
         false,
       ),
     );
-    const none = resolvePowerSnapshot({
+    const raised = resolvePowerSnapshot({
       base: { ...examplePower(), specials: [] },
       declaredRaises: declared ? [declared] : [],
       outcome: 'full',
       masteryRank: 2,
       isSpell: false,
     });
-    expect(none.specials).toEqual([]);
+    expect(raised.specials).toEqual([{ key: 'precision', rank: 4 }]);
   });
 });
 

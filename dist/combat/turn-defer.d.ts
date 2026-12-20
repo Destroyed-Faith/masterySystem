@@ -21,12 +21,23 @@ export declare function shouldRunTurnStartEffects(combat: any, combatantId: stri
  * non-deferred remaining (initiative / surprise order) → deferred remaining.
  */
 export declare function buildDeferredRoundOrder(turnIds: string[], deferredIds: string[], completedIds: string[]): string[];
-export declare function deferCombatantTurn(combat: any, combatantId?: string | null): Promise<{
+/**
+ * Who takes the spotlight after `deferringId` defers: the first combatant in
+ * the new order that has not completed its Turn — non-deferred before deferred.
+ */
+export declare function pickDeferTarget(order: string[], deferringId: string, completedIds: string[], defeatedIds?: string[]): string | null;
+export declare function deferCombatantTurn(combat: any, combatantId?: string | null, requesterId?: string): Promise<{
     ok: boolean;
     message: string;
 }>;
+/**
+ * A Round may not end while a deferred combatant still owes its Turn. The
+ * spotlight combatant is exempt — its own End Turn is what wraps the Round.
+ */
 export declare function pendingDeferredBlocksRoundAdvance(combat: any): boolean;
 export declare function clearDeferStateForNewRound(combat: any): Promise<void>;
+/** Changed keys touch the defer order — every client must re-sort `combat.turns`. */
+export declare function changesTouchDeferOrder(changes: any): boolean;
 /** Sort compare aid: when defer order cache present, use it. */
 export declare function compareByDeferOrder(combat: any, aId: string, bId: string): number | null;
 //# sourceMappingURL=turn-defer.d.ts.map

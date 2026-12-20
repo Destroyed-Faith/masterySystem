@@ -13,8 +13,6 @@ import {
   initializeCombatRoundState,
   clearStonePowersConfigurationLocksInCombat,
   clearCombatStoneTurnBonusesForActor,
-  armDefensiveStoneExpiry,
-  releaseDefensiveStoneExpiry,
 } from '../combat/action-economy.js';
 import {
   runMasteryCombatRoundAdvancePipeline,
@@ -23,6 +21,7 @@ import {
 import { endMinorMagicRestForCombat } from '../utils/minor-magic-items.js';
 import { canCurrentUserUpdateDocument } from '../combat/combat-permissions.js';
 import {
+  isCombatUndoUpdate,
   MASTERY_SKIP_TURN_BONUS_CLEAR,
   shouldClearTurnStoneBonuses,
 } from '../combat/combat-update-options.js';
@@ -51,6 +50,7 @@ export function initializeStoneHooks(): void {
   
   // Hook: Combat turn/round changes
   Hooks.on('updateCombat', async (combat: Combat, changes: any, options: any, _userId: string) => {
+    if (isCombatUndoUpdate(options)) return;
     const combatId = String((combat as any)?.id ?? '');
     const newSpotlightId = String((combat as any).combatant?.id ?? '');
 
@@ -78,7 +78,6 @@ export function initializeStoneHooks(): void {
         if (prevActor && canCurrentUserUpdateDocument(prevActor)) {
           try {
             await clearCombatStoneTurnBonusesForActor(prevActor, combat);
-            await armDefensiveStoneExpiry(prevActor, combat);
           } catch (e) {
             console.warn('Mastery System | clearCombatStoneTurnBonusesForActor failed', e);
           }
@@ -94,11 +93,6 @@ export function initializeStoneHooks(): void {
       const currentCombatant = combat.combatant;
 
       if (currentCombatant && currentCombatant.actor && canCurrentUserUpdateDocument(currentCombatant.actor)) {
-        try {
-          await releaseDefensiveStoneExpiry(currentCombatant.actor, combat);
-        } catch (e) {
-          console.warn('Mastery System | releaseDefensiveStoneExpiry failed', e);
-        }
         await resetTurnState(currentCombatant.actor, combat);
         // Z03: after Attack Actions refresh — pay 1 AA per Persistent Zone to maintain.
         try {

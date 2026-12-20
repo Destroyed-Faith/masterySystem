@@ -1671,13 +1671,10 @@ async function actorHasBlockingCondition(actor, names) {
 }
 /** Clear the Unloaded state on every equipped Load weapon. Returns their names. */
 async function reloadEquippedLoadWeapons(actor) {
-    const { hasLoadProperty, isWeaponUnloaded, markWeaponLoaded } = await import('./utils/weapon-properties.js');
-    const items = actor?.items ? Array.from(actor.items) : [];
+    const { equippedLoadWeapons, isWeaponUnloaded, markWeaponLoaded } = await import('./utils/weapon-properties.js');
     const reloaded = [];
-    for (const it of items) {
-        if (it.type !== 'weapon' || it.system?.equipped !== true)
-            continue;
-        if (!hasLoadProperty(it) || !isWeaponUnloaded(it))
+    for (const it of equippedLoadWeapons(actor)) {
+        if (!isWeaponUnloaded(it))
             continue;
         await markWeaponLoaded(it);
         reloaded.push(String(it.name));

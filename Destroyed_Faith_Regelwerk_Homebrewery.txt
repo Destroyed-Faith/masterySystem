@@ -6284,6 +6284,8 @@ Example: Resolve 2, MR 4 normally rolls **2k2**. Even if Fear would remove both 
 | **1** | Add **+MR d8 Damage** to the attack's existing Damage Roll. For an **AoE**, add **+ceil(MR / 2) d8** instead (round the number of bonus dice up). |
 | **1** | Add **+MR** to **one existing numeric Special(X)** applied by the attack or Power. |
 
+**Weapon Specials:** A printed Weapon Special (for example **Precision(2)** or **Penetration(4)**) is a Raise option, not an automatic hit effect. It stays off until a Special Raise is allocated to it; the first such Raise turns it on at **printed rank + MR**, and each further Raise on it adds **+MR**. Specials printed by the Power itself apply on every successful hit as normal.
+
 Multiple Raises may be assigned to the same option. **Range, Melee Reach, AoE size, and Duration** use the attack's printed values and do not change through combat Raises. This keeps target declaration and Attack-Trigger Reactions in the normal pre-roll window.
 
 **Split Attack:** One Power use makes up to its printed number of separate Attack or Casting Rolls using its divided Pool. **Before any roll**, declare one shared count of Paid Raises and commit one shared count of eligible Free Raises. Add the same Paid-Raise TN increase to every roll. **After all split rolls and hit checks**, choose **one shared Damage/Special Raise allocation**, applying it to every successful split before resolving its payload. A failed split gains no Raise effect; successful splits each deal their full eligible Damage and Special payload. The split rolls determine hits independently.
@@ -9854,7 +9856,7 @@ Creating a Minor Magic Item requires no Stones, currency, or special materials. 
 
 The item stores **no Attack Pool, Casting Pool or Keep value**. Later changes to the creator or the Power do not alter an existing item. Temporary bonuses, Active Buffs, auras and Artifact Effects of the creator are not stored.
 
-The **user** resolves the item as their own Power use: they roll **their own** Attack Pool or Casting Pool with **their own** Keep. A Martial delivery uses the user's weapon, so its Weapon Damage Dice and Weapon Specials apply as with any Power attack. A stored Spell uses **Spell Base TN = 4 x its recorded Power Level**, plus any effective target Spell Resistance and applicable Paid Raises. A Minor Magic Item never hits or casts automatically. A Single Target Power remains Single Target, even if the item is described as a grenade.
+The **user** resolves the item as their own Power use: they roll **their own** Attack Pool or Casting Pool with **their own** Keep. A Martial delivery uses the user's weapon, so its Weapon Damage Dice apply and its Weapon Specials are available as Special Raises, as with any Power attack. A stored Spell uses **Spell Base TN = 4 x its recorded Power Level**, plus any effective target Spell Resistance and applicable Paid Raises. A Minor Magic Item never hits or casts automatically. A Single Target Power remains Single Target, even if the item is described as a grenade.
 
 ---
 

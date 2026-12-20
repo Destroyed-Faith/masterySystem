@@ -239,8 +239,10 @@ export async function assignPendingStonesAsGm(combat) {
 }
 /** Blocks Foundry tracker Next Turn / Next Round while PC stones are still open. */
 export function initializeStoneRoundGate() {
-    Hooks.on('preUpdateCombat', (combat, changes, _options, userId) => {
+    Hooks.on('preUpdateCombat', (combat, changes, options, userId) => {
         if (userId !== game.user?.id)
+            return;
+        if (options?.masteryCombatUndo === true)
             return;
         if (changes?.turn === undefined && changes?.round === undefined)
             return;

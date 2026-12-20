@@ -62,7 +62,14 @@ export interface ReactionWindowState {
     superseded?: boolean;
     /** GM pressed “Reactions abgeschlossen” — event is done, no more cards. */
     gmClosed?: boolean;
+    /** Message id of the newer copy that replaced this card. */
+    supersededBy?: string | null;
 }
+/**
+ * Several reactors share one card and each spend can wait on dialogs, so a
+ * write must keep what others stored since `base` was read.
+ */
+export declare function mergeReactionWindowState(latest: ReactionWindowState, base: ReactionWindowState, next: ReactionWindowState): ReactionWindowState;
 /** Result of a reaction phase (mitigation + who already spent). */
 export interface ReactionPhaseResult {
     mitigation: DefenderReactionMitigation;

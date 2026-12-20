@@ -24,6 +24,7 @@ import { executeSkillCheck } from '../sheets/skill-check-execute.js';
 import { placeChatMessageAtNewestEnd } from './show-message-last.js';
 import { canonicalChatControls, syncChatRollChrome } from '../ui/quick-d8-bar.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
+import { ensureCharacterMemories, getUnusedMemories } from '../rules/memories.js';
 import {
   listActorSpecializationOptions,
   listActorSkillOptions,
@@ -211,6 +212,44 @@ function lifecycleBadge(payload: SkillCheckRequestPayload): string {
   }
 }
 
+/**
+ * Memory Free Raises for an approved check (Players Guide "Using Memories").
+ * Trained Profession Checks only — Untrained allows no Raises, not even Memories.
+ */
+function memoryChecklistHtml(actor: any, skill: SkillCheckSkillRef | undefined, actorId: string): string {
+  if (!actor || skill?.kind !== 'specialization') return '';
+  let unused: Array<{ id: string; title: string }> = [];
+  try {
+    unused = getUnusedMemories(ensureCharacterMemories(actor.system).memories);
+  } catch {
+    unused = [];
+  }
+  if (!unused.length) return '';
+  const rows = unused
+    .map(
+      (m) =>
+        `<label class="ms-scr-memory-row" style="display:block;margin:2px 0;">
+          <input type="checkbox" name="memoryId" class="ms-scr-memory-check" data-actor-id="${escapeHtml(actorId)}" value="${escapeHtml(m.id)}" form="ms-ui-only" />
+          ${escapeHtml(m.title)}
+        </label>`,
+    )
+    .join('');
+  return `<div class="md-group ms-scr-memories" data-actor-id="${escapeHtml(actorId)}">
+      <label class="md-label">Memories — 1 Free Raise each (no TN)</label>
+      ${rows}
+    </div>`;
+}
+
+function readMemoryIds(root: HTMLElement | null, actorId?: string): string[] {
+  if (!root) return [];
+  const sel = actorId
+    ? `.ms-scr-memory-check[data-actor-id="${actorId}"]:checked`
+    : 'input[name="memoryId"]:checked';
+  return Array.from(root.querySelectorAll(sel))
+    .map((el) => String((el as HTMLInputElement).value || ''))
+    .filter(Boolean);
+}
+
 function renderInlineRollControls(
   payload: SkillCheckRequestPayload,
   p: SkillCheckParticipant,
@@ -253,6 +292,7 @@ function renderInlineRollControls(
     </div>
     ${paidBlock}
     ${critBlock}
+    ${memoryChecklistHtml(actor, p.skill, p.actorId)}
     <button type="button" class="ms-scr-btn ms-scr-btn-primary ms-scr-roll"
       data-actor-id="${escapeHtml(p.actorId)}"
       data-pool="${escapeHtml(preview.poolLabel)}"
@@ -777,12 +817,12 @@ async function promptProposalDialog(
     const opts = listActorSpecializationOptions(actor).filter(
       (o) => String(o.key || '').toLowerCase() !== 'perception:perception',
     );
-    if (!opts.length) {
-      return `<option value="">— no Specializations —</option>`;
-    }
-    return opts
-      .map((o) => `<option value="${escapeHtml(o.key)}">${escapeHtml(o.label)}</option>`)
-      .join('');
+    const untrained = `<option value="untrained">Untrained (no Specialization)</option>`;
+    return (
+      opts
+        .map((o) => `<option value="${escapeHtml(o.key)}">${escapeHtml(o.label)}</option>`)
+        .join('') + untrained
+    );
   };
   const attrKeys: readonly string[] = SPEC_ATTRIBUTE_KEYS;
   const attrOpts = attrKeys.map(
@@ -1037,6 +1077,7 @@ export async function executeApprovedSkillRoll(opts: {
   messageId: string;
   paidRaises?: number;
   declareSkillCrit?: boolean;
+  selectedMemoryIds?: string[];
 }): Promise<void> {
   const actor = opts.actor;
   const actorId = String(actor.id);
@@ -1062,6 +1103,8 @@ export async function executeApprovedSkillRoll(opts: {
     actorId,
     paidRaises,
     declareSkillCrit: !!opts.declareSkillCrit,
+    selectedMemoryIds:
+      assigned.skill.kind === 'specialization' ? [...(opts.selectedMemoryIds ?? [])] : [],
     skill: assigned.skill,
     attributeKey: assigned.attributeKey,
     baseTn: assigned.baseTn,
@@ -1178,11 +1221,13 @@ export async function openSkillCheckForRequest(
   const critBlock = showCrit
     ? `<label class="ms-scr-crit-inline"><input type="checkbox" name="crit" /> Profession Crit (${preview.critRemaining}/${preview.critAllowance} left)</label>`
     : '';
+  const memoryBlock = memoryChecklistHtml(actor, assigned.skill, actorId);
 
-  const choice = await new Promise<{ paidRaises: number; declareSkillCrit: boolean } | null>(
+  type RollChoice = { paidRaises: number; declareSkillCrit: boolean; selectedMemoryIds: string[] };
+  const choice = await new Promise<RollChoice | null>(
     (resolve) => {
       let settled = false;
-      const done = (v: { paidRaises: number; declareSkillCrit: boolean } | null) => {
+      const done = (v: RollChoice | null) => {
         if (settled) return;
         settled = true;
         resolve(v);
@@ -1196,6 +1241,7 @@ export async function openSkillCheckForRequest(
               · ${escapeHtml(cap(assigned.attributeKey))} ${escapeHtml(preview.poolLabel)}</p>
             ${paidBlock}
             ${critBlock}
+            ${memoryBlock}
           </form>`,
           buttons: {
             roll: {
@@ -1208,7 +1254,11 @@ export async function openSkillCheckForRequest(
                 );
                 const crit = !!(root.querySelector('[name="crit"]') as HTMLInputElement | null)
                   ?.checked;
-                done({ paidRaises: isComparative ? 0 : paid, declareSkillCrit: crit });
+                done({
+                  paidRaises: isComparative ? 0 : paid,
+                  declareSkillCrit: crit,
+                  selectedMemoryIds: readMemoryIds(root),
+                });
               },
             },
             cancel: { label: 'Cancel', callback: () => done(null) },
@@ -1253,6 +1303,7 @@ export async function openSkillCheckForRequest(
     messageId,
     paidRaises: choice.paidRaises,
     declareSkillCrit: choice.declareSkillCrit,
+    selectedMemoryIds: choice.selectedMemoryIds,
   });
 }
 
@@ -1524,6 +1575,94 @@ function readCritFromCard(root: HTMLElement, actorId: string): boolean {
   return !!el?.checked;
 }
 
+async function joinRequestFlow(
+  mid: string,
+  payload: SkillCheckRequestPayload,
+  preferredActorId?: string,
+): Promise<void> {
+  scrDebug('join: opening proposal dialog', {
+    messageId: mid,
+    requestId: payload.requestId,
+    invited: payload.invitedActorIds,
+    participants: participantSummary(payload),
+  });
+  const proposal = await promptProposalDialog(payload, preferredActorId);
+  scrDebug('join: proposal dialog closed', { proposal });
+  if (!proposal) return;
+  const actor = (globalThis as any).game?.actors?.get?.(proposal.actorId);
+  if (!userOwnsActor((globalThis as any).game?.user, actor)) {
+    scrDebug('join: user does not own actor', { actorId: proposal.actorId });
+    (globalThis as any).ui?.notifications?.warn?.('You cannot propose for this character.');
+    return;
+  }
+  if (!skillOwnedByActor(actor, proposal.skill)) {
+    scrDebug('join: skill not on actor', { actorId: proposal.actorId, skill: proposal.skill });
+    (globalThis as any).ui?.notifications?.warn?.('Choose one of your Specializations.');
+    return;
+  }
+  if (isGm()) {
+    await updatePayloadOnGm(mid, (p) => applyProposal(p, proposal.actorId, proposal));
+    return;
+  }
+  const latest = effectiveSkillCheckRequest((globalThis as any).game?.messages?.get?.(mid)) || payload;
+  const current = latest.participants[proposal.actorId]?.status;
+  if (!canActorJoinRequest(latest, proposal.actorId) && current !== 'rejected') {
+    scrDebug('join: actor cannot propose now', { actorId: proposal.actorId, current });
+    (globalThis as any).ui?.notifications?.warn?.(
+      'This character cannot propose for this Profession Check right now.',
+    );
+    return;
+  }
+  const saved = await writePlayerResponse(actor, {
+    requestId: latest.requestId,
+    messageId: mid,
+    action: 'propose',
+    skill: proposal.skill,
+    attributeKey: proposal.attributeKey,
+  });
+  if (saved) {
+    (globalThis as any).ui?.notifications?.info?.('Proposal saved — awaiting GM approval.');
+  }
+}
+
+/** Popups already opened on this client, so a re-render never asks twice. */
+const autoPrompted = new Set<string>();
+
+/** Invited characters this (non-GM) user plays, for automatic popups. */
+function invitedOwnedActors(payload: SkillCheckRequestPayload): any[] {
+  if (isGm() || !payload.invitedActorIds.length) return [];
+  return eligibleOwnedActors(payload);
+}
+
+/** A new request with invited characters opens the proposal popup for their players. */
+function autoPromptInvitedProposal(message: any): void {
+  const payload = effectiveSkillCheckRequest(message);
+  if (!payload || payload.lifecycle === 'completed' || payload.lifecycle === 'cancelled') return;
+  const actor = invitedOwnedActors(payload).find((a) => canActorJoinRequest(payload, String(a.id)));
+  if (!actor) return;
+  const key = `propose:${payload.requestId}`;
+  if (autoPrompted.has(key)) return;
+  autoPrompted.add(key);
+  scrDebug('auto: proposal popup for invited actor', { actorId: actor.id, requestId: payload.requestId });
+  void joinRequestFlow(String(message.id), payload, String(actor.id));
+}
+
+/** Once the GM approves an invited character, its player gets the roll popup. */
+function autoPromptApprovedRoll(message: any): void {
+  const payload = effectiveSkillCheckRequest(message);
+  if (!payload || payload.lifecycle === 'completed' || payload.lifecycle === 'cancelled') return;
+  for (const actor of invitedOwnedActors(payload)) {
+    const actorId = String(actor.id);
+    if (payload.participants[actorId]?.status !== 'approved') continue;
+    const key = `roll:${payload.requestId}:${actorId}`;
+    if (autoPrompted.has(key)) continue;
+    autoPrompted.add(key);
+    scrDebug('auto: roll popup for approved actor', { actorId, requestId: payload.requestId });
+    void openSkillCheckForRequest(actor, payload, String(message.id));
+    return;
+  }
+}
+
 async function handleChatAction(btn: HTMLElement, messageEl: HTMLElement): Promise<void> {
   const requestRoot = btn.closest('.ms-skill-check-request') as HTMLElement | null;
   const requestId = String(requestRoot?.getAttribute('data-request-id') || '');
@@ -1575,48 +1714,7 @@ async function handleChatAction(btn: HTMLElement, messageEl: HTMLElement): Promi
       scrDebug('join: ignored double click', { messageId: mid });
       return;
     }
-    scrDebug('join: opening proposal dialog', {
-      messageId: mid,
-      requestId,
-      invited: payload.invitedActorIds,
-      participants: participantSummary(payload),
-    });
-    const proposal = await promptProposalDialog(payload, btn.dataset.actorId);
-    scrDebug('join: proposal dialog closed', { proposal });
-    if (!proposal) return;
-    const actor = (globalThis as any).game?.actors?.get?.(proposal.actorId);
-    if (!userOwnsActor((globalThis as any).game?.user, actor)) {
-      scrDebug('join: user does not own actor', { actorId: proposal.actorId });
-      (globalThis as any).ui?.notifications?.warn?.('You cannot propose for this character.');
-      return;
-    }
-    if (!skillOwnedByActor(actor, proposal.skill)) {
-      scrDebug('join: skill not on actor', { actorId: proposal.actorId, skill: proposal.skill });
-      (globalThis as any).ui?.notifications?.warn?.('Choose one of your Specializations.');
-      return;
-    }
-    if (isGm()) {
-      await updatePayloadOnGm(mid, (p) => applyProposal(p, proposal.actorId, proposal));
-    } else {
-      const current = payload.participants[proposal.actorId]?.status;
-      if (!canActorJoinRequest(payload, proposal.actorId) && current !== 'rejected') {
-        scrDebug('join: actor cannot propose now', { actorId: proposal.actorId, current });
-        (globalThis as any).ui?.notifications?.warn?.(
-          'This character cannot propose for this Profession Check right now.',
-        );
-        return;
-      }
-      const saved = await writePlayerResponse(actor, {
-        requestId: payload.requestId,
-        messageId: mid,
-        action: 'propose',
-        skill: proposal.skill,
-        attributeKey: proposal.attributeKey,
-      });
-      if (saved) {
-        (globalThis as any).ui?.notifications?.info?.('Proposal saved — awaiting GM approval.');
-      }
-    }
+    await joinRequestFlow(mid, payload, btn.dataset.actorId);
     return;
   }
 
@@ -1684,6 +1782,7 @@ async function handleChatAction(btn: HTMLElement, messageEl: HTMLElement): Promi
       messageId: mid,
       paidRaises,
       declareSkillCrit,
+      selectedMemoryIds: readMemoryIds(cardRoot, actorId),
     });
     return;
   }
@@ -1844,6 +1943,11 @@ export function registerSkillCheckRequestHandlers(): void {
   });
 
   Hooks.on('updateActor', onActorResponsesChanged);
+  Hooks.on('createChatMessage', (message: any) => {
+    autoPromptInvitedProposal(message);
+    autoPromptApprovedRoll(message);
+  });
+  Hooks.on('updateChatMessage', (message: any) => autoPromptApprovedRoll(message));
   const onReady = () => {
     scrDebug('handlers registered', { responsibleGm: isResponsibleGm() });
     absorbAllOpenRequestsOnGm();

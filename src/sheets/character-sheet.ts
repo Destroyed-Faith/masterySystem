@@ -149,6 +149,7 @@ import {
   requiresAmmunition,
   validateHandEquip,
 } from '../utils/ammunition.js';
+import { hasLoadProperty, isWeaponUnloaded, markWeaponLoaded, markWeaponUnloaded } from '../utils/weapon-properties.js';
 import { XP_COSTS, attributeBandCost, powerLevelCost, MAX_ATTRIBUTE, standardTnForMasteryRank } from '../utils/constants';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
 import {
@@ -296,6 +297,12 @@ export class MasteryCharacterSheet extends BaseActorSheet {
 
   /** Block nested render() while a paint is in flight. */
   #isRendering = false;
+  /** Last known scroll offsets (kept by scroll listeners, survives chained renders). */
+  #scrollCache: Record<string, number> = {};
+  /** True between a render and its scroll restore — DOM reads would be 0 then. */
+  #scrollRestorePending = false;
+  #powerCatalogResyncDone = false;
+  #weaponSetsSignature = '';
   #lifetimeSyncInFlight = false;
   /** One attribute-baseline migration attempt per sheet instance. */
   #attributeBaselinesMigrationDone = false;
@@ -366,6 +373,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     this.#sheetGmMenuAbort = null;
     this.#actorDisplayNameAbort?.abort();
     this.#actorDisplayNameAbort = null;
+    this.#powerCatalogResyncDone = false;
+    this.#weaponSetsSignature = '';
+    this.#scrollCache = {};
     // Form `submitOnClose` persists pending edits (incl. name). Carousel sync
     // runs only from `updateActor` when the name actually changed — never on
     // open/close alone (that made Combat Carousel labels jump).
@@ -1116,9 +1126,12 @@ export class MasteryCharacterSheet extends BaseActorSheet {
 
   /** @override */
   async _prepareContext(options?: any) {
-    // Refresh baked power levels from the live catalog when the sheet opens so
-    // template reprices (Evade etc.) show immediately. Idempotent / cheap when synced.
-    void this.#resyncOwnedPowerTemplatesFromCatalog();
+    // Refresh baked power levels from the live catalog once per sheet open so
+    // template reprices (Evade etc.) show immediately without a resync per render.
+    if (!this.#powerCatalogResyncDone) {
+      this.#powerCatalogResyncDone = true;
+      void this.#resyncOwnedPowerTemplatesFromCatalog();
+    }
 
     const context: any = this._buildV1BaseContext(options);
     const actorData = context.actor;
@@ -1489,7 +1502,11 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       const ensured = ensureCharacterMemories(context.system);
       if (ensured.changed) {
         context.system.memories = ensured.memories;
-        void this.actor.update({ 'system.memories': ensured.memories }).catch(() => undefined);
+        if (this.actor.isOwner) {
+          void this.actor
+            .update({ 'system.memories': ensured.memories }, { render: false })
+            .catch(() => undefined);
+        }
       }
       const memories = ensured.memories;
       const isGm = !!(globalThis as any).game?.user?.isGM;
@@ -1970,77 +1987,63 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       }
     }
 
-    // Save scroll positions for all tabs and the main window before rendering.
     // Character sheets scroll `.sheet-body` so the header stays put; other
-    // ApplicationV2 sheets still scroll `.window-content`.
-    const scrollPositions: Record<string, number> = {};
-    if ($el && $el.length > 0) {
-      // Save scroll position for each tab
-      const tabs = $el.find('.tab');
-      tabs.each((index: number, tab: HTMLElement) => {
-        const $tab = $(tab);
-        const tabName = $tab.attr('data-tab') || `tab-${index}`;
-        const scrollTop = $tab.scrollTop();
-        if (scrollTop !== undefined && scrollTop > 0) {
-          scrollPositions[tabName] = scrollTop;
-        }
-      });
-      
-      // Also save scroll position for the main sheet body (in case tabs don't have their own scroll)
-      const sheetBody = $el.find('.sheet-body');
-      if (sheetBody.length > 0) {
-        const bodyScrollTop = sheetBody.scrollTop();
-        if (bodyScrollTop !== undefined && bodyScrollTop > 0) {
-          scrollPositions['sheet-body'] = bodyScrollTop;
-        }
-      }
-
-      const windowContent = $el.find('.window-content').first();
-      if (windowContent.length > 0) {
-        const windowScrollTop = windowContent.scrollTop();
-        if (windowScrollTop !== undefined && windowScrollTop > 0) {
-          scrollPositions['window-content'] = windowScrollTop;
-        }
-      }
+    // ApplicationV2 sheets still scroll `.window-content`. Offsets come from the
+    // scroll-listener cache: a render chained right after another one would
+    // otherwise read the fresh DOM at 0 and jump the sheet to the top.
+    if ($el && $el.length > 0 && !this.#scrollRestorePending) {
+      this.#captureScrollFromDom(this.element as HTMLElement);
     }
-    
+
     const result = await super.render(options, _options);
-    
-    // Restore scroll positions after rendering
-    if (this.element && Object.keys(scrollPositions).length > 0) {
-      const restoreScroll = () => {
-        if (!this.element) return;
-        const $now = $(this.element);
-        // Restore tab scroll positions
-        const tabs = $now.find('.tab');
-        tabs.each((index: number, tab: HTMLElement) => {
-          const $tab = $(tab);
-          const tabName = $tab.attr('data-tab') || `tab-${index}`;
-          if (scrollPositions[tabName] !== undefined) {
-            $tab.scrollTop(scrollPositions[tabName]);
-          }
-        });
-        
-        // Restore sheet body scroll position
-        if (scrollPositions['sheet-body'] !== undefined) {
-          const sheetBody = $now.find('.sheet-body');
-          if (sheetBody.length > 0) {
-            sheetBody.scrollTop(scrollPositions['sheet-body']);
-          }
-        }
+    this.#restoreScrollFromCache();
+    this.#scrollRestorePending = true;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        this.#restoreScrollFromCache();
+        this.#scrollRestorePending = false;
+      }),
+    );
 
-        if (scrollPositions['window-content'] !== undefined) {
-          const windowContent = $now.find('.window-content').first();
-          if (windowContent.length > 0) {
-            windowContent.scrollTop(scrollPositions['window-content']);
-          }
-        }
-      };
-      // Use double rAF so ApplicationV2 layout settles before restoring scroll.
-      requestAnimationFrame(() => requestAnimationFrame(restoreScroll));
-    }
-    
     return result;
+  }
+
+  #scrollTargets(root: HTMLElement | null): Array<[string, HTMLElement]> {
+    if (!root) return [];
+    const out: Array<[string, HTMLElement]> = [];
+    const body = root.querySelector('.sheet-body') as HTMLElement | null;
+    if (body) out.push(['sheet-body', body]);
+    const content = root.querySelector('.window-content') as HTMLElement | null;
+    if (content) out.push(['window-content', content]);
+    root.querySelectorAll('.tab[data-tab]').forEach((tab) => {
+      out.push([`tab:${(tab as HTMLElement).dataset.tab}`, tab as HTMLElement]);
+    });
+    return out;
+  }
+
+  #captureScrollFromDom(root: HTMLElement | null): void {
+    for (const [key, el] of this.#scrollTargets(root)) this.#scrollCache[key] = el.scrollTop;
+  }
+
+  #restoreScrollFromCache(): void {
+    for (const [key, el] of this.#scrollTargets(this.element as HTMLElement | null)) {
+      const top = this.#scrollCache[key];
+      if (top && Math.abs(el.scrollTop - top) > 1) el.scrollTop = top;
+    }
+  }
+
+  #bindScrollCache(root: HTMLElement): void {
+    for (const [key, el] of this.#scrollTargets(root)) {
+      if ((el as any)._msScrollCacheBound) continue;
+      (el as any)._msScrollCacheBound = true;
+      el.addEventListener(
+        'scroll',
+        () => {
+          if (!this.#scrollRestorePending) this.#scrollCache[key] = el.scrollTop;
+        },
+        { passive: true },
+      );
+    }
   }
 
   /**
@@ -2099,6 +2102,8 @@ export class MasteryCharacterSheet extends BaseActorSheet {
 
     this.#closeEquipSlotFillMenu();
     this.activateListeners($(root));
+    this.#bindScrollCache(root);
+    this.#restoreScrollFromCache();
   }
 
   /**
@@ -2535,6 +2540,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             ? ((globalThis as any).game?.i18n?.localize?.('MASTERY.weaponSets.emptyHandLabel') || 'Unarmed')
             : 'Drop',
           ammoLabel: quiverAmmunitionLabel(item),
+          loadState: isHand && item && hasLoadProperty(item) ? { unloaded: isWeaponUnloaded(item) } : null,
           artifactMeta: mapArtifactMeta(item),
         };
       }),
@@ -2777,7 +2783,15 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     // is wired by DocumentSheetV2 via DEFAULT_OPTIONS.form.)
 
     void this.#mountBattleSensesArea(html);
-    void ensureWeaponSets(this.actor);
+    {
+      const sig = Array.from((this.actor as any).items ?? [])
+        .map((i: any) => `${i.id}:${i.system?.equipped ? 1 : 0}`)
+        .join('|');
+      if (this.actor.isOwner && sig !== this.#weaponSetsSignature) {
+        this.#weaponSetsSignature = sig;
+        void ensureWeaponSets(this.actor);
+      }
+    }
 
     if (!this.#attributeBaselinesMigrationDone) {
       this.#attributeBaselinesMigrationDone = true;
@@ -3046,6 +3060,29 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       if (!this.actor.isOwner) return;
       const { openProgressionHubDialog } = await import('../artifacts/progression-hub-dialog.js');
       await openProgressionHubDialog(this.actor, { expandSection: 'artifacts' });
+    });
+
+    html.on('click', '.df-load-badge[data-action="toggleWeaponLoad"]', async (ev: JQuery.ClickEvent) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (!this.actor.isOwner) return;
+      const item = (this.actor as any).items?.get?.(String($(ev.currentTarget).data('item-id') ?? ''));
+      if (!item || !hasLoadProperty(item)) return;
+      const combat = (game as any).combat;
+      const inCombat =
+        !!combat?.started &&
+        Array.from(combat.combatants ?? []).some(
+          (c: any) => c?.actorId === this.actor.id || c?.actor?.id === this.actor.id,
+        );
+      if (inCombat && !game.user?.isGM) {
+        if (isWeaponUnloaded(item)) {
+          ui.notifications?.info(`${item.name}: reload with Reload (1 Attack Action) or Quick Load (Movement) in the radial menu.`);
+        }
+        return;
+      }
+      if (isWeaponUnloaded(item)) await markWeaponLoaded(item);
+      else await markWeaponUnloaded(item);
+      this.render(false);
     });
 
     html.on('click', '[data-action="artifact-activate"]', async (ev: JQuery.ClickEvent) => {
@@ -7185,10 +7222,13 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     if (storedN === life) return;
     this.#lifetimeSyncInFlight = true;
     try {
-      await this.actor.update({
-        'system.progression.lifetimeXp': life,
-        'system.progression.lifetimeXpSource': 'nachAusgabe',
-      });
+      await this.actor.update(
+        {
+          'system.progression.lifetimeXp': life,
+          'system.progression.lifetimeXpSource': 'nachAusgabe',
+        },
+        { render: false },
+      );
     } catch (err) {
       console.warn('Mastery System | lifetimeXp sync failed', err);
     } finally {

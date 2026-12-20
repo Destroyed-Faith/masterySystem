@@ -806,7 +806,8 @@ export function registerTrapRuntime(): void {
     }
   });
   Hooks.on('updateToken', (tokenDoc: any, changes: any, options: any) => {
-    if (changes?.delta || changes?.actorData) refreshTrapLayer();
+    const deltaFlags = (changes?.delta ?? changes?.actorData)?.flags?.[FLAG_SCOPE];
+    if (deltaFlags && (TRAP_FLAG in deltaFlags || `-=${TRAP_FLAG}` in deltaFlags)) refreshTrapLayer();
     void onTokenMoved(tokenDoc, changes, options);
   });
   Hooks.on('deleteCombat', (combat: any) => {

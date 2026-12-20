@@ -24,7 +24,7 @@ export declare function askRemoteUserDecision(targetUserId: string, payload: Rec
 /** Keys a player may ask the GM to write onto a target actor. */
 export declare function isRelayableActorUpdate(update: unknown): boolean;
 export declare function updateActorViaGm(actor: any, update: Record<string, unknown>, options?: Record<string, unknown>): Promise<void>;
-/** Only contest cards may be rewritten by a non-author through the GM. */
+/** Only contest and reaction cards may be rewritten by a non-author through the GM. */
 export declare function isRelayableMessageUpdate(message: any, update: unknown): boolean;
 /**
  * Update a chat message that the current user may not own (the opponent in
@@ -32,6 +32,8 @@ export declare function isRelayableMessageUpdate(message: any, update: unknown):
  * write directly; everyone else asks the GM.
  */
 export declare function updateChatMessageViaGm(message: any, update: Record<string, unknown>): Promise<void>;
+/** GM side of End Turn / Next Turn — undoable, and never advances twice for one click. */
+export declare function gmAdvanceTurn(combat: any, requesterId: string, expectedCombatantId?: string): Promise<boolean>;
 export declare function requestCombatNextTurn(): Promise<boolean>;
 /** Write a combatant's initiative. Players cannot update the Combat document. */
 export declare function requestSetCombatantInitiative(combatant: {
@@ -58,6 +60,17 @@ export declare function requestDefeatedPresentation(args: {
     defeated: boolean;
 }): Promise<boolean>;
 export declare function requestDelayInitiative(): Promise<boolean>;
+export declare function gmDelayInitiative(combat: any, combatant: any, initiative: number, requesterId: string): Promise<void>;
+/** Defer Turn: GM any open Turn, players their own current Turn. */
+export declare function requestDeferTurn(combatantId?: string | null): Promise<{
+    ok: boolean;
+    message: string;
+}>;
+/** Undo the last combat step (players: only their own, GM: any). */
+export declare function requestCombatUndo(): Promise<{
+    ok: boolean;
+    message: string;
+}>;
 /** Move an embedded Item to another actor (player give / give-back). */
 export declare function requestGmTransferEmbeddedItem(args: {
     sourceActorId: string;

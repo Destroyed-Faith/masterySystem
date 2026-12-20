@@ -304,7 +304,11 @@ export async function runMasteryCombatRoundAdvancePipeline(
     } catch (err) {
       console.warn('Mastery System | Absorption stone release failed', err);
     }
-    await resetRoundState(actor, combatant, combat);
+    try {
+      await resetRoundState(actor, combatant, combat);
+    } catch (err) {
+      console.warn('Mastery System | Round reset failed', actor.name, err);
+    }
   }
   try {
     const { onCombatRoundAdvanceActiveBuffs } = await import('./active-buff-lifecycle.js');

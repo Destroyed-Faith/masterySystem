@@ -342,7 +342,9 @@ export async function refreshActiveBuffTempHPAtPreparation(
     if (!effectId) continue;
     const key = makeSourceKey('buff', effectId, 'turnStartSelf');
     const existing = getTempHPSources(actor)[key];
+    if (existing?.refreshKey === refreshKey) continue;
     const source: TempHPSource = {
+      refreshKey,
       value: Math.max(existing?.value ?? 0, target),
       declared: target,
       kind: 'refresh',
@@ -403,10 +405,11 @@ export async function onCombatRoundAdvanceActiveBuffs(
   newRound: number,
 ): Promise<void> {
   if (!combat?.combatants) return;
+  const { isDesignatedActorWriter } = await import('./combat-permissions.js');
   const prev = Math.max(1, Math.floor(Number(newRound) || 1) - 1);
   for (const c of combat.combatants) {
     const actor = c?.actor;
-    if (!actor) continue;
+    if (!actor || !isDesignatedActorWriter(actor)) continue;
     if (prev >= 1 && Math.floor(Number(newRound) || 1) >= 2) {
       await expireActiveBuffsAtRoundEnd(actor, combat, prev);
     }

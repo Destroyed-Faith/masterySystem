@@ -10,14 +10,16 @@
  */
 
 import { getItemEquipmentFlags, isNaturallyTwoHandedItem } from './weapon-sets.js';
+import { getItemInHandSlotLocal } from './ammunition.js';
 
 const FLAG_SCOPE = 'mastery-system';
 const FLAG_UNLOADED = 'weaponUnloaded';
 
 /** Innate-ability strings on a weapon item (catalog `innateAbilities`). */
 export function weaponInnates(item: any): string[] {
-  const raw = item?.system?.innateAbilities;
-  if (!Array.isArray(raw)) return [];
+  const own = item?.system?.innateAbilities;
+  const artifact = item?.type === 'artifact' ? item?.system?.artifactWeapon?.innateAbilities : null;
+  const raw = [...(Array.isArray(own) ? own : []), ...(Array.isArray(artifact) ? artifact : [])];
   return raw.map((a: unknown) => String(a ?? '').trim()).filter(Boolean);
 }
 
@@ -71,7 +73,36 @@ export function defensiveEvadeBonus(actor: any, weapon: any): number {
 
 /** True when the weapon has the Load property (Light/Heavy Crossbow). */
 export function hasLoadProperty(item: any): boolean {
-  return hasWeaponProperty(item, 'load');
+  return weaponInnates(item).some((a) => /^load\b/i.test(a));
+}
+
+function actorItemList(actor: any): any[] {
+  const items = actor?.items;
+  if (!items) return [];
+  if (Array.isArray(items)) return items;
+  if (Array.isArray(items.contents)) return items.contents;
+  return typeof items[Symbol.iterator] === 'function' ? Array.from(items) : [];
+}
+
+/** Load weapons in the main and off hand. */
+export function equippedLoadWeapons(actor: any): any[] {
+  const out: any[] = [];
+  for (const slot of ['mainhand', 'offhand'] as const) {
+    const it = getItemInHandSlotLocal(actor, slot);
+    if (it && hasLoadProperty(it) && !out.includes(it)) out.push(it);
+  }
+  if (out.length) return out;
+  return actorItemList(actor).filter((it) => hasLoadProperty(it) && it?.system?.equipped === true);
+}
+
+/** The Load weapon this ranged attack fires: the rolled weapon, else the equipped one. */
+export function findLoadWeaponForAttack(actor: any, weaponId?: string | null): any | null {
+  const id = String(weaponId ?? '').trim();
+  if (id) {
+    const byId = actor?.items?.get?.(id) ?? actorItemList(actor).find((it) => it?.id === id);
+    if (byId) return hasLoadProperty(byId) ? byId : null;
+  }
+  return equippedLoadWeapons(actor)[0] ?? null;
 }
 
 /** True when a Load weapon is currently Unloaded and cannot fire. */

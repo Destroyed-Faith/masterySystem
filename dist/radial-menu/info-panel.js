@@ -1,6 +1,7 @@
 /**
  * Info Panel for Radial Menu
  */
+import { MS_OUTER_RING_OUTER, radialMenuWorldScale } from './types.js';
 import { getSegmentIdForOption } from './options.js';
 import { artifactToVirtualWeapon, isVirtualUnarmedWeapon, resolveEquippedWeaponForAttackType, } from '../utils/unarmed-fallback.js';
 import { getActiveAmmoPair, quiverAmmunitionLabel, requiresAmmunition } from '../utils/ammunition.js';
@@ -61,8 +62,9 @@ export function showRadialInfoPanel(token, option) {
     const info = getOrCreateInfoDiv();
     info.classList.remove('hidden');
     const screenPos = worldToScreen(token.center.x, token.center.y);
-    // Position to the right of the token center
-    info.style.left = `${screenPos.x + 200}px`;
+    // Right of the outer ring, which zooms with the canvas.
+    const edge = worldToScreen(token.center.x + (MS_OUTER_RING_OUTER + 20) * radialMenuWorldScale(token), token.center.y);
+    info.style.left = `${Math.max(screenPos.x + 60, edge.x)}px`;
     info.style.top = `${screenPos.y - 100}px`;
     const segmentId = getSegmentIdForOption(option);
     const category = segmentId === 'active-buff' ? 'attack' : segmentId;

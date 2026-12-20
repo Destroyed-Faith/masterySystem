@@ -83,7 +83,7 @@ export declare function taskLevelTnPresets(): Array<{
     tn: number;
     label: string;
 }>;
-export declare const ROLLS_ATTRIBUTES: ("wits" | "intellect" | "resolve" | "might" | "agility" | "vitality" | "influence")[];
+export declare const ROLLS_ATTRIBUTES: ("might" | "agility" | "vitality" | "intellect" | "resolve" | "influence" | "wits")[];
 export declare function equipmentPenaltyBreakdown(participants: any[]): {
     total: number;
     rows: Array<{
@@ -104,7 +104,7 @@ export declare function groupAmbushPoolPreview(specialist: any, participants: an
         name: string;
         penalty: number;
     }[];
-    skillAdvantageRerollMax: 0 | 3 | 6 | 1 | 4 | 2 | 5;
+    skillAdvantageRerollMax: 0 | 3 | 4 | 1 | 5 | 2 | 6;
     skillRank: number;
     skillName: string;
     attributeKey: string;

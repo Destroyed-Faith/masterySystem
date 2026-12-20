@@ -61,19 +61,25 @@ export async function markTurnCompleted(combat, combatantId) {
     if (!id || !combat)
         return;
     const completed = readCompletedIds(combat);
-    if (!completed.includes(id)) {
-        await writeIdList(combat, COMPLETED_IDS_FLAG, [...completed, id]);
-    }
-    const deferred = readDeferredIds(combat).filter((x) => x !== id);
-    await writeIdList(combat, DEFERRED_IDS_FLAG, deferred);
-    if (!deferred.length) {
-        await writeIdList(combat, DEFER_ORDER_FLAG, []);
-    }
-    else {
+    const prevDeferred = readDeferredIds(combat);
+    const nextCompleted = completed.includes(id) ? completed : [...completed, id];
+    const deferred = prevDeferred.filter((x) => x !== id);
+    let order = [];
+    if (deferred.length) {
         const turns = Array.isArray(combat.turns) ? combat.turns : combatantList(combat);
         const turnIds = turns.map((c) => String(c.id ?? '')).filter(Boolean);
-        await writeIdList(combat, DEFER_ORDER_FLAG, buildDeferredRoundOrder(turnIds, deferred, [...completed, id]));
+        order = buildDeferredRoundOrder(turnIds, deferred, nextCompleted);
     }
+    const unchanged = nextCompleted === completed &&
+        deferred.length === prevDeferred.length &&
+        order.join('|') === readDeferOrderIds(combat).join('|');
+    if (unchanged || !combat?.update)
+        return;
+    await combat.update({
+        [`flags.mastery-system.${COMPLETED_IDS_FLAG}`]: [...new Set(nextCompleted)],
+        [`flags.mastery-system.${DEFERRED_IDS_FLAG}`]: deferred,
+        [`flags.mastery-system.${DEFER_ORDER_FLAG}`]: order,
+    });
 }
 /** Whether start-of-turn effects should run for this combatant. */
 export function shouldRunTurnStartEffects(combat, combatantId) {
@@ -99,69 +105,75 @@ export function buildDeferredRoundOrder(turnIds, deferredIds, completedIds) {
     // Preserve relative order within each bucket (turnIds already sorted).
     return [...done, ...active, ...def];
 }
-export async function deferCombatantTurn(combat, combatantId) {
-    if (!globalThis.game?.user?.isGM) {
+function currentCombatantId(combat) {
+    const turns = Array.isArray(combat?.turns) ? combat.turns : [];
+    const idx = Math.floor(Number(combat?.turn));
+    if (Number.isFinite(idx) && idx >= 0 && idx < turns.length)
+        return String(turns[idx]?.id ?? '');
+    return String(combat?.combatant?.id ?? '');
+}
+/**
+ * Who takes the spotlight after `deferringId` defers: the first combatant in
+ * the new order that has not completed its Turn — non-deferred before deferred.
+ */
+export function pickDeferTarget(order, deferringId, completedIds, defeatedIds = []) {
+    const completed = new Set(completedIds.map(String));
+    const defeated = new Set(defeatedIds.map(String));
+    return (order.find((oid) => oid !== deferringId && !completed.has(oid) && !defeated.has(oid)) ?? null);
+}
+export async function deferCombatantTurn(combat, combatantId, requesterId) {
+    const g = globalThis;
+    if (!g.game?.user?.isGM) {
         return { ok: false, message: 'GM only' };
     }
     if (!combat?.started)
         return { ok: false, message: 'Combat is not live.' };
-    const id = String(combatantId || combat.combatant?.id || '').trim();
+    const currentId = currentCombatantId(combat);
+    const id = String(combatantId || currentId || '').trim();
     if (!id)
         return { ok: false, message: 'No combatant to defer.' };
     const completed = readCompletedIds(combat);
     if (completed.includes(id)) {
         return { ok: false, message: 'That Turn is already completed.' };
     }
-    const deferred = readDeferredIds(combat);
-    if (!deferred.includes(id)) {
-        await writeIdList(combat, DEFERRED_IDS_FLAG, [...deferred, id]);
-    }
     const turns = Array.isArray(combat.turns) ? combat.turns : combatantList(combat);
     const turnIds = turns.map((c) => String(c.id ?? '')).filter(Boolean);
-    const order = buildDeferredRoundOrder(turnIds, readDeferredIds(combat), completed);
-    await writeIdList(combat, DEFER_ORDER_FLAG, order);
-    // Advance spotlight to the next non-deferred remaining combatant without
-    // marking the deferred one completed.
-    const currentIdx = Math.max(0, Math.floor(Number(combat.turn) || 0));
-    const currentId = String(turns[currentIdx]?.id ?? combat.combatant?.id ?? '');
-    let nextIdx = order.findIndex((x) => x === currentId);
-    if (nextIdx < 0)
-        nextIdx = currentIdx;
-    // Prefer the first remaining non-completed after current in new order
-    let targetId = null;
-    for (let i = 0; i < order.length; i++) {
-        const oid = order[i];
-        if (completed.includes(oid))
-            continue;
-        if (oid === id)
-            continue;
-        if (!readDeferredIds(combat).includes(oid) || i > nextIdx) {
-            // first non-deferred remaining, else first deferred after current
-            if (!readDeferredIds(combat).includes(oid)) {
-                targetId = oid;
-                break;
-            }
+    const defeatedIds = turns.filter((c) => c?.defeated).map((c) => String(c.id));
+    // Deferring again moves the combatant to the back of the deferred queue.
+    const deferred = [...readDeferredIds(combat).filter((x) => x !== id), id];
+    const order = buildDeferredRoundOrder(turnIds, deferred, completed);
+    const isSpotlight = id === currentId;
+    const targetId = isSpotlight ? pickDeferTarget(order, id, completed, defeatedIds) : null;
+    if (isSpotlight && !targetId) {
+        return { ok: false, message: 'Nobody else is left to act this Round — end the Turn instead.' };
+    }
+    const name = turns.find((c) => String(c.id) === id)?.name || id;
+    const { withCombatUndo } = await import('./combat-undo.js');
+    const userId = String(requesterId || g.game.user.id || '');
+    await withCombatUndo(combat, `Defer (${name})`, userId, async () => {
+        await combat.update({
+            [`flags.mastery-system.${DEFERRED_IDS_FLAG}`]: deferred,
+            [`flags.mastery-system.${DEFER_ORDER_FLAG}`]: order,
+        });
+        if (typeof combat.setupTurns === 'function') {
+            await combat.setupTurns();
         }
-    }
-    if (!targetId) {
-        // Only deferred left — stay on first deferred that isn't the one we just deferred if possible
-        targetId = order.find((oid) => !completed.includes(oid) && oid !== id) || id;
-    }
-    if (typeof combat.setupTurns === 'function') {
-        await combat.setupTurns();
-    }
-    const refreshed = Array.isArray(combat.turns) ? combat.turns : combatantList(combat);
-    const targetIdx = refreshed.findIndex((c) => String(c.id) === targetId);
-    if (targetIdx >= 0) {
-        const { MASTERY_SKIP_TURN_BONUS_CLEAR } = await import('./combat-update-options.js');
-        await combat.update({ turn: targetIdx }, { [MASTERY_SKIP_TURN_BONUS_CLEAR]: true });
-    }
+        if (!isSpotlight || !targetId)
+            return;
+        const refreshed = Array.isArray(combat.turns) ? combat.turns : combatantList(combat);
+        const targetIdx = refreshed.findIndex((c) => String(c.id) === targetId);
+        if (targetIdx < 0)
+            return;
+        const { MASTERY_SKIP_TURN_BONUS_CLEAR, MASTERY_DEFER_TURN } = await import('./combat-update-options.js');
+        // `diff: false` keeps `turn` in the change set even when the re-sorted index
+        // is unchanged — otherwise the next combatant's turn start would never run.
+        await combat.update({ turn: targetIdx }, { [MASTERY_SKIP_TURN_BONUS_CLEAR]: true, [MASTERY_DEFER_TURN]: true, diff: false });
+    });
     try {
-        const ChatMessage = globalThis.ChatMessage;
-        const name = turns.find((c) => String(c.id) === id)?.name || id;
+        const ChatMessage = g.ChatMessage;
         await ChatMessage?.create?.({
             content: `<p><strong>Defer Turn</strong>: ${name} acts later this Round (Turn preserved).</p>`,
-            style: globalThis.CONST?.CHAT_MESSAGE_STYLES?.OTHER,
+            style: g.CONST?.CHAT_MESSAGE_STYLES?.OTHER,
         });
     }
     catch {
@@ -169,20 +181,35 @@ export async function deferCombatantTurn(combat, combatantId) {
     }
     return { ok: true, message: 'Turn deferred.' };
 }
+/**
+ * A Round may not end while a deferred combatant still owes its Turn. The
+ * spotlight combatant is exempt — its own End Turn is what wraps the Round.
+ */
 export function pendingDeferredBlocksRoundAdvance(combat) {
     const deferred = readDeferredIds(combat);
     if (!deferred.length)
         return false;
     const completed = new Set(readCompletedIds(combat));
-    return deferred.some((id) => !completed.has(id));
+    const current = currentCombatantId(combat);
+    const defeated = new Set(combatantList(combat)
+        .filter((c) => c?.defeated)
+        .map((c) => String(c.id)));
+    return deferred.some((id) => id !== current && !completed.has(id) && !defeated.has(id));
 }
 export async function clearDeferStateForNewRound(combat) {
-    if (!combat)
+    if (!combat?.update)
         return;
-    await writeIdList(combat, DEFERRED_IDS_FLAG, []);
-    await writeIdList(combat, TURN_STARTED_IDS_FLAG, []);
-    await writeIdList(combat, COMPLETED_IDS_FLAG, []);
-    await writeIdList(combat, DEFER_ORDER_FLAG, []);
+    const keys = [DEFERRED_IDS_FLAG, TURN_STARTED_IDS_FLAG, COMPLETED_IDS_FLAG, DEFER_ORDER_FLAG];
+    if (keys.every((k) => readIdList(combat, k).length === 0))
+        return;
+    await combat.update(Object.fromEntries(keys.map((k) => [`flags.mastery-system.${k}`, []])));
+}
+/** Changed keys touch the defer order — every client must re-sort `combat.turns`. */
+export function changesTouchDeferOrder(changes) {
+    const ms = changes?.flags?.['mastery-system'];
+    if (!ms || typeof ms !== 'object')
+        return false;
+    return DEFER_ORDER_FLAG in ms || `-=${DEFER_ORDER_FLAG}` in ms;
 }
 /** Sort compare aid: when defer order cache present, use it. */
 export function compareByDeferOrder(combat, aId, bId) {

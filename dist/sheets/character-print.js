@@ -60,7 +60,7 @@ export function summarizeStonePowerPrint(power) {
         return 'Recover 1 Scarred Health Bar. Burns 1 Vitality Stone.';
     }
     if (id === 'resolve.ward') {
-        return 'Incoming hostile Specials are reduced by this value until the start of your next turn.';
+        return 'Incoming hostile Specials are reduced by this value until Round End.';
     }
     if (id === 'influence.regeneration') {
         return 'Choose a player: Regeneration(8/16/32/64) and +1/2/4/8 m Movement until the end of this round.';

@@ -11488,6 +11488,31 @@ aside#tooltip,
   text-overflow: ellipsis;
 }
 
+.df-load-badge {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 2px;
+  font-size: 9px;
+  line-height: 1.2;
+  padding: 1px 3px;
+  border-radius: 4px;
+  text-align: center;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.df-load-badge.is-loaded {
+  background: rgba(30, 110, 50, 0.85);
+  color: #e8ffe8;
+}
+
+.df-load-badge.is-unloaded {
+  background: rgba(150, 30, 30, 0.9);
+  color: #fff;
+}
+
 /* PAPERDOLL */
 .df-equipped-panel {
   position: relative;

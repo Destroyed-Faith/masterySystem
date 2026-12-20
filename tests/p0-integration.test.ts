@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  armDefensiveStoneExpiry,
   clearCombatStoneTurnBonusesForActor,
-  releaseDefensiveStoneExpiry,
   resetRoundState,
   setRoundState,
 } from '../src/combat/action-economy';
@@ -44,7 +42,7 @@ function flagActor(id: string) {
 }
 
 describe('P0 defensive stones across a spotlight change', () => {
-  it('keeps armor until the defender’s next turn, including a later actor in the new round', async () => {
+  it('keeps armor through enemy turns and drops it at Round End', async () => {
     vi.stubGlobal('game', { combat: null });
     vi.stubGlobal('canvas', { tokens: { placeables: [] } });
     vi.stubGlobal('Hooks', { callAll: () => undefined });
@@ -64,21 +62,14 @@ describe('P0 defensive stones across a spotlight change', () => {
       stoneBonuses: { extraAttacks: 0, extraReactions: 0, extraMoveMeters: 0, tempArmor: 8, evadeBonus: 3 },
     });
     await clearCombatStoneTurnBonusesForActor(defender as any, combat);
-    await armDefensiveStoneExpiry(defender as any, combat);
     const duringEnemy = defender.getFlag('mastery-system', 'roundState') as any;
     expect(duringEnemy.stoneBonuses.tempArmor).toBe(8);
     expect(duringEnemy.stoneBonuses.evadeBonus).toBe(3);
 
     await resetRoundState(defender as any, { getFlag: () => undefined } as any, { ...combat, round: 2 } as any);
-    const beforeOwnTurn = defender.getFlag('mastery-system', 'roundState') as any;
-    expect(beforeOwnTurn.stoneBonuses.tempArmor).toBe(8);
-
-    beforeOwnTurn.stoneBonuses.tempArmor = 11;
-    await setRoundState(defender as any, beforeOwnTurn);
-    await releaseDefensiveStoneExpiry(defender as any, { ...combat, round: 2 });
-    const nextOwn = defender.getFlag('mastery-system', 'roundState') as any;
-    expect(nextOwn.stoneBonuses.tempArmor).toBe(3);
-    expect(nextOwn.stoneBonuses.evadeBonus).toBe(0);
+    const nextRound = defender.getFlag('mastery-system', 'roundState') as any;
+    expect(nextRound.stoneBonuses.tempArmor ?? 0).toBe(0);
+    expect(nextRound.stoneBonuses.evadeBonus ?? 0).toBe(0);
   });
 });
 

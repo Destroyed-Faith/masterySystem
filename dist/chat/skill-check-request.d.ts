@@ -44,6 +44,7 @@ export declare function executeApprovedSkillRoll(opts: {
     messageId: string;
     paidRaises?: number;
     declareSkillCrit?: boolean;
+    selectedMemoryIds?: string[];
 }): Promise<void>;
 /**
  * Sheet entry for an approved chat request: compact Paid Raises / Crit confirm only

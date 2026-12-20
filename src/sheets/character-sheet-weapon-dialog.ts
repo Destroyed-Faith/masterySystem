@@ -1,6 +1,7 @@
 export async function showWeaponCreationDialog(actor: Actor): Promise<void> {
   // Dynamic import to avoid build issues
   const { getWeaponsByHands, getWeaponsByType, getWeapon } = await import('../utils/weapons.js' as any);
+  const { splitWeaponSpecialList } = await import('../utils/weapon-specials.js');
   
   const oneHanded = getWeaponsByHands(1);
   const twoHanded = getWeaponsByHands(2);
@@ -120,7 +121,7 @@ export async function showWeaponCreationDialog(actor: Actor): Promise<void> {
               damage: option.dataset.damage || '1d8',
               range: isRanged ? rangeText : '0m',
               specials: option.dataset.special && option.dataset.special !== '—'
-                ? [option.dataset.special]
+                ? splitWeaponSpecialList([option.dataset.special])
                 : [],
               equipped: equipped,
               hands,

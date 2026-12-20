@@ -1,11 +1,10 @@
+import { MS_OUTER_RING_OUTER, radialMenuWorldScale } from './radial-menu/types';
 let activeTurnRing: PIXI.Graphics | null = null;
 let activeTurnTokenId: string | null = null;
 let turnRingTickerFn: ((delta: number) => void) | null = null;
 /** Last combatant we drew the ring for — avoids re-running on every unrelated `updateCombat`. */
 let lastTurnRingCombatantId: string | null = null;
 
-// Constants from radial menu
-const MS_OUTER_RING_OUTER = 140; // Outer radius of radial menu
 
 /**
  * Turn ring options
@@ -122,7 +121,7 @@ function isRadialMenuOpenForToken(token: any): boolean {
 function computeTurnRingRadius(token: any, radialOpen: boolean): number {
   if (radialOpen) {
     // If radial menu is open, match the radial menu size
-    return MS_OUTER_RING_OUTER + 10;
+    return (MS_OUTER_RING_OUTER + 10) * radialMenuWorldScale(token);
   }
   
   // Otherwise, use token size

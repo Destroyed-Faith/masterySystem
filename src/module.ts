@@ -24,6 +24,7 @@ import { initializeTurnIndicator } from './turn-indicator.js';
 import { initializeBloodPoolHooks } from './utils/blood-pool.js';
 import { initializeInitiativeOrder } from './combat/initiative-roll.js';
 import { canViewerSeeEndTurn, userMayEndCurrentTurn } from './combat/end-turn.js';
+import { resolveCurrentCombatantId } from './ui/combat-carousel-helpers.js';
 import { actorHasSurprise, effectCarriesSurprise, pinSurprisedInitiative, statusListHasSurprise } from './combat/surprise.js';
 import { handleRadialMenuOpened, handleRadialMenuClosed } from './radial-menu/rendering.js';
 import { registerAttackRollClickHandler } from './chat/attack-roll-handler.js';
@@ -92,7 +93,7 @@ import {
   forceEncounterDialogForAll,
 } from './combat/encounter-setup-status.js';
 import { registerEncounterSocket } from './combat/encounter-socket.js';
-import { canCurrentUserUpdateDocument } from './combat/combat-permissions.js';
+import { canCurrentUserUpdateDocument, isDesignatedActorWriter } from './combat/combat-permissions.js';
 import { findShutdownCombat } from './combat/combat-shutdown.js';
 import { initializeSceneControls, initializeTokenHUDButton } from './ui/scene-controls-mastery.js';
 import { initializeLightingSceneControls } from './vision/lighting-scene-controls.js';
@@ -414,6 +415,7 @@ Hooks.once('init', async function() {
   // Initialize stone powers flow system
   initializeStonePowersFlow();
   initializeStoneRoundGate();
+  void import('./combat/combat-undo.js').then(({ registerCombatUndoHooks }) => registerCombatUndoHooks());
   
   // Initialize Divine Clash hooks
   initializeDivineClashHooks();
@@ -778,7 +780,7 @@ Hooks.once('init', async function() {
       
       // Check if this is the current combatant
       const isCurrent =
-        combat.combatant?.id === combatantId &&
+        resolveCurrentCombatantId(combat as any) === combatantId &&
         !!(combat as any).started &&
         arePlayerStonesReadyForRound(combat);
       
@@ -1064,8 +1066,9 @@ Hooks.once('init', async function() {
     }
   });
   // R-05 §8: prepared Resolve Healing expires at the end of its Round (Stones stay spent).
-  Hooks.on('updateCombat', async (combat: Combat, changes: any) => {
+  Hooks.on('updateCombat', async (combat: Combat, changes: any, options: any) => {
     if (changes?.round === undefined || !game.user?.isGM) return;
+    if (options?.masteryCombatUndo === true) return;
     try {
       const { expireStaleResolveHealingPending } = await import('./stones/stone-resolution-ui.js');
       await expireStaleResolveHealingPending(combat);
@@ -1075,8 +1078,9 @@ Hooks.once('init', async function() {
   });
   // Batch 6.1: Active Buff Prep stays open after stone confirm; closes when turns advance,
   // re-opens when a new Round begins.
-  Hooks.on('updateCombat', async (combat: Combat, changes: any) => {
+  Hooks.on('updateCombat', async (combat: Combat, changes: any, options: any) => {
     if (!game.user?.isGM) return;
+    if (options?.masteryCombatUndo === true) return;
     try {
       const {
         openActiveBuffPreparationForRound,
@@ -1093,7 +1097,17 @@ Hooks.once('init', async function() {
       console.warn('Mastery System | Active Buff Prep window sync failed', err);
     }
   });
-  Hooks.on('updateCombat', async (combat: Combat, changes: any) => {
+  Hooks.on('updateCombat', async (combat: Combat, changes: any, options: any) => {
+    const { isCombatUndoUpdate, MASTERY_DEFER_TURN } = await import('./combat/combat-update-options.js');
+    const { changesTouchDeferOrder } = await import('./combat/turn-defer.js');
+    // Defer order lives in flags: Foundry does not re-sort on flag writes, and a
+    // stale order makes `combat.turn` point at a different combatant per client.
+    if (changesTouchDeferOrder(changes) && typeof (combat as any).setupTurns === 'function') {
+      (combat as any).setupTurns();
+      (ui as any).combat?.render?.(false);
+    }
+    if (isCombatUndoUpdate(options)) return;
+    const deferStep = options?.[MASTERY_DEFER_TURN] === true;
     if (changes?.round !== undefined && game.user?.isGM) {
       const round = Math.max(1, Math.floor(Number((combat as any).round) || 1));
       if (round >= 2) {
@@ -1118,11 +1132,13 @@ Hooks.once('init', async function() {
     if (changes?.turn === undefined) return;
 
     // End-of-turn resolution for the creature whose turn just ended (Slow, Brace).
+    // A deferred Turn has not ended — it resolves when the combatant really acts.
     try {
-      const prevId = (combat as any)?.previous?.combatantId;
+      const prevId = deferStep ? null : (combat as any)?.previous?.combatantId;
       const endingActor = prevId ? (combat as any)?.combatants?.get?.(prevId)?.actor : null;
       if (endingActor && canCurrentUserUpdateDocument(endingActor)) {
-        if (prevId && game.user?.isGM) {
+        // Round wrap: the new Round clears the defer bookkeeping, do not re-add to it.
+        if (prevId && game.user?.isGM && changes?.round === undefined) {
           try {
             const { markTurnCompleted } = await import('./combat/turn-defer.js');
             await markTurnCompleted(combat, String(prevId));
@@ -1315,7 +1331,7 @@ Hooks.once('init', async function() {
       const flags = effect?.flags?.['mastery-system'];
       if (!flags || flags.activeBuff !== true) return;
       const actor = effect.parent;
-      if (!actor) return;
+      if (!actor || !isDesignatedActorWriter(actor)) return;
       await applyBuffTriggersOnActivate(actor, effect, (game as any).combat ?? null);
     } catch (err) {
       console.error('Mastery System | passive-triggers createActiveEffect failed', err);
@@ -1335,7 +1351,7 @@ Hooks.once('init', async function() {
       if (!actor) return;
       const effectId = String(effect.id ?? effect._id ?? '').trim();
       if (!effectId) return;
-      await clearTempHPSourcesForBuffEffect(actor, effectId);
+      if (isDesignatedActorWriter(actor)) await clearTempHPSourcesForBuffEffect(actor, effectId);
       // Phasing augments (Ghost Mantle) vanish with the buff they rode on.
       await removeAugmentCharges(actor, effectId);
       // Growth Form (Titan Scars): restore the token's original size.
@@ -1410,16 +1426,31 @@ Hooks.once('init', async function() {
     }
   });
 
+  const consumableRefreshTimers = new Map<string, ReturnType<typeof setTimeout>>();
   const refreshConsumableSurfaces = (item: any) => {
     const actor = item?.parent;
     if (!actor || actor.documentName !== 'Actor') return;
-    void refreshRadialMenuActionLabelsIfOpenForActor(actor);
-    const sheet = actor.sheet;
-    if (sheet?.rendered) sheet.render(false);
+    const key = String(actor.uuid ?? actor.id);
+    const pending = consumableRefreshTimers.get(key);
+    if (pending) clearTimeout(pending);
+    consumableRefreshTimers.set(
+      key,
+      setTimeout(() => {
+        consumableRefreshTimers.delete(key);
+        void refreshRadialMenuActionLabelsIfOpenForActor(actor);
+        const sheet = actor.sheet;
+        if (sheet?.rendered) sheet.render(false);
+      }, 150),
+    );
   };
   Hooks.on('updateItem', (item: any, changed: any) => {
     if (changed.flags?.['mastery-system']?.equipment !== undefined || changed.system?.consumable !== undefined) {
       refreshConsumableSurfaces(item);
+    }
+    const msFlags = changed.flags?.['mastery-system'];
+    if (msFlags && Object.keys(msFlags).some((k) => k.includes('weaponUnloaded'))) {
+      refreshConsumableSurfaces(item);
+      void import('./ui/combat-carousel.js').then(({ CombatCarouselApp }) => CombatCarouselApp.refresh());
     }
   });
   Hooks.on('createItem', (item: any) => {
@@ -4043,13 +4074,14 @@ Hooks.once('ready', async function() {
         }
       }
       const { getWeapon } = await import('./utils/weapons.js');
+      const { splitWeaponSpecialList } = await import('./utils/weapon-specials.js');
       let gearToWeaponMigrations = 0;
       const migrateCatalogWeaponFromGear = async (item: any) => {
         if (item.type !== 'gear') return;
         const def = getWeapon(item.name || '');
         if (!def) return;
         const ranged = (def.innateAbilities || []).some((a: string) => a.toLowerCase().includes('ranged'));
-        const specials = def.special && def.special !== '—' ? [def.special] : [];
+        const specials = def.special && def.special !== '—' ? splitWeaponSpecialList([def.special]) : [];
         const merged = foundry.utils.mergeObject(foundry.utils.deepClone(item.system || {}), {
           weaponType: ranged ? 'ranged' : 'melee',
           damage: def.weaponDamage,

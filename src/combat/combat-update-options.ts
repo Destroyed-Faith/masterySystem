@@ -9,6 +9,20 @@
 export const MASTERY_SKIP_TURN_BONUS_CLEAR = 'masterySkipTurnBonusClear' as const;
 
 /**
+ * Undo restore: the turn/round jump only puts the encounter back. Turn-end,
+ * turn-start and round-advance effects must not run for it.
+ */
+export const MASTERY_COMBAT_UNDO = 'masteryCombatUndo' as const;
+
+/** Defer Turn: the spotlight moves on but the deferred Turn is not completed. */
+export const MASTERY_DEFER_TURN = 'masteryDeferTurn' as const;
+
+/** True when an `updateCombat` came from an undo restore. */
+export function isCombatUndoUpdate(options: unknown): boolean {
+  return !!(options && typeof options === 'object' && (options as any)[MASTERY_COMBAT_UNDO] === true);
+}
+
+/**
  * Whether leaving the previous spotlight should expire per-turn stone bonuses.
  * Administrative turn jumps (initiative sync, round wrap) must return false.
  */

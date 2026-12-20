@@ -210,7 +210,8 @@ export function registerPerceptionCombatHooks(): void {
     }
   });
 
-  Hooks.on('updateCombat', async (combat: any, changes: any) => {
+  Hooks.on('updateCombat', async (combat: any, changes: any, options: any) => {
+    if (options?.masteryCombatUndo === true) return;
     try {
       const round = Math.max(0, Math.floor(Number(combat?.round) || 0));
       if (round > 0 && round !== lastRound) {

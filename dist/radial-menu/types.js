@@ -16,6 +16,15 @@ export const MS_INNER_SEGMENTS = [
 export const MS_INNER_RADIUS = 60;
 export const MS_OUTER_RING_INNER = 80; // Inner radius of outer ring (where wedges start)
 export const MS_OUTER_RING_OUTER = 140; // Outer radius of outer ring (where wedges end)
+/** World-space scale so the inner ring sits just outside the token at any grid / token size. */
+export function radialMenuWorldScale(token) {
+    const w = Number(token?.w ?? token?.width) || 0;
+    const h = Number(token?.h ?? token?.height) || 0;
+    const half = Math.max(w, h) / 2;
+    if (!(half > 0))
+        return 1;
+    return Math.max(0.5, Math.min(4, (half + 10) / MS_INNER_RADIUS));
+}
 /**
  * Check if grid is enabled on the current scene
  * @returns true if grid is enabled and not gridless

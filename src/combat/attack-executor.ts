@@ -1280,7 +1280,10 @@ export async function createAttackCard(
   if (raiseContext && !raiseContext.isSpell && !isNpcAttack) {
     const parked = parkWeaponSpecialsForRaises(raiseContext.baseSnapshot, powerOnHitKeys);
     raiseContext.baseSnapshot = parked.onHit;
-    raiseOptionSource = parked.raiseSource;
+    raiseOptionSource = {
+      ...parked.onHit,
+      specials: [...parked.onHit.specials, ...parked.raiseSource.specials],
+    };
   }
 
   // Non-spell attack powers are weapon-carried: the wielded weapon's dice roll

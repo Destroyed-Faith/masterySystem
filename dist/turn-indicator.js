@@ -1,10 +1,9 @@
+import { MS_OUTER_RING_OUTER, radialMenuWorldScale } from './radial-menu/types.js';
 let activeTurnRing = null;
 let activeTurnTokenId = null;
 let turnRingTickerFn = null;
 /** Last combatant we drew the ring for — avoids re-running on every unrelated `updateCombat`. */
 let lastTurnRingCombatantId = null;
-// Constants from radial menu
-const MS_OUTER_RING_OUTER = 140; // Outer radius of radial menu
 /**
  * Create a turn ring around a token
  */
@@ -91,7 +90,7 @@ function isRadialMenuOpenForToken(token) {
 function computeTurnRingRadius(token, radialOpen) {
     if (radialOpen) {
         // If radial menu is open, match the radial menu size
-        return MS_OUTER_RING_OUTER + 10;
+        return (MS_OUTER_RING_OUTER + 10) * radialMenuWorldScale(token);
     }
     // Otherwise, use token size
     const baseTokenRadius = Math.max(token.w || 50, token.h || 50) / 2;

@@ -196,10 +196,15 @@ async function handleEncounterSocket(payload) {
         type === 'gmTransferEmbeddedItem' ||
         type === 'gmDeleteEmbeddedItem' ||
         type === 'gmUpdateEmbeddedItem' ||
-        type === 'gmDeleteMinorMagicByKey') {
-        if (!game.user?.isGM)
+        type === 'gmDeleteMinorMagicByKey' ||
+        type === 'gmDeferTurn' ||
+        type === 'gmCombatUndo') {
+        const { isResponsibleGm } = await import('./gm-relay.js');
+        // Several GMs online: only one may apply the write (no double Next Turn).
+        if (!isResponsibleGm())
             return;
         let ok = false;
+        let reason;
         try {
             if (type === 'gmActorUpdate') {
                 ok = await applyRelayedActorUpdate(payload);
@@ -290,9 +295,37 @@ async function handleEncounterSocket(payload) {
             else if (type === 'gmNextTurn') {
                 const combat = resolveLiveCombat(payload.combatId);
                 if (combat && requesterMayAdvanceTurn(combat, payload.replyTo)) {
-                    await combat.nextTurn();
-                    ok = true;
+                    const { gmAdvanceTurn } = await import('./gm-relay.js');
+                    ok = await gmAdvanceTurn(combat, String(payload.replyTo || ''), payload.expectedCombatantId ? String(payload.expectedCombatantId) : undefined);
+                    if (!ok)
+                        reason = 'The Turn could not advance (stones open or deferred Turns pending).';
                 }
+            }
+            else if (type === 'gmDeferTurn') {
+                const combat = resolveLiveCombat(payload.combatId);
+                const requester = game.users?.get?.(payload.replyTo);
+                const id = String(payload.combatantId || '');
+                const current = String(combat?.combatant?.id ?? '');
+                if (!combat || !requester) {
+                    reason = 'Combat not found.';
+                }
+                else if (!requester.isGM && (id !== current || !requesterMayAdvanceTurn(combat, payload.replyTo))) {
+                    reason = 'You can only defer your own current Turn.';
+                }
+                else {
+                    const { deferCombatantTurn } = await import('./turn-defer.js');
+                    const res = await deferCombatantTurn(combat, id, String(payload.replyTo || ''));
+                    ok = res.ok;
+                    if (!res.ok)
+                        reason = res.message;
+                }
+            }
+            else if (type === 'gmCombatUndo') {
+                const { applyCombatUndo } = await import('./combat-undo.js');
+                const res = await applyCombatUndo(payload.combatId, String(payload.replyTo || ''));
+                ok = res.ok;
+                if (!res.ok)
+                    reason = res.message;
             }
             else if (type === 'gmDelayInitiative') {
                 const combat = resolveLiveCombat(payload.combatId);
@@ -301,8 +334,8 @@ async function handleEncounterSocket(payload) {
                     combatant &&
                     requesterMayAdvanceTurn(combat, payload.replyTo) &&
                     Number.isFinite(Number(payload.initiative))) {
-                    await combatant.update({ initiative: Number(payload.initiative) });
-                    await combat.nextTurn();
+                    const { gmDelayInitiative } = await import('./gm-relay.js');
+                    await gmDelayInitiative(combat, combatant, Number(payload.initiative), String(payload.replyTo || ''));
                     ok = true;
                 }
             }
@@ -339,6 +372,7 @@ async function handleEncounterSocket(payload) {
             type: 'gmRelayResult',
             requestId: payload.requestId,
             ok,
+            reason: ok ? undefined : reason,
             userId: payload.replyTo,
             replyTo: payload.replyTo,
         });

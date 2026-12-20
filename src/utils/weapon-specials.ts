@@ -71,11 +71,31 @@ export function parseWeaponSpecialRaw(raw: unknown): WeaponSpecialEntry | null {
   return { key, rank };
 }
 
+/**
+ * Catalog weapons print their Special column as one line
+ * ("Penetration(4), Precision(2)"); each Special must be its own entry.
+ */
+export function splitWeaponSpecialList(list: unknown): unknown[] {
+  if (!Array.isArray(list)) return [];
+  const out: unknown[] = [];
+  for (const row of list) {
+    if (typeof row === 'string') {
+      for (const part of row.split(',')) {
+        const t = part.trim();
+        if (t && t !== '—' && t !== '-') out.push(t);
+      }
+    } else {
+      out.push(row);
+    }
+  }
+  return out;
+}
+
 export function weaponSpecialEntries(weapon: any): WeaponSpecialEntry[] {
   const raw = weapon?.system?.specials;
   if (!Array.isArray(raw)) return [];
   const out: WeaponSpecialEntry[] = [];
-  for (const row of raw) {
+  for (const row of splitWeaponSpecialList(raw)) {
     const entry = parseWeaponSpecialRaw(row);
     if (!entry) continue;
     addCatalogSpecialRank(out, entry.key, entry.rank);

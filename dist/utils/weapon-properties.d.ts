@@ -27,6 +27,10 @@ export declare function setBonusDice(actor: any, weapon: any): number;
 export declare function defensiveEvadeBonus(actor: any, weapon: any): number;
 /** True when the weapon has the Load property (Light/Heavy Crossbow). */
 export declare function hasLoadProperty(item: any): boolean;
+/** Load weapons in the main and off hand. */
+export declare function equippedLoadWeapons(actor: any): any[];
+/** The Load weapon this ranged attack fires: the rolled weapon, else the equipped one. */
+export declare function findLoadWeaponForAttack(actor: any, weaponId?: string | null): any | null;
 /** True when a Load weapon is currently Unloaded and cannot fire. */
 export declare function isWeaponUnloaded(item: any): boolean;
 /** Mark a Load weapon as Unloaded (after it fires). */

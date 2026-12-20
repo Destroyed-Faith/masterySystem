@@ -31,14 +31,21 @@
         <button type="button" class="carousel-settings-cog js-manage-effects{{#if manageEffectsMode}} is-active{{/if}}" title="Manage Effects / Effekte verwalten" aria-label="Manage Effects" aria-pressed="{{#if manageEffectsMode}}true{{else}}false{{/if}}">
           <i class="fas fa-hand-sparkles"></i>
         </button>
-        <button type="button" class="carousel-settings-cog js-defer-turn" title="Defer Turn / Zug zurückstellen" aria-label="Defer Turn">
-          <i class="fas fa-hourglass-half"></i>
-        </button>
         <button type="button" class="carousel-settings-cog js-save-combat" title="{{localize 'MASTERY.combatSnapshot.saveHint'}}" aria-label="{{localize 'MASTERY.combatSnapshot.save'}}">
           <i class="fas fa-download"></i>
         </button>
         <button type="button" class="carousel-settings-cog js-load-combat" title="{{localize 'MASTERY.combatSnapshot.loadHint'}}" aria-label="{{localize 'MASTERY.combatSnapshot.load'}}">
           <i class="fas fa-upload"></i>
+        </button>
+        {{/if}}
+        {{#if showDeferTurn}}
+        <button type="button" class="carousel-settings-cog js-defer-turn" title="Defer Turn — act later this Round (Turn preserved)" aria-label="Defer Turn">
+          <i class="fas fa-hourglass-half"></i>
+        </button>
+        {{/if}}
+        {{#if showCombatUndo}}
+        <button type="button" class="carousel-settings-cog js-combat-undo" title="{{undoTitle}}" aria-label="Undo">
+          <i class="fas fa-rotate-left"></i>
         </button>
         {{/if}}
         <button type="button" class="carousel-settings-cog js-carousel-settings" title="Carousel settings" aria-label="Carousel settings">
@@ -156,7 +163,7 @@
           {{#if combatant.showSideHp}}
           <aside class="ms-hp-rail" aria-label="Health">
             {{#if combatant.tempHP}}
-            <span class="ms-hp-temp" title="Temporary HP">+{{combatant.tempHP}}</span>
+            <span class="ms-hp-temp" title="{{combatant.tempHPTitle}}">+{{combatant.tempHP}}</span>
             {{/if}}
             {{#if combatant.hpScarredCount}}
             <span class="ms-hp-scarred-count" title="Scarred Health Bars">{{combatant.hpScarredCount}}</span>

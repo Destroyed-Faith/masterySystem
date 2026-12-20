@@ -4,6 +4,7 @@
 
 import { migratePowerData, migrateArtifactPower, isOldPowerStructure } from '../utils/power-migration.js';
 import type { ArtifactData } from '../types/item.js';
+import { splitWeaponSpecialList } from '../utils/weapon-specials.js';
 
 export class MasteryItem extends Item {
   /**
@@ -17,6 +18,13 @@ export class MasteryItem extends Item {
       this.preparePowerData();
     } else if ((this as any).type === 'artifact') {
       this.prepareArtifactData();
+    }
+    const sys = (this as any).system;
+    if ((this as any).type === 'weapon' || (this as any).type === 'artifact') {
+      if (Array.isArray(sys?.specials)) sys.specials = splitWeaponSpecialList(sys.specials);
+      if (Array.isArray(sys?.artifactWeapon?.specials)) {
+        sys.artifactWeapon.specials = splitWeaponSpecialList(sys.artifactWeapon.specials);
+      }
     }
   }
 

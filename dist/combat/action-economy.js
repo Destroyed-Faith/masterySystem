@@ -22,9 +22,8 @@ import { preserveAttackReflectionLedger } from './attack-reflection.js';
  * Declared early so circular imports (ledger → pool-sync → here) never see `undefined`.
  */
 /**
- * Defensive Stone bonuses that last until the start of the owner's next turn.
- * Vitality Stone Damage Negation is intentionally excluded — it is a Round-End
- * temporary pool (see `tempDamageNegation` on stoneBonuses / resetRoundState).
+ * Defensive Stone bonuses that survive the owner's spotlight end and expire
+ * at Round End, not at the start of the owner's next turn.
  */
 export const DEFENSIVE_STONE_KEYS = [
     'evadeBonus',
@@ -46,24 +45,6 @@ export function snapshotDefensiveStones(sb) {
             out[key] = n;
     }
     return out;
-}
-export function defensiveSnapshotPending(snap) {
-    return !!snap && DEFENSIVE_STONE_KEYS.some((key) => Math.floor(Number(snap[key]) || 0) > 0);
-}
-/** Subtract the snapshot taken at the previous spotlight end. Later purchases stay. */
-export function applyDefensiveStoneExpiry(sb, snap) {
-    if (!snap)
-        return sb;
-    const bag = sb;
-    const dropFrom = snap;
-    for (const key of DEFENSIVE_STONE_KEYS) {
-        const drop = Math.max(0, Math.floor(Number(dropFrom[key]) || 0));
-        if (drop <= 0)
-            continue;
-        const cur = Math.max(0, Math.floor(Number(bag[key]) || 0));
-        bag[key] = Math.max(0, cur - drop);
-    }
-    return sb;
 }
 export const STONE_POOL_ATTRIBUTE_KEYS = [
     'might',
@@ -1433,8 +1414,14 @@ export async function gmRefundCombatAction(actor, combat, kind) {
     const economyActor = getActionEconomyActor(actor) ?? actor;
     const rs = getRoundState(economyActor, combat);
     if (kind === 'attack') {
-        if (rs.attackActions.used <= 0)
-            return false;
+        if (rs.attackActions.used <= 0) {
+            // Dash / Disengage / Parry lock the base Attack without counting it as used.
+            if (!rs.baseAttackLocked)
+                return false;
+            rs.baseAttackLocked = false;
+            await setRoundState(economyActor, rs);
+            return true;
+        }
         await refundAttackAction(economyActor, combat);
         return true;
     }
@@ -2180,11 +2167,9 @@ export async function resetTurnState(actor, combat) {
 }
 /**
  * Clear offensive / casting "this turn" stone bonuses when the spotlight ends.
- * Defensive stones that last until the start of the next own turn
- * (Parry, Armor, Evade, Damage Reduction, Spell Resistance, Special Negation /
- * Ward) are preserved here and armed via `armDefensiveStoneExpiry`.
- * Stone Damage Negation is a Round-End pool — preserved here, cleared in
- * `resetRoundState`.
+ * Defensive stones (Parry, Armor, Evade, Damage Reduction, Spell Resistance,
+ * Special Negation / Ward) and the Damage Negation pool are preserved here and
+ * cleared at Round End in `resetRoundState`.
  */
 export async function clearCombatStoneTurnBonusesForActor(actor, combat) {
     if (!combat)
@@ -2257,37 +2242,8 @@ export async function clearCombatStoneTurnBonusesForActor(actor, combat) {
         initiativeBonus: sb.initiativeBonus ?? 0,
         reactionRangeBonus: sb.reactionRangeBonus ?? 0,
         extraPassives: sb.extraPassives ?? 0,
-        defensiveExpiry: sb.defensiveExpiry ?? null,
         ...(sb.donatedAttackActions ? { donatedAttackActions: sb.donatedAttackActions } : {}),
     };
-    await setRoundState(owner, roundState);
-}
-/** Remember defensive stones when this actor's spotlight ends. Do not remove them yet. */
-export async function armDefensiveStoneExpiry(actor, combat) {
-    if (!combat)
-        return;
-    const owner = getActionEconomyActor(actor) ?? actor;
-    const roundState = getRoundState(owner, combat);
-    const sb = roundState.stoneBonuses;
-    if (!sb || defensiveSnapshotPending(sb.defensiveExpiry))
-        return;
-    const snap = snapshotDefensiveStones(sb);
-    if (!defensiveSnapshotPending(snap))
-        return;
-    sb.defensiveExpiry = snap;
-    await setRoundState(owner, roundState);
-}
-/** At the start of this actor's next turn, drop the stones snapshotted last spotlight. */
-export async function releaseDefensiveStoneExpiry(actor, combat) {
-    if (!combat)
-        return;
-    const owner = getActionEconomyActor(actor) ?? actor;
-    const roundState = getRoundState(owner, combat);
-    const sb = roundState.stoneBonuses;
-    if (!sb || !defensiveSnapshotPending(sb.defensiveExpiry))
-        return;
-    applyDefensiveStoneExpiry(sb, sb.defensiveExpiry);
-    sb.defensiveExpiry = null;
     await setRoundState(owner, roundState);
 }
 /**
@@ -2330,21 +2286,37 @@ export async function resetRoundState(actor, combatant, combat) {
         const updated = getRoundState(actor, combat);
         Object.assign(roundState, updated);
     }
+    // A new Round always refreshes the Reaction (1 per Round) and the spent
+    // counters — shop/stone purchases only ever raise `total`.
+    roundState.round = Math.max(1, Math.floor(Number(combat.round) || 1));
+    roundState.reactionActions = {
+        total: Math.max(1, Math.floor(Number(roundState.reactionActions?.total) || 1)),
+        used: 0,
+    };
+    roundState.attackActions = { ...roundState.attackActions, used: 0 };
+    roundState.movementActions = { ...roundState.movementActions, used: 0 };
     roundState.usedPowerIdsThisRound = [];
     roundState.npcAttackUsesThisRound = {};
     roundState.combatId = combat.id ?? '';
     if (actor.type === 'npc' || actor.type === 'summon') {
         seedNpcMaximizationRoundState(actor, combat, roundState, previous ?? null);
     }
-    const storedSb = actor.getFlag?.('mastery-system', 'roundState')?.stoneBonuses;
-    if (storedSb && roundState.stoneBonuses) {
+    // Players and the GM both reset at a round change; a second reset must keep
+    // what was already bought for this new Round.
+    const storedState = actor.getFlag?.('mastery-system', 'roundState');
+    const storedSb = storedState?.stoneBonuses;
+    const sameRound = !!storedSb &&
+        String(storedState?.combatId ?? '') === String(combat?.id ?? '') &&
+        Math.floor(Number(storedState?.round) || 0) === roundState.round;
+    if (roundState.stoneBonuses) {
         for (const key of DEFENSIVE_STONE_KEYS) {
-            roundState.stoneBonuses[key] = Math.max(0, Math.floor(Number(storedSb[key]) || 0));
+            roundState.stoneBonuses[key] = sameRound
+                ? Math.max(0, Math.floor(Number(storedSb[key]) || 0))
+                : 0;
         }
-        roundState.stoneBonuses.defensiveExpiry = storedSb.defensiveExpiry ?? null;
-        // Stone Damage Negation is a Round pool: unused points expire before the
-        // next Preparation Phase / Round (do not copy forward).
-        roundState.stoneBonuses.tempDamageNegation = 0;
+        roundState.stoneBonuses.tempDamageNegation = sameRound
+            ? Math.max(0, Math.floor(Number(storedSb.tempDamageNegation) || 0))
+            : 0;
     }
     if (keepFlee) {
         roundState.fleeLock = true;

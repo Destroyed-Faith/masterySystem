@@ -269,8 +269,9 @@ export async function assignPendingStonesAsGm(combat: Combat): Promise<number> {
 
 /** Blocks Foundry tracker Next Turn / Next Round while PC stones are still open. */
 export function initializeStoneRoundGate(): void {
-  Hooks.on('preUpdateCombat', (combat: Combat, changes: any, _options: any, userId: string) => {
+  Hooks.on('preUpdateCombat', (combat: Combat, changes: any, options: any, userId: string) => {
     if (userId !== game.user?.id) return;
+    if (options?.masteryCombatUndo === true) return;
     if (changes?.turn === undefined && changes?.round === undefined) return;
     if (warnIfPlayerStonesPending(combat)) return false;
     if (changes?.round !== undefined && pendingDeferredBlocksRoundAdvance(combat)) {

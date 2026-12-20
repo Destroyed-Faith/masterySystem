@@ -758,7 +758,8 @@ export function registerTrapRuntime() {
         }
     });
     Hooks.on('updateToken', (tokenDoc, changes, options) => {
-        if (changes?.delta || changes?.actorData)
+        const deltaFlags = (changes?.delta ?? changes?.actorData)?.flags?.[FLAG_SCOPE];
+        if (deltaFlags && (TRAP_FLAG in deltaFlags || `-=${TRAP_FLAG}` in deltaFlags))
             refreshTrapLayer();
         void onTokenMoved(tokenDoc, changes, options);
     });

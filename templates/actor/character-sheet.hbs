@@ -2170,6 +2170,13 @@
                       {{#if this.ammoLabel}}
                         <div class="df-item-ammo">{{this.ammoLabel}}</div>
                       {{/if}}
+                      {{#if this.loadState}}
+                        <div class="df-load-badge {{#if this.loadState.unloaded}}is-unloaded{{else}}is-loaded{{/if}}"
+                          data-action="toggleWeaponLoad" data-item-id="{{this.item.id}}" role="button" tabindex="0"
+                          title="{{#if this.loadState.unloaded}}Unloaded — Reload: 1 Attack Action or Quick Load (Movement){{else}}Loaded — the next shot unloads it{{/if}}">
+                          {{#if this.loadState.unloaded}}Unloaded{{else}}Loaded{{/if}}
+                        </div>
+                      {{/if}}
                       {{#if this.artifactMeta}}
                       <div class="df-artifact-badge {{#unless this.artifactMeta.linked}}df-artifact-badge--inactive{{/unless}} {{#if this.artifactMeta.unwired}}df-artifact-badge--unwired{{/if}}"
                         data-action="openProgressionArtifacts" role="button" tabindex="0"

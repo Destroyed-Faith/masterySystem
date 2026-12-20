@@ -2,6 +2,8 @@ import { getActionEconomyActor, getAvailableAttackActions, getAvailableMovementA
 import { canViewerSeeEndTurn, requestEndTurn, userMayEndCurrentTurn } from '../combat/end-turn.js';
 import { arePlayerStonesReadyForRound, encounterStartBlockers, isEncounterPreparing, isStonePowersDone, pendingStonePlayerNames, warnIfPlayerStonesPending, } from '../combat/stone-round-gate.js';
 import { effectiveInvisibilityBonusForActor } from '../combat/invisibility-profile.js';
+import { formatTempHPSources } from '../combat/passive-triggers.js';
+import { equippedLoadWeapons, isWeaponUnloaded } from '../utils/weapon-properties.js';
 import { readActorStatusEffects } from '../system/active-specials.js';
 import { MASTERY_STATUS_EFFECTS } from '../system/status-effects.js';
 import { specialTokenIcon } from './special-token-assets.js';
@@ -17,6 +19,8 @@ import { resolveLiveActor } from '../system/status-target.js';
 import { isCombatantSurprised, toggleSurprisedCombatant } from '../combat/surprise-order.js';
 import { forceEncounterDialog, forceEncounterDialogForAll, } from '../combat/encounter-setup-status.js';
 import { readDeferredIds } from '../combat/turn-defer.js';
+import { peekCombatUndo } from '../combat/combat-undo.js';
+import { canCurrentUserUpdateDocument, hasActiveGm } from '../combat/combat-permissions.js';
 import { peekSelfFacingDefenseMechanics } from '../utils/power-mechanics.js';
 import { protectiveAuraDelta } from '../combat/protective-aura-runtime.js';
 import { getPhasingCharges } from '../combat/phasing.js';
@@ -259,6 +263,17 @@ export class CombatCarouselApp extends BaseCarousel {
                         });
                     }
                 }
+                for (const weapon of equippedLoadWeapons(actor)) {
+                    if (!isWeaponUnloaded(weapon))
+                        continue;
+                    statusIcons.push({
+                        icon: weapon.img || 'systems/mastery-system/assets/icons/items/weapons/Bolts.png',
+                        name: 'Unloaded',
+                        tooltip: `${weapon.name}: Unloaded — Reload (1 Attack Action) or Quick Load (Movement)`,
+                        kind: 'unloaded',
+                        cssClass: 'status-icon is-unloaded',
+                    });
+                }
             }
             catch (err) {
                 console.warn('Mastery System | [CAROUSEL] Failed to build status icons:', err);
@@ -469,6 +484,8 @@ export class CombatCarouselApp extends BaseCarousel {
                 ? isStonePowersDone(combat, String(combatant.id), roundForStones)
                 : false;
             const stonePending = isPc && (preparing || !!combat.started) && !stonesDoneForRound;
+            // Players take back their own PC's spent Actions; the GM any combatant's.
+            const canRefundOwn = isGM || (isPc && canCurrentUserUpdateDocument(getActionEconomyActor(actor) ?? actor));
             combatants.push({
                 id: combatant.id,
                 name: displayName,
@@ -486,10 +503,10 @@ export class CombatCarouselApp extends BaseCarousel {
                 attackTotal,
                 movementRemaining,
                 movementTotal,
-                canRefundAttack: isGM && attackUsedRaw > 0,
-                canRefundMovement: isGM && movementUsed > 0,
-                canRefundReaction: isGM && reactSum.used > 0,
-                showGmActionRefund: isGM && !isEncounterPreparing(combat),
+                canRefundAttack: canRefundOwn && attackUsed > 0,
+                canRefundMovement: canRefundOwn && movementUsed > 0,
+                canRefundReaction: canRefundOwn && reactSum.used > 0,
+                showGmActionRefund: canRefundOwn && !isEncounterPreparing(combat),
                 isCurrent: !isEncounterPreparing(combat) &&
                     arePlayerStonesReadyForRound(combat) &&
                     String(combatant.id) === String(currentCombatantId),
@@ -507,6 +524,7 @@ export class CombatCarouselApp extends BaseCarousel {
                 hpTotalMax,
                 hpScarredCount,
                 tempHP,
+                tempHPTitle: tempHP > 0 ? `Temporary HP: ${formatTempHPSources(actor) || tempHP}` : '',
                 hpSegments,
                 showSideHp: showSideHp && hpSegments.length > 0,
                 hideHpNumbers,
@@ -571,6 +589,17 @@ export class CombatCarouselApp extends BaseCarousel {
             deferredQueueLabel: deferredQueue.length ? `Deferred: ${deferredQueue.join(', ')}` : '',
             isRound1: Math.max(1, Number(combat.round) || 1) === 1,
             showPlayerEndTurn: !isGM && userMayEndCurrentTurn(game.user, combat),
+            showDeferTurn: !preparing &&
+                stonesReady &&
+                !!combat.started &&
+                (isGM || userMayEndCurrentTurn(game.user, combat)),
+            showCombatUndo: !preparing && !!combat.started && (isGM || hasActiveGm()),
+            undoTitle: (() => {
+                if (!isGM)
+                    return 'Undo your last step (End Turn, Defer, Delay)';
+                const top = peekCombatUndo(String(combat.id), game.user);
+                return top ? `Undo: ${top.label}` : 'Undo — nothing to undo yet';
+            })(),
             currentRound: combat.round || 1,
             currentTurn: combat.turn || 0,
             preparing,
@@ -698,20 +727,34 @@ export class CombatCarouselApp extends BaseCarousel {
             btn.onclick = async (ev) => {
                 ev.preventDefault();
                 ev.stopPropagation();
-                if (!game.user?.isGM)
-                    return;
                 const combat = game.combats?.active;
                 if (!combat)
                     return;
-                const { deferCombatantTurn } = await import('../combat/turn-defer.js');
-                const id = [...CombatCarouselApp._selectedCombatantIds][0] ||
-                    String(combat.combatant?.id || '');
-                const result = await deferCombatantTurn(combat, id);
+                const { requestDeferTurn } = await import('../combat/gm-relay.js');
+                const id = game.user?.isGM
+                    ? [...CombatCarouselApp._selectedCombatantIds][0] || resolveCurrentCombatantId(combat) || ''
+                    : resolveCurrentCombatantId(combat) || '';
+                const result = await requestDeferTurn(id);
                 ui.notifications?.[result.ok ? 'info' : 'warn']?.(result.message);
-                if (typeof combat.setupTurns === 'function') {
-                    await combat.setupTurns();
-                }
                 CombatCarouselApp.refresh();
+            };
+        });
+        root.querySelectorAll('.js-combat-undo').forEach((btn) => {
+            btn.onclick = async (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (btn.disabled)
+                    return;
+                btn.disabled = true;
+                try {
+                    const { requestCombatUndo } = await import('../combat/gm-relay.js');
+                    const result = await requestCombatUndo();
+                    ui.notifications?.[result.ok ? 'info' : 'warn']?.(result.message);
+                }
+                finally {
+                    btn.disabled = false;
+                    CombatCarouselApp.refresh();
+                }
             };
         });
         root.querySelectorAll('.js-edit-initiative').forEach((el) => {
@@ -1028,13 +1071,12 @@ export class CombatCarouselApp extends BaseCarousel {
                 });
             };
         });
-        // GM recovery: refund one spent Attack / Movement / Reaction this round.
+        // Recovery: refund one spent Attack / Movement / Reaction this round
+        // (GM any combatant, players their own PC).
         root.querySelectorAll('.js-refund-action').forEach((btn) => {
             btn.onclick = async (ev) => {
                 ev.preventDefault();
                 ev.stopPropagation();
-                if (!game.user?.isGM)
-                    return;
                 if (btn.disabled)
                     return;
                 const portrait = btn.closest('.carousel-portrait');
@@ -1046,6 +1088,8 @@ export class CombatCarouselApp extends BaseCarousel {
                 const combatant = combat?.combatants?.get(combatantId);
                 const actor = combatant?.actor;
                 if (!combat || !actor)
+                    return;
+                if (!game.user?.isGM && !canCurrentUserUpdateDocument(getActionEconomyActor(actor) ?? actor))
                     return;
                 const ok = await gmRefundCombatAction(actor, combat, kind);
                 const name = resolveCombatantDisplayName(combatant, undefined, actor) || 'combatant';

@@ -4478,17 +4478,6 @@ export class StonePowersDialog extends BaseDialog {
                 }
             }
             try {
-                const { getActionEconomyActor } = await import('../combat/action-economy.js');
-                const owner = getActionEconomyActor(this.actor) ?? this.actor;
-                const tempHP = Number(owner?.system?.health?.tempHP ?? 0) || 0;
-                if (owner !== this.actor && tempHP > 0) {
-                    await this.actor.update?.({ 'system.health.tempHP': tempHP });
-                }
-            }
-            catch {
-                /* best-effort sheet/token sync */
-            }
-            try {
                 const { CombatCarouselApp } = await import('../ui/combat-carousel.js');
                 CombatCarouselApp.refresh();
             }

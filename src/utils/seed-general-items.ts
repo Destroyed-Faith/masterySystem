@@ -2,6 +2,7 @@ import { WEAPONS, masteryWeaponCatalogKey } from './weapons';
 import { BASE_ARMOR, BASE_SHIELDS } from './equipment';
 import { getItemIcon, normalizeWeaponNameKey } from './item-icons';
 import { migrateItemAmmunitionFields } from './ammunition';
+import { splitWeaponSpecialList } from './weapon-specials';
 export const STORAGE_FOLDER_NAME = 'General Items Storage';
 
 /** World Item folder that holds the shared mundane catalog. */
@@ -210,7 +211,7 @@ export async function seedGeneralItemsStorage(): Promise<any[]> {
     if (existingWeaponCatalogKeys.has(masteryWeaponCatalogKey(weapon.name))) continue;
     const ranged = isRangedWeapon(weapon.innateAbilities);
     const weaponType = ranged ? 'ranged' : 'melee';
-    const specials = weapon.special && weapon.special !== '—' ? [weapon.special] : [];
+    const specials = weapon.special && weapon.special !== '—' ? splitWeaponSpecialList([weapon.special]) : [];
     itemsToCreate.push({
       name: weapon.name,
       type: 'weapon',

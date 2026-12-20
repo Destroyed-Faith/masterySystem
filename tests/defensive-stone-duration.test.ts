@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFENSIVE_STONE_KEYS,
-  armDefensiveStoneExpiry,
   clearCombatStoneTurnBonusesForActor,
-  releaseDefensiveStoneExpiry,
   resetRoundState,
   setRoundState,
   snapshotDefensiveStones,
@@ -30,31 +28,35 @@ function flagActor(id: string) {
   };
 }
 
-describe('Defensive stone duration — until start of next own turn', () => {
+function roundOne(stoneBonuses: Record<string, number>) {
+  return {
+    combatId: 'c1',
+    round: 1,
+    turn: 0,
+    isPC: true,
+    movementActions: { total: 1, used: 0 },
+    attackActions: { total: 1, used: 0 },
+    reactionActions: { total: 1, used: 0 },
+    moveBonusMeters: 0,
+    usedPowerIdsThisRound: [],
+    npcAttackUsesThisRound: {},
+    stoneBonuses: { extraAttacks: 0, extraReactions: 0, extraMoveMeters: 0, ...stoneBonuses },
+  };
+}
+
+describe('Defensive stone duration — until Round End', () => {
   beforeEach(() => {
     vi.stubGlobal('game', { combat: null });
     vi.stubGlobal('canvas', { tokens: { placeables: [] } });
     vi.stubGlobal('Hooks', { callAll: () => undefined });
   });
 
-  it('keeps Armor / Evade / Parry / DR / Negation / Spell Resistance after spotlight end', async () => {
+  it('keeps Armor / Evade / Parry / DR / Ward / Spell Resistance after spotlight end', async () => {
     const defender = flagActor('def');
     const combat = { id: 'c1', round: 1, turn: 0 } as any;
-    await setRoundState(defender as any, {
-      combatId: 'c1',
-      round: 1,
-      turn: 0,
-      isPC: true,
-      movementActions: { total: 1, used: 0 },
-      attackActions: { total: 1, used: 0 },
-      reactionActions: { total: 1, used: 0 },
-      moveBonusMeters: 0,
-      usedPowerIdsThisRound: [],
-      npcAttackUsesThisRound: {},
-      stoneBonuses: {
-        extraAttacks: 0,
-        extraReactions: 0,
-        extraMoveMeters: 0,
+    await setRoundState(
+      defender as any,
+      roundOne({
         tempArmor: 8,
         evadeBonus: 16,
         tempParryPool: 4,
@@ -63,28 +65,22 @@ describe('Defensive stone duration — until start of next own turn', () => {
         incomingSpecialReduction: 4,
         tempWard: 2,
         damageBonus: 3,
-      },
-    });
-
-    await clearCombatStoneTurnBonusesForActor(defender as any, combat);
-    await armDefensiveStoneExpiry(defender as any, combat);
-
-    const mid = defender.getFlag('mastery-system', 'roundState') as any;
-    expect(mid.stoneBonuses.tempArmor).toBe(8);
-    expect(mid.stoneBonuses.evadeBonus).toBe(16);
-    expect(mid.stoneBonuses.tempParryPool).toBe(4);
-    expect(mid.stoneBonuses.damageReductionBoostPct).toBe(20);
-    expect(mid.stoneBonuses.spellResistanceBonus).toBe(8);
-    expect(mid.stoneBonuses.incomingSpecialReduction).toBe(4);
-    expect(mid.stoneBonuses.tempWard).toBe(2);
-    expect(mid.stoneBonuses.damageBonus).toBe(0);
-    expect(snapshotDefensiveStones(mid.stoneBonuses)).toEqual(
-      expect.objectContaining({
-        tempArmor: 8,
-        evadeBonus: 16,
-        tempParryPool: 4,
       }),
     );
+
+    await clearCombatStoneTurnBonusesForActor(defender as any, combat);
+
+    const mid = defender.getFlag('mastery-system', 'roundState') as any;
+    expect(snapshotDefensiveStones(mid.stoneBonuses)).toEqual({
+      tempArmor: 8,
+      evadeBonus: 16,
+      tempParryPool: 4,
+      damageReductionBoostPct: 20,
+      spellResistanceBonus: 8,
+      incomingSpecialReduction: 4,
+      tempWard: 2,
+    });
+    expect(mid.stoneBonuses.damageBonus).toBe(0);
     expect(getTargetSpellResistance(defender as any)).toBe(8);
     const duringEnemyHit = applyDefensiveMitigation({
       rawDamage: 20,
@@ -93,61 +89,44 @@ describe('Defensive stone duration — until start of next own turn', () => {
     });
     // 20 − 12 Armor = 8 → ceil(8 × 0.80) = ceil(6.4) = 7
     expect(duringEnemyHit.mitigatedDamage).toBe(7);
-
-    // Enemy turns / round wrap must not strip the armed defensive snapshot.
-    await resetRoundState(defender as any, { getFlag: () => undefined } as any, {
-      ...combat,
-      round: 2,
-    } as any);
-    const afterRound = defender.getFlag('mastery-system', 'roundState') as any;
-    expect(afterRound.stoneBonuses.tempArmor).toBe(8);
-    expect(afterRound.stoneBonuses.evadeBonus).toBe(16);
-    expect(defensiveExpiryPending(afterRound)).toBe(true);
-
-    // New purchase mid-window: only the snapshotted amount expires.
-    afterRound.stoneBonuses.tempArmor = 12;
-    await setRoundState(defender as any, afterRound);
-    await releaseDefensiveStoneExpiry(defender as any, { ...combat, round: 2 });
-    const next = defender.getFlag('mastery-system', 'roundState') as any;
-    expect(next.stoneBonuses.tempArmor).toBe(4);
-    expect(next.stoneBonuses.evadeBonus).toBe(0);
-    expect(next.stoneBonuses.tempParryPool).toBe(0);
-    expect(next.stoneBonuses.damageReductionBoostPct).toBe(0);
-    expect(next.stoneBonuses.spellResistanceBonus).toBe(0);
-    expect(next.stoneBonuses.defensiveExpiry).toBeNull();
-    for (const key of DEFENSIVE_STONE_KEYS) {
-      expect(key in (snapshotDefensiveStones(next.stoneBonuses) as object) || true).toBe(true);
-    }
   });
 
-  it('does not clear newly bought defensive stones on a repeated release', async () => {
-    const defender = flagActor('def2');
-    const combat = { id: 'c2', round: 2, turn: 0 } as any;
-    await setRoundState(defender as any, {
-      combatId: 'c2',
-      round: 2,
-      isPC: true,
-      movementActions: { total: 1, used: 0 },
-      attackActions: { total: 1, used: 0 },
-      reactionActions: { total: 1, used: 0 },
-      moveBonusMeters: 0,
-      usedPowerIdsThisRound: [],
-      npcAttackUsesThisRound: {},
-      stoneBonuses: {
-        extraAttacks: 0,
-        extraReactions: 0,
-        extraMoveMeters: 0,
-        tempArmor: 16,
-        defensiveExpiry: null,
-      },
-    });
-    await releaseDefensiveStoneExpiry(defender as any, combat);
-    const still = defender.getFlag('mastery-system', 'roundState') as any;
-    expect(still.stoneBonuses.tempArmor).toBe(16);
+  it('drops every defensive stone at Round End, not at the next own turn', async () => {
+    const defender = flagActor('def-round');
+    const combat = { id: 'c1', round: 1, turn: 0 } as any;
+    await setRoundState(
+      defender as any,
+      roundOne({
+        tempArmor: 8,
+        evadeBonus: 16,
+        tempParryPool: 4,
+        damageReductionBoostPct: 20,
+        spellResistanceBonus: 8,
+        incomingSpecialReduction: 4,
+        tempWard: 4,
+        tempDamageNegation: 2,
+      }),
+    );
+    await clearCombatStoneTurnBonusesForActor(defender as any, combat);
+    await resetRoundState(defender as any, { getFlag: () => undefined } as any, { ...combat, round: 2 } as any);
+
+    const next = defender.getFlag('mastery-system', 'roundState') as any;
+    for (const key of DEFENSIVE_STONE_KEYS) expect(next.stoneBonuses[key] ?? 0).toBe(0);
+    expect(next.stoneBonuses.tempDamageNegation ?? 0).toBe(0);
+  });
+
+  it('a second reset in the same new Round keeps what was bought for it', async () => {
+    const defender = flagActor('def-twice');
+    const combat = { id: 'c1', round: 2, turn: 0 } as any;
+    await resetRoundState(defender as any, { getFlag: () => undefined } as any, combat);
+    const bought = defender.getFlag('mastery-system', 'roundState') as any;
+    bought.stoneBonuses.tempWard = 8;
+    bought.stoneBonuses.incomingSpecialReduction = 8;
+    await setRoundState(defender as any, bought);
+
+    await resetRoundState(defender as any, { getFlag: () => undefined } as any, combat);
+    const after = defender.getFlag('mastery-system', 'roundState') as any;
+    expect(after.stoneBonuses.tempWard).toBe(8);
+    expect(after.stoneBonuses.incomingSpecialReduction).toBe(8);
   });
 });
-
-function defensiveExpiryPending(rs: any): boolean {
-  const snap = rs?.stoneBonuses?.defensiveExpiry;
-  return !!snap && DEFENSIVE_STONE_KEYS.some((k) => Math.floor(Number(snap[k]) || 0) > 0);
-}

@@ -2,6 +2,7 @@
  * Extended Item document for Mastery System
  */
 import { migratePowerData, migrateArtifactPower, isOldPowerStructure } from '../utils/power-migration.js';
+import { splitWeaponSpecialList } from '../utils/weapon-specials.js';
 export class MasteryItem extends Item {
     /**
      * Augment the basic item data with additional dynamic data
@@ -14,6 +15,14 @@ export class MasteryItem extends Item {
         }
         else if (this.type === 'artifact') {
             this.prepareArtifactData();
+        }
+        const sys = this.system;
+        if (this.type === 'weapon' || this.type === 'artifact') {
+            if (Array.isArray(sys?.specials))
+                sys.specials = splitWeaponSpecialList(sys.specials);
+            if (Array.isArray(sys?.artifactWeapon?.specials)) {
+                sys.artifactWeapon.specials = splitWeaponSpecialList(sys.artifactWeapon.specials);
+            }
         }
     }
     /**

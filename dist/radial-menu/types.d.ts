@@ -122,6 +122,13 @@ export declare const MS_INNER_SEGMENTS: InnerSegment[];
 export declare const MS_INNER_RADIUS = 60;
 export declare const MS_OUTER_RING_INNER = 80;
 export declare const MS_OUTER_RING_OUTER = 140;
+/** World-space scale so the inner ring sits just outside the token at any grid / token size. */
+export declare function radialMenuWorldScale(token: {
+    w?: number;
+    h?: number;
+    width?: number;
+    height?: number;
+} | null | undefined): number;
 /**
  * Check if grid is enabled on the current scene
  * @returns true if grid is enabled and not gridless

@@ -20,6 +20,79 @@ import { buildReactionTriggerContext, evaluateReactionEligibility, isCounterDama
 import { buildReflectionFormula, buildRiposteFormula, isReflectionReaction, isRiposteReaction, } from './parry.js';
 import { reactionMayRepeatThisRound } from './reaction-kind.js';
 const SOCKET_NAME = 'system.mastery-system';
+const ADDITIVE_MITIGATION_KEYS = [
+    'reactionArmorFlat',
+    'reactionDrPct',
+    'reactionTempHP',
+    'initiativeGain',
+    'reactionEvadeBonus',
+];
+const FLAG_MITIGATION_KEYS = [
+    'negatedByEvade',
+    'phasedByReaction',
+    'counterattack',
+    'escapedByDiveForCover',
+];
+function mergeMitigation(latest, base, next) {
+    if (JSON.stringify(latest) === JSON.stringify(base))
+        return next;
+    const out = { ...latest };
+    for (const key of Object.keys(next)) {
+        if (ADDITIVE_MITIGATION_KEYS.includes(key))
+            continue;
+        if (FLAG_MITIGATION_KEYS.includes(key))
+            continue;
+        if (JSON.stringify(next[key]) !== JSON.stringify(base[key]))
+            out[key] = next[key];
+    }
+    for (const key of ADDITIVE_MITIGATION_KEYS) {
+        const delta = (Number(next[key]) || 0) - (Number(base[key]) || 0);
+        if (delta !== 0 || latest[key] != null)
+            out[key] = (Number(latest[key]) || 0) + delta;
+    }
+    for (const key of FLAG_MITIGATION_KEYS) {
+        if (latest[key] || next[key])
+            out[key] = true;
+    }
+    return out;
+}
+/**
+ * Several reactors share one card and each spend can wait on dialogs, so a
+ * write must keep what others stored since `base` was read.
+ */
+export function mergeReactionWindowState(latest, base, next) {
+    const spent = [...latest.spentActorIds.map(String)];
+    for (const id of next.spentActorIds.map(String))
+        if (!spent.includes(id))
+            spent.push(id);
+    const usedKey = (u) => `${u.actorId}|${u.powerId}`;
+    const baseUsed = new Set(base.used.map(usedKey));
+    const used = [...latest.used];
+    const have = new Set(used.map(usedKey));
+    for (const u of next.used) {
+        const k = usedKey(u);
+        if (baseUsed.has(k) || have.has(k))
+            continue;
+        used.push(u);
+        have.add(k);
+    }
+    return {
+        ...next,
+        spentActorIds: spent,
+        used,
+        mitigation: mergeMitigation(latest.mitigation || emptyMitigation(), base.mitigation || emptyMitigation(), next.mitigation || emptyMitigation()),
+        resolved: !!latest.resolved || !!next.resolved,
+        gmClosed: !!latest.gmClosed || !!next.gmClosed,
+    };
+}
+function mergeWithLatestCard(messageId, base, next) {
+    const latest = readState(globalThis.game?.messages?.get?.(messageId));
+    return latest ? mergeReactionWindowState(latest, base, next) : next;
+}
+async function writeReactionCard(message, update) {
+    const { updateChatMessageViaGm } = await import('./gm-relay.js');
+    await updateChatMessageViaGm(message, update);
+}
 const pendingWaiters = new Map();
 /** Reaction windows currently resolving a blocking Counterattack/OA. */
 const busyReactionMessages = new Set();
@@ -474,25 +547,7 @@ async function refreshReactionCard(messageId, state) {
     const shouldRepost = postAttack && !state.resolved && !state.superseded && !state.gmClosed && !eventClosed;
     if (shouldRepost) {
         const remainingN = filterEntriesForCard(entries, state).length;
-        const supersededState = {
-            ...state,
-            resolved: true,
-            superseded: true,
-        };
-        try {
-            await message.update({
-                content: `<div class="mastery-reaction-msg">${buildSupersededReactionHtml(state, remainingN)}</div>`,
-                flags: {
-                    'mastery-system': {
-                        ...(message.flags?.['mastery-system'] || {}),
-                        reactionWindow: supersededState,
-                    },
-                },
-            });
-        }
-        catch (err) {
-            console.warn('Mastery System | reaction window supersede failed', err);
-        }
+        let newId = '';
         try {
             const newMsg = await g.ChatMessage?.create?.({
                 user: g.game?.user?.id,
@@ -500,30 +555,36 @@ async function refreshReactionCard(messageId, state) {
                 content,
                 flags: {
                     'mastery-system': {
-                        reactionWindow: { ...state, superseded: false },
+                        reactionWindow: { ...state, superseded: false, supersededBy: null },
                     },
                 },
             });
-            const newId = String(newMsg?.id ?? '');
-            if (newId) {
-                const waiter = pendingWaiters.get(messageId);
-                if (waiter) {
-                    pendingWaiters.delete(messageId);
-                    pendingWaiters.set(newId, waiter);
-                }
-                if (busyReactionMessages.has(messageId)) {
-                    busyReactionMessages.delete(messageId);
-                    busyReactionMessages.add(newId);
-                }
-                return newId;
-            }
+            newId = String(newMsg?.id ?? '');
         }
         catch (err) {
             console.warn('Mastery System | reaction window repost failed', err);
         }
+        if (newId) {
+            moveReactionWaiter(messageId, newId);
+            try {
+                await writeReactionCard(message, {
+                    content: `<div class="mastery-reaction-msg">${buildSupersededReactionHtml(state, remainingN)}</div>`,
+                    flags: {
+                        'mastery-system': {
+                            ...(message.flags?.['mastery-system'] || {}),
+                            reactionWindow: { ...state, resolved: true, superseded: true, supersededBy: newId },
+                        },
+                    },
+                });
+            }
+            catch (err) {
+                console.warn('Mastery System | reaction window supersede failed', err);
+            }
+            return newId;
+        }
     }
     try {
-        await message.update({
+        await writeReactionCard(message, {
             content,
             flags: {
                 'mastery-system': {
@@ -537,6 +598,19 @@ async function refreshReactionCard(messageId, state) {
         console.warn('Mastery System | reaction window refresh failed', err);
     }
     return messageId;
+}
+function moveReactionWaiter(fromId, toId) {
+    if (!fromId || !toId || fromId === toId)
+        return;
+    const waiter = pendingWaiters.get(fromId);
+    if (waiter) {
+        pendingWaiters.delete(fromId);
+        pendingWaiters.set(toId, waiter);
+    }
+    if (busyReactionMessages.has(fromId)) {
+        busyReactionMessages.delete(fromId);
+        busyReactionMessages.add(toId);
+    }
 }
 function findPowerForActor(entry, powerId) {
     if (!entry)
@@ -1208,6 +1282,7 @@ async function handleUseClick(messageId, actorId, powerId) {
     finally {
         busyReactionMessages.delete(messageId);
     }
+    next = mergeWithLatestCard(messageId, state, next);
     if (note) {
         await g.ChatMessage?.create?.({
             user: g.game?.user?.id,
@@ -1215,6 +1290,8 @@ async function handleUseClick(messageId, actorId, powerId) {
             content: `<p class="mastery-reaction-msg">${note}</p>`,
         });
     }
+    if (next.resolved)
+        return;
     const still = filterEntriesForCard(entriesFromState(next, defender, attacker, combat), next);
     if (!still.length) {
         await closeReactionWindow(messageId, next);
@@ -1248,10 +1325,12 @@ async function handleDeclineClick(messageId, actorId) {
         g.ui?.notifications?.warn?.('You do not control this character.');
         return;
     }
-    const next = {
+    const next = mergeWithLatestCard(messageId, state, {
         ...state,
         spentActorIds: [...state.spentActorIds, actorId],
-    };
+    });
+    if (next.resolved)
+        return;
     const still = filterEntriesForCard(entriesFromState(next, defender, attacker, combat), next);
     if (!still.length) {
         await closeReactionWindow(messageId, next);
@@ -1416,10 +1495,15 @@ export async function runInteractiveReactionWindow(params) {
         pendingWaiters.set(messageId, {
             resolve: (mit) => {
                 // Re-read latest spent/used from the message when possible.
-                const msg = g.game?.messages?.get?.(messageId);
-                const latest = readState(msg) || state;
+                let latest = readState(g.game?.messages?.get?.(messageId)) || state;
+                for (let hops = 0; latest.superseded && latest.supersededBy && hops < 50; hops++) {
+                    const newer = readState(g.game?.messages?.get?.(String(latest.supersededBy)));
+                    if (!newer)
+                        break;
+                    latest = newer;
+                }
                 resolve({
-                    mitigation: mit || latest.mitigation || emptyMitigation(),
+                    mitigation: (latest.resolved ? latest.mitigation : null) || mit || latest.mitigation || emptyMitigation(),
                     eventId: latest.eventId || state.eventId,
                     spentActorIds: latest.spentActorIds || state.spentActorIds,
                     used: latest.used || state.used,
@@ -1525,10 +1609,15 @@ export function registerReactionWindowChatHandlers() {
         Hooks.on('updateChatMessage', (message) => {
             try {
                 const st = readState(message);
-                // Superseded cards are replaced by a newer copy below — not a real close.
-                if (!st?.resolved || st.superseded)
-                    return;
                 const id = String(message?.id ?? '');
+                // Superseded cards are replaced by a newer copy below — not a real close.
+                if (st?.superseded) {
+                    if (st.supersededBy)
+                        moveReactionWaiter(id, String(st.supersededBy));
+                    return;
+                }
+                if (!st?.resolved)
+                    return;
                 const waiter = pendingWaiters.get(id);
                 if (!waiter)
                     return;

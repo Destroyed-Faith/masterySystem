@@ -11,6 +11,7 @@ import {
   statusEntryId,
 } from '../system/active-specials.js';
 import { writeActorStatusList } from '../system/assign-status.js';
+import { formatTempHPSources } from '../combat/passive-triggers.js';
 import {
   invisibilityTokenEffectEnabled,
   isInvisibleStatusId,
@@ -65,11 +66,12 @@ export function buildCharacterStatusRows(actor: Actor | null | undefined): Chara
 
   const tempHP = Math.max(0, Math.floor(Number((actor as any)?.system?.health?.tempHP ?? 0) || 0));
   if (tempHP > 0) {
+    const tempHPSourcesLine = formatTempHPSources(actor);
     rows.push({
       kind: 'tempHP',
       index: -1,
       id: 'tempHP',
-      name: 'Temp HP',
+      name: tempHPSourcesLine ? `Temp HP (${tempHPSourcesLine})` : 'Temp HP',
       value: tempHP,
       hasValue: true,
       canReduce: false,

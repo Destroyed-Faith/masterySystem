@@ -138,12 +138,12 @@ export async function updateActorViaGm(actor, update, options) {
         throw new Error('GM actor update failed or timed out');
     }
 }
-/** Only contest cards may be rewritten by a non-author through the GM. */
+/** Only contest and reaction cards may be rewritten by a non-author through the GM. */
 export function isRelayableMessageUpdate(message, update) {
     if (!message || !update || typeof update !== 'object' || Array.isArray(update))
         return false;
     const flags = message.flags?.['mastery-system'] ?? {};
-    if (!flags.attributeContest)
+    if (!flags.attributeContest && !flags.reactionWindow)
         return false;
     const keys = Object.keys(update);
     if (!keys.length)
@@ -178,6 +178,26 @@ export async function updateChatMessageViaGm(message, update) {
         throw new Error('GM message update failed or timed out');
     }
 }
+function spotlightCombatantId(combat) {
+    const turns = Array.isArray(combat?.turns) ? combat.turns : [];
+    const idx = Math.floor(Number(combat?.turn));
+    if (Number.isFinite(idx) && idx >= 0 && idx < turns.length)
+        return String(turns[idx]?.id ?? '');
+    return String(combat?.combatant?.id ?? '');
+}
+/** GM side of End Turn / Next Turn — undoable, and never advances twice for one click. */
+export async function gmAdvanceTurn(combat, requesterId, expectedCombatantId) {
+    if (!combat)
+        return false;
+    const current = spotlightCombatantId(combat);
+    if (expectedCombatantId && current && expectedCombatantId !== current)
+        return false;
+    const { withCombatUndo } = await import('./combat-undo.js');
+    const name = combat.combatant?.name || 'Turn';
+    const before = `${combat.round}:${combat.turn}`;
+    await withCombatUndo(combat, `End Turn (${name})`, requesterId, () => combat.nextTurn());
+    return `${combat.round}:${combat.turn}` !== before;
+}
 export async function requestCombatNextTurn() {
     const g = globalThis;
     const combat = g.game?.combat;
@@ -185,8 +205,17 @@ export async function requestCombatNextTurn() {
         return false;
     const user = g.game?.user;
     if (user?.isGM) {
-        await combat.nextTurn();
-        return true;
+        return gmAdvanceTurn(combat, String(user.id || ''));
+    }
+    // With a GM online the GM writes the turn: one authoritative turn order,
+    // one set of turn-end / turn-start effects, and the step stays undoable.
+    if (hasActiveGm()) {
+        const res = await askGmForResult({
+            type: 'gmNextTurn',
+            combatId: combat.id,
+            expectedCombatantId: spotlightCombatantId(combat),
+        });
+        return res.ok || res.reason === 'gm-timeout';
     }
     const beforeTurn = combat.turn;
     const beforeRound = combat.round;
@@ -267,8 +296,7 @@ export async function requestDelayInitiative() {
     }
     const initiative = initiativeAfterDelay(Number(next.initiative));
     if (g.game.user?.isGM) {
-        await combat.combatant.update({ initiative });
-        await combat.nextTurn();
+        await gmDelayInitiative(combat, combat.combatant, initiative, String(g.game.user.id || ''));
         return true;
     }
     return askGm({
@@ -277,6 +305,61 @@ export async function requestDelayInitiative() {
         combatantId: combat.combatant.id,
         initiative,
     });
+}
+export async function gmDelayInitiative(combat, combatant, initiative, requesterId) {
+    const { withCombatUndo } = await import('./combat-undo.js');
+    await withCombatUndo(combat, `Delay (${combatant?.name || 'Turn'})`, requesterId, async () => {
+        await combatant.update({ initiative });
+        await combat.nextTurn();
+    });
+}
+/** Defer Turn: GM any open Turn, players their own current Turn. */
+export async function requestDeferTurn(combatantId) {
+    const g = globalThis;
+    const combat = g.game?.combat;
+    if (!combat)
+        return { ok: false, message: 'No active combat.' };
+    if (g.game?.user?.isGM) {
+        const { deferCombatantTurn } = await import('./turn-defer.js');
+        return deferCombatantTurn(combat, combatantId, String(g.game.user.id || ''));
+    }
+    const res = await askGmForResult({
+        type: 'gmDeferTurn',
+        combatId: combat.id,
+        combatantId: String(combatantId || spotlightCombatantId(combat)),
+    });
+    if (res.ok)
+        return { ok: true, message: 'Turn deferred.' };
+    return {
+        ok: false,
+        message: res.reason === 'gm-unavailable'
+            ? 'No GM connected — Defer needs the GM.'
+            : res.reason && !res.reason.startsWith('gm-')
+                ? res.reason
+                : 'Defer failed.',
+    };
+}
+/** Undo the last combat step (players: only their own, GM: any). */
+export async function requestCombatUndo() {
+    const g = globalThis;
+    const combat = g.game?.combat;
+    if (!combat)
+        return { ok: false, message: 'No active combat.' };
+    if (g.game?.user?.isGM) {
+        const { applyCombatUndo } = await import('./combat-undo.js');
+        return applyCombatUndo(combat, String(g.game.user.id || ''));
+    }
+    const res = await askGmForResult({ type: 'gmCombatUndo', combatId: combat.id }, 15000);
+    if (res.ok)
+        return { ok: true, message: 'Undone.' };
+    return {
+        ok: false,
+        message: res.reason === 'gm-unavailable'
+            ? 'No GM connected — Undo needs the GM.'
+            : res.reason && !res.reason.startsWith('gm-')
+                ? res.reason
+                : 'Undo failed.',
+    };
 }
 function requesterOwnsActor(requester, actor) {
     if (!requester || !actor)

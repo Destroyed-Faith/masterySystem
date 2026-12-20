@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  applyDefensiveStoneExpiry,
-  snapshotDefensiveStones,
-} from '../src/combat/action-economy';
+import { snapshotDefensiveStones } from '../src/combat/action-economy';
 import { resolveCriticalAttackModifier } from '../src/combat/critical-resolution';
 import { compareInitiativeCombatants } from '../src/combat/initiative-roll';
 import { finalizeRolledPool } from '../src/dice/pool-finalize';
@@ -12,16 +9,10 @@ import { divideSplitAttackPool } from '../src/combat/attack-executor';
 import { surprisePriorityShouldGrant } from '../src/combat/surprise';
 import { isInvisibilitySuppressedByHealth } from '../src/combat/perception-state';
 
-describe('P0.1 defensive stones last until the next own turn', () => {
-  it('keeps the snapshot through later attacks and drops only that snapshot', () => {
+describe('P0.1 defensive stones last until Round End', () => {
+  it('counts only the defensive keys as defensive stones', () => {
     const bought = { tempArmor: 8, evadeBonus: 4, damageBonus: 2 };
-    const snap = snapshotDefensiveStones(bought);
-    expect(snap).toEqual({ tempArmor: 8, evadeBonus: 4 });
-    const stillUp = { ...bought };
-    expect(stillUp.tempArmor).toBe(8);
-    const nextTurn = applyDefensiveStoneExpiry({ ...bought, tempArmor: 11 }, snap);
-    expect(nextTurn.tempArmor).toBe(3);
-    expect(nextTurn.evadeBonus).toBe(0);
+    expect(snapshotDefensiveStones(bought)).toEqual({ tempArmor: 8, evadeBonus: 4 });
   });
 });
 

@@ -30,16 +30,11 @@
  * - Different sources: separate pools; mirror = sum of all.
  * - Damage consumption order: **one-shot pools first**, refresh pools last;
  *   inside each group, oldest first (stable createdAt sort).
- * - Manual / unsourced temp HP remains untouched by damage until all tracked
- *   pools are exhausted; on combatEnd we subtract *only* the sourced portion
- *   from the mirror, leaving manual residuals intact.
- *
- * ### Edge cases (acknowledged, not handled here)
- *
- * - Non-combat tempHP sources (rituals, safe-haven heals) are out of scope.
- * - If a GM manually edits `tempHP` mid-combat while sources exist, the
- *   delta-based updater will propagate the manual change correctly on the
- *   next upsert (the source values are not auto-rebalanced).
+ * - The mirror is always the sum of the pools. Direct writes of the total
+ *   (sheet input, GM edit, rest) are rewritten into the `manual` pool or a
+ *   drain by `MasteryActor._preUpdate`; derived data re-sums the pools so a
+ *   stale scalar write cannot add or erase Temp HP.
+ * - Stone Temp HP is its own `stone` pool (once per combat).
  */
 import type { PowerMechanicsTriggers } from '../types/item';
 export type TriggerKind = keyof PowerMechanicsTriggers;
@@ -67,7 +62,7 @@ export interface TempHPSource {
          * existing sources treats absent `ownerKind` as `'passive'` for
          * backward compatibility.
          */
-        ownerKind?: 'passive' | 'buff' | 'reaction';
+        ownerKind?: 'passive' | 'buff' | 'reaction' | 'stone' | 'manual';
         /**
          * Alias for ownerId. Kept under the historical `powerId` name so the
          * persisted flag shape stays stable across the 0.4.272 → 0.4.273
@@ -75,12 +70,14 @@ export interface TempHPSource {
          */
         powerId: string;
         name: string;
-        triggerKind: TriggerKind | 'reactionInstance';
+        triggerKind: TriggerKind | 'reactionInstance' | 'stone' | 'manual';
     };
     /** Combat this source belongs to; cleared on matching `combatEnd`. */
     combatId: string;
     /** Monotonic timestamp for stable damage-consumption ordering. */
     createdAt: number;
+    /** Preparation refresh already applied (`prepTempHP:<combatId>:<round>`). */
+    refreshKey?: string;
 }
 export type TempHPSourcesFlag = Record<string, TempHPSource>;
 export interface TempHPConsumptionResult {
@@ -88,7 +85,20 @@ export interface TempHPConsumptionResult {
     reducedBy: number;
     /** Leftover damage that still needs to hit the health bars. */
     remainingDamage: number;
+    /** Per-source absorption, in consumption order. */
+    breakdown?: TempHPAbsorbed[];
 }
+export interface TempHPAbsorbed {
+    key: string;
+    name: string;
+    ownerKind: NonNullable<TempHPSource['origin']['ownerKind']>;
+    taken: number;
+    left: number;
+}
+/** Unsourced Temp HP (GM edits, sheet input, legacy residue) lives under this key. */
+export declare const MANUAL_TEMP_HP_KEY = "manual:tempHP";
+/** Vitality Stone "Temporary HP" — once per combat, lasts until depleted or combat end. */
+export declare const STONE_TEMP_HP_KEY = "stone:vitality-tempHp";
 type Roller = (formula: string) => Promise<number> | number;
 /**
  * Replace the dice-roller for tests. Pass `null` to restore Foundry's
@@ -97,6 +107,14 @@ type Roller = (formula: string) => Promise<number> | number;
 export declare function setTempHPRollerForTests(roller: Roller | null): void;
 /** Return a *copy* of the current sources map so callers may mutate freely. */
 export declare function getTempHPSources(actor: any): TempHPSourcesFlag;
+export declare function sumTempHPSources(src: TempHPSourcesFlag): number;
+/**
+ * Sources map that every write starts from:
+ * - buff pools whose ActiveEffect no longer exists are dropped (they would
+ *   otherwise keep stacking onto the total round after round);
+ * - an unsourced scalar residue (pre-source data) becomes the manual source.
+ */
+export declare function reconcileTempHPSources(actor: any): TempHPSourcesFlag;
 /**
  * Build the stable key that identifies one trigger-pool source. The optional
  * `ownerKind` prefix (`'passive'` / `'buff'`) is prepended to avoid collisions
@@ -115,6 +133,33 @@ export declare function makeSourceKey(ownerKind: 'passive' | 'buff', ownerId: st
  * batched version so it only writes once per trigger.
  */
 export declare function upsertTempHPSource(actor: any, key: string, source: TempHPSource): Promise<void>;
+/** Remove one source by key; the total drops by exactly that pool. */
+export declare function removeTempHPSource(actor: any, key: string): Promise<number>;
+/** Vitality Stone Temporary HP as its own pool (until depleted or combat end). */
+export declare function grantStoneTempHP(actor: any, amount: number, combat?: any): Promise<number>;
+/**
+ * Flat patch that turns a direct write of the Temp HP total (sheet input,
+ * GM edit, rest/reset) into source changes: a raise goes to the manual pool,
+ * a reduction drains pools in damage order.
+ */
+export declare function buildTempHPTotalPatch(actor: any, total: number): Record<string, unknown>;
+/**
+ * `_preUpdate` guard: a write of `system.health.tempHP` that does not come
+ * with a sources patch is re-expressed through the pools. Returns true when
+ * `changed` was rewritten.
+ */
+export declare function rewriteDirectTempHPWrite(actor: any, changed: Record<string, any>): boolean;
+export interface TempHPSourceSummary {
+    key: string;
+    name: string;
+    ownerKind: NonNullable<TempHPSource['origin']['ownerKind']>;
+    value: number;
+}
+/** Live pools in consumption order (for tooltips / sheet breakdown). */
+export declare function describeTempHPSources(actor: any): TempHPSourceSummary[];
+export declare function tempHPKindLabel(kind: string | undefined): string;
+/** "Stone: Temporary HP 20 · Aegis 12" style one-liner. */
+export declare function formatTempHPSources(actor: any): string;
 /**
  * Apply a trigger to every slot-activated passive on the actor whose
  * mechanics block declares `triggers[triggerKind]`. Rolls dice-strings as

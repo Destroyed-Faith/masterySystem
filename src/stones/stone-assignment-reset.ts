@@ -101,7 +101,6 @@ function emptyStoneBonuses(): NonNullable<RoundState['stoneBonuses']> {
     incomingSpecialReduction: 0,
     tempWard: 0,
     tempParryPool: 0,
-    defensiveExpiry: null,
     tempDamageNegation: 0,
     phasingChargesFromStones: 0,
     initiativeBonus: 0,
@@ -200,14 +199,19 @@ export async function revertStoneAssignmentEffects(opts: {
 
   const tempHpRemoved = tempHpFromStoneReceipt(receipt);
   if (tempHpRemoved > 0 && actor?.update) {
-    const current = Math.max(0, Math.floor(Number(actor.system?.health?.tempHP) || 0));
-    const next = Math.max(0, current - tempHpRemoved);
-    if (next !== current) {
-      try {
-        await actor.update({ 'system.health.tempHP': next });
-      } catch {
-        /* best-effort */
+    try {
+      const { removeTempHPSource, STONE_TEMP_HP_KEY, getTempHPSources } = await import(
+        '../combat/passive-triggers.js'
+      );
+      if (getTempHPSources(actor)[STONE_TEMP_HP_KEY]) {
+        await removeTempHPSource(actor, STONE_TEMP_HP_KEY);
+      } else {
+        const current = Math.max(0, Math.floor(Number(actor.system?.health?.tempHP) || 0));
+        const next = Math.max(0, current - tempHpRemoved);
+        if (next !== current) await actor.update({ 'system.health.tempHP': next });
       }
+    } catch {
+      /* best-effort */
     }
   }
 

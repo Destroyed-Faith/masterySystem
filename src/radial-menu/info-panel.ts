@@ -3,6 +3,7 @@
  */
 
 import type { RadialCombatOption } from './types';
+import { MS_OUTER_RING_OUTER, radialMenuWorldScale } from './types';
 import { getSegmentIdForOption } from './options';
 import {
   artifactToVirtualWeapon,
@@ -73,8 +74,12 @@ export function showRadialInfoPanel(token: any, option: RadialCombatOption): voi
   info.classList.remove('hidden');
   
   const screenPos = worldToScreen(token.center.x, token.center.y);
-  // Position to the right of the token center
-  info.style.left = `${screenPos.x + 200}px`;
+  // Right of the outer ring, which zooms with the canvas.
+  const edge = worldToScreen(
+    token.center.x + (MS_OUTER_RING_OUTER + 20) * radialMenuWorldScale(token),
+    token.center.y,
+  );
+  info.style.left = `${Math.max(screenPos.x + 60, edge.x)}px`;
   info.style.top = `${screenPos.y - 100}px`;
   
   const segmentId = getSegmentIdForOption(option);

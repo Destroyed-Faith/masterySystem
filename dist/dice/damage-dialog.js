@@ -2317,7 +2317,10 @@ export async function applyDamageToTarget(target, damage, attacker, attackContex
             tail.push(bulwarkNote);
         }
         if (tempHPConsumption.reducedBy > 0) {
-            tail.push(`TempHP ${tempHPConsumption.reducedBy}`);
+            const perSource = (tempHPConsumption.breakdown ?? [])
+                .map((b) => `${b.name} −${b.taken}${b.left > 0 ? ` (${b.left} left)` : ''}`)
+                .join(', ');
+            tail.push(perSource ? `TempHP ${tempHPConsumption.reducedBy}: ${perSource}` : `TempHP ${tempHPConsumption.reducedBy}`);
         }
         if (interposeActorId) {
             tail.push(`Interpose (${interposeActorName || 'ally'})`);

@@ -801,6 +801,24 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+/* Pools stay in view while the power matrix scrolls; the footer (Confirm) too. */
+.stone-powers-dialog > .stone-pools-display {
+  position: sticky;
+  top: -0.3rem;
+  z-index: 5;
+  background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), var(--ms-stone-dialog-bg, #1e1b22);
+  box-shadow: 0 4px 8px -4px rgba(0, 0, 0, 0.7);
+}
+
+.stone-powers-dialog > .dialog-footer.stone-powers-footer {
+  position: sticky;
+  bottom: -0.4rem;
+  z-index: 5;
+  padding-bottom: 0.4rem;
+  background: var(--ms-stone-dialog-bg, #1e1b22);
+  box-shadow: 0 -4px 8px -4px rgba(0, 0, 0, 0.7);
+}
+
 .stone-powers-dialog .stone-pools-header-row {
   display: flex;
   flex-wrap: wrap;
