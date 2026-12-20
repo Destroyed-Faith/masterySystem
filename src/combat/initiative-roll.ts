@@ -21,12 +21,17 @@ import {
 } from '../utils/npc-initiative.js';
 import { requestSetCombatantInitiative } from './gm-relay.js';
 import { readSurpriseOrderIds } from './surprise-order.js';
-import { compareByDeferOrder } from './turn-defer.js';
-
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
+
+/** Controlled Initiative is available from Mastery Rank 3. */
+export const CONTROLLED_INITIATIVE_MIN_MR = 3;
 
 function getMasteryRank(actor: any): number {
   return getRulesMasteryRank(actor);
+}
+
+export function controlledInitiativeAvailable(masteryRank: number): boolean {
+  return Math.max(0, Math.floor(Number(masteryRank) || 0)) >= CONTROLLED_INITIATIVE_MIN_MR;
 }
 
 /**
@@ -192,8 +197,8 @@ export async function rollInitiativeForCombatant(
   combatant: Combatant,
   opts?: { method?: InitiativeMethod },
 ): Promise<InitiativeRollBreakdown> {
-  const method = normalizeInitiativeMethod(opts?.method);
   const actor = combatant.actor;
+  let method = normalizeInitiativeMethod(opts?.method);
   if (!actor) {
     console.error('Mastery System | Cannot roll initiative: combatant has no actor');
     return {
@@ -201,9 +206,16 @@ export async function rollInitiativeForCombatant(
       totalInitiative: 0,
       equipmentInitiativeModifier: 0,
       masteryRank: 2,
-      method,
+      method: 'risky',
       rollResult: null
     };
+  }
+  const requestedControlled = method === 'controlled';
+  if (requestedControlled && !controlledInitiativeAvailable(getMasteryRank(actor))) {
+    method = 'risky';
+    (globalThis as any).ui?.notifications?.warn?.(
+      `Controlled Initiative requires Mastery Rank ${CONTROLLED_INITIATIVE_MIN_MR}+. Rolling Risky instead.`,
+    );
   }
 
   const gameAny = (globalThis as any).game;
@@ -491,8 +503,6 @@ export function compareInitiativeCombatants(a: any, b: any): number {
   {
     const combat = a?.combat ?? a?.parent ?? b?.combat ?? b?.parent;
     if (combat) {
-      const deferCmp = compareByDeferOrder(combat, String(a?.id ?? ''), String(b?.id ?? ''));
-      if (deferCmp != null) return deferCmp;
       const round = Math.max(1, Math.floor(Number(combat?.round) || 1));
       if (round <= 1) {
         const order = readSurpriseOrderIds(combat);

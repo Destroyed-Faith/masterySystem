@@ -84,4 +84,13 @@ describe('Core v0.9.9.6: Health Penalty does not affect Initiative', () => {
     expect(opts.keepDice).toBe(4);
     expect(opts.applyPoolPenalties).toBeFalsy();
   });
+
+  it('Controlled below MR 3 falls back to Risky', async () => {
+    const actor = woundedActor({ agi: 13, wits: 9, mr: 2 });
+    const res = await rollInitiativeForCombatant(combatantFor(actor), { method: 'controlled' });
+    expect(res.method).toBe('risky');
+    expect(masteryRollSpy).toHaveBeenCalledOnce();
+    expect(masteryRollSpy.mock.calls[0][0].numDice).toBe(2);
+    expect(res.diceTotal).not.toBe(13);
+  });
 });

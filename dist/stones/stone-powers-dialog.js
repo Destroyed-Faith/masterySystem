@@ -15,7 +15,7 @@ import { getStoneUsageCount, getGenericStonePowerUsageCount, getStonePool, setSt
 import { ALL_OUT_ARMOR_STEP, ALL_OUT_EVADE_STEP, allOutDefenseView, areTeamworkAllies, clearAllOutAttack, declareAllOutAttack, grantRegularAttackActionTransfer, isPlayerCharacter, } from '../combat/tactical-options.js';
 import { isStonePowersDone } from '../combat/stone-round-gate.js';
 import { actorHasSurprise } from '../combat/surprise.js';
-import { INITIATIVE_ROLLED_FLAG, controlledInitiativeBase, formatInitiativeArmorPenaltyLine, formatInitiativeDiceRollLine, formatInitiativeExchangeSummary, formatSignedInitiativeModifier, pcNeedsManualInitiativeRoll, releasePcInitiativeRoll, } from '../combat/initiative-roll.js';
+import { CONTROLLED_INITIATIVE_MIN_MR, INITIATIVE_ROLLED_FLAG, controlledInitiativeAvailable, controlledInitiativeBase, formatInitiativeArmorPenaltyLine, formatInitiativeDiceRollLine, formatInitiativeExchangeSummary, formatSignedInitiativeModifier, pcNeedsManualInitiativeRoll, releasePcInitiativeRoll, } from '../combat/initiative-roll.js';
 import { getEquippedEquipmentInitiativeModifier } from '../utils/equipment-modifiers.js';
 import { getStoneGemStyle } from '../utils/stone-attribute-ui.js';
 import { exhaustedRecoverableColorlessIds, listColorlessStones, syncColorlessStoneLedger, } from './colorless-recovery.js';
@@ -1103,6 +1103,7 @@ export class StonePowersDialog extends BaseDialog {
         const equipmentModifier = getEquippedEquipmentInitiativeModifier(this.actor);
         const controlledBase = controlledInitiativeBase(this.actor);
         const controlledPreview = Math.max(0, controlledBase + equipmentModifier);
+        const controlledAvailable = controlledInitiativeAvailable(mr);
         const armorPenaltyInline = !surprised && equipmentModifier !== 0
             ? `Armor Penalty ${formatSignedInitiativeModifier(equipmentModifier)}`
             : '';
@@ -1116,6 +1117,10 @@ export class StonePowersDialog extends BaseDialog {
             armorPenaltyInline,
             controlledBase,
             controlledPreview,
+            controlledAvailable,
+            controlledLockedTitle: controlledAvailable
+                ? ''
+                : `Controlled Initiative requires Mastery Rank ${CONTROLLED_INITIATIVE_MIN_MR}+ (you are MR ${mr}).`,
             diceRollLine: !needsRoll && !surprised
                 ? formatInitiativeDiceRollLine(diceTotal ?? initiativeScore)
                 : '',
@@ -2012,6 +2017,11 @@ export class StonePowersDialog extends BaseDialog {
         const method = String(button.dataset.method || 'risky').toLowerCase() === 'controlled'
             ? 'controlled'
             : 'risky';
+        if (method === 'controlled' && !controlledInitiativeAvailable(getRulesMasteryRank(this.actor))) {
+            ui.notifications?.warn?.(`Controlled Initiative requires Mastery Rank ${CONTROLLED_INITIATIVE_MIN_MR}+.`);
+            button.disabled = false;
+            return;
+        }
         try {
             const { rollInitiativeForCombatant } = await import('../combat/initiative-roll.js');
             const breakdown = await rollInitiativeForCombatant(this.combatant, { method });

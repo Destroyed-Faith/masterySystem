@@ -23,8 +23,6 @@ import {
     resolvePowerDelivery,
     summarizeOwnedDeliveries,
 } from './power-delivery.js';
-import { readPowerFavorites, writePowerFavorites } from '../ui/power-favorites.js';
-
 export type PowerProvenanceFlags = {
     startingPower?: boolean;
     gmGranted?: boolean;
@@ -189,8 +187,7 @@ export type ApplyPowerReplaceResult =
     | { ok: false; error: string };
 
 /**
- * Delete the old power and create the replacement. Remaps combat-carousel
- * favorites. Never adjusts XP pools.
+ * Delete the old power and create the replacement. Never adjusts XP pools.
  */
 export async function applyPowerReplace(
     actor: Actor,
@@ -244,7 +241,6 @@ export async function applyPowerReplace(
 
     const oldId = oldItem.id;
     const oldName = String(oldItem.name || 'Power');
-    const wasFavorite = readPowerFavorites(actor).includes(oldId);
 
     if (typeof oldItem.delete === 'function') {
         await oldItem.delete();
@@ -257,20 +253,6 @@ export async function applyPowerReplace(
     const newItemId = String(newItem?.id || '');
     if (!newItemId) {
         return { ok: false, error: 'Replacement was created but no item id was returned.' };
-    }
-
-    if (wasFavorite) {
-        const favs = readPowerFavorites(actor).filter((id) => id !== oldId);
-        if (!favs.includes(newItemId)) favs.push(newItemId);
-        await writePowerFavorites(actor, favs);
-    } else {
-        const favs = readPowerFavorites(actor);
-        if (favs.includes(oldId)) {
-            await writePowerFavorites(
-                actor,
-                favs.map((id) => (id === oldId ? newItemId : id)),
-            );
-        }
     }
 
     return {

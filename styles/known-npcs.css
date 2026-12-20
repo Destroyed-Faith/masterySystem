@@ -192,6 +192,21 @@
   overflow: auto;
 }
 
+.known-npcs-gm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.known-npcs-gm-section-title {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 204, 128, 0.92);
+}
+
 .known-npcs-gm-split {
   margin: 0.35rem 0 0;
   font-size: 0.72rem;
@@ -202,7 +217,7 @@
 
 .known-npcs-gm-row {
   display: grid;
-  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.45rem 0.55rem;
   padding: 0.35rem 0.45rem;
@@ -211,8 +226,13 @@
 }
 
 .known-npcs-gm-row.is-released {
-  grid-template-columns: 2.4rem minmax(0, 1fr) auto auto;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto auto auto;
   border: 1px solid rgba(255, 204, 128, 0.28);
+}
+
+.known-npcs-gm-edit {
+  min-width: 2rem;
+  padding-inline: 0.4rem !important;
 }
 
 .known-npcs-gm-row img {

@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { initiativeAfterDelay, isRelayableActorUpdate } from '../src/combat/gm-relay.js';
-
-describe('initiativeAfterDelay', () => {
-  it('slots just below the next combatant', () => {
-    expect(initiativeAfterDelay(12)).toBe(11.99);
-    expect(initiativeAfterDelay(11.99)).toBe(11.98);
-  });
-});
+import { isRelayableActorUpdate } from '../src/combat/gm-relay.js';
 
 describe('isRelayableActorUpdate', () => {
   it('allows health, stress, specials, phases, and mastery flags', () => {

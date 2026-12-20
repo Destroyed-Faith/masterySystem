@@ -185,14 +185,12 @@ async function handleEncounterSocket(payload: any): Promise<void> {
     type === 'gmActorUpdate' ||
     type === 'gmMessageUpdate' ||
     type === 'gmNextTurn' ||
-    type === 'gmDelayInitiative' ||
     type === 'gmSetInitiative' ||
     type === 'gmDefeatedPresentation' ||
     type === 'gmTransferEmbeddedItem' ||
     type === 'gmDeleteEmbeddedItem' ||
     type === 'gmUpdateEmbeddedItem' ||
     type === 'gmDeleteMinorMagicByKey' ||
-    type === 'gmDeferTurn' ||
     type === 'gmCombatUndo'
   ) {
     const { isResponsibleGm } = await import('./gm-relay.js');
@@ -293,41 +291,13 @@ async function handleEncounterSocket(payload: any): Promise<void> {
             String(payload.replyTo || ''),
             payload.expectedCombatantId ? String(payload.expectedCombatantId) : undefined,
           );
-          if (!ok) reason = 'The Turn could not advance (stones open or deferred Turns pending).';
-        }
-      } else if (type === 'gmDeferTurn') {
-        const combat = resolveLiveCombat(payload.combatId) as any;
-        const requester = (game as any).users?.get?.(payload.replyTo);
-        const id = String(payload.combatantId || '');
-        const current = String(combat?.combatant?.id ?? '');
-        if (!combat || !requester) {
-          reason = 'Combat not found.';
-        } else if (!requester.isGM && (id !== current || !requesterMayAdvanceTurn(combat, payload.replyTo))) {
-          reason = 'You can only defer your own current Turn.';
-        } else {
-          const { deferCombatantTurn } = await import('./turn-defer.js');
-          const res = await deferCombatantTurn(combat, id, String(payload.replyTo || ''));
-          ok = res.ok;
-          if (!res.ok) reason = res.message;
+          if (!ok) reason = 'The Turn could not advance (stones still open).';
         }
       } else if (type === 'gmCombatUndo') {
         const { applyCombatUndo } = await import('./combat-undo.js');
         const res = await applyCombatUndo(payload.combatId, String(payload.replyTo || ''));
         ok = res.ok;
         if (!res.ok) reason = res.message;
-      } else if (type === 'gmDelayInitiative') {
-        const combat = resolveLiveCombat(payload.combatId);
-        const combatant = combat?.combatants?.get?.(payload.combatantId) ?? combat?.combatant;
-        if (
-          combat &&
-          combatant &&
-          requesterMayAdvanceTurn(combat, payload.replyTo) &&
-          Number.isFinite(Number(payload.initiative))
-        ) {
-          const { gmDelayInitiative } = await import('./gm-relay.js');
-          await gmDelayInitiative(combat, combatant, Number(payload.initiative), String(payload.replyTo || ''));
-          ok = true;
-        }
       } else if (type === 'gmSetInitiative') {
         const combat = resolveLiveCombat(payload.combatId);
         const combatant = combat?.combatants?.get?.(payload.combatantId);
@@ -339,14 +309,34 @@ async function handleEncounterSocket(payload: any): Promise<void> {
           (requester.isGM ||
             (typeof actor.testUserPermission === 'function' &&
               actor.testUserPermission(requester, 'OWNER')));
-        if (combatant && owns && Number.isFinite(Number(payload.initiative))) {
-          await combatant.update({ initiative: Number(payload.initiative) });
-          const flags = payload.flags;
-          if (flags && typeof flags === 'object') {
-            for (const [key, value] of Object.entries(flags as Record<string, unknown>)) {
-              if (value == null) await combatant.unsetFlag?.('mastery-system', key);
-              else await combatant.setFlag?.('mastery-system', key, value);
+        if (combat && combatant && owns && Number.isFinite(Number(payload.initiative))) {
+          const { withCombatUndo } = await import('./combat-undo.js');
+          const name = String(combatant.name || actor?.name || 'Initiative');
+          const live = !!(combat as any).started;
+          const apply = async () => {
+            await combatant.update({ initiative: Number(payload.initiative) });
+            const flags = payload.flags;
+            if (flags && typeof flags === 'object') {
+              for (const [key, value] of Object.entries(flags as Record<string, unknown>)) {
+                if (value == null) await combatant.unsetFlag?.('mastery-system', key);
+                else await combatant.setFlag?.('mastery-system', key, value);
+              }
             }
+            if (!live) return;
+            const currentId = String(combat.combatant?.id ?? '');
+            if (typeof combat.setupTurns === 'function') await combat.setupTurns();
+            if (currentId && typeof combat.update === 'function') {
+              const newTurns: any[] = Array.isArray(combat.turns) ? combat.turns : [];
+              const idx = newTurns.findIndex((c) => String(c?.id) === currentId);
+              if (idx >= 0 && Number(combat.turn) !== idx) {
+                await combat.update({ turn: idx });
+              }
+            }
+          };
+          if (live) {
+            await withCombatUndo(combat, `Delay Ini (${name})`, String(payload.replyTo || ''), apply);
+          } else {
+            await apply();
           }
           ok = true;
         }

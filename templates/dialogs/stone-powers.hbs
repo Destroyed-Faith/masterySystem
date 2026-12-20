@@ -216,8 +216,8 @@
         <button type="button" class="dialog-btn initiative-inline-btn js-roll-initiative is-glow" data-method="risky" title="Risky: Mastery Rank exploding d8s. Stones wait until Initiative is set.">
           <i class="fas fa-dice"></i> Risky Initiative
         </button>
-        <button type="button" class="dialog-btn initiative-inline-btn js-roll-initiative" data-method="controlled" title="Controlled: max(Agility, Wits) = {{initiativeExchange.controlledBase}}, then Armor Penalty {{initiativeExchange.equipmentSigned}} → {{initiativeExchange.controlledPreview}}. Stones wait until Initiative is set.">
-          <i class="fas fa-balance-scale"></i> Controlled → {{initiativeExchange.controlledPreview}}
+        <button type="button" class="dialog-btn initiative-inline-btn js-roll-initiative{{#unless initiativeExchange.controlledAvailable}} is-locked{{/unless}}" data-method="controlled" {{#unless initiativeExchange.controlledAvailable}}disabled{{/unless}} title="{{#if initiativeExchange.controlledAvailable}}Controlled: max(Agility, Wits) = {{initiativeExchange.controlledBase}}, then Armor Penalty {{initiativeExchange.equipmentSigned}} → {{initiativeExchange.controlledPreview}}. Stones wait until Initiative is set.{{else}}{{initiativeExchange.controlledLockedTitle}}{{/if}}">
+          <i class="fas fa-balance-scale"></i> Controlled → {{initiativeExchange.controlledPreview}}{{#unless initiativeExchange.controlledAvailable}} (MR 3+){{/unless}}
         </button>
         {{else}}
         {{#if (eq initiativeExchange.mode "receipt")}}

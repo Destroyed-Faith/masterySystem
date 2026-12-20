@@ -3,6 +3,7 @@ import {
   clampKnownNpcsBarPosition,
   collectReleasedKnownNpcs,
   DEFAULT_KNOWN_NPCS_BAR_POSITION,
+  listKnownActorsForGmDialog,
   listNpcsForGmDialog,
   sanitizeKnownNpcIds,
   sanitizeKnownNpcsBarPosition,
@@ -15,15 +16,16 @@ describe('known NPC roster', () => {
     expect(sanitizeKnownNpcIds(['x', 'x'])).toEqual(['x']);
   });
 
-  it('keeps GM order and skips missing or non-NPC actors', () => {
+  it('keeps GM order for released NPCs and player characters', () => {
     const actors = [
       { id: 'n1', type: 'npc', name: 'Mira', img: 'mira.png', system: { bio: { faction: 'Crown' } } },
       { id: 'pc', type: 'character', name: 'Ada', img: 'ada.png' },
       { id: 'n2', type: 'npc', name: 'Rook', img: 'rook.png', system: {} },
     ];
     expect(collectReleasedKnownNpcs(actors, ['n2', 'missing', 'pc', 'n1'])).toEqual([
-      { actorId: 'n2', name: 'Rook', img: 'rook.png', faction: '' },
-      { actorId: 'n1', name: 'Mira', img: 'mira.png', faction: 'Crown' },
+      { actorId: 'n2', name: 'Rook', img: 'rook.png', faction: '', kind: 'npc' },
+      { actorId: 'pc', name: 'Ada', img: 'ada.png', faction: '', kind: 'character' },
+      { actorId: 'n1', name: 'Mira', img: 'mira.png', faction: 'Crown', kind: 'npc' },
     ]);
   });
 
@@ -35,6 +37,20 @@ describe('known NPC roster', () => {
     ];
     const rows = listNpcsForGmDialog(actors, ['m', 'z']);
     expect(rows.map((r) => `${r.actorId}:${r.released}`)).toEqual(['m:true', 'z:true', 'a:false']);
+  });
+
+  it('lists player characters in their own GM section', () => {
+    const actors = [
+      { id: 'pc2', type: 'character', name: 'Bea', img: 'b.png' },
+      { id: 'n1', type: 'npc', name: 'Mira', img: 'm.png' },
+      { id: 'pc1', type: 'character', name: 'Ada', img: 'a.png' },
+    ];
+    const pcs = listKnownActorsForGmDialog(actors, ['pc2'], 'character');
+    expect(pcs.map((r) => `${r.actorId}:${r.released}:${r.kind}`)).toEqual([
+      'pc2:true:character',
+      'pc1:false:character',
+    ]);
+    expect(listKnownActorsForGmDialog(actors, ['pc2'], 'npc').map((r) => r.actorId)).toEqual(['n1']);
   });
 
   it('ignores summons', () => {

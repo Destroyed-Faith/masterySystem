@@ -92,4 +92,46 @@ export declare function resolveCurrentCombatantId(combat: {
  * Null while turns are gated (preparation / stones) or when there is no distinct next.
  */
 export declare function findNextCombatantId(combatants: CarouselTurnRow[], currentId: string | null | undefined, turnsActive: boolean): string | null;
+export type CombatStripBreakdownRow = {
+    label?: string;
+    detail?: string;
+    display?: string | number | null;
+    value?: number | null;
+};
+/**
+ * Multiline hover text for a carousel combat-strip stat (Armor / Evade / DR).
+ * Shows source rows plus a short sum line when values are numeric.
+ */
+export declare function formatCombatStripStatTooltip(opts: {
+    heading: string;
+    total: number;
+    totalSuffix?: string;
+    rows: CombatStripBreakdownRow[];
+    extraLines?: string[];
+}): string;
+/**
+ * Build per-stat carousel strip tooltips from sheet breakdown rows + live peek overlays.
+ * Passive sheet rows are replaced by the live passive total so adjacency/move gates stay fresh.
+ */
+export declare function buildCarouselDefenseStatTooltips(input: {
+    armorTotal: number;
+    evadeTotal: number;
+    drPct: number;
+    armorRows: CombatStripBreakdownRow[];
+    evadeRows: CombatStripBreakdownRow[];
+    drRows: CombatStripBreakdownRow[];
+    armorPassiveLive: number;
+    evadePassiveLive: number;
+    armorBuff: number;
+    evadeBuff: number;
+    showPhasing?: boolean;
+    phasingCurrent?: number;
+    phasingMax?: number;
+}): {
+    armorTooltip: string;
+    evadeTooltip: string;
+    drTooltip: string;
+    phasingTooltip: string;
+    stripTooltip: string;
+};
 //# sourceMappingURL=combat-carousel-helpers.d.ts.map

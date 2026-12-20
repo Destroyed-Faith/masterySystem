@@ -14,11 +14,14 @@ export declare const DEFAULT_KNOWN_NPCS_BAR_POSITION: KnownNpcsBarPosition;
 export interface KnownNpcsState {
     ids: string[];
 }
+export type KnownActorKind = 'npc' | 'character';
 export interface KnownNpcView {
     actorId: string;
     name: string;
     img: string;
+    /** NPC faction, or a short owner label for player characters. */
     faction: string;
+    kind: KnownActorKind;
 }
 export declare function sanitizeKnownNpcIds(raw: unknown): string[];
 export declare function sanitizeKnownNpcsBarPosition(raw: unknown): KnownNpcsBarPosition;
@@ -34,6 +37,10 @@ export declare function toKnownNpcView(actor: any): KnownNpcView | null;
 export declare function collectReleasedKnownNpcs(actors: {
     get?: (id: string) => any;
 } | Iterable<any> | null | undefined, ids: string[]): KnownNpcView[];
+export declare function listKnownActorsForGmDialog(actors: Iterable<any> | null | undefined, releasedIds: string[], kind: KnownActorKind): Array<KnownNpcView & {
+    released: boolean;
+}>;
+/** @deprecated Prefer `listKnownActorsForGmDialog(..., 'npc')`. */
 export declare function listNpcsForGmDialog(actors: Iterable<any> | null | undefined, releasedIds: string[]): Array<KnownNpcView & {
     released: boolean;
 }>;
@@ -45,7 +52,11 @@ export declare function toggleKnownNpc(actorId: string): Promise<{
     released: boolean;
     ids: string[];
 }>;
-export declare function moveKnownNpc(actorId: string, delta: -1 | 1): Promise<string[]>;
+/**
+ * Reorder a released actor. When `kind` is set, only swap with the next
+ * released actor of the same kind so PC and NPC sections stay independent.
+ */
+export declare function moveKnownNpc(actorId: string, delta: -1 | 1, kind?: KnownActorKind): Promise<string[]>;
 export declare function removeKnownNpc(actorId: string): Promise<string[]>;
 export declare function readKnownNpcsBarCollapsed(): boolean;
 export declare function setKnownNpcsBarCollapsed(collapsed: boolean): Promise<void>;

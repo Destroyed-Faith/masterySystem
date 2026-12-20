@@ -4,6 +4,7 @@
 import { resolveActorPortraitSrc } from '../epic-roll/epic-mastery-roll-portraits.js';
 import { clampKnownNpcsBarPosition, collectReleasedKnownNpcs, isKnownNpcReleased, readKnownNpcIds, readKnownNpcsBarCollapsed, readKnownNpcsBarPosition, removeKnownNpc, setKnownNpcsBarCollapsed, setKnownNpcsBarPosition, } from '../system/known-npcs.js';
 import { openImageViewer } from './image-url-share.js';
+import { KnownNpcsGmDialog } from './known-npcs-gm-dialog.js';
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const BaseBar = HandlebarsApplicationMixin(ApplicationV2);
 function loc(key, fallback) {
@@ -12,7 +13,8 @@ function loc(key, fallback) {
 }
 export async function openKnownNpcPortrait(actorId) {
     const actor = game.actors?.get?.(actorId);
-    if (!actor || String(actor.type || '') !== 'npc')
+    const type = String(actor?.type || '');
+    if (!actor || (type !== 'npc' && type !== 'character'))
         return;
     const imgSrc = resolveActorPortraitSrc(actor);
     const title = String(actor.name || loc('MASTERY.knownNpcs.title', 'Important NPCs'));
@@ -165,6 +167,7 @@ export class KnownNpcsBar extends BaseBar {
 export function initializeKnownNpcsBar() {
     const refresh = () => {
         void KnownNpcsBar.refresh();
+        KnownNpcsGmDialog.refreshIfOpen();
     };
     Hooks.once('ready', refresh);
     Hooks.on('canvasReady', refresh);
@@ -177,17 +180,20 @@ export function initializeKnownNpcsBar() {
             refresh();
     });
     Hooks.on('updateActor', (actor) => {
-        if (String(actor?.type || '') !== 'npc')
+        const type = String(actor?.type || '');
+        if (type !== 'npc' && type !== 'character')
             return;
         refresh();
     });
     Hooks.on('createActor', (actor) => {
-        if (String(actor?.type || '') !== 'npc')
+        const type = String(actor?.type || '');
+        if (type !== 'npc' && type !== 'character')
             return;
         refresh();
     });
     Hooks.on('deleteActor', (actor) => {
-        if (String(actor?.type || '') !== 'npc')
+        const type = String(actor?.type || '');
+        if (type !== 'npc' && type !== 'character')
             return;
         const id = String(actor?.id || '');
         if (id && game.user?.isGM && isKnownNpcReleased(id)) {

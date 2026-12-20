@@ -1,5 +1,5 @@
 import { warnIfPlayerStonesPending } from './stone-round-gate.js';
-import { requestCombatNextTurn, requestDelayInitiative } from './gm-relay.js';
+import { requestCombatNextTurn } from './gm-relay.js';
 let requestEndTurnInFlight = false;
 /** The assigned character, an owned PC, or the GM. Not an NPC. */
 export function canViewerSeeEndTurn(actor, user) {
@@ -67,36 +67,6 @@ export async function requestEndTurn() {
     }
     finally {
         requestEndTurnInFlight = false;
-    }
-}
-let delayInFlight = false;
-/** Hold this turn: drop just below the next combatant, then advance. */
-export async function requestDelayTurn() {
-    if (delayInFlight)
-        return;
-    const combat = game.combat;
-    if (!combat?.combatant) {
-        ui.notifications?.warn?.('No active turn.');
-        return;
-    }
-    const user = game.user;
-    const actor = combat.combatant.actor;
-    if (!canViewerSeeEndTurn(actor, user)) {
-        ui.notifications?.warn?.('Only your own turn can be delayed.');
-        return;
-    }
-    delayInFlight = true;
-    try {
-        const ok = await requestDelayInitiative();
-        if (!ok)
-            ui.notifications?.warn?.('Delay Initiative failed.');
-    }
-    catch (error) {
-        console.error('Mastery System | delay initiative failed', error);
-        ui.notifications?.error?.('Delay Initiative failed.');
-    }
-    finally {
-        delayInFlight = false;
     }
 }
 //# sourceMappingURL=end-turn.js.map

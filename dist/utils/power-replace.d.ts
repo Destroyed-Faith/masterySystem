@@ -74,8 +74,7 @@ export type ApplyPowerReplaceResult = {
     error: string;
 };
 /**
- * Delete the old power and create the replacement. Remaps combat-carousel
- * favorites. Never adjusts XP pools.
+ * Delete the old power and create the replacement. Never adjusts XP pools.
  */
 export declare function applyPowerReplace(actor: Actor, oldItem: PowerItemLike & {
     id: string;

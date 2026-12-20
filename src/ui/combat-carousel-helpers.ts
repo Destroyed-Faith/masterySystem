@@ -233,3 +233,171 @@ export function findNextCombatantId(
   }
   return null;
 }
+
+export type CombatStripBreakdownRow = {
+  label?: string;
+  detail?: string;
+  display?: string | number | null;
+  value?: number | null;
+};
+
+function fmtSigned(n: number): string {
+  if (n > 0) return `+${n}`;
+  return String(n);
+}
+
+function rowLine(row: CombatStripBreakdownRow): string {
+  const label = String(row.label || '').trim() || 'Source';
+  const detail = String(row.detail || '').trim();
+  const display =
+    row.display != null && String(row.display).trim() !== ''
+      ? String(row.display).trim()
+      : row.value != null && Number.isFinite(Number(row.value))
+        ? fmtSigned(Math.floor(Number(row.value)))
+        : '—';
+  return detail ? `• ${label} (${detail}): ${display}` : `• ${label}: ${display}`;
+}
+
+/**
+ * Multiline hover text for a carousel combat-strip stat (Armor / Evade / DR).
+ * Shows source rows plus a short sum line when values are numeric.
+ */
+export function formatCombatStripStatTooltip(opts: {
+  heading: string;
+  total: number;
+  totalSuffix?: string;
+  rows: CombatStripBreakdownRow[];
+  extraLines?: string[];
+}): string {
+  const suffix = opts.totalSuffix ?? '';
+  const lines: string[] = [`${opts.heading} ${opts.total}${suffix}`];
+  const usable = (opts.rows || []).filter((r) => r && (r.label || r.display != null || r.value != null));
+  for (const row of usable) lines.push(rowLine(row));
+  const nums = usable
+    .map((r) => (r.value != null && Number.isFinite(Number(r.value)) ? Math.floor(Number(r.value)) : null))
+    .filter((n): n is number => n != null);
+  if (nums.length >= 2) {
+    const expr = nums.map((n, i) => (i === 0 ? String(n) : fmtSigned(n))).join(' ');
+    lines.push(`= ${expr}`);
+  }
+  for (const extra of opts.extraLines || []) {
+    const t = String(extra || '').trim();
+    if (t) lines.push(t);
+  }
+  return lines.join('\n');
+}
+
+/**
+ * Build per-stat carousel strip tooltips from sheet breakdown rows + live peek overlays.
+ * Passive sheet rows are replaced by the live passive total so adjacency/move gates stay fresh.
+ */
+export function buildCarouselDefenseStatTooltips(input: {
+  armorTotal: number;
+  evadeTotal: number;
+  drPct: number;
+  armorRows: CombatStripBreakdownRow[];
+  evadeRows: CombatStripBreakdownRow[];
+  drRows: CombatStripBreakdownRow[];
+  armorPassiveLive: number;
+  evadePassiveLive: number;
+  armorBuff: number;
+  evadeBuff: number;
+  showPhasing?: boolean;
+  phasingCurrent?: number;
+  phasingMax?: number;
+}): {
+  armorTooltip: string;
+  evadeTooltip: string;
+  drTooltip: string;
+  phasingTooltip: string;
+  stripTooltip: string;
+} {
+  const stripPassive = (rows: CombatStripBreakdownRow[]) =>
+    (rows || []).filter((r) => String(r.detail || '').toLowerCase() !== 'passive');
+
+  const armorRows = [...stripPassive(input.armorRows)];
+  const armorPassive = Math.max(0, Math.floor(Number(input.armorPassiveLive) || 0));
+  if (armorPassive !== 0) {
+    armorRows.push({
+      label: 'Passives',
+      detail: 'live',
+      value: armorPassive,
+      display: fmtSigned(armorPassive),
+    });
+  }
+  const armorBuff = Math.max(0, Math.floor(Number(input.armorBuff) || 0));
+  if (armorBuff > 0) {
+    armorRows.push({
+      label: 'Active Buff',
+      detail: 'incl. auras',
+      value: armorBuff,
+      display: fmtSigned(armorBuff),
+    });
+  }
+
+  const evadeRows = [...stripPassive(input.evadeRows)];
+  const evadePassive = Math.floor(Number(input.evadePassiveLive) || 0);
+  if (evadePassive !== 0) {
+    evadeRows.push({
+      label: 'Passives',
+      detail: 'live',
+      value: evadePassive,
+      display: fmtSigned(evadePassive),
+    });
+  }
+  const evadeBuff = Math.floor(Number(input.evadeBuff) || 0);
+  if (evadeBuff !== 0) {
+    evadeRows.push({
+      label: 'Active Buff',
+      detail: 'incl. auras',
+      value: evadeBuff,
+      display: fmtSigned(evadeBuff),
+    });
+  }
+
+  // Sustained DR tooltip: drop per-hit reaction rows (those apply in damage dialog).
+  const drRows = (input.drRows || []).filter(
+    (r) => !String(r.detail || '').toLowerCase().includes('per-hit'),
+  );
+
+  const armorTooltip = formatCombatStripStatTooltip({
+    heading: 'Armor',
+    total: Math.floor(Number(input.armorTotal) || 0),
+    rows: armorRows,
+  });
+  const evadeTooltip = formatCombatStripStatTooltip({
+    heading: 'Evade',
+    total: Math.floor(Number(input.evadeTotal) || 0),
+    rows: evadeRows,
+  });
+  const drTooltip =
+    Math.floor(Number(input.drPct) || 0) > 0
+      ? formatCombatStripStatTooltip({
+          heading: 'DR',
+          total: Math.floor(Number(input.drPct) || 0),
+          totalSuffix: '%',
+          rows: drRows,
+          extraLines: [
+            'Per-hit reaction DR% is added in the damage dialog, not in this sustained value.',
+          ],
+        })
+      : '';
+  const phasingTooltip =
+    input.showPhasing
+      ? `Phasing ${Math.max(0, Math.floor(Number(input.phasingCurrent) || 0))}/${Math.max(
+          0,
+          Math.floor(Number(input.phasingMax) || 0),
+        )} charges remaining`
+      : '';
+
+  const stripParts = [armorTooltip, '', evadeTooltip];
+  if (drTooltip) stripParts.push('', drTooltip);
+  if (phasingTooltip) stripParts.push('', phasingTooltip);
+  return {
+    armorTooltip,
+    evadeTooltip,
+    drTooltip,
+    phasingTooltip,
+    stripTooltip: stripParts.join('\n'),
+  };
+}

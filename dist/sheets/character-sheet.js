@@ -9,7 +9,6 @@ import { DISADVANTAGES, getDisadvantageDefinition, calculateDisadvantagePoints, 
 import { getAllSchticks } from '../utils/schticks.js';
 import { showEchoCreationDialog } from './character-sheet-echo-dialog.js';
 import { openCharacterPrintSheet } from './character-print.js';
-import { isPowerFavorited, togglePowerFavorite } from '../ui/power-favorites.js';
 import { getEcho, getEchoSubChoice, } from '../utils/echos/index.js';
 import { CATEGORY_LABELS, CATEGORY_ORDER, CREATION_OFFENSIVE_RANK, creationPowerRequirementsForMasteryRank, countPowersByCategory, resolvePowerCategoryFromItem } from '../utils/power-catalog.js';
 import { hasTowerWizardPackage } from '../creation/tower-wizard/tower-wizard-apply.js';
@@ -711,24 +710,6 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             return;
         await item.update({ 'system.showInRadialMenu': el.checked });
         this.render();
-    }
-    async #onPowerFavoriteCheckboxChange(event) {
-        event.stopPropagation();
-        const el = event.currentTarget;
-        const itemId = el.dataset.itemId;
-        if (!itemId)
-            return;
-        const item = this.actor.items.get(itemId);
-        if (!item || item.type !== 'power')
-            return;
-        const next = new Set(await togglePowerFavorite(this.actor, itemId, { render: false }));
-        $(this.element)
-            .find('.power-favorite-checkbox')
-            .each((_i, box) => {
-            const id = box.dataset.itemId;
-            if (id)
-                box.checked = next.has(id);
-        });
     }
     async #onPowerRankChange(event) {
         event.preventDefault();
@@ -1955,7 +1936,6 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             if (power.system && !Array.isArray(power.system.specials)) {
                 power.system.specials = power.system.specials ? [power.system.specials] : [];
             }
-            power.isFavorite = isPowerFavorited(this.actor, power.id);
         }
         // Sort powers: alphabetical by name, then radial-menu visibility (shown in menu first)
         powers.sort((a, b) => {
@@ -3091,9 +3071,6 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         html
             .off('change', '.power-radial-checkbox')
             .on('change', '.power-radial-checkbox', this.#onPowerRadialCheckboxChange.bind(this));
-        html
-            .off('change', '.power-favorite-checkbox')
-            .on('change', '.power-favorite-checkbox', this.#onPowerFavoriteCheckboxChange.bind(this));
         html
             .off('change', '.radial-maneuver-hide-all')
             .on('change', '.radial-maneuver-hide-all', this.#onRadialManeuverHideAll.bind(this));

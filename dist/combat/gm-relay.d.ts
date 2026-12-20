@@ -45,11 +45,6 @@ export declare function requestSetCombatantInitiative(combatant: {
         id?: string;
     };
 }, initiative: number, flags?: Record<string, unknown>): Promise<boolean>;
-/**
- * Yield to the next combatant: set this initiative just below theirs, then advance.
- * Returns false when already last in the round.
- */
-export declare function initiativeAfterDelay(nextInitiative: number): number;
 /** Ghost / restore a defeated enemy token + combatant. Players cannot write these. */
 export declare function requestDefeatedPresentation(args: {
     actor?: {
@@ -59,13 +54,6 @@ export declare function requestDefeatedPresentation(args: {
     tokenId?: string;
     defeated: boolean;
 }): Promise<boolean>;
-export declare function requestDelayInitiative(): Promise<boolean>;
-export declare function gmDelayInitiative(combat: any, combatant: any, initiative: number, requesterId: string): Promise<void>;
-/** Defer Turn: GM any open Turn, players their own current Turn. */
-export declare function requestDeferTurn(combatantId?: string | null): Promise<{
-    ok: boolean;
-    message: string;
-}>;
 /** Undo the last combat step (players: only their own, GM: any). */
 export declare function requestCombatUndo(): Promise<{
     ok: boolean;

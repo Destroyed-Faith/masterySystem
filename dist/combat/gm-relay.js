@@ -256,16 +256,6 @@ export async function requestSetCombatantInitiative(combatant, initiative, flags
         flags,
     });
 }
-/**
- * Yield to the next combatant: set this initiative just below theirs, then advance.
- * Returns false when already last in the round.
- */
-export function initiativeAfterDelay(nextInitiative) {
-    const next = Number(nextInitiative);
-    if (!Number.isFinite(next))
-        return next;
-    return Math.round((next - 0.01) * 100) / 100;
-}
 /** Ghost / restore a defeated enemy token + combatant. Players cannot write these. */
 export async function requestDefeatedPresentation(args) {
     const g = globalThis;
@@ -281,63 +271,6 @@ export async function requestDefeatedPresentation(args) {
         tokenId: String(args.tokenId || ''),
         defeated: !!args.defeated,
     });
-}
-export async function requestDelayInitiative() {
-    const g = globalThis;
-    const combat = g.game?.combat;
-    if (!combat?.combatant)
-        return false;
-    const turns = Array.isArray(combat.turns) ? combat.turns : [];
-    const idx = turns.findIndex((c) => c?.id === combat.combatant.id);
-    const next = idx >= 0 ? turns[idx + 1] : null;
-    if (!next || next.initiative == null || !Number.isFinite(Number(next.initiative))) {
-        g.ui?.notifications?.info?.('Initiative verzögern: du bist bereits der letzte in der Runde.');
-        return false;
-    }
-    const initiative = initiativeAfterDelay(Number(next.initiative));
-    if (g.game.user?.isGM) {
-        await gmDelayInitiative(combat, combat.combatant, initiative, String(g.game.user.id || ''));
-        return true;
-    }
-    return askGm({
-        type: 'gmDelayInitiative',
-        combatId: combat.id,
-        combatantId: combat.combatant.id,
-        initiative,
-    });
-}
-export async function gmDelayInitiative(combat, combatant, initiative, requesterId) {
-    const { withCombatUndo } = await import('./combat-undo.js');
-    await withCombatUndo(combat, `Delay (${combatant?.name || 'Turn'})`, requesterId, async () => {
-        await combatant.update({ initiative });
-        await combat.nextTurn();
-    });
-}
-/** Defer Turn: GM any open Turn, players their own current Turn. */
-export async function requestDeferTurn(combatantId) {
-    const g = globalThis;
-    const combat = g.game?.combat;
-    if (!combat)
-        return { ok: false, message: 'No active combat.' };
-    if (g.game?.user?.isGM) {
-        const { deferCombatantTurn } = await import('./turn-defer.js');
-        return deferCombatantTurn(combat, combatantId, String(g.game.user.id || ''));
-    }
-    const res = await askGmForResult({
-        type: 'gmDeferTurn',
-        combatId: combat.id,
-        combatantId: String(combatantId || spotlightCombatantId(combat)),
-    });
-    if (res.ok)
-        return { ok: true, message: 'Turn deferred.' };
-    return {
-        ok: false,
-        message: res.reason === 'gm-unavailable'
-            ? 'No GM connected — Defer needs the GM.'
-            : res.reason && !res.reason.startsWith('gm-')
-                ? res.reason
-                : 'Defer failed.',
-    };
 }
 /** Undo the last combat step (players: only their own, GM: any). */
 export async function requestCombatUndo() {

@@ -620,6 +620,13 @@
   white-space: nowrap;
 }
 
+.stone-powers-dialog .initiative-inline-btn.js-roll-initiative.is-locked,
+.stone-powers-dialog .initiative-inline-btn.js-roll-initiative:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
 .stone-powers-dialog .initiative-inline-btn.js-roll-initiative.is-glow {
   position: relative;
   isolation: isolate;

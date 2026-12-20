@@ -38,11 +38,6 @@
           <i class="fas fa-upload"></i>
         </button>
         {{/if}}
-        {{#if showDeferTurn}}
-        <button type="button" class="carousel-settings-cog js-defer-turn" title="Defer Turn — act later this Round (Turn preserved)" aria-label="Defer Turn">
-          <i class="fas fa-hourglass-half"></i>
-        </button>
-        {{/if}}
         {{#if showCombatUndo}}
         <button type="button" class="carousel-settings-cog js-combat-undo" title="{{undoTitle}}" aria-label="Undo">
           <i class="fas fa-rotate-left"></i>
@@ -53,9 +48,6 @@
         </button>
       </div>
     </div>
-    {{#if deferredQueueLabel}}
-    <div class="ms-carousel-deferred-bar">{{deferredQueueLabel}}</div>
-    {{/if}}
     {{#unless preparing}}
     {{#if stonesReady}}
     {{#if controlsAllowed}}
@@ -72,8 +64,8 @@
     <!-- Combatants Row -->
     <div class="carousel-combatants">
       {{#each combatants as |combatant|}}
-        <div class="carousel-combatant{{#if combatant.isCurrent}} is-current{{/if}}{{#if combatant.isNext}} is-next{{/if}}{{#if combatant.showSideHp}} has-side-hp{{/if}}{{#if combatant.isEffectSelected}} is-fx-selected{{/if}}{{#if combatant.isDeferred}} is-deferred{{/if}}" data-combatant-id="{{combatant.id}}" data-disposition="{{combatant.disposition}}">
-        <div class="carousel-portrait {{#if combatant.isCurrent}}is-current{{/if}}{{#if combatant.isNext}} is-next{{/if}} {{#if combatant.defeated}}is-defeated{{/if}} {{#if combatant.hidden}}is-hidden{{/if}} {{combatant.dispositionClass}}{{#if combatant.showSideHp}} has-side-hp{{/if}}{{#if combatant.isEffectSelected}} is-fx-selected{{/if}}{{#if combatant.isDeferred}} is-deferred{{/if}}"
+        <div class="carousel-combatant{{#if combatant.isCurrent}} is-current{{/if}}{{#if combatant.isNext}} is-next{{/if}}{{#if combatant.showSideHp}} has-side-hp{{/if}}{{#if combatant.isEffectSelected}} is-fx-selected{{/if}}" data-combatant-id="{{combatant.id}}" data-disposition="{{combatant.disposition}}">
+        <div class="carousel-portrait {{#if combatant.isCurrent}}is-current{{/if}}{{#if combatant.isNext}} is-next{{/if}} {{#if combatant.defeated}}is-defeated{{/if}} {{#if combatant.hidden}}is-hidden{{/if}} {{combatant.dispositionClass}}{{#if combatant.showSideHp}} has-side-hp{{/if}}{{#if combatant.isEffectSelected}} is-fx-selected{{/if}}"
              data-combatant-id="{{combatant.id}}">
           <div class="carousel-portrait-body">
           {{#if combatant.richTooltip}}
@@ -95,9 +87,9 @@
             {{/if}}
           </div>
 
-          <!-- Initiative Badge — GM click opens edit dialog for the whole order -->
-          <div class="initiative-badge{{#if ../controlsAllowed}} is-editable js-edit-initiative{{/if}}{{#if combatant.stoneReady}} is-stone-ready{{/if}}{{#if combatant.stonePending}} is-stone-pending{{/if}}"
-               {{#if ../controlsAllowed}}title="{{localize 'MASTERY.carousel.editInitiativeHint'}}" role="button" tabindex="0"{{/if}}>
+          <!-- Initiative Badge — GM: full order; Player: delay own Ini before Turn -->
+          <div class="initiative-badge{{#if combatant.canEditInitiative}} is-editable js-edit-initiative{{/if}}{{#if combatant.stoneReady}} is-stone-ready{{/if}}{{#if combatant.stonePending}} is-stone-pending{{/if}}"
+               {{#if combatant.canEditInitiative}}title="{{#if ../controlsAllowed}}{{localize 'MASTERY.carousel.editInitiativeHint'}}{{else}}{{localize 'MASTERY.carousel.delayInitiativeHint'}}{{/if}}" role="button" tabindex="0"{{/if}}>
             {{#if combatant.stoneReady}}
             <span class="ms-stone-ready-mark" title="Stone assignment confirmed">✓</span>
             {{else if combatant.stonePending}}
@@ -130,13 +122,13 @@
 
           {{#if combatant.combatStrip}}
           <div class="ms-carousel-combat-strip" title="{{#if combatant.combatStrip.stripTooltip}}{{combatant.combatStrip.stripTooltip}}{{else}}Aktuelle Kampfwerte (Rüstung / Evade / DR% / Phasing) — Hover für Herkunft{{/if}}">
-            <span class="ms-cs ms-cs-arm" title="Armor total (incl. Active Buffs)">A <strong>{{combatant.combatStrip.armor}}</strong></span>
-            <span class="ms-cs ms-cs-ev" title="Evade total (incl. Active Buffs)">E <strong>{{combatant.combatStrip.evade}}</strong></span>
+            <span class="ms-cs ms-cs-arm" title="{{#if combatant.combatStrip.armorTooltip}}{{combatant.combatStrip.armorTooltip}}{{else}}Armor{{/if}}">A <strong>{{combatant.combatStrip.armor}}</strong></span>
+            <span class="ms-cs ms-cs-ev" title="{{#if combatant.combatStrip.evadeTooltip}}{{combatant.combatStrip.evadeTooltip}}{{else}}Evade{{/if}}">E <strong>{{combatant.combatStrip.evade}}</strong></span>
             {{#if combatant.combatStrip.showDr}}
-            <span class="ms-cs ms-cs-dr" title="Damage reduction %">DR <strong>{{combatant.combatStrip.drPct}}%</strong></span>
+            <span class="ms-cs ms-cs-dr" title="{{#if combatant.combatStrip.drTooltip}}{{combatant.combatStrip.drTooltip}}{{else}}DR%{{/if}}">DR <strong>{{combatant.combatStrip.drPct}}%</strong></span>
             {{/if}}
             {{#if combatant.combatStrip.showPhasing}}
-            <span class="ms-cs ms-cs-ph" title="Phasing charges remaining">Ph <strong>{{combatant.combatStrip.phasingCurrent}}</strong>/{{combatant.combatStrip.phasingMax}}</span>
+            <span class="ms-cs ms-cs-ph" title="{{#if combatant.combatStrip.phasingTooltip}}{{combatant.combatStrip.phasingTooltip}}{{else}}Phasing{{/if}}">Ph <strong>{{combatant.combatStrip.phasingCurrent}}</strong>/{{combatant.combatStrip.phasingMax}}</span>
             {{/if}}
           </div>
           {{/if}}
@@ -223,11 +215,12 @@
             </button>
           {{/if}}
 
-          {{#if combatant.favoritePowers.length}}
-          <div class="ms-carousel-favorites" data-combatant-id="{{combatant.id}}">
-            {{#each combatant.favoritePowers as |fav|}}
-              <button type="button" class="ms-car-fav js-favorite-power{{#if fav.disabled}} is-disabled{{/if}}" data-item-id="{{fav.id}}" title="{{fav.name}}{{#if fav.used}} (used this round){{/if}}" {{#if fav.disabled}}disabled{{/if}}>
-                <img src="{{fav.img}}" alt="{{fav.name}}" />
+          {{#if combatant.standardAttacks.length}}
+          <div class="ms-carousel-standard-attacks" data-combatant-id="{{combatant.id}}">
+            {{#each combatant.standardAttacks as |atk|}}
+              <button type="button" class="ms-car-std-atk js-standard-attack" data-option-id="{{atk.id}}" title="{{atk.name}}">
+                <i class="fas {{atk.icon}}"></i>
+                <span>{{atk.short}}</span>
               </button>
             {{/each}}
           </div>

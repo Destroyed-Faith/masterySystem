@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.917] - 2026-12-20
+
+### Added
+
+- **Important NPCs:** Player characters can appear in the Important NPCs bar; the GM dialog supports editing that section.
+- **Player initiative delay:** Before their Turn, players can click their carousel INI badge and push their initiative later among PCs (Reactions do not block this; Attack or Movement spends do).
+- **Combat strip breakdown tooltips:** Hovering Armor / Evade / DR / Phasing under portraits shows how the value is composed.
+
+### Changed
+
+- **Controlled Initiative:** Available only from Mastery Rank 3 (code + rulebook).
+- **Standard Attack:** Opt-in under Token-Radial → Standard-Manöver; when enabled it appears in the radial and combat carousel (martial, and spell focus when equipped).
+
+### Removed
+
+- **Power Favorites:** Sheet stars and carousel favorites strip are gone.
+- **Defer Turn:** Carousel defer button, tracker delay-hourglass, and defer-order combat logic are removed in favor of initiative delay.
+
 ## [0.9.916] - 2026-12-20
 
 ### Fixed

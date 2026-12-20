@@ -3213,51 +3213,6 @@
   accent-color: #66aaff;
 }
 
-.mastery-system.sheet.actor.character .power-favorite-toggle-label {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  padding: 0;
-  cursor: pointer;
-  flex-shrink: 0;
-  color: rgba(201, 168, 76, 0.3);
-  transition: color 0.12s ease;
-}
-
-.mastery-system.sheet.actor.character .power-favorite-toggle-label:hover {
-  color: rgba(201, 168, 76, 0.65);
-}
-
-.mastery-system.sheet.actor.character .power-favorite-toggle-label:has(.power-favorite-checkbox:checked) {
-  color: #d4b86e;
-}
-
-.mastery-system.sheet.actor.character .power-favorite-toggle-label:has(.power-favorite-checkbox:focus-visible) {
-  outline: 1px solid rgba(212, 184, 110, 0.8);
-  outline-offset: 1px;
-  border-radius: 3px;
-}
-
-.mastery-system.sheet.actor.character .power-favorite-toggle-label i {
-  font-size: 14px;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.mastery-system.sheet.actor.character .power-favorite-checkbox {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
 .mastery-system.sheet.actor.character .power-name-text {
   flex: 1;
   min-width: 0;

@@ -8,35 +8,81 @@
     <span class="known-npcs-gm-count">{{releasedCount}}</span>
   </div>
 
-  {{#unless hasNpcs}}
+  {{#unless hasAnyone}}
   <p class="known-npcs-gm-empty">{{empty}}</p>
   {{else}}
-  <ul class="known-npcs-gm-list">
-    {{#each npcs}}
-    {{#if firstHidden}}
-    <li class="known-npcs-gm-split">{{../hiddenHeading}}</li>
-    {{/if}}
-    <li class="known-npcs-gm-row {{#if released}}is-released{{/if}}" data-actor-id="{{actorId}}">
-      <img src="{{img}}" alt="{{name}}" />
-      <div class="known-npcs-gm-copy">
-        <strong>{{name}}</strong>
-        {{#if faction}}<span>{{faction}}</span>{{/if}}
-      </div>
-      {{#if released}}
-      <div class="known-npcs-gm-order">
-        <button type="button" data-action="up" data-actor-id="{{actorId}}" {{#unless canUp}}disabled{{/unless}} aria-label="Up">
-          <i class="fas fa-arrow-up"></i>
-        </button>
-        <button type="button" data-action="down" data-actor-id="{{actorId}}" {{#unless canDown}}disabled{{/unless}} aria-label="Down">
-          <i class="fas fa-arrow-down"></i>
-        </button>
-      </div>
-      <button type="button" class="known-npcs-gm-hide" data-action="hide" data-actor-id="{{actorId}}">{{../hideLabel}}</button>
-      {{else}}
-      <button type="button" class="known-npcs-gm-release" data-action="release" data-actor-id="{{actorId}}">{{../releaseLabel}}</button>
+
+  {{#if hasCharacters}}
+  <section class="known-npcs-gm-section" data-kind="character">
+    <h3 class="known-npcs-gm-section-title">{{charactersHeading}}</h3>
+    <ul class="known-npcs-gm-list">
+      {{#each characters}}
+      {{#if firstHidden}}
+      <li class="known-npcs-gm-split">{{../hiddenHeading}}</li>
       {{/if}}
-    </li>
-    {{/each}}
-  </ul>
+      <li class="known-npcs-gm-row {{#if released}}is-released{{/if}}" data-actor-id="{{actorId}}" data-kind="character">
+        <img src="{{img}}" alt="{{name}}" />
+        <div class="known-npcs-gm-copy">
+          <strong>{{name}}</strong>
+          {{#if faction}}<span>{{faction}}</span>{{/if}}
+        </div>
+        <button type="button" class="known-npcs-gm-edit" data-action="edit" data-actor-id="{{actorId}}" title="{{../editLabel}}" aria-label="{{../editLabel}}">
+          <i class="fas fa-pen-to-square"></i>
+        </button>
+        {{#if released}}
+        <div class="known-npcs-gm-order">
+          <button type="button" data-action="up" data-actor-id="{{actorId}}" data-kind="character" {{#unless canUp}}disabled{{/unless}} aria-label="Up">
+            <i class="fas fa-arrow-up"></i>
+          </button>
+          <button type="button" data-action="down" data-actor-id="{{actorId}}" data-kind="character" {{#unless canDown}}disabled{{/unless}} aria-label="Down">
+            <i class="fas fa-arrow-down"></i>
+          </button>
+        </div>
+        <button type="button" class="known-npcs-gm-hide" data-action="hide" data-actor-id="{{actorId}}">{{../hideLabel}}</button>
+        {{else}}
+        <button type="button" class="known-npcs-gm-release" data-action="release" data-actor-id="{{actorId}}">{{../releaseLabel}}</button>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#if hasNpcs}}
+  <section class="known-npcs-gm-section" data-kind="npc">
+    <h3 class="known-npcs-gm-section-title">{{npcsHeading}}</h3>
+    <ul class="known-npcs-gm-list">
+      {{#each npcs}}
+      {{#if firstHidden}}
+      <li class="known-npcs-gm-split">{{../hiddenHeading}}</li>
+      {{/if}}
+      <li class="known-npcs-gm-row {{#if released}}is-released{{/if}}" data-actor-id="{{actorId}}" data-kind="npc">
+        <img src="{{img}}" alt="{{name}}" />
+        <div class="known-npcs-gm-copy">
+          <strong>{{name}}</strong>
+          {{#if faction}}<span>{{faction}}</span>{{/if}}
+        </div>
+        <button type="button" class="known-npcs-gm-edit" data-action="edit" data-actor-id="{{actorId}}" title="{{../editLabel}}" aria-label="{{../editLabel}}">
+          <i class="fas fa-pen-to-square"></i>
+        </button>
+        {{#if released}}
+        <div class="known-npcs-gm-order">
+          <button type="button" data-action="up" data-actor-id="{{actorId}}" data-kind="npc" {{#unless canUp}}disabled{{/unless}} aria-label="Up">
+            <i class="fas fa-arrow-up"></i>
+          </button>
+          <button type="button" data-action="down" data-actor-id="{{actorId}}" data-kind="npc" {{#unless canDown}}disabled{{/unless}} aria-label="Down">
+            <i class="fas fa-arrow-down"></i>
+          </button>
+        </div>
+        <button type="button" class="known-npcs-gm-hide" data-action="hide" data-actor-id="{{actorId}}">{{../hideLabel}}</button>
+        {{else}}
+        <button type="button" class="known-npcs-gm-release" data-action="release" data-actor-id="{{actorId}}">{{../releaseLabel}}</button>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
   {{/unless}}
 </div>

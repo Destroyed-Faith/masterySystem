@@ -1,5 +1,5 @@
 /**
- * GM menu: release / hide important NPCs on the player portrait bar.
+ * GM menu: release / hide important NPCs and player characters on the portrait bar.
  */
 declare const ApplicationV2: typeof import("@league-of-foundry-developers/foundry-vtt-types/src/foundry/client/applications/api/application.mjs").default;
 declare const BaseDialog: typeof ApplicationV2;
@@ -22,6 +22,7 @@ export declare class KnownNpcsGmDialog extends BaseDialog {
             hide: (this: KnownNpcsGmDialog, event: Event) => void;
             up: (this: KnownNpcsGmDialog, event: Event) => void;
             down: (this: KnownNpcsGmDialog, event: Event) => void;
+            edit: (this: KnownNpcsGmDialog, event: Event) => void;
         };
     };
     static PARTS: {

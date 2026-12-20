@@ -12,8 +12,6 @@ export declare const MASTERY_SKIP_TURN_BONUS_CLEAR: "masterySkipTurnBonusClear";
  * turn-start and round-advance effects must not run for it.
  */
 export declare const MASTERY_COMBAT_UNDO: "masteryCombatUndo";
-/** Defer Turn: the spotlight moves on but the deferred Turn is not completed. */
-export declare const MASTERY_DEFER_TURN: "masteryDeferTurn";
 /** True when an `updateCombat` came from an undo restore. */
 export declare function isCombatUndoUpdate(options: unknown): boolean;
 /**

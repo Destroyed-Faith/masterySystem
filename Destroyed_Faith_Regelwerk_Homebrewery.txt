@@ -7257,9 +7257,9 @@ Initiative represents combat tempo, reaction speed, and the ability to seize ope
 | Method | Initial Initiative before modifiers | Tradeoff |
 |---|---|---|
 | **Risky** | Roll **Mastery Rank d8**, keep **all** dice; natural **8s explode**. | A variable result with a chance of exceptional Initiative. Usually the better choice while Attributes are low. |
-| **Controlled** | Take the **higher current Attribute value of Agility or Wits** as a fixed score. **Do not roll or multiply by Mastery Rank.** | A reliable score that reflects the character's development; worthwhile once Agility or Wits has grown. |
+| **Controlled** | Take the **higher current Attribute value of Agility or Wits** as a fixed score. **Do not roll or multiply by Mastery Rank.** Available from **Mastery Rank 3**. | A reliable score that reflects the character's development; worthwhile once Agility or Wits has grown. Below MR 3, only Risky is legal. |
 
-**Both methods apply all existing Initiative bonuses and penalties exactly once**, including equipment penalties and Initiative Boost where its normal timing permits. Controlled Initiative uses the **Attribute value itself**, not an Attribute dice roll or a dice Pool after Health, Fear, or other Pool penalties. Determine it at combat start; later changes to the Attribute do not recalculate the initial score unless another rule explicitly says so.
+**Both methods apply all existing Initiative bonuses and penalties exactly once**, including equipment penalties and Initiative Boost where its normal timing permits. Controlled Initiative uses the **Attribute value itself**, not an Attribute dice roll or a dice Pool after Health, Fear, or other Pool penalties. Determine it at combat start; later changes to the Attribute do not recalculate the initial score unless another rule explicitly says so. **Controlled Initiative is available only at Mastery Rank 3 or higher**; characters below MR 3 must use Risky.
 
 `Initial Initiative Score = (Risky dice total OR max(Agility, Wits)) + all initial Initiative modifiers`
 

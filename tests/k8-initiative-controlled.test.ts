@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  CONTROLLED_INITIATIVE_MIN_MR,
+  controlledInitiativeAvailable,
   controlledInitiativeBase,
   formatInitiativeDiceRollLine,
   initiativeRollAlreadyRecorded,
@@ -60,6 +62,12 @@ describe('K8 Controlled vs Risky Initiative', () => {
     expect(normalizeInitiativeMethod('controlled')).toBe('controlled');
     expect(normalizeInitiativeMethod('risky')).toBe('risky');
     expect(normalizeInitiativeMethod(undefined)).toBe('risky');
+  });
+
+  it('Controlled Initiative is only available from Mastery Rank 3', () => {
+    expect(CONTROLLED_INITIATIVE_MIN_MR).toBe(3);
+    expect(controlledInitiativeAvailable(2)).toBe(false);
+    expect(controlledInitiativeAvailable(3)).toBe(true);
   });
 
   it('formats Controlled vs Risky flavor lines', () => {

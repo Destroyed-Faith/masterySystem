@@ -5,7 +5,6 @@ import {
   getReactionActionsSummary,
   getRoundState,
   gmRefundCombatAction,
-  hasPowerBeenUsedThisRound,
   type CombatActionRefundKind,
 } from '../combat/action-economy.js';
 import { canViewerSeeEndTurn, requestEndTurn, userMayEndCurrentTurn } from '../combat/end-turn.js';
@@ -32,6 +31,7 @@ import {
 import {
   carouselSideClass,
   findNextCombatantId,
+  buildCarouselDefenseStatTooltips,
   overlayCarouselDefenseStrip,
   readNpcBlockDrPctFromCombat,
   resolveCombatantDisplayName,
@@ -60,15 +60,15 @@ import {
 } from './combat-carousel-settings.js';
 import { handleChosenCombatOption } from '../token-action-selector.js';
 import { applyCarouselVitalsEdit } from './carousel-vitals-edit.js';
-import { readPowerFavorites, togglePowerFavorite } from './power-favorites.js';
-import { getAllCombatOptionsForActor } from '../token-radial-menu.js';
+import { isStandardAttackPreferred } from '../utils/radial-maneuver-prefs.js';
+import { actorHasEquippedSpellFocus } from '../power-weaving/weave-eligibility.js';
 import { resolveLiveActor } from '../system/status-target.js';
 import { isCombatantSurprised, toggleSurprisedCombatant } from '../combat/surprise-order.js';
 import {
   forceEncounterDialog,
   forceEncounterDialogForAll,
 } from '../combat/encounter-setup-status.js';
-import { readDeferredIds } from '../combat/turn-defer.js';
+import { canPlayerDelayOwnInitiative } from '../combat/initiative-delay.js';
 import { peekCombatUndo } from '../combat/combat-undo.js';
 import { canCurrentUserUpdateDocument, hasActiveGm } from '../combat/combat-permissions.js';
 import { peekSelfFacingDefenseMechanics } from '../utils/power-mechanics.js';
@@ -268,7 +268,6 @@ export class CombatCarouselApp extends BaseCarousel {
 
     const currentCombatantId = resolveCurrentCombatantId(combat as any);
     const isGM = game.user?.isGM || false;
-    const deferredIds = readDeferredIds(combat);
     const prefs = readCarouselClientPrefs();
     const preparing = isEncounterPreparing(combat);
     const roundForStones = Math.max(1, Number(combat.round) || 1);
@@ -386,6 +385,10 @@ export class CombatCarouselApp extends BaseCarousel {
         phasingCurrent: number;
         phasingMax: number;
         stripTooltip?: string;
+        armorTooltip?: string;
+        evadeTooltip?: string;
+        drTooltip?: string;
+        phasingTooltip?: string;
       } | null = null;
       try {
         // A4: do not call full prepareDerivedData per combatant. Overlay
@@ -399,12 +402,16 @@ export class CombatCarouselApp extends BaseCarousel {
         let drPct = Math.max(0, Math.min(100, Math.floor(Number(c.damageReductionPct ?? 0) || 0)));
         let armorBuff = Math.max(0, Math.floor(Number(c.armorFromActiveBuffs) || 0));
         let evadeBuff = Math.floor(Number(c.evadeFromActiveBuffs) || 0);
+        let armorPassiveLive = Math.max(0, Math.floor(Number(c.armorFromMechanics) || 0));
+        let evadePassiveLive = Math.floor(Number(c.evadeFromMechanics) || 0);
         try {
           const peek = peekSelfFacingDefenseMechanics(actor);
           peek.armorBuff += protectiveAuraDelta(actor, 'armor', peek.armorBuff);
           peek.evadeBuff += protectiveAuraDelta(actor, 'evade', peek.evadeBuff);
           armorBuff = peek.armorBuff;
           evadeBuff = peek.evadeBuff;
+          armorPassiveLive = peek.armorPassive;
+          evadePassiveLive = peek.evadePassive;
           const storedMechDr = Math.max(
             0,
             Math.floor(
@@ -438,56 +445,21 @@ export class CombatCarouselApp extends BaseCarousel {
         const economyForPhasing = (getActionEconomyActor(actor) ?? actor) as any;
         const phasing = getPhasingCharges(economyForPhasing);
         const showPhasing = phasing.max > 0 || phasing.current > 0;
-        const stripTooltip = (() => {
-          try {
-            const i18n = (globalThis as any).game?.i18n;
-            const loc = (k: string, fb: string) => {
-              const s = i18n?.localize?.(k);
-              return s && !String(s).startsWith('MASTERY.') ? String(s) : fb;
-            };
-            const a = stripArmor;
-            const e = stripEvade;
-            const dr = drPct;
-            const ar = (c.armorBreakdownRows as any[]) || [];
-            const ev = (c.evadeBreakdownRows as any[]) || [];
-            const drR = (c.damageReductionRows as any[]) || [];
-            const line = (rows: any[], max: number) =>
-              rows
-                .slice(0, max)
-                .map((r: any) => `${r.label}: ${r.display ?? r.value}`)
-                .join('\n');
-            const parts: string[] = [
-              `Armor ${a}`,
-              line(ar, 8),
-              armorBuff > 0 ? `Active Buff Armor +${armorBuff}` : '',
-              '',
-              `Evade ${e}`,
-              line(ev, 8),
-              evadeBuff !== 0 ? `Active Buff Evade ${evadeBuff > 0 ? '+' : ''}${evadeBuff}` : '',
-              '',
-            ];
-            if (dr > 0) {
-              parts.push(
-                loc('MASTERY.combatStripDrSustained', 'DR {pct}%').replace('{pct}', String(dr)),
-                line(drR, 8),
-                '',
-                loc(
-                  'MASTERY.combatStripReactionDrNote',
-                  'Per-hit reaction DR% is added in the damage dialog, not in this sustained value.',
-                ),
-              );
-            }
-            if (showPhasing) {
-              parts.push(
-                '',
-                `Phasing ${phasing.current}/${phasing.max} remaining`,
-              );
-            }
-            return parts.filter((row, i, arr) => row !== '' || (i > 0 && arr[i - 1] !== '')).join('\n');
-          } catch {
-            return '';
-          }
-        })();
+        const tips = buildCarouselDefenseStatTooltips({
+          armorTotal: stripArmor,
+          evadeTotal: stripEvade,
+          drPct,
+          armorRows: (c.armorBreakdownRows as any[]) || [],
+          evadeRows: (c.evadeBreakdownRows as any[]) || [],
+          drRows: (c.damageReductionRows as any[]) || [],
+          armorPassiveLive,
+          evadePassiveLive,
+          armorBuff,
+          evadeBuff,
+          showPhasing,
+          phasingCurrent: phasing.current,
+          phasingMax: phasing.max,
+        });
         combatStrip = {
           armor: stripArmor,
           evade: stripEvade,
@@ -496,7 +468,11 @@ export class CombatCarouselApp extends BaseCarousel {
           showPhasing,
           phasingCurrent: phasing.current,
           phasingMax: phasing.max,
-          stripTooltip,
+          stripTooltip: tips.stripTooltip,
+          armorTooltip: tips.armorTooltip,
+          evadeTooltip: tips.evadeTooltip,
+          drTooltip: tips.drTooltip,
+          phasingTooltip: tips.phasingTooltip,
         };
       } catch {
         combatStrip = null;
@@ -563,25 +539,26 @@ export class CombatCarouselApp extends BaseCarousel {
       hpScarredCount,
     });
 
-    const favoritePowers =
-      ownsActor && actor.type === 'character'
+    const standardAttacks =
+      ownsActor && actor.type === 'character' && isStandardAttackPreferred(actor)
         ? (() => {
-            const ids = readPowerFavorites(actor);
-            if (!ids.length) return [];
-            return ids
-              .map((id) => {
-                const item = actor.items?.get?.(id);
-                if (!item || item.type !== 'power') return null;
-                const used = hasPowerBeenUsedThisRound(economyActor, combat, id);
-                return {
-                  id,
-                  name: String(item.name || 'Power'),
-                  img: String(item.img || 'icons/svg/aura.svg'),
-                  used,
-                  disabled: used,
-                };
-              })
-              .filter(Boolean);
+            const out: Array<{ id: string; name: string; short: string; icon: string }> = [
+              {
+                id: `standard-attack:martial:${actor.id}`,
+                name: 'Standard Attack',
+                short: 'Atk',
+                icon: 'fa-hand-fist',
+              },
+            ];
+            if (actorHasEquippedSpellFocus(actor)) {
+              out.push({
+                id: `standard-attack:spell:${actor.id}`,
+                name: 'Standard Spell Attack',
+                short: 'Spell',
+                icon: 'fa-wand-magic-sparkles',
+              });
+            }
+            return out;
           })()
         : [];
 
@@ -605,7 +582,8 @@ export class CombatCarouselApp extends BaseCarousel {
         isSurprised:
           Math.max(1, Number(combat.round) || 1) === 1 &&
           isCombatantSurprised(combat, String(combatant.id)),
-        isDeferred: deferredIds.includes(String(combatant.id)),
+        canEditInitiative:
+          isGM || canPlayerDelayOwnInitiative(combat, combatant, game.user),
         stoneReady: isPc && stonesDoneForRound,
         stonePending,
         reactionRemaining: reactSum.remaining,
@@ -645,7 +623,7 @@ export class CombatCarouselApp extends BaseCarousel {
         richTooltip: tip,
         hasToken: !!token,
         tokenId: tokenId,
-        favoritePowers,
+        standardAttacks,
         canEditVitals: isGM,
         actorId: String(actor.id || ''),
       });
@@ -689,7 +667,6 @@ export class CombatCarouselApp extends BaseCarousel {
     const nextCombatant = combatants.find((c) => c.isNext) ?? null;
     const manageEffectsMode = isGM && CombatCarouselApp._manageEffectsMode;
     const selectedCount = CombatCarouselApp._selectedCombatantIds.size;
-    const deferredQueue = combatants.filter((c) => c.isDeferred).map((c) => c.name);
     return {
       active: true,
       compact: resolveCarouselCompact(prefs, isCompactCarouselViewport()),
@@ -702,17 +679,11 @@ export class CombatCarouselApp extends BaseCarousel {
       manageEffectsMode,
       selectedCount,
       showEffectToolbar: manageEffectsMode && selectedCount > 0,
-      deferredQueueLabel: deferredQueue.length ? `Deferred: ${deferredQueue.join(', ')}` : '',
       isRound1: Math.max(1, Number(combat.round) || 1) === 1,
       showPlayerEndTurn: !isGM && userMayEndCurrentTurn(game.user, combat),
-      showDeferTurn:
-        !preparing &&
-        stonesReady &&
-        !!(combat as any).started &&
-        (isGM || userMayEndCurrentTurn(game.user, combat)),
       showCombatUndo: !preparing && !!(combat as any).started && (isGM || hasActiveGm()),
       undoTitle: (() => {
-        if (!isGM) return 'Undo your last step (End Turn, Defer, Delay)';
+        if (!isGM) return 'Undo your last step (End Turn / Initiative delay)';
         const top = peekCombatUndo(String(combat.id), game.user);
         return top ? `Undo: ${top.label}` : 'Undo — nothing to undo yet';
       })(),
@@ -840,22 +811,6 @@ export class CombatCarouselApp extends BaseCarousel {
       };
     });
 
-    root.querySelectorAll('.js-defer-turn').forEach((btn: HTMLElement) => {
-      btn.onclick = async (ev: MouseEvent) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const combat = game.combats?.active;
-        if (!combat) return;
-        const { requestDeferTurn } = await import('../combat/gm-relay.js');
-        const id = game.user?.isGM
-          ? [...CombatCarouselApp._selectedCombatantIds][0] || resolveCurrentCombatantId(combat as any) || ''
-          : resolveCurrentCombatantId(combat as any) || '';
-        const result = await requestDeferTurn(id);
-        ui.notifications?.[result.ok ? 'info' : 'warn']?.(result.message);
-        CombatCarouselApp.refresh();
-      };
-    });
-
     root.querySelectorAll('.js-combat-undo').forEach((btn: HTMLElement) => {
       btn.onclick = async (ev: MouseEvent) => {
         ev.preventDefault();
@@ -877,8 +832,13 @@ export class CombatCarouselApp extends BaseCarousel {
       const open = (ev: Event) => {
         ev.preventDefault();
         ev.stopPropagation();
-        if (!game.user?.isGM) return;
-        void this.openInitiativeEditDialog();
+        if (game.user?.isGM) {
+          void this.openInitiativeEditDialog();
+          return;
+        }
+        const combatantId =
+          (el.closest('[data-combatant-id]') as HTMLElement | null)?.dataset.combatantId || '';
+        void this.openPlayerInitiativeDelayDialog(combatantId);
       };
       el.onclick = open;
       el.onkeydown = (ev: KeyboardEvent) => {
@@ -936,44 +896,39 @@ export class CombatCarouselApp extends BaseCarousel {
       };
     });
 
-    root.querySelectorAll('.js-favorite-power').forEach((btn: HTMLElement) => {
+    root.querySelectorAll('.js-standard-attack').forEach((btn: HTMLElement) => {
       btn.onclick = async (ev: MouseEvent) => {
         ev.preventDefault();
         ev.stopPropagation();
         if ((btn as HTMLButtonElement).disabled) return;
-        const wrap = btn.closest('.ms-carousel-favorites') as HTMLElement | null;
+        const wrap = btn.closest('.ms-carousel-standard-attacks') as HTMLElement | null;
         const combatantId = wrap?.dataset.combatantId;
-        const itemId = btn.dataset.itemId;
-        if (!combatantId || !itemId) return;
+        const optionId = btn.dataset.optionId;
+        if (!combatantId || !optionId) return;
         const combat = game.combats?.active;
         const combatant = combat?.combatants?.get(combatantId);
         const actor = combatant?.actor;
         const tokenId = combatant?.tokenId || combatant?.token?.id;
         const token = tokenId ? canvas.tokens?.get(tokenId) : null;
         if (!actor || !token) {
-          (ui as any).notifications?.warn?.('Token not found for this power.');
+          (ui as any).notifications?.warn?.('Token not found for this attack.');
           return;
         }
-        const options = await getAllCombatOptionsForActor(actor);
-        const option = options.find((o: any) => o.item?.id === itemId || o.id === itemId);
+        if (!isStandardAttackPreferred(actor)) {
+          (ui as any).notifications?.warn?.(
+            'Standard Attack is hidden — enable it under Token-Radial: Standard-Manöver.',
+          );
+          return;
+        }
+        const { buildStandardAttackRadialOptions } = await import(
+          '../power-weaving/weave-radial-option.js'
+        );
+        const option = buildStandardAttackRadialOptions(actor).find((o) => o.id === optionId);
         if (!option) {
-          (ui as any).notifications?.warn?.('That power is not available right now.');
+          (ui as any).notifications?.warn?.('That Standard Attack is not available right now.');
           return;
         }
         await handleChosenCombatOption(token, option);
-        CombatCarouselApp.refresh();
-      };
-      btn.oncontextmenu = async (ev: MouseEvent) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const wrap = btn.closest('.ms-carousel-favorites') as HTMLElement | null;
-        const combatantId = wrap?.dataset.combatantId;
-        const itemId = btn.dataset.itemId;
-        if (!combatantId || !itemId) return;
-        const combatant = game.combats?.active?.combatants?.get(combatantId);
-        const actor = combatant?.actor;
-        if (!actor) return;
-        await togglePowerFavorite(actor, itemId);
         CombatCarouselApp.refresh();
       };
     });
@@ -1983,6 +1938,168 @@ export class CombatCarouselApp extends BaseCarousel {
           const adjust = (btn: HTMLElement, delta: number) => {
             const row = btn.closest('.ms-carousel-ini-row') as HTMLElement | null;
             const valEl = row?.querySelector('.ms-carousel-ini-value') as HTMLElement | null;
+            if (!valEl) return;
+            const next = Math.floor(Number(valEl.dataset.value ?? valEl.textContent) || 0) + delta;
+            valEl.dataset.value = String(next);
+            valEl.textContent = String(next);
+          };
+          rootEl.querySelectorAll('.js-ini-plus').forEach((btn) => {
+            (btn as HTMLElement).onclick = (ev) => {
+              ev.preventDefault();
+              adjust(btn as HTMLElement, 1);
+            };
+          });
+          rootEl.querySelectorAll('.js-ini-minus').forEach((btn) => {
+            (btn as HTMLElement).onclick = (ev) => {
+              ev.preventDefault();
+              adjust(btn as HTMLElement, -1);
+            };
+          });
+        },
+        close: () => resolve(),
+      } as any).render(true);
+    });
+  }
+
+  /**
+   * Player: delay own initiative before Turn — dialog lists PC initiatives only;
+   * only the caller's row is adjustable.
+   */
+  private async openPlayerInitiativeDelayDialog(combatantId: string): Promise<void> {
+    const combat = game.combats?.active;
+    const user = game.user;
+    if (!combat || !user || user.isGM) return;
+
+    const combatant = (combat as any).combatants?.get?.(combatantId);
+    if (!canPlayerDelayOwnInitiative(combat, combatant, user)) {
+      (ui as any).notifications?.warn?.(
+        game.i18n?.localize('MASTERY.carousel.delayInitiativeBlocked') ||
+          'Initiative delay only before your Turn, and only before any Attack or Movement Action.',
+      );
+      return;
+    }
+
+    const loc = (key: string, fallback: string) => {
+      const full = `MASTERY.carousel.${key}`;
+      const t = game.i18n?.localize?.(full);
+      return t && t !== full ? t : fallback;
+    };
+
+    const escapeHtml = (s: string) =>
+      String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const turns: any[] = Array.isArray((combat as any).turns)
+      ? [...(combat as any).turns]
+      : Array.from((combat as any).combatants?.values?.() ?? []);
+
+    const rows = turns
+      .filter((c) => c?.actor && String(c.actor.type || '') === 'character')
+      .map((c) => {
+        const id = String(c.id || '');
+        const name = String(c.name || c.actor?.name || 'Combatant');
+        const ini = Math.floor(Number(c.initiative ?? 0) || 0);
+        const editable = id === String(combatantId);
+        return { id, name, ini, editable };
+      });
+
+    if (!rows.length) return;
+
+    const rowHtml = rows
+      .map((r) => {
+        if (r.editable) {
+          return `<div class="ms-carousel-ini-row is-own" data-combatant-id="${escapeHtml(r.id)}">
+          <span class="ms-carousel-ini-name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span>
+          <div class="ms-carousel-ini-controls">
+            <button type="button" class="js-ini-minus" title="−1" aria-label="−1">−</button>
+            <span class="ms-carousel-ini-value" data-value="${r.ini}">${r.ini}</span>
+            <button type="button" class="js-ini-plus" title="+1" aria-label="+1">+</button>
+          </div>
+        </div>`;
+        }
+        return `<div class="ms-carousel-ini-row is-readonly" data-combatant-id="${escapeHtml(r.id)}">
+          <span class="ms-carousel-ini-name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span>
+          <div class="ms-carousel-ini-controls">
+            <span class="ms-carousel-ini-value is-readonly">${r.ini}</span>
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    const content = `<p class="notes" style="margin:0 0 0.4rem;">${loc(
+      'delayInitiativeLead',
+      'Player initiatives only. Lower yours to act later this Round — only before your Turn, and before any Attack or Movement.',
+    )}</p>
+      <div class="ms-carousel-ini-edit">${rowHtml}</div>`;
+
+    await new Promise<void>((resolve) => {
+      new Dialog({
+        title: loc('delayInitiativeTitle', 'Delay Initiative'),
+        content,
+        buttons: {
+          ok: {
+            icon: '<i class="fas fa-check"></i>',
+            label: loc('editInitiativeOk', 'OK'),
+            callback: async (html: any) => {
+              const rootEl: HTMLElement | null =
+                html?.[0] ?? (html instanceof HTMLElement ? html : null);
+              if (!rootEl) return;
+              // Re-check eligibility at confirm time.
+              const live = (combat as any).combatants?.get?.(combatantId);
+              if (!canPlayerDelayOwnInitiative(combat, live, user)) {
+                (ui as any).notifications?.warn?.(
+                  loc(
+                    'delayInitiativeBlocked',
+                    'Initiative delay only before your Turn, and only before any Attack or Movement Action.',
+                  ),
+                );
+                return;
+              }
+              const ownRow = rootEl.querySelector(
+                `.ms-carousel-ini-row[data-combatant-id="${CSS.escape(combatantId)}"] .ms-carousel-ini-value`,
+              ) as HTMLElement | null;
+              const initiative = Math.floor(
+                Number(ownRow?.dataset.value ?? ownRow?.textContent) || 0,
+              );
+              try {
+                const { requestSetCombatantInitiative } = await import('../combat/gm-relay.js');
+                const ok = await requestSetCombatantInitiative(live, initiative, {
+                  msInitiativeValue: initiative,
+                });
+                if (!ok) {
+                  (ui as any).notifications?.error?.(
+                    loc('editInitiativeFailed', 'Could not update initiative — see the console.'),
+                  );
+                  return;
+                }
+                CombatCarouselApp.refresh();
+                (ui as any).notifications?.info?.(
+                  loc('delayInitiativeDone', 'Initiative delayed — carousel reordered.'),
+                );
+              } catch (err) {
+                console.error('Mastery System | player initiative delay failed', err);
+                (ui as any).notifications?.error?.(
+                  loc('editInitiativeFailed', 'Could not update initiative — see the console.'),
+                );
+              }
+            },
+          },
+          cancel: {
+            label: loc('editInitiativeCancel', 'Cancel'),
+          },
+        },
+        default: 'ok',
+        render: (html: any) => {
+          const rootEl: HTMLElement | null =
+            html?.[0] ?? (html instanceof HTMLElement ? html : null);
+          if (!rootEl) return;
+          const adjust = (btn: HTMLElement, delta: number) => {
+            const row = btn.closest('.ms-carousel-ini-row') as HTMLElement | null;
+            if (!row?.classList.contains('is-own')) return;
+            const valEl = row.querySelector('.ms-carousel-ini-value') as HTMLElement | null;
             if (!valEl) return;
             const next = Math.floor(Number(valEl.dataset.value ?? valEl.textContent) || 0) + delta;
             valEl.dataset.value = String(next);

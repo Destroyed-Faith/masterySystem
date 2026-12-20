@@ -90,6 +90,11 @@ export declare class CombatCarouselApp extends BaseCarousel {
     private openVitalsEditDialog;
     /** GM: edit all combatant initiatives, then reorder the Foundry turn list + carousel. */
     private openInitiativeEditDialog;
+    /**
+     * Player: delay own initiative before Turn — dialog lists PC initiatives only;
+     * only the caller's row is adjustable.
+     */
+    private openPlayerInitiativeDelayDialog;
     /** Client-side carousel display preferences. */
     private openCarouselSettingsDialog;
     /**

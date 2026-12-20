@@ -230,7 +230,7 @@
 #mastery-combat-carousel .carousel-combatant,
 #mastery-combat-carousel .carousel-portrait,
 #mastery-combat-carousel .carousel-controls,
-#mastery-combat-carousel .ms-carousel-favorites,
+#mastery-combat-carousel .ms-carousel-standard-attacks,
 #mastery-combat-carousel .portrait-end-turn,
 #mastery-combat-carousel button,
 #mastery-combat-carousel .carousel-resize-handle {
@@ -512,7 +512,7 @@
   color: #cfe8c8;
 }
 
-.ms-carousel-favorites {
+.ms-carousel-standard-attacks {
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem;
@@ -521,29 +521,28 @@
   pointer-events: auto;
 }
 
-.ms-car-fav {
-  width: 28px;
-  height: 28px;
-  padding: 0;
+.ms-car-std-atk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.15rem 0.35rem;
   border: 1px solid rgba(212, 184, 110, 0.5);
   border-radius: 5px;
   background: rgba(16, 18, 24, 0.9);
+  color: rgba(255, 230, 190, 0.95);
+  font-size: 0.68rem;
+  font-weight: 700;
   cursor: pointer;
-  overflow: hidden;
+  line-height: 1.1;
 }
 
-.ms-car-fav img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.ms-car-std-atk:hover {
+  border-color: #ffd166;
+  color: #ffd166;
 }
 
-.ms-car-fav.is-disabled,
-.ms-car-fav:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  filter: grayscale(0.7);
+.ms-car-std-atk i {
+  font-size: 0.7rem;
 }
 
 .ms-hp-segment.js-edit-hp-bar,
@@ -1624,8 +1623,7 @@ body.mastery-carousel-resizing #mastery-combat-carousel * {
   color: #ffd166;
 }
 
-.ms-carousel-effect-bar,
-.ms-carousel-deferred-bar {
+.ms-carousel-effect-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1657,10 +1655,6 @@ body.mastery-carousel-resizing #mastery-combat-carousel * {
   color: #ffd166;
 }
 
-.ms-carousel-deferred-bar {
-  color: #9ecbff;
-}
-
 /* Manage-Effects selection: permanent gold border (not only on hover; not clipped by outer glow). */
 .carousel-portrait.is-fx-selected,
 .carousel-combatant.is-fx-selected .carousel-portrait,
@@ -1680,19 +1674,10 @@ body.mastery-carousel-resizing #mastery-combat-carousel * {
   opacity: 1 !important;
 }
 
-.carousel-portrait.is-deferred::after,
-.carousel-combatant.is-deferred .carousel-portrait::after {
-  content: 'Deferred';
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.6rem;
-  background: rgba(30, 80, 140, 0.9);
-  color: #fff;
-  padding: 1px 4px;
-  border-radius: 3px;
-  pointer-events: none;
-  z-index: 3;
+.ms-carousel-ini-row.is-readonly .ms-carousel-ini-value {
+  opacity: 0.75;
+}
+.ms-carousel-ini-row.is-own .ms-carousel-ini-name {
+  font-weight: 700;
 }
 

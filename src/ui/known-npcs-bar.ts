@@ -15,6 +15,7 @@ import {
   setKnownNpcsBarPosition,
 } from '../system/known-npcs.js';
 import { openImageViewer } from './image-url-share.js';
+import { KnownNpcsGmDialog } from './known-npcs-gm-dialog.js';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const BaseBar = HandlebarsApplicationMixin(ApplicationV2) as typeof ApplicationV2;
@@ -26,7 +27,8 @@ function loc(key: string, fallback: string): string {
 
 export async function openKnownNpcPortrait(actorId: string): Promise<void> {
   const actor = (game as any).actors?.get?.(actorId);
-  if (!actor || String(actor.type || '') !== 'npc') return;
+  const type = String(actor?.type || '');
+  if (!actor || (type !== 'npc' && type !== 'character')) return;
   const imgSrc = resolveActorPortraitSrc(actor);
   const title = String(actor.name || loc('MASTERY.knownNpcs.title', 'Important NPCs'));
   const opened = await openImageViewer(imgSrc, { title, shareable: false, uuid: actor.uuid });
@@ -198,6 +200,7 @@ export class KnownNpcsBar extends BaseBar {
 export function initializeKnownNpcsBar(): void {
   const refresh = () => {
     void KnownNpcsBar.refresh();
+    KnownNpcsGmDialog.refreshIfOpen();
   };
 
   Hooks.once('ready', refresh);
@@ -212,17 +215,20 @@ export function initializeKnownNpcsBar(): void {
   });
 
   Hooks.on('updateActor', (actor: any) => {
-    if (String(actor?.type || '') !== 'npc') return;
+    const type = String(actor?.type || '');
+    if (type !== 'npc' && type !== 'character') return;
     refresh();
   });
 
   Hooks.on('createActor', (actor: any) => {
-    if (String(actor?.type || '') !== 'npc') return;
+    const type = String(actor?.type || '');
+    if (type !== 'npc' && type !== 'character') return;
     refresh();
   });
 
   Hooks.on('deleteActor', (actor: any) => {
-    if (String(actor?.type || '') !== 'npc') return;
+    const type = String(actor?.type || '');
+    if (type !== 'npc' && type !== 'character') return;
     const id = String(actor?.id || '');
     if (id && (game as any).user?.isGM && isKnownNpcReleased(id)) {
       void removeKnownNpc(id).then(refresh);

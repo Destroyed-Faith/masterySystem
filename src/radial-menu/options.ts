@@ -1281,16 +1281,19 @@ export async function getAllCombatOptionsForActor(actor: any): Promise<RadialCom
     allManeuvers.push(maneuverOption);
   }
 
-  // Universal Standard Attack (SoT p. 186): free Attack Action, no Power item,
-  // no Power Damage Dice. NPCs keep printed attack rows instead.
+  // Universal Standard Attack (SoT p. 186): opt-in via Token-Radial → Standard-Manöver.
+  // Free Attack Action, no Power item / Power Damage Dice. NPCs keep printed rows.
   try {
-    const { buildStandardAttackRadialOptions } = await import(
-      '../power-weaving/weave-radial-option.js'
-    );
-    const stdOpts = buildStandardAttackRadialOptions(actor);
-    if (stdOpts.length) {
-      // Prefer Standard Attack near the front of the attack segment.
-      nonMovementOptions.unshift(...stdOpts);
+    const { isStandardAttackPreferred } = await import('../utils/radial-maneuver-prefs.js');
+    if (isStandardAttackPreferred(actor)) {
+      const { buildStandardAttackRadialOptions } = await import(
+        '../power-weaving/weave-radial-option.js'
+      );
+      const stdOpts = buildStandardAttackRadialOptions(actor);
+      if (stdOpts.length) {
+        // Prefer Standard Attack near the front of the attack segment.
+        nonMovementOptions.unshift(...stdOpts);
+      }
     }
   } catch (err) {
     console.warn('Mastery System | Could not build Standard Attack radial options:', err);

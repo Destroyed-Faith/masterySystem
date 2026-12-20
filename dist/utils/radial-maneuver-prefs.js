@@ -13,8 +13,13 @@ export const RADIAL_STANDARD_MANEUVER_IDS = [
     'parry-stance',
     'grapple',
 ];
-/** Maneuver IDs hidden by default; only appear when the player opts in. */
-export const OPT_IN_RADIAL_MANEUVER_IDS = [];
+/**
+ * Maneuver IDs hidden by default; only appear when the player opts in
+ * (Standard-Manöver checkbox unchecked = show).
+ */
+export const OPT_IN_RADIAL_MANEUVER_IDS = ['standard-attack'];
+/** Shared id for Universal Standard Attack (radial + combat carousel). */
+export const STANDARD_ATTACK_MANEUVER_ID = 'standard-attack';
 export function isStandardRadialManeuverId(id) {
     return RADIAL_STANDARD_MANEUVER_IDS.includes(id);
 }
@@ -45,6 +50,11 @@ const RADIAL_PREFS_ROWS = [
     { id: 'weapon-swap', name: 'Weapon Swap', group: 'Bewegung' },
     { id: 'parry-stance', name: 'Parry Stance', group: 'Angriff' },
     { id: 'grapple', name: 'Grapple', group: 'Angriff' },
+    {
+        id: 'standard-attack',
+        name: 'Standard Attack (Radial + Carousel)',
+        group: 'Angriff',
+    },
 ];
 /**
  * Data for the character sheet collapsible panel (checkbox = hide from radial).
@@ -68,5 +78,9 @@ export function buildRadialManeuverPrefsContext(system) {
         .map((group) => ({ group, rows: rows.filter((r) => r.group === group) }))
         .filter((g) => g.rows.length > 0);
     return { hideAllStandard: hideAll, rows, rowsByGroup };
+}
+/** True when Universal Standard Attack is opted in for radial and carousel. */
+export function isStandardAttackPreferred(actor) {
+    return !isManeuverHiddenFromActorRadial(actor, STANDARD_ATTACK_MANEUVER_ID);
 }
 //# sourceMappingURL=radial-maneuver-prefs.js.map

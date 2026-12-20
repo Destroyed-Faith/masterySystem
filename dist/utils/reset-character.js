@@ -258,7 +258,7 @@ export async function resetCharacterForRecreation(actor, options) {
     // Carousel-tracked resources cleared.
     updates['system.tracked'] = {};
     // Radial / stone power prefs reset to defaults.
-    updates['system.radialManeuverPrefs'] = { hideAllStandard: false, hideIds: {} };
+    updates['system.radialManeuverPrefs'] = { hideAllStandard: false, hideIds: {}, showIds: {} };
     updates['system.stonePowersPrefs'] = {
         useDefaultsEachRound: false,
         defaultAttributesByPowerId: {},

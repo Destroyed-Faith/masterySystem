@@ -640,7 +640,7 @@ Hooks.once('init', async function () {
                 return;
             }
             // Remove existing buttons to prevent duplicates
-            $initiativeDiv.find('.ms-passive-btn, .ms-initiative-btn, .ms-end-turn-btn, .ms-delay-turn-btn, .ms-stone-powers-btn').remove();
+            $initiativeDiv.find('.ms-passive-btn, .ms-initiative-btn, .ms-end-turn-btn, .ms-stone-powers-btn').remove();
             // Get combatant data
             const combat = game.combat;
             if (!combat)
@@ -660,20 +660,12 @@ Hooks.once('init', async function () {
             // Players never see it on NPCs — they cannot use it and it only confuses.
             if (isCurrent && canViewerSeeEndTurn(combatant.actor, game.user)) {
                 const endTurnBtn = $('<button type="button" class="combatant-control ms-end-turn-btn" data-action="msEndTurn" data-combatant-id="' + combatantId + '" data-tooltip="Next entry in the Initiative tracker (advance one turn)." aria-label="Next Turn" title="Next Turn"><i class="fa-solid fa-forward"></i></button>');
-                const delayBtn = $('<button type="button" class="combatant-control ms-delay-turn-btn" data-action="delayTurn" data-combatant-id="' + combatantId + '" data-tooltip="Delay Initiative — act right after the next entry." aria-label="Delay Initiative" title="Delay Initiative"><i class="fa-solid fa-hourglass-half"></i></button>');
-                $initiativeDiv.append(delayBtn);
                 $initiativeDiv.append(endTurnBtn);
                 endTurnBtn.off('click.ms-end-turn').on('click.ms-end-turn', async (ev) => {
                     ev.preventDefault();
                     ev.stopPropagation();
                     const { requestEndTurn } = await import('./combat/end-turn.js');
                     await requestEndTurn();
-                });
-                delayBtn.off('click.ms-delay-turn').on('click.ms-delay-turn', async (ev) => {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    const { requestDelayTurn } = await import('./combat/end-turn.js');
-                    await requestDelayTurn();
                 });
             }
             const msFlagsRow = combat.flags?.['mastery-system'] || {};
@@ -940,17 +932,9 @@ Hooks.once('init', async function () {
         }
     });
     Hooks.on('updateCombat', async (combat, changes, options) => {
-        const { isCombatUndoUpdate, MASTERY_DEFER_TURN } = await import('./combat/combat-update-options.js');
-        const { changesTouchDeferOrder } = await import('./combat/turn-defer.js');
-        // Defer order lives in flags: Foundry does not re-sort on flag writes, and a
-        // stale order makes `combat.turn` point at a different combatant per client.
-        if (changesTouchDeferOrder(changes) && typeof combat.setupTurns === 'function') {
-            combat.setupTurns();
-            ui.combat?.render?.(false);
-        }
+        const { isCombatUndoUpdate } = await import('./combat/combat-update-options.js');
         if (isCombatUndoUpdate(options))
             return;
-        const deferStep = options?.[MASTERY_DEFER_TURN] === true;
         if (changes?.round !== undefined && game.user?.isGM) {
             const round = Math.max(1, Math.floor(Number(combat.round) || 1));
             if (round >= 2) {
@@ -967,19 +951,17 @@ Hooks.once('init', async function () {
                     await clearDeferStateForNewRound(combat);
                 }
                 catch (err) {
-                    console.warn('Mastery System | Defer Round clear failed', err);
+                    console.warn('Mastery System | Turn bookkeeping Round clear failed', err);
                 }
             }
         }
         if (changes?.turn === undefined)
             return;
         // End-of-turn resolution for the creature whose turn just ended (Slow, Brace).
-        // A deferred Turn has not ended — it resolves when the combatant really acts.
         try {
-            const prevId = deferStep ? null : combat?.previous?.combatantId;
+            const prevId = combat?.previous?.combatantId;
             const endingActor = prevId ? combat?.combatants?.get?.(prevId)?.actor : null;
             if (endingActor && canCurrentUserUpdateDocument(endingActor)) {
-                // Round wrap: the new Round clears the defer bookkeeping, do not re-add to it.
                 if (prevId && game.user?.isGM && changes?.round === undefined) {
                     try {
                         const { markTurnCompleted } = await import('./combat/turn-defer.js');
@@ -1019,7 +1001,7 @@ Hooks.once('init', async function () {
             }
         }
         catch (err) {
-            console.warn('Mastery System | turn-start defer gate failed', err);
+            console.warn('Mastery System | turn-start gate failed', err);
         }
         try {
             await applyPassiveTrigger(turnActor, 'turnStartSelf', combat);

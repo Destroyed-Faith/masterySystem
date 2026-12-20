@@ -1,13 +1,15 @@
 /**
- * GM menu: release / hide important NPCs on the player portrait bar.
+ * GM menu: release / hide important NPCs and player characters on the portrait bar.
  */
 
 import { resolveActorPortraitSrc } from '../epic-roll/epic-mastery-roll-portraits.js';
 import {
-  listNpcsForGmDialog,
+  listKnownActorsForGmDialog,
   moveKnownNpc,
   readKnownNpcIds,
   setKnownNpcReleased,
+  type KnownActorKind,
+  type KnownNpcView,
 } from '../system/known-npcs.js';
 import { KnownNpcsBar } from './known-npcs-bar.js';
 
@@ -17,6 +19,31 @@ const BaseDialog = HandlebarsApplicationMixin(ApplicationV2) as typeof Applicati
 function loc(key: string, fallback: string): string {
   const raw = (globalThis as any).game?.i18n?.localize?.(key);
   return raw && raw !== key ? raw : fallback;
+}
+
+function decorateRows(
+  rows: Array<KnownNpcView & { released: boolean }>,
+): Array<
+  KnownNpcView & {
+    released: boolean;
+    canUp: boolean;
+    canDown: boolean;
+    firstHidden: boolean;
+    img: string;
+  }
+> {
+  const kindReleased = rows.filter((r) => r.released).map((r) => r.actorId);
+  return rows.map((row, index, all) => {
+    const actor = (game as any).actors?.get?.(row.actorId);
+    const localIndex = kindReleased.indexOf(row.actorId);
+    return {
+      ...row,
+      img: resolveActorPortraitSrc(actor, row.img),
+      canUp: row.released && localIndex > 0,
+      canDown: row.released && localIndex >= 0 && localIndex < kindReleased.length - 1,
+      firstHidden: !row.released && !!all[index - 1]?.released,
+    };
+  });
 }
 
 export class KnownNpcsGmDialog extends BaseDialog {
@@ -46,15 +73,19 @@ export class KnownNpcsGmDialog extends BaseDialog {
       },
       up: function (this: KnownNpcsGmDialog, event: Event) {
         event.preventDefault();
-        const id = ((event.target as HTMLElement | null)?.closest?.('[data-actor-id]') as HTMLElement | null)
-          ?.dataset.actorId;
-        void this.#move(id || '', -1);
+        const row = (event.target as HTMLElement | null)?.closest?.('[data-actor-id]') as HTMLElement | null;
+        void this.#move(row?.dataset.actorId || '', -1, row?.dataset.kind as KnownActorKind | undefined);
       },
       down: function (this: KnownNpcsGmDialog, event: Event) {
         event.preventDefault();
+        const row = (event.target as HTMLElement | null)?.closest?.('[data-actor-id]') as HTMLElement | null;
+        void this.#move(row?.dataset.actorId || '', 1, row?.dataset.kind as KnownActorKind | undefined);
+      },
+      edit: function (this: KnownNpcsGmDialog, event: Event) {
+        event.preventDefault();
         const id = ((event.target as HTMLElement | null)?.closest?.('[data-actor-id]') as HTMLElement | null)
           ?.dataset.actorId;
-        void this.#move(id || '', 1);
+        void this.#openSheet(id || '');
       },
     },
   };
@@ -94,31 +125,29 @@ export class KnownNpcsGmDialog extends BaseDialog {
 
   async _prepareContext(_options: any): Promise<any> {
     const ids = readKnownNpcIds();
-    const npcs = listNpcsForGmDialog((game as any).actors ?? [], ids).map((npc, index, all) => {
-      const actor = (game as any).actors?.get?.(npc.actorId);
-      const releasedIndex = ids.indexOf(npc.actorId);
-      return {
-        ...npc,
-        img: resolveActorPortraitSrc(actor, npc.img),
-        canUp: npc.released && releasedIndex > 0,
-        canDown: npc.released && releasedIndex >= 0 && releasedIndex < ids.length - 1,
-        firstHidden: !npc.released && !!all[index - 1]?.released,
-      };
-    });
+    const actors = (game as any).actors ?? [];
+    const characters = decorateRows(listKnownActorsForGmDialog(actors, ids, 'character'));
+    const npcs = decorateRows(listKnownActorsForGmDialog(actors, ids, 'npc'));
     return {
+      characters,
       npcs,
+      hasCharacters: characters.length > 0,
       hasNpcs: npcs.length > 0,
+      hasAnyone: characters.length > 0 || npcs.length > 0,
       releasedCount: ids.length,
       filter: this.#filter,
       hint: loc(
         'MASTERY.knownNpcs.gmHint',
-        'Released NPCs appear on the player portrait bar with name. Players can click a portrait to enlarge it.',
+        'Released NPCs and player characters appear on the player portrait bar with name. Players can click a portrait to enlarge it. Use Edit to open the sheet.',
       ),
-      searchLabel: loc('MASTERY.knownNpcs.search', 'Search NPCs'),
-      empty: loc('MASTERY.knownNpcs.emptyWorld', 'No NPC actors in this world.'),
+      searchLabel: loc('MASTERY.knownNpcs.search', 'Search'),
+      empty: loc('MASTERY.knownNpcs.emptyWorld', 'No character or NPC actors in this world.'),
+      charactersHeading: loc('MASTERY.knownNpcs.charactersHeading', 'Player Characters'),
+      npcsHeading: loc('MASTERY.knownNpcs.npcsHeading', 'Important NPCs'),
       hiddenHeading: loc('MASTERY.knownNpcs.hiddenHeading', 'Not shown to players'),
       releaseLabel: loc('MASTERY.knownNpcs.release', 'Show to players'),
       hideLabel: loc('MASTERY.knownNpcs.hide', 'Hide from players'),
+      editLabel: loc('MASTERY.knownNpcs.edit', 'Edit sheet'),
     };
   }
 
@@ -136,6 +165,12 @@ export class KnownNpcsGmDialog extends BaseDialog {
         const faction = row.querySelector('.known-npcs-gm-copy span')?.textContent?.toLowerCase() || '';
         row.hidden = !!(q && !name.includes(q) && !faction.includes(q));
       });
+      root.querySelectorAll<HTMLElement>('.known-npcs-gm-section').forEach((section) => {
+        const visible = Array.from(section.querySelectorAll<HTMLElement>('.known-npcs-gm-row')).some(
+          (row) => !row.hidden,
+        );
+        section.hidden = !visible;
+      });
     };
     input.addEventListener('input', apply);
     apply();
@@ -148,10 +183,26 @@ export class KnownNpcsGmDialog extends BaseDialog {
     await (this as any).render({ force: true });
   }
 
-  async #move(actorId: string, delta: -1 | 1): Promise<void> {
+  async #move(actorId: string, delta: -1 | 1, kind?: KnownActorKind): Promise<void> {
     if (!(game as any).user?.isGM || !actorId) return;
-    await moveKnownNpc(actorId, delta);
+    const safeKind = kind === 'character' || kind === 'npc' ? kind : undefined;
+    await moveKnownNpc(actorId, delta, safeKind);
     await KnownNpcsBar.refresh();
     await (this as any).render({ force: true });
+  }
+
+  async #openSheet(actorId: string): Promise<void> {
+    if (!actorId) return;
+    const actor = (game as any).actors?.get?.(actorId);
+    if (!actor) {
+      ui.notifications?.warn(loc('MASTERY.knownNpcs.editMissing', 'Actor not found.'));
+      return;
+    }
+    try {
+      await actor.sheet?.render?.(true);
+    } catch (err) {
+      console.warn('Mastery System | Known NPCs open sheet failed', err);
+      ui.notifications?.warn(loc('MASTERY.knownNpcs.editFailed', 'Could not open the sheet.'));
+    }
   }
 }

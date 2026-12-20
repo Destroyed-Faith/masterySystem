@@ -8,6 +8,9 @@
  * Colorless Stones) or another rule changes it.
  */
 export type InitiativeMethod = 'risky' | 'controlled';
+/** Controlled Initiative is available from Mastery Rank 3. */
+export declare const CONTROLLED_INITIATIVE_MIN_MR = 3;
+export declare function controlledInitiativeAvailable(masteryRank: number): boolean;
 /**
  * Initiative roll breakdown (pre–Initiative Exchange).
  */

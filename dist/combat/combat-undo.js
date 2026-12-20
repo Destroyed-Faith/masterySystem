@@ -1,8 +1,8 @@
 /**
- * Combat undo — every turn step (End Turn / Next Turn, Defer, Delay, tracker
- * arrows) can be taken back without consequence.
+ * Combat undo — every turn step (End Turn / Next Turn, initiative delay,
+ * tracker arrows) can be taken back without consequence.
  *
- * A snapshot holds turn, round, defer bookkeeping, initiative scores and the
+ * A snapshot holds turn, round, turn bookkeeping, initiative scores and the
  * round state (Actions / Reactions) of every combatant. The GM that writes the
  * Combat keeps the stack in memory: players ask the responsible GM to undo
  * their own last step, the GM may undo any step.
@@ -11,8 +11,8 @@ import { getActionEconomyActor, setRoundState } from './action-economy.js';
 import { MASTERY_COMBAT_UNDO, MASTERY_SKIP_TURN_BONUS_CLEAR, isCombatUndoUpdate, } from './combat-update-options.js';
 import { resolveLiveCombat } from './combat-permissions.js';
 import { equippedLoadWeapons, isWeaponUnloaded, markWeaponLoaded, markWeaponUnloaded, } from '../utils/weapon-properties.js';
-import { COMPLETED_IDS_FLAG, DEFERRED_IDS_FLAG, DEFER_ORDER_FLAG, TURN_STARTED_IDS_FLAG, } from './turn-defer.js';
-const DEFER_FLAG_KEYS = [DEFERRED_IDS_FLAG, TURN_STARTED_IDS_FLAG, COMPLETED_IDS_FLAG, DEFER_ORDER_FLAG];
+import { COMPLETED_IDS_FLAG, TURN_STARTED_IDS_FLAG } from './turn-defer.js';
+const TURN_FLAG_KEYS = [TURN_STARTED_IDS_FLAG, COMPLETED_IDS_FLAG];
 const MAX_STACK = 30;
 function loadWeaponStates(actor) {
     const out = {};
@@ -58,7 +58,7 @@ function currentCombatantIdOf(combat) {
 }
 export function buildCombatUndoSnapshot(combat, label, userId) {
     const flags = {};
-    for (const key of DEFER_FLAG_KEYS)
+    for (const key of TURN_FLAG_KEYS)
         flags[key] = readIds(combat, key);
     const initiatives = {};
     const actors = [];
@@ -123,7 +123,7 @@ function sameState(combat, snap) {
         return false;
     if (currentCombatantIdOf(combat) !== snap.currentCombatantId)
         return false;
-    for (const key of DEFER_FLAG_KEYS) {
+    for (const key of TURN_FLAG_KEYS) {
         if (readIds(combat, key).join('|') !== (snap.flags[key] ?? []).join('|'))
             return false;
     }
@@ -232,7 +232,7 @@ export async function applyCombatUndo(combatOrId, requesterId) {
     }
     const sameRound = Math.floor(Number(combat.round) || 0) === top.round;
     const flagUpdate = {};
-    for (const key of DEFER_FLAG_KEYS) {
+    for (const key of TURN_FLAG_KEYS) {
         let ids = top.flags[key] ?? [];
         // Turn-start effects (status ticks, recovery) already ran — never replay them.
         if (key === TURN_STARTED_IDS_FLAG && sameRound) {

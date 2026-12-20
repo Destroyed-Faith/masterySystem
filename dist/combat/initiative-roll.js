@@ -15,10 +15,14 @@ import { readManualAdjustments } from '../utils/manual-adjustments.js';
 import { formatNpcInitiativeSigned, getNpcInitiativeModifier, } from '../utils/npc-initiative.js';
 import { requestSetCombatantInitiative } from './gm-relay.js';
 import { readSurpriseOrderIds } from './surprise-order.js';
-import { compareByDeferOrder } from './turn-defer.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
+/** Controlled Initiative is available from Mastery Rank 3. */
+export const CONTROLLED_INITIATIVE_MIN_MR = 3;
 function getMasteryRank(actor) {
     return getRulesMasteryRank(actor);
+}
+export function controlledInitiativeAvailable(masteryRank) {
+    return Math.max(0, Math.floor(Number(masteryRank) || 0)) >= CONTROLLED_INITIATIVE_MIN_MR;
 }
 /** Controlled base: higher of Agility Pool and Wits Pool (no MR multiplier). */
 export function controlledInitiativeBase(actor) {
@@ -145,8 +149,8 @@ async function writeCombatantInitiative(combatant, initiative, flags) {
  * plus flat modifiers. No Skill Points are spent.
  */
 export async function rollInitiativeForCombatant(combatant, opts) {
-    const method = normalizeInitiativeMethod(opts?.method);
     const actor = combatant.actor;
+    let method = normalizeInitiativeMethod(opts?.method);
     if (!actor) {
         console.error('Mastery System | Cannot roll initiative: combatant has no actor');
         return {
@@ -154,9 +158,14 @@ export async function rollInitiativeForCombatant(combatant, opts) {
             totalInitiative: 0,
             equipmentInitiativeModifier: 0,
             masteryRank: 2,
-            method,
+            method: 'risky',
             rollResult: null
         };
+    }
+    const requestedControlled = method === 'controlled';
+    if (requestedControlled && !controlledInitiativeAvailable(getMasteryRank(actor))) {
+        method = 'risky';
+        globalThis.ui?.notifications?.warn?.(`Controlled Initiative requires Mastery Rank ${CONTROLLED_INITIATIVE_MIN_MR}+. Rolling Risky instead.`);
     }
     const gameAny = globalThis.game;
     const combat = gameAny?.combat;
@@ -418,9 +427,6 @@ export function compareInitiativeCombatants(a, b) {
     {
         const combat = a?.combat ?? a?.parent ?? b?.combat ?? b?.parent;
         if (combat) {
-            const deferCmp = compareByDeferOrder(combat, String(a?.id ?? ''), String(b?.id ?? ''));
-            if (deferCmp != null)
-                return deferCmp;
             const round = Math.max(1, Math.floor(Number(combat?.round) || 1));
             if (round <= 1) {
                 const order = readSurpriseOrderIds(combat);

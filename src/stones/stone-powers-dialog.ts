@@ -76,7 +76,9 @@ import {
 import { isStonePowersDone } from '../combat/stone-round-gate.js';
 import { actorHasSurprise } from '../combat/surprise.js';
 import {
+  CONTROLLED_INITIATIVE_MIN_MR,
   INITIATIVE_ROLLED_FLAG,
+  controlledInitiativeAvailable,
   controlledInitiativeBase,
   formatInitiativeArmorPenaltyLine,
   formatInitiativeDiceRollLine,
@@ -1492,6 +1494,7 @@ export class StonePowersDialog extends BaseDialog {
     const equipmentModifier = getEquippedEquipmentInitiativeModifier(this.actor);
     const controlledBase = controlledInitiativeBase(this.actor);
     const controlledPreview = Math.max(0, controlledBase + equipmentModifier);
+    const controlledAvailable = controlledInitiativeAvailable(mr);
     const armorPenaltyInline =
       !surprised && equipmentModifier !== 0
         ? `Armor Penalty ${formatSignedInitiativeModifier(equipmentModifier)}`
@@ -1506,6 +1509,10 @@ export class StonePowersDialog extends BaseDialog {
       armorPenaltyInline,
       controlledBase,
       controlledPreview,
+      controlledAvailable,
+      controlledLockedTitle: controlledAvailable
+        ? ''
+        : `Controlled Initiative requires Mastery Rank ${CONTROLLED_INITIATIVE_MIN_MR}+ (you are MR ${mr}).`,
       diceRollLine:
         !needsRoll && !surprised
           ? formatInitiativeDiceRollLine(diceTotal ?? initiativeScore)
@@ -2469,8 +2476,15 @@ export class StonePowersDialog extends BaseDialog {
     button.disabled = true;
     const method =
       String(button.dataset.method || 'risky').toLowerCase() === 'controlled'
-        ? 'controlled'
-        : 'risky';
+        ? ('controlled' as const)
+        : ('risky' as const);
+    if (method === 'controlled' && !controlledInitiativeAvailable(getRulesMasteryRank(this.actor))) {
+      ui.notifications?.warn?.(
+        `Controlled Initiative requires Mastery Rank ${CONTROLLED_INITIATIVE_MIN_MR}+.`,
+      );
+      button.disabled = false;
+      return;
+    }
     try {
       const { rollInitiativeForCombatant } = await import('../combat/initiative-roll.js');
       const breakdown = await rollInitiativeForCombatant(this.combatant, { method });

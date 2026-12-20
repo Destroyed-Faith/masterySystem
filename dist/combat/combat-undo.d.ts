@@ -1,8 +1,8 @@
 /**
- * Combat undo — every turn step (End Turn / Next Turn, Defer, Delay, tracker
- * arrows) can be taken back without consequence.
+ * Combat undo — every turn step (End Turn / Next Turn, initiative delay,
+ * tracker arrows) can be taken back without consequence.
  *
- * A snapshot holds turn, round, defer bookkeeping, initiative scores and the
+ * A snapshot holds turn, round, turn bookkeeping, initiative scores and the
  * round state (Actions / Reactions) of every combatant. The GM that writes the
  * Combat keeps the stack in memory: players ask the responsible GM to undo
  * their own last step, the GM may undo any step.

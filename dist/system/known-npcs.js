@@ -61,17 +61,46 @@ export function portraitSrcForActor(actor) {
         'icons/svg/mystery-man.svg';
     return String(raw || 'icons/svg/mystery-man.svg');
 }
+function characterOwnerLabel(actor) {
+    try {
+        const users = globalThis.game?.users;
+        if (!users)
+            return '';
+        const owners = [];
+        for (const user of users) {
+            if (!user || user.isGM)
+                continue;
+            const owns = typeof actor?.testUserPermission === 'function'
+                ? !!actor.testUserPermission(user, 'OWNER')
+                : String(user.character?.id || '') === String(actor?.id || '');
+            if (!owns)
+                continue;
+            const name = String(user.name || '').trim();
+            if (name)
+                owners.push(name);
+        }
+        return owners.join(', ');
+    }
+    catch {
+        return '';
+    }
+}
 export function toKnownNpcView(actor) {
-    if (!actor || String(actor.type || '') !== 'npc')
+    const type = String(actor?.type || '');
+    if (type !== 'npc' && type !== 'character')
         return null;
     const actorId = String(actor.id || '').trim();
     if (!actorId)
         return null;
+    const kind = type === 'character' ? 'character' : 'npc';
     return {
         actorId,
-        name: String(actor.name || 'NPC'),
+        name: String(actor.name || (kind === 'character' ? 'Character' : 'NPC')),
         img: portraitSrcForActor(actor),
-        faction: String(actor.system?.bio?.faction || '').trim(),
+        faction: kind === 'npc'
+            ? String(actor.system?.bio?.faction || '').trim()
+            : characterOwnerLabel(actor),
+        kind,
     };
 }
 export function collectReleasedKnownNpcs(actors, ids) {
@@ -83,14 +112,14 @@ export function collectReleasedKnownNpcs(actors, ids) {
     }
     return out;
 }
-export function listNpcsForGmDialog(actors, releasedIds) {
+export function listKnownActorsForGmDialog(actors, releasedIds, kind) {
     const order = sanitizeKnownNpcIds(releasedIds);
     const rank = new Map(order.map((id, i) => [id, i]));
     const released = [];
     const hidden = [];
     for (const actor of actors ?? []) {
         const view = toKnownNpcView(actor);
-        if (!view)
+        if (!view || view.kind !== kind)
             continue;
         if (rank.has(view.actorId))
             released.push({ ...view, released: true });
@@ -100,6 +129,10 @@ export function listNpcsForGmDialog(actors, releasedIds) {
     released.sort((a, b) => (rank.get(a.actorId) ?? 0) - (rank.get(b.actorId) ?? 0));
     hidden.sort((a, b) => a.name.localeCompare(b.name));
     return [...released, ...hidden];
+}
+/** @deprecated Prefer `listKnownActorsForGmDialog(..., 'npc')`. */
+export function listNpcsForGmDialog(actors, releasedIds) {
+    return listKnownActorsForGmDialog(actors, releasedIds, 'npc');
 }
 export function registerKnownNpcSettings() {
     const g = globalThis;
@@ -184,19 +217,41 @@ export async function toggleKnownNpc(actorId) {
     const ids = await setKnownNpcReleased(actorId, released);
     return { released, ids };
 }
-export async function moveKnownNpc(actorId, delta) {
+/**
+ * Reorder a released actor. When `kind` is set, only swap with the next
+ * released actor of the same kind so PC and NPC sections stay independent.
+ */
+export async function moveKnownNpc(actorId, delta, kind) {
     const id = String(actorId || '').trim();
     const ids = readKnownNpcIds();
     const i = ids.indexOf(id);
     if (i < 0)
         return ids;
-    const j = i + delta;
-    if (j < 0 || j >= ids.length)
+    if (!kind) {
+        const j = i + delta;
+        if (j < 0 || j >= ids.length)
+            return ids;
+        const next = [...ids];
+        const swap = next[i];
+        next[i] = next[j];
+        next[j] = swap;
+        return writeKnownNpcIds(next);
+    }
+    const g = globalThis;
+    const sameKind = ids.filter((entryId) => {
+        const view = toKnownNpcView(g.game?.actors?.get?.(entryId));
+        return view?.kind === kind;
+    });
+    const local = sameKind.indexOf(id);
+    const target = sameKind[local + delta];
+    if (local < 0 || !target)
+        return ids;
+    const j = ids.indexOf(target);
+    if (j < 0)
         return ids;
     const next = [...ids];
-    const swap = next[i];
-    next[i] = next[j];
-    next[j] = swap;
+    next[i] = target;
+    next[j] = id;
     return writeKnownNpcIds(next);
 }
 export async function removeKnownNpc(actorId) {
