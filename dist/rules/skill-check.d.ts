@@ -78,8 +78,8 @@ export interface SkillCheckDraft {
      */
     challengeContribution?: boolean;
     /**
-     * Unused Memory ids selected for Free Raises (trained, out of combat only).
-     * Each selected Memory → 1 Free Raise (no TN bump); marked used on roll.
+     * @deprecated Profession Check Free Raises are chosen after success on the result card.
+     * Ignored at roll time; kept only for older callers.
      */
     selectedMemoryIds?: string[];
     /**
@@ -125,7 +125,15 @@ export interface SkillCheckResolvedSnapshot {
     keepDice: number;
     baseTn: number;
     paidRaisesDeclared: number;
+    /**
+     * Free Raises locked in after success (Memories + optional GM bonus).
+     * Starts at 0; the result-card panel sets this when allocating.
+     */
     freeRaisesAvailableAtSuccess: number;
+    /** GM-awarded Free Raises after success (persisted so the player sees them). */
+    gmBonusFreeRaises?: number;
+    /** Trained Profession Check — Free Raises / Raise effects allowed after success. */
+    trained: boolean;
     finalTn: number;
     rollTotal: number;
     success: boolean;
@@ -240,7 +248,10 @@ export declare function buildSkillCheckResolvedSnapshot(input: {
     source: SkillRollSource;
     rollTotal: number;
     success: boolean;
-    /** Memory Free Raises already validated for this roll (defaults to plan). */
+    /**
+     * Optional Free Raises already known at snapshot build (normally 0).
+     * Profession Check Memories / GM bonus are applied after success on the result card.
+     */
     memoryFreeRaises?: number;
 }): SkillCheckResolvedSnapshot;
 export declare function finalizeSkillCheckAllocation(snapshot: SkillCheckResolvedSnapshot, allocation: Partial<SkillRaiseEffectAllocation>, proposedBenefit: string, opts?: {

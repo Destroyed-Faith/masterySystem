@@ -84,7 +84,8 @@
       "skillCheck": {
         "useMemories": "Memories nutzen / Use Memories",
         "noUnusedMemories": "No unused Memories.",
-        "memoriesHint": "Each selected Memory grants 1 Free Raise (no TN bump). Stacking allowed. Marked USED on the roll."
+        "memoriesHint": "Each selected Memory grants 1 Free Raise (no TN bump) after success. Stacking allowed. Marked USED when you apply Raises.",
+        "freeRaisesAfterSuccess": "Free Raises (Memories / GM) are chosen after a successful roll on the result card."
       }
     },
     "attributes": {
@@ -634,7 +635,7 @@
         "memories": "Memories"
       },
       "memories": {
-        "hint": "Once per Safe Haven Rest, each Memory grants 1 Free Raise on a trained Profession Check or a combat Attack / Casting Roll that allows Raises. Memories stack. The roll dialogs offer them and mark used Memories automatically.",
+        "hint": "Once per Safe Haven Rest, each Memory grants 1 Free Raise after a successful trained Profession Check, or before a combat Attack / Casting Roll that allows Raises. Memories stack. Profession Check result cards and combat Raise UI offer them; used Memories are marked automatically.",
         "counter": "Memory Free Raises available",
         "counterHint": "Available / total active Memories until the next Safe Haven Rest",
         "usedCount": "({count} used since the last Safe Haven Rest)",

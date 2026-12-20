@@ -53,8 +53,8 @@ export declare function countMissingMemories(memories: MemoryRecord[]): number;
 export declare function setMemoryStates(memories: MemoryRecord[], ids: string[], state: MemoryState): MemoryRecord[];
 export declare function actorInActiveCombat(actor: any): boolean;
 /**
- * Memories may grant Free Raises on trained Profession Checks anytime
- * (including while the character is in active combat).
+ * Memories may grant Free Raises on trained Profession Checks after success
+ * (including while the character is in active combat). Failed checks gain none.
  */
 export declare function memoriesEligibleForCheck(opts: {
     actor: any;

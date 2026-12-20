@@ -108,8 +108,8 @@ export interface SkillCheckDraft {
    */
   challengeContribution?: boolean;
   /**
-   * Unused Memory ids selected for Free Raises (trained, out of combat only).
-   * Each selected Memory → 1 Free Raise (no TN bump); marked used on roll.
+   * @deprecated Profession Check Free Raises are chosen after success on the result card.
+   * Ignored at roll time; kept only for older callers.
    */
   selectedMemoryIds?: string[];
   /**
@@ -157,7 +157,15 @@ export interface SkillCheckResolvedSnapshot {
   keepDice: number;
   baseTn: number;
   paidRaisesDeclared: number;
+  /**
+   * Free Raises locked in after success (Memories + optional GM bonus).
+   * Starts at 0; the result-card panel sets this when allocating.
+   */
   freeRaisesAvailableAtSuccess: number;
+  /** GM-awarded Free Raises after success (persisted so the player sees them). */
+  gmBonusFreeRaises?: number;
+  /** Trained Profession Check — Free Raises / Raise effects allowed after success. */
+  trained: boolean;
   finalTn: number;
   rollTotal: number;
   success: boolean;
@@ -603,21 +611,24 @@ export function buildSkillCheckResolvedSnapshot(input: {
   source: SkillRollSource;
   rollTotal: number;
   success: boolean;
-  /** Memory Free Raises already validated for this roll (defaults to plan). */
+  /**
+   * Optional Free Raises already known at snapshot build (normally 0).
+   * Profession Check Memories / GM bonus are applied after success on the result card.
+   */
   memoryFreeRaises?: number;
 }): SkillCheckResolvedSnapshot {
   const { plan, actorId, source, rollTotal, success } = input;
-  const memoryFree = Math.max(
-    0,
-    Math.floor(
-      Number(
-        input.memoryFreeRaises !== undefined ? input.memoryFreeRaises : plan.freeRaisesOnSuccess,
-      ) || 0,
-    ),
-  );
+  const freeAtBuild = Math.max(0, Math.floor(Number(input.memoryFreeRaises ?? 0) || 0));
   const budget = success
-    ? skillCheckSuccessRaiseBudget(plan.rank, plan.paidRaises, memoryFree)
-    : { available: 0, paid: plan.paidRaises, free: memoryFree };
+    ? skillCheckSuccessRaiseBudget(plan.rank, plan.paidRaises, freeAtBuild)
+    : { available: 0, paid: plan.paidRaises, free: freeAtBuild };
+  // Trained successes stay pending so Free Raises can be chosen after the roll,
+  // even when Paid Raises are 0 (Comparative / no Paid declared).
+  const allocationStatus: SkillCheckAllocationStatus = !success
+    ? 'not-applicable'
+    : plan.trained
+      ? 'pending'
+      : 'finalized';
   return {
     actorId,
     ...(source.kind === 'gm-request' ? { requestId: source.requestId } : {}),
@@ -632,11 +643,11 @@ export function buildSkillCheckResolvedSnapshot(input: {
     baseTn: plan.baseTn,
     paidRaisesDeclared: plan.paidRaises,
     freeRaisesAvailableAtSuccess: budget.free,
+    trained: !!plan.trained,
     finalTn: plan.finalTn,
     rollTotal,
     success,
-    allocationStatus:
-      success && budget.available > 0 ? 'pending' : success ? 'finalized' : 'not-applicable',
+    allocationStatus,
     effectAllocation: emptySkillRaiseEffectAllocation(),
     proposedBenefit: '',
     sourceKind: source.kind,

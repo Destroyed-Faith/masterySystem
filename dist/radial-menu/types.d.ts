@@ -130,6 +130,13 @@ export declare function radialMenuWorldScale(token: {
     height?: number;
 } | null | undefined): number;
 /**
+ * Soft screen-size boost from Foundry canvas zoom (`canvas.stage.scale.x`).
+ * Zoomed out (scale &lt; 1): enlarge the menu a notch so wedges stay clickable.
+ * Zoomed in (scale &gt; 1): slight shrink so it does not dominate the view.
+ * At scale 1 → 1 (unchanged baseline).
+ */
+export declare function radialMenuZoomCompensation(stageScale: number): number;
+/**
  * Check if grid is enabled on the current scene
  * @returns true if grid is enabled and not gridless
  */

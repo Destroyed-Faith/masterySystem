@@ -1367,9 +1367,6 @@
         <header class="specializations-header">
           <h3><i class="fas fa-graduation-cap"></i> Professions</h3>
           <div class="specializations-header-actions">
-            <button type="button" class="spec-roll spec-roll-untrained" data-spec-id="" title="Untrained roll: full Attribute pool, no Profession Advantage, Crit, or Raises.">
-              <i class="fas fa-dice-d8"></i> Untrained Roll
-            </button>
             {{#if canEditSpecializations}}
             {{#if needsProfessionMapping}}
             <button type="button" class="spec-map-professions" title="Copy stored Specializations into Professions without renaming them">
@@ -1394,7 +1391,7 @@
           </div>
         </header>
         <p class="stat-summary-hint specializations-hint">
-          Roll <strong>Attribute dice, keep Mastery Rank</strong>. Profession Rank grants Profession Advantage / Profession Crit (not extra dice). Base TN = Task Level × 4; optional Raises (+4 TN each). Comparative checks: higher wins, ties favor the observer. Passive value = 2 × Attribute.
+          Profession Checks are started by the GM (chat request): GM sets Task TN and Attribute; you propose a Profession and roll there. Profession Rank grants Profession Advantage / Profession Crit (not extra dice). Paid Raises (+4 TN each) before the roll; Free Raises after success. Passive value = 2 × Attribute.
         </p>
         {{#if system.combat.physicalSkillPenaltyDisplay}}
         <p class="stat-summary-hint skills-equipment-penalty-hint"><i class="fas fa-shield-alt" aria-hidden="true"></i> {{system.combat.physicalSkillPenaltyDisplay}} from equipped armor / shield / body artifact (physical Profession attempts).</p>
@@ -1404,9 +1401,6 @@
         <div class="specializations-list">
           {{#each specializations}}
           <div class="spec-row" data-spec-id="{{this.id}}">
-            <button type="button" class="spec-roll" data-spec-id="{{this.id}}" title="Roll {{this.name}} (Rank {{this.rank}})">
-              <i class="fas fa-dice-d8"></i>
-            </button>
             <div class="spec-main">
               <span class="spec-name">{{this.name}}</span>
               {{#if this.fieldLabel}}<span class="spec-field attr-badge">{{this.fieldLabel}}</span>{{/if}}

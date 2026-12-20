@@ -170,6 +170,14 @@ function applyOneRaiseEffect(snap, raise, masteryRank) {
             const mr = Math.max(1, Math.floor(masteryRank));
             const sp = snap.specials.find((s) => s.key === key);
             const printed = Math.max(0, Math.floor(Number(raise.printedRank) || 0));
+            // Weapon Special Raises activate once at printed+MR; never stack further.
+            if (raise.onceOnly) {
+                if (sp)
+                    break;
+                if (printed > 0)
+                    snap.specials.push({ key, rank: printed + mr });
+                break;
+            }
             if (sp)
                 sp.rank += mr;
             else if (printed > 0)
@@ -198,6 +206,8 @@ export function isRaiseAllocationComplete(plan, requiredSlots, options) {
     if (countRaiseSlots(plan) !== need)
         return false;
     const allowed = new Set(options.map((o) => o.id));
+    const onceOnlyIds = new Set(options.filter((o) => o.onceOnly).map((o) => o.id));
+    const seenOnce = new Set();
     for (const raise of plan) {
         if (!raise?.effect)
             return false;
@@ -210,6 +220,11 @@ export function isRaiseAllocationComplete(plan, requiredSlots, options) {
             const id = `special:${String(raise.targetSpecialKey || '').toLowerCase()}`;
             if (!allowed.has(id))
                 return false;
+            if (onceOnlyIds.has(id) || raise.onceOnly) {
+                if (seenOnce.has(id))
+                    return false;
+                seenOnce.add(id);
+            }
             continue;
         }
         return false;
@@ -251,6 +266,9 @@ export function sumCombatDamagePoolDice(parts) {
 }
 export function buildAvailableRaiseOptions(snapshot, _isSpell, opts) {
     const options = [];
+    const onceOnlyKeys = new Set([...(opts?.onceOnlySpecialKeys ?? [])]
+        .map((k) => String(k || '').trim().toLowerCase())
+        .filter(Boolean));
     const canDamage = Math.max(0, Math.floor(snapshot.damageDice)) > 0 || !!opts?.hasWeaponDamage;
     if (canDamage) {
         const per = snapshot.hasAoe ? 'ceil(MR/2)' : 'MR';
@@ -266,12 +284,16 @@ export function buildAvailableRaiseOptions(snapshot, _isSpell, opts) {
         if (sp.rank <= 0)
             continue;
         const name = displaySpecialName(sp.key);
+        const onceOnly = onceOnlyKeys.has(sp.key);
         specialOpts.push({
             id: `special:${sp.key}`,
-            label: `+MR ${name} (now ${sp.rank})`,
+            label: onceOnly
+                ? `${name}(${sp.rank}) → ${sp.rank}+MR (once)`
+                : `+MR ${name} (now ${sp.rank})`,
             effect: 'specialPlus',
             targetSpecialKey: sp.key,
             printedRank: sp.rank,
+            ...(onceOnly ? { onceOnly: true } : {}),
             slots: 1,
         });
     }
@@ -578,6 +600,7 @@ export function declaredRaiseFromOptionId(optionId, options) {
         slots: opt.slots,
         label: opt.label,
         ...(opt.printedRank ? { printedRank: opt.printedRank } : {}),
+        ...(opt.onceOnly ? { onceOnly: true } : {}),
     };
 }
 //# sourceMappingURL=raise-resolution.js.map

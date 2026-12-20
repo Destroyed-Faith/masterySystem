@@ -1277,9 +1277,11 @@ export async function createAttackCard(
   }
 
   let raiseOptionSource: PowerSnapshot | null = raiseContext?.baseSnapshot ?? null;
+  let onceOnlySpecialKeys: string[] = [];
   if (raiseContext && !raiseContext.isSpell && !isNpcAttack) {
     const parked = parkWeaponSpecialsForRaises(raiseContext.baseSnapshot, powerOnHitKeys);
     raiseContext.baseSnapshot = parked.onHit;
+    onceOnlySpecialKeys = parked.raiseSource.specials.map((sp) => sp.key);
     raiseOptionSource = {
       ...parked.onHit,
       specials: [...parked.onHit.specials, ...parked.raiseSource.specials],
@@ -1311,7 +1313,10 @@ export async function createAttackCard(
     raiseContext.raiseOptions = buildAvailableRaiseOptions(
       raiseOptionSource ?? raiseContext.baseSnapshot,
       false,
-      { hasWeaponDamage: (raiseContext.weaponDamageDice ?? 0) > 0 },
+      {
+        hasWeaponDamage: (raiseContext.weaponDamageDice ?? 0) > 0,
+        onceOnlySpecialKeys,
+      },
     );
   } else if (
     raiseContext &&

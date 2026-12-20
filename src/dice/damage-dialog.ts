@@ -118,7 +118,8 @@ function buildRaiseAllocPanelHtml(
     const opts = options
       .map((o) => {
         const sel = o.id === preId ? ' selected' : '';
-        return `<option value="${escapeHtmlAttr(o.id)}"${sel}>${escapeHtmlAttr(o.label)}</option>`;
+        const once = o.onceOnly ? ' data-once-only="1"' : '';
+        return `<option value="${escapeHtmlAttr(o.id)}"${sel}${once}>${escapeHtmlAttr(o.label)}</option>`;
       })
       .join('');
     rows.push(`
@@ -132,7 +133,7 @@ function buildRaiseAllocPanelHtml(
   }
   return `
     <div class="raises-section raise-alloc-panel" data-raise-alloc-slots="${slots}" data-raise-alloc-locked="${locked ? '1' : '0'}" data-mastery-rank="${mr}">
-      <p class="raises-description"><strong>Allocate ${slots} Raise${slots === 1 ? '' : 's'}</strong> (Damage or existing Special). Each Damage Raise adds <strong>+${mr}d8</strong> (MR; AoE uses ⌈MR/2⌉). Same Special may receive multiple Raises.</p>
+      <p class="raises-description"><strong>Allocate ${slots} Raise${slots === 1 ? '' : 's'}</strong> (Damage or existing Special). Each Damage Raise adds <strong>+${mr}d8</strong> (MR; AoE uses ⌈MR/2⌉). Power Specials may receive multiple Raises; Weapon Specials (Precision, Penetration, …) only once.</p>
       <div class="raise-alloc-rows">${rows.join('')}</div>
       <p class="raise-alloc-preview md-sublabel"></p>
     </div>`;
@@ -1614,10 +1615,20 @@ export function attachDamageCardHandlers(messageId: string): void {
   if (allocPanel.length && allocPanel.attr('data-raise-alloc-locked') !== '1') {
     const refreshAllocPreview = () => {
       const slots = Math.max(0, Math.floor(Number(allocPanel.attr('data-raise-alloc-slots')) || 0));
-      const chosen = allocPanel
-        .find('.raise-alloc-select')
-        .toArray()
-        .map((el) => String($(el).val() || ''));
+      const $selects = allocPanel.find('.raise-alloc-select');
+      const chosen = $selects.toArray().map((el) => String($(el).val() || ''));
+      // Weapon Special options are once-only: disable in other slots once picked.
+      $selects.each((_i, sel) => {
+        const $sel = $(sel);
+        const mine = String($sel.val() || '');
+        $sel.find('option[data-once-only="1"]').each((_j, opt) => {
+          const $opt = $(opt);
+          const id = String($opt.attr('value') || '');
+          if (!id) return;
+          const takenElsewhere = chosen.some((c, idx) => c === id && $selects.get(idx) !== sel);
+          $opt.prop('disabled', takenElsewhere && mine !== id);
+        });
+      });
       const filled = chosen.filter(Boolean).length;
       const damagePicks = chosen.filter((id) => id === 'damage').length;
       const msg = (game as any).messages?.get(messageId);

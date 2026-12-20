@@ -103,6 +103,16 @@ describe('Join / decline / propose', () => {
     expect(p.participants.alaris?.rollTotal).toBeUndefined();
   });
 
+  it('proposal may use Untrained', () => {
+    const p = applyProposal(basePayload(), 'alaris', {
+      skill: { kind: 'untrained' },
+      attributeKey: 'agility',
+    });
+    expect(p.participants.alaris?.status).toBe('proposed');
+    expect(p.participants.alaris?.proposedSkill).toEqual({ kind: 'untrained' });
+    expect(p.participants.alaris?.proposedAttributeKey).toBe('agility');
+  });
+
   it('player proposal options are stored Specs only (no synthetic Perception/Untrained)', () => {
     const actor = mockActor('oda', [
       { id: 'mental:investigation', name: 'Investigation', rank: 2 },

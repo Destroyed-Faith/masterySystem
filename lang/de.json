@@ -629,7 +629,7 @@
         "memories": "Erinnerungen"
       },
       "memories": {
-        "hint": "Einmal pro Safe-Haven-Rast gewährt jede Erinnerung 1 Free Raise auf einen trainierten Profession Check oder einen Angriffs- / Zauberwurf im Kampf, der Raises erlaubt. Erinnerungen stapeln. Die Würfeldialoge bieten sie an und markieren genutzte Erinnerungen automatisch.",
+        "hint": "Einmal pro Safe-Haven-Rast gewährt jede Erinnerung 1 Free Raise nach einem erfolgreichen trainierten Profession Check, oder vor einem Angriffs- / Zauberwurf im Kampf, der Raises erlaubt. Erinnerungen stapeln. Profession-Check-Ergebniskarten und Kampf-Raise-UI bieten sie an; genutzte Erinnerungen werden automatisch markiert.",
         "counter": "Verfügbare Memory Free Raises",
         "counterHint": "Verfügbar / aktive Erinnerungen insgesamt bis zur nächsten Safe-Haven-Rast",
         "usedCount": "({count} seit der letzten Safe-Haven-Rast verbraucht)",

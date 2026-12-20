@@ -158,10 +158,14 @@ export interface RollOptions {
         taskDescription?: string;
         gmVerified?: boolean;
         comparative?: boolean;
+        /** Trained Profession Check — Free Raises chosen after success. */
+        trained?: boolean;
         /** Standard Profession Check contributing to the active Challenge. */
         challengeContribution?: boolean;
         /** Base Task TN before Paid Raises (for Challenge progress resolve). */
         baseTn?: number;
+        challengeFreeRaisesTowardProgress?: number;
+        challengeFreeRaiseSource?: string;
     };
 }
 /** Stored on chat messages so a Faith Fracture reroll can repeat the same roll setup. */

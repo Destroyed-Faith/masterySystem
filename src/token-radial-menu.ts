@@ -12,7 +12,14 @@
  */
 
 import type { RadialCombatOption, InnerSegment } from './radial-menu/types';
-import { MS_OUTER_RING_OUTER, radialMenuWorldScale, hasGridEnabled, getGridType, getGridTypeName } from './radial-menu/types';
+import {
+  MS_OUTER_RING_OUTER,
+  radialMenuWorldScale,
+  radialMenuZoomCompensation,
+  hasGridEnabled,
+  getGridType,
+  getGridTypeName,
+} from './radial-menu/types';
 import { getAllCombatOptionsForActor, getSegmentIdForOption } from './radial-menu/options';
 import { clearRangePreview, clearRadialMenuRange } from './radial-menu/range-preview';
 import { hideRadialInfoPanel } from './radial-menu/info-panel';
@@ -113,6 +120,7 @@ let msRadialPanHookId: number | null = null;
 /**
  * Place the menu at the token centre with `worldScale` relative to the canvas
  * stage, whatever container it is parented to (HUD layers may not zoom).
+ * Applies a soft zoom compensation so far zoom-out keeps the outer ring usable.
  */
 function syncRadialMenuTransform(
   root: PIXI.Container,
@@ -133,7 +141,8 @@ function syncRadialMenuTransform(
   const pt = parent.worldTransform;
   const stageScale = Math.hypot(st.a, st.b) || 1;
   const parentScale = Math.hypot(pt.a, pt.b) || 1;
-  root.scale.set((stageScale * worldScale) / parentScale);
+  const zoomComp = radialMenuZoomCompensation(stageScale);
+  root.scale.set((stageScale * worldScale * zoomComp) / parentScale);
 }
 
 export function closeRadialMenu(): void {

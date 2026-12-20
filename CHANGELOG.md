@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.918] - 2026-12-20
+
+### Fixed
+
+- **Profession Check proposals:** Untrained is accepted again when joining/participating; the bogus “Choose one of your Specializations” block is removed.
+
+### Changed
+
+- **Profession Check Free Raises:** Memories and optional GM Free Raises are chosen only after a successful roll on the result card (never before). Failed checks gain none. Combat Memory Free Raises still commit before the Attack / Casting Roll.
+- **Profession Check Physical attempt:** Armor/shield pool penalty checkbox lives on the chat roll panel (not the sheet).
+- **Weapon Special Raises:** Precision, Penetration and other printed Weapon Specials are once-only Raise options (activate at printed rank + MR). They can no longer be stacked with further Raises on the same attack; Power-printed Specials still accept multiple +MR Raises.
+- **Token radial menu:** Scales with canvas zoom so the menu stays readable when zoomed in or out.
+
+### Removed
+
+- **Sheet Profession Check rolls:** Dice buttons and the sheet Skill Check self-roll path are gone; GM chat Profession Check requests set TN and invite the roll.
+
 ## [0.9.917] - 2026-12-20
 
 ### Added

@@ -4,7 +4,7 @@
  * GM defines task, Attribute, Skill and Base TN.
  * The only player gameplay control before the roll is Paid Raises.
  */
-import { CHALLENGE_PROGRESS_RAISE_THRESHOLD, MAX_CHALLENGE_SUCCESSES_PER_CONTRIBUTION, SPEC_ATTRIBUTE_KEYS, actorAlreadyContributed, baseTnPresets, clearActiveChallenge, ensureCharacterMemories, formatMemoriesChatLine, getSkillCritUsesRemaining, getUnusedMemories, isChallengeComplete, memoriesEligibleForCheck, planSkillCheckDraft, readActiveChallenge, resolveSkillForDraft, skillAdvantageLabel, startActiveChallenge, taskLevelFromBaseTn, typicalTargetOptions, } from '../rules/index.js';
+import { CHALLENGE_PROGRESS_RAISE_THRESHOLD, MAX_CHALLENGE_SUCCESSES_PER_CONTRIBUTION, SPEC_ATTRIBUTE_KEYS, actorAlreadyContributed, baseTnPresets, clearActiveChallenge, getSkillCritUsesRemaining, isChallengeComplete, planSkillCheckDraft, readActiveChallenge, resolveSkillForDraft, skillAdvantageLabel, startActiveChallenge, taskLevelFromBaseTn, typicalTargetOptions, } from '../rules/index.js';
 import { masteryLocalize } from '../utils/mastery-localize.js';
 function isGmUser() {
     return !!globalThis.game?.user?.isGM;
@@ -15,18 +15,13 @@ function formatActiveChallengeLine(state) {
     const done = isChallengeComplete(state) ? ' · complete' : '';
     return `Progress ${state.accumulated} / ${state.target} — ${state.objective}${done}`;
 }
-function expectedChallengeSuccesses(paidRaises, memoryFreeRaises = 0) {
+function expectedChallengeSuccesses(paidRaises) {
     const paid = Math.max(0, Math.floor(Number(paidRaises) || 0));
-    const free = Math.max(0, Math.floor(Number(memoryFreeRaises) || 0));
-    if (paid + free >= CHALLENGE_PROGRESS_RAISE_THRESHOLD) {
+    // Memory Free Raises are chosen after success and are not previewed here.
+    if (paid >= CHALLENGE_PROGRESS_RAISE_THRESHOLD) {
         return MAX_CHALLENGE_SUCCESSES_PER_CONTRIBUTION;
     }
     return 1;
-}
-function readSelectedMemoryIds(root) {
-    if (!root)
-        return [];
-    return Array.from(root.querySelectorAll('input[name="memoryId"]:checked')).map((el) => String(el.value || '')).filter(Boolean);
 }
 function attributeKeysForSkill() {
     // Detection Checks use any fitting Attribute (no Perception Focus restriction).
@@ -290,27 +285,7 @@ export async function promptSkillCheckRollDialog(opts) {
         </div>
         <div class="ms-sc-subtitle md-sublabel"></div>
       </div>`;
-    const unusedMemories = (() => {
-        try {
-            const ensured = ensureCharacterMemories(system);
-            return getUnusedMemories(ensured.memories);
-        }
-        catch {
-            return [];
-        }
-    })();
-    const memoryRows = unusedMemories
-        .map((m) => `<label class="md-label ms-sc-memory-row" style="display:block;margin:2px 0;">
-          <input type="checkbox" name="memoryId" value="${escapeHtml(m.id)}" class="ms-sc-memory-check" />
-          ${escapeHtml(m.title)}
-        </label>`)
-        .join('');
-    const memoryBlock = `<div class="md-group ms-sc-memories-group" hidden>
-        <label class="md-label">${masteryLocalize('MASTERY.df2026.skillCheck.useMemories', 'Memories nutzen / Use Memories')}</label>
-        <div class="ms-sc-memories-list">${memoryRows || `<span class="md-sublabel">${masteryLocalize('MASTERY.df2026.skillCheck.noUnusedMemories', 'No unused Memories.')}</span>`}</div>
-        <small class="md-sublabel">${masteryLocalize('MASTERY.df2026.skillCheck.memoriesHint', 'Each selected Memory grants 1 Free Raise (no TN bump). Stacking allowed. Marked USED on the roll.')}</small>
-        <small class="md-sublabel ms-sc-memories-summary"></small>
-      </div>`;
+    const freeRaiseHint = `<p class="md-sublabel ms-sc-free-after-hint">${masteryLocalize('MASTERY.df2026.skillCheck.freeRaisesAfterSuccess', 'Free Raises (Memories / GM) are chosen after a successful roll on the result card.')}</p>`;
     const content = `
     <form class="mastery-dialog-form ms-skill-check-form" data-lock-gm="${lockGmFields ? '1' : '0'}" data-comparative="${isComparative ? '1' : '0'}">
       <div class="ms-sc-source-row">
@@ -358,7 +333,7 @@ export async function promptSkillCheckRollDialog(opts) {
       </div>
       ${challengeBlock}
       ${paidBlock}
-      ${memoryBlock}
+      ${freeRaiseHint}
       ${mathBlock}
     </form>`;
     const title = opts.title ||
@@ -438,7 +413,6 @@ export async function promptSkillCheckRollDialog(opts) {
             const challengeContribution = !isComparative &&
                 !!root?.querySelector('[name="challengeContribution"]')
                     ?.checked;
-            const selectedMemoryIds = readSelectedMemoryIds(root);
             return {
                 actorId: String(actor?.id ?? ''),
                 paidRaises: paid,
@@ -446,7 +420,6 @@ export async function promptSkillCheckRollDialog(opts) {
                 physicalAttempt,
                 concealmentAttempt,
                 challengeContribution,
-                selectedMemoryIds,
                 skill,
                 attributeKey: nextSource.attributeKey,
                 baseTn: isComparative ? 0 : nextSource.baseTn,
@@ -602,38 +575,11 @@ export async function promptSkillCheckRollDialog(opts) {
                             ? `Pool · ${livePlan.numDice}k${livePlan.keepDice}${livePlan.rollDisadvantage ? ' (Disadvantage)' : advBit}`
                             : 'Pool · —';
                     }
-                    const memoryGroup = root.querySelector('.ms-sc-memories-group');
-                    const memorySummary = root.querySelector('.ms-sc-memories-summary');
-                    const selectedMemoryIds = readSelectedMemoryIds(root);
-                    const showMemories = livePlan.ok &&
-                        memoriesEligibleForCheck({ actor, trained: livePlan.trained }) &&
-                        unusedMemories.length > 0;
-                    if (memoryGroup)
-                        memoryGroup.hidden = !showMemories;
-                    if (!showMemories) {
-                        root.querySelectorAll('input[name="memoryId"]').forEach((el) => {
-                            el.checked = false;
-                        });
-                    }
-                    const memoryFree = showMemories ? selectedMemoryIds.length : 0;
-                    if (memorySummary) {
-                        memorySummary.textContent =
-                            memoryFree > 0
-                                ? formatMemoriesChatLine(unusedMemories
-                                    .filter((m) => selectedMemoryIds.includes(m.id))
-                                    .map((m) => ({ title: m.title })))
-                                : '';
-                    }
                     if (successEl) {
-                        const paidBit = livePlan.ok && livePlan.paidRaises > 0
-                            ? `${livePlan.paidRaises} Paid`
-                            : '';
-                        const freeBit = memoryFree > 0 ? `${memoryFree} Free (Memories)` : '';
-                        const bits = [paidBit, freeBit].filter(Boolean).join(' + ');
                         successEl.textContent = livePlan.ok
-                            ? bits
-                                ? `On success: ${bits} Raise effect${livePlan.paidRaises + memoryFree === 1 ? '' : 's'}`
-                                : 'No Paid Raises declared'
+                            ? livePlan.paidRaises > 0
+                                ? `On success: ${livePlan.paidRaises} Paid Raise effect${livePlan.paidRaises === 1 ? '' : 's'} · Free Raises after success`
+                                : 'Free Raises after success (Memories / GM)'
                             : '';
                     }
                     if (subEl) {
@@ -657,9 +603,9 @@ export async function promptSkillCheckRollDialog(opts) {
                     if (challengeExpect) {
                         if (contribOn && livePlan.ok) {
                             challengeExpect.hidden = false;
-                            const expect = expectedChallengeSuccesses(livePlan.paidRaises, memoryFree);
-                            const toward = livePlan.paidRaises + memoryFree;
-                            challengeExpect.textContent = masteryLocalize('MASTERY.df2026.skillCheck.challengeExpect', `On Final TN success: ${expect} Challenge Success${expect === 1 ? '' : 'es'} (Raises toward progress: ${toward}).`);
+                            const expect = expectedChallengeSuccesses(livePlan.paidRaises);
+                            const toward = livePlan.paidRaises;
+                            challengeExpect.textContent = masteryLocalize('MASTERY.df2026.skillCheck.challengeExpect', `On Final TN success: ${expect} Challenge Success${expect === 1 ? '' : 'es'} (Paid Raises toward progress: ${toward}; Memory Free Raises after success).`);
                         }
                         else {
                             challengeExpect.hidden = true;

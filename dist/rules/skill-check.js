@@ -341,10 +341,17 @@ export function planSkillCheckDraft(input) {
 /** Build the post-roll snapshot payload stored on chat flags. */
 export function buildSkillCheckResolvedSnapshot(input) {
     const { plan, actorId, source, rollTotal, success } = input;
-    const memoryFree = Math.max(0, Math.floor(Number(input.memoryFreeRaises !== undefined ? input.memoryFreeRaises : plan.freeRaisesOnSuccess) || 0));
+    const freeAtBuild = Math.max(0, Math.floor(Number(input.memoryFreeRaises ?? 0) || 0));
     const budget = success
-        ? skillCheckSuccessRaiseBudget(plan.rank, plan.paidRaises, memoryFree)
-        : { available: 0, paid: plan.paidRaises, free: memoryFree };
+        ? skillCheckSuccessRaiseBudget(plan.rank, plan.paidRaises, freeAtBuild)
+        : { available: 0, paid: plan.paidRaises, free: freeAtBuild };
+    // Trained successes stay pending so Free Raises can be chosen after the roll,
+    // even when Paid Raises are 0 (Comparative / no Paid declared).
+    const allocationStatus = !success
+        ? 'not-applicable'
+        : plan.trained
+            ? 'pending'
+            : 'finalized';
     return {
         actorId,
         ...(source.kind === 'gm-request' ? { requestId: source.requestId } : {}),
@@ -359,10 +366,11 @@ export function buildSkillCheckResolvedSnapshot(input) {
         baseTn: plan.baseTn,
         paidRaisesDeclared: plan.paidRaises,
         freeRaisesAvailableAtSuccess: budget.free,
+        trained: !!plan.trained,
         finalTn: plan.finalTn,
         rollTotal,
         success,
-        allocationStatus: success && budget.available > 0 ? 'pending' : success ? 'finalized' : 'not-applicable',
+        allocationStatus,
         effectAllocation: emptySkillRaiseEffectAllocation(),
         proposedBenefit: '',
         sourceKind: source.kind,

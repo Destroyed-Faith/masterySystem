@@ -185,10 +185,14 @@ export interface RollOptions {
     taskDescription?: string;
     gmVerified?: boolean;
     comparative?: boolean;
+    /** Trained Profession Check — Free Raises chosen after success. */
+    trained?: boolean;
     /** Standard Profession Check contributing to the active Challenge. */
     challengeContribution?: boolean;
     /** Base Task TN before Paid Raises (for Challenge progress resolve). */
     baseTn?: number;
+    challengeFreeRaisesTowardProgress?: number;
+    challengeFreeRaiseSource?: string;
   };
 }
 
@@ -1054,9 +1058,11 @@ async function sendRollToChat(
                   ? `
               <div class="result-line md-sublabel">
                 <span>Raise budget:</span>
-                <span class="value">${skillCheckMeta.paidRaisesDeclared} Paid + ${
-                      skillCheckMeta.freeRaisesAvailableAtSuccess
-                    } Free</span>
+                <span class="value">${skillCheckMeta.paidRaisesDeclared} Paid${
+                      skillCheckMeta.trained === false
+                        ? ' · Untrained (no Raises)'
+                        : ' · Free Raises after success'
+                    }</span>
               </div>`
                   : ''
               }
@@ -1197,6 +1203,7 @@ async function sendRollToChat(
 
     const contentWithChallenge = content.replace('__CHALLENGE_LINE__', challengeLineHtml);
 
+    const trainedCheck = skillCheckMeta?.trained !== false;
     const skillCheckSnapshot = skillCheckMeta
       ? {
           actorId: actorId || null,
@@ -1211,14 +1218,16 @@ async function sendRollToChat(
           baseTn: (result as any).normalTn ?? result.tn,
           paidRaisesDeclared: paidDeclared,
           freeRaisesAvailableAtSuccess: freeAvail,
+          trained: trainedCheck,
           finalTn: (result as any).raiseTn ?? result.tn,
           rollTotal: result.total,
           success: !!result.success,
-          allocationStatus: result.success
-            ? paidDeclared + freeAvail > 0
+          // Trained successes stay pending so Free Raises can be chosen after the roll.
+          allocationStatus: !result.success
+            ? 'not-applicable'
+            : trainedCheck
               ? 'pending'
-              : 'finalized'
-            : 'not-applicable',
+              : 'finalized',
           effectAllocation: {
             scope: 0,
             speed: 0,

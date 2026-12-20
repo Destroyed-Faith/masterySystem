@@ -13,7 +13,6 @@ import { executeSkillCheck } from '../sheets/skill-check-execute.js';
 import { placeChatMessageAtNewestEnd } from './show-message-last.js';
 import { canonicalChatControls, syncChatRollChrome } from '../ui/quick-d8-bar.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
-import { ensureCharacterMemories, getUnusedMemories } from '../rules/memories.js';
 import { listActorSpecializationOptions, listActorSkillOptions, participantSkillPreview, skillKeyFromRef, skillRefFromKey, } from '../epic-roll/rolls-skill-panel.js';
 import { SKILL_CHECK_REQUEST_SCHEMA, applyApprove, applyDecline, applyProposal, applyReject, applyRollResult, approvedAssignment, canActorJoinRequest, isResponsePending, mergePendingResponses, } from './skill-check-request-state.js';
 export { SKILL_CHECK_REQUEST_SCHEMA, approvedAssignment, canActorJoinRequest, readyToFinalize, } from './skill-check-request-state.js';
@@ -135,42 +134,13 @@ function lifecycleBadge(payload) {
             return 'OPEN';
     }
 }
-/**
- * Memory Free Raises for an approved check (Players Guide "Using Memories").
- * Trained Profession Checks only — Untrained allows no Raises, not even Memories.
- */
-function memoryChecklistHtml(actor, skill, actorId) {
-    if (!actor || skill?.kind !== 'specialization')
-        return '';
-    let unused = [];
-    try {
-        unused = getUnusedMemories(ensureCharacterMemories(actor.system).memories);
-    }
-    catch {
-        unused = [];
-    }
-    if (!unused.length)
-        return '';
-    const rows = unused
-        .map((m) => `<label class="ms-scr-memory-row" style="display:block;margin:2px 0;">
-          <input type="checkbox" name="memoryId" class="ms-scr-memory-check" data-actor-id="${escapeHtml(actorId)}" value="${escapeHtml(m.id)}" form="ms-ui-only" />
-          ${escapeHtml(m.title)}
-        </label>`)
-        .join('');
-    return `<div class="md-group ms-scr-memories" data-actor-id="${escapeHtml(actorId)}">
-      <label class="md-label">Memories — 1 Free Raise each (no TN)</label>
-      ${rows}
-    </div>`;
-}
-function readMemoryIds(root, actorId) {
+function readPhysicalAttempt(root, actorId) {
     if (!root)
-        return [];
+        return false;
     const sel = actorId
-        ? `.ms-scr-memory-check[data-actor-id="${actorId}"]:checked`
-        : 'input[name="memoryId"]:checked';
-    return Array.from(root.querySelectorAll(sel))
-        .map((el) => String(el.value || ''))
-        .filter(Boolean);
+        ? `.ms-scr-physical-check[data-actor-id="${actorId}"]`
+        : '.ms-scr-physical-check';
+    return !!root.querySelector(sel)?.checked;
 }
 function renderInlineRollControls(payload, p, actor) {
     if (p.status !== 'approved' || !p.skill || !p.attributeKey)
@@ -199,6 +169,10 @@ function renderInlineRollControls(payload, p, actor) {
         Profession Crit (${preview.critRemaining}/${preview.critAllowance} left)
       </label>`
         : '';
+    const physicalBlock = `<label class="ms-scr-physical-inline">
+      <input type="checkbox" class="ms-scr-physical-check" data-actor-id="${escapeHtml(p.actorId)}" name="ms-ms-scr-physical-check" form="ms-ui-only"/>
+      Physical attempt (armor / shield pool penalty)
+    </label>`;
     return `<div class="ms-scr-roll-panel" data-actor-id="${escapeHtml(p.actorId)}">
     <div class="ms-scr-roll-summary">
       <strong>${escapeHtml(actor?.name ?? p.actorId)}</strong>
@@ -208,7 +182,8 @@ function renderInlineRollControls(payload, p, actor) {
     </div>
     ${paidBlock}
     ${critBlock}
-    ${memoryChecklistHtml(actor, p.skill, p.actorId)}
+    ${physicalBlock}
+    <p class="ms-scr-free-hint md-sublabel">Free Raises (Memories / GM) after a successful roll.</p>
     <button type="button" class="ms-scr-btn ms-scr-btn-primary ms-scr-roll"
       data-actor-id="${escapeHtml(p.actorId)}"
       data-pool="${escapeHtml(preview.poolLabel)}"
@@ -521,10 +496,12 @@ function isResponsibleGm() {
 function skillOwnedByActor(actor, skill) {
     if (!skill)
         return false;
+    // Untrained (and legacy perception → untrained) is always a legal proposal.
+    if (skill.kind === 'untrained' || skill.kind === 'perception')
+        return true;
     if (skill.kind === 'specialization') {
         return !!findSpecializationById(readSpecializations(actor?.system), skill.id);
     }
-    // Player proposals must be real Specs only
     return false;
 }
 function readActorResponse(actor, requestId) {
@@ -913,7 +890,7 @@ export async function executeApprovedSkillRoll(opts) {
         actorId,
         paidRaises,
         declareSkillCrit: !!opts.declareSkillCrit,
-        selectedMemoryIds: assigned.skill.kind === 'specialization' ? [...(opts.selectedMemoryIds ?? [])] : [],
+        physicalAttempt: !!opts.physicalAttempt,
         skill: assigned.skill,
         attributeKey: assigned.attributeKey,
         baseTn: assigned.baseTn,
@@ -980,8 +957,8 @@ export async function executeApprovedSkillRoll(opts) {
     }
 }
 /**
- * Sheet entry for an approved chat request: compact Paid Raises / Crit confirm only
- * (never the full Skill Check configuration dialog).
+ * Compact Paid Raises / Crit / Physical confirm for an approved chat request
+ * (never the full Skill Check configuration dialog). Free Raises stay post-success.
  */
 export async function openSkillCheckForRequest(actor, payload, messageId) {
     const actorId = String(actor?.id || '');
@@ -1021,7 +998,7 @@ export async function openSkillCheckForRequest(actor, payload, messageId) {
     const critBlock = showCrit
         ? `<label class="ms-scr-crit-inline"><input type="checkbox" name="crit" /> Profession Crit (${preview.critRemaining}/${preview.critAllowance} left)</label>`
         : '';
-    const memoryBlock = memoryChecklistHtml(actor, assigned.skill, actorId);
+    const physicalBlock = `<label class="ms-scr-physical-inline"><input type="checkbox" name="physical" class="ms-scr-physical-check" /> Physical attempt (armor / shield pool penalty)</label>`;
     const choice = await new Promise((resolve) => {
         let settled = false;
         const done = (v) => {
@@ -1038,7 +1015,8 @@ export async function openSkillCheckForRequest(actor, payload, messageId) {
               · ${escapeHtml(cap(assigned.attributeKey))} ${escapeHtml(preview.poolLabel)}</p>
             ${paidBlock}
             ${critBlock}
-            ${memoryBlock}
+            ${physicalBlock}
+            <p class="md-sublabel">Free Raises (Memories / GM) after a successful roll.</p>
           </form>`,
             buttons: {
                 roll: {
@@ -1048,10 +1026,12 @@ export async function openSkillCheckForRequest(actor, payload, messageId) {
                         const paid = Math.max(0, Math.floor(Number(root.querySelector('.ms-scr-compact-paid')?.textContent) || 0));
                         const crit = !!root.querySelector('[name="crit"]')
                             ?.checked;
+                        const physical = !!root.querySelector('[name="physical"]')
+                            ?.checked;
                         done({
                             paidRaises: isComparative ? 0 : paid,
                             declareSkillCrit: crit,
-                            selectedMemoryIds: readMemoryIds(root),
+                            physicalAttempt: physical,
                         });
                     },
                 },
@@ -1098,7 +1078,7 @@ export async function openSkillCheckForRequest(actor, payload, messageId) {
         messageId,
         paidRaises: choice.paidRaises,
         declareSkillCrit: choice.declareSkillCrit,
-        selectedMemoryIds: choice.selectedMemoryIds,
+        physicalAttempt: choice.physicalAttempt,
     });
 }
 async function ensureOppositionRolled(payload) {
@@ -1544,7 +1524,7 @@ async function handleChatAction(btn, messageEl) {
             messageId: mid,
             paidRaises,
             declareSkillCrit,
-            selectedMemoryIds: readMemoryIds(cardRoot, actorId),
+            physicalAttempt: readPhysicalAttempt(cardRoot, actorId),
         });
         return;
     }

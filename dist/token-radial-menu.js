@@ -10,7 +10,7 @@
  * - radial-menu/info-panel.ts: Info panel display
  * - radial-menu/rendering.ts: Rendering functions (slices, rings, segments)
  */
-import { MS_OUTER_RING_OUTER, radialMenuWorldScale, hasGridEnabled, getGridType, getGridTypeName } from './radial-menu/types.js';
+import { MS_OUTER_RING_OUTER, radialMenuWorldScale, radialMenuZoomCompensation, hasGridEnabled, getGridType, getGridTypeName, } from './radial-menu/types.js';
 import { getAllCombatOptionsForActor, getSegmentIdForOption } from './radial-menu/options.js';
 import { clearRangePreview, clearRadialMenuRange } from './radial-menu/range-preview.js';
 import { hideRadialInfoPanel } from './radial-menu/info-panel.js';
@@ -98,6 +98,7 @@ let msRadialPanHookId = null;
 /**
  * Place the menu at the token centre with `worldScale` relative to the canvas
  * stage, whatever container it is parented to (HUD layers may not zoom).
+ * Applies a soft zoom compensation so far zoom-out keeps the outer ring usable.
  */
 function syncRadialMenuTransform(root, center, worldScale) {
     const parent = root.parent;
@@ -114,7 +115,8 @@ function syncRadialMenuTransform(root, center, worldScale) {
     const pt = parent.worldTransform;
     const stageScale = Math.hypot(st.a, st.b) || 1;
     const parentScale = Math.hypot(pt.a, pt.b) || 1;
-    root.scale.set((stageScale * worldScale) / parentScale);
+    const zoomComp = radialMenuZoomCompensation(stageScale);
+    root.scale.set((stageScale * worldScale * zoomComp) / parentScale);
 }
 export function closeRadialMenu() {
     clearRangePreview();

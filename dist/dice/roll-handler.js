@@ -734,7 +734,9 @@ async function sendRollToChat(result, label, flavor, actorId, skillKey, isSkillR
             ? `
               <div class="result-line md-sublabel">
                 <span>Raise budget:</span>
-                <span class="value">${skillCheckMeta.paidRaisesDeclared} Paid + ${skillCheckMeta.freeRaisesAvailableAtSuccess} Free</span>
+                <span class="value">${skillCheckMeta.paidRaisesDeclared} Paid${skillCheckMeta.trained === false
+                ? ' · Untrained (no Raises)'
+                : ' · Free Raises after success'}</span>
               </div>`
             : ''}
               __CHALLENGE_LINE__
@@ -833,6 +835,7 @@ async function sendRollToChat(result, label, flavor, actorId, skillKey, isSkillR
             }
         }
         const contentWithChallenge = content.replace('__CHALLENGE_LINE__', challengeLineHtml);
+        const trainedCheck = skillCheckMeta?.trained !== false;
         const skillCheckSnapshot = skillCheckMeta
             ? {
                 actorId: actorId || null,
@@ -846,14 +849,16 @@ async function sendRollToChat(result, label, flavor, actorId, skillKey, isSkillR
                 baseTn: result.normalTn ?? result.tn,
                 paidRaisesDeclared: paidDeclared,
                 freeRaisesAvailableAtSuccess: freeAvail,
+                trained: trainedCheck,
                 finalTn: result.raiseTn ?? result.tn,
                 rollTotal: result.total,
                 success: !!result.success,
-                allocationStatus: result.success
-                    ? paidDeclared + freeAvail > 0
+                // Trained successes stay pending so Free Raises can be chosen after the roll.
+                allocationStatus: !result.success
+                    ? 'not-applicable'
+                    : trainedCheck
                         ? 'pending'
-                        : 'finalized'
-                    : 'not-applicable',
+                        : 'finalized',
                 effectAllocation: {
                     scope: 0,
                     speed: 0,

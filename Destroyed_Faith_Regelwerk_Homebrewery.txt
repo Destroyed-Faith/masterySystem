@@ -1685,7 +1685,7 @@ Then everyone acts in Initiative order: **move, make one Attack, roll the Pool p
 
 **Fractured Self** — While Memories are faded, the Architect may trigger flashbacks, at most MR per Safe Haven Rest: Resolve k1 against TN 8. *(p. 74)*
 
-**Free Raise** — A Raise that adds no TN: from the Intellect Stone Ability in combat, or from a Memory on a Profession Check or in combat. *(p. 164)*
+**Free Raise** — A Raise that adds no TN: from the Intellect Stone Ability in combat, from a Memory after a successful Profession Check, or from a Memory committed before a combat Attack / Casting Roll. *(p. 164)*
 
 **Fully Parried / Countered** — Parry reduced an incoming Attack or Casting Pool to 0 dice; the effect does not resolve. *(p. 205)*
 
@@ -1721,7 +1721,7 @@ Then everyone acts in Initiative order: **move, make one Attack, roll the Pool p
 
 **Maximization** — Every die of a Damage or Healing Roll counts as an 8, without explosions; numeric Specials of the same attack are doubled, also on an attack without Damage Dice. *(p. 174)*
 
-**Memory (character)** — Optional module. Something that changed your character for good; the first is the Background Story. Once per Safe Haven Rest, each grants 1 Free Raise on a trained Profession Check or a combat roll with Raises. Memories stack. *(p. 73)*
+**Memory (character)** — Optional module. Something that changed your character for good; the first is the Background Story. Once per Safe Haven Rest, each grants 1 Free Raise after a successful trained Profession Check, or before a combat roll with Raises. Memories stack. *(p. 73)*
 \page
 {{pageNumber,auto}}
 
@@ -2586,9 +2586,9 @@ Choose **Standard** if no capable active opponent contests the task. Choose **Co
 ### Standard Profession Checks and Raises
 
 1. **Set the Base TN first:** Before the player explains anything, the GM sets **Base TN = Task Level x 4** for the task itself, not for the actor's MR. Then the player explains the intended outcome, the method, and why their Profession helps. The GM approves it and chooses the fitting Attribute. A good explanation keeps the Base TN; a weaker one **raises** it. Going below the Base TN is a rare exception for a truly convincing explanation.
-2. **Declare Raises (optional):** The player declares **how many Raises** they want **before rolling**, and what they are aiming for. Each Raise increases the Task TN by **+4**. Profession Rank grants **no Free Raises**, and there is no Rank-based Raise allowance or cap. Free Raises on Profession Checks come from **Memories** *(p. 73)*.
-3. **Roll:** Use **Attribute k MR** with any applicable Profession Advantage and declared Profession Crit. Meet or exceed **Final TN = Base TN + (4 x declared Raises)**.
-4. **Resolve:** On success, apply the basic outcome and spend the declared Raises on feasible effects. On failure, none of those effects is achieved. A high roll never grants undeclared Raises.
+2. **Declare Paid Raises (optional):** The player declares **how many Paid Raises** they want **before rolling**, and what they are aiming for. Each Paid Raise increases the Task TN by **+4**. Profession Rank grants **no Free Raises**, and there is no Rank-based Raise allowance or cap. Free Raises on Profession Checks come from **Memories** (and optional GM awards) **after success** *(p. 73)*.
+3. **Roll:** Use **Attribute k MR** with any applicable Profession Advantage and declared Profession Crit. Meet or exceed **Final TN = Base TN + (4 x declared Paid Raises)**.
+4. **Resolve:** On success, apply the basic outcome, then choose Memory / GM Free Raises (if any) and spend Paid + Free Raises on feasible effects. On failure, none of those effects is achieved and no Free Raises are gained. A high roll never grants undeclared Paid Raises.
 
 | Task Level | Difficulty | Base TN | Example |
 |:--:|---|:--:|---|
@@ -3033,14 +3033,15 @@ Give it a short title and a line or two: what stayed with you, not a record of t
 
 ### Using Memories
 Once per **Safe Haven Rest**, each Memory can grant **1 Free Raise**, either on a **trained Profession Check** (Standard and Comparative checks, Detection Checks, Rituals and Challenge Rolls) or **in combat** on any Attack or Casting Roll that allows Raises. Both draw on the same Memories.
-1. **Before rolling,** name each Memory you use and say in one sentence how it fits the Raise.
-2. **Mark the Memory.** It is available again after your next Safe Haven Rest.
-3. **Resolve the check** normally. Free Raises add no TN and are spent even if the check fails.
-- **Stacking:** You may use several Memories on one check. Each grants 1 Free Raise. Save them for the checks that matter most.
-- **Comparative checks:** Memory Free Raises work here although these checks allow no other Raises. You gain the declared effects if you win.
+**Profession Checks (including Detection, Rituals and Challenge Rolls):**
+1. **Resolve the check** with any Paid Raises declared before the roll. Free Raises are not chosen yet.
+2. **On success only,** name each Memory you use and say in one sentence how it fits the Raise. The GM may also award additional Free Raises after success. Free Raises add no TN.
+3. **Mark each Memory used.** It is available again after your next Safe Haven Rest. Failed checks gain no Free Raises and do not mark Memories.
+- **Stacking:** You may use several Memories on one successful check. Each grants 1 Free Raise. Save them for the checks that matter most.
+- **Comparative checks:** Memory Free Raises work here although these checks allow no other Raises. You gain the effects if you win.
 - **Untrained checks** allow no Raises, not even from Memories.
-- **Challenge Rolls:** Memory Free Raises count toward the four Raises for a second Success.
-- **In combat:** commit Memory Free Raises before rolling, like Intellect Free Raises, and allocate them after the hit to Damage or Specials. Name the Memory and say in one sentence how it drives you in this moment, such as *"I think of the burning house."* Faded Memories grant nothing.
+- **Challenge Rolls:** Memory Free Raises chosen after success count toward the four Raises for a second Success.
+- **In combat:** commit Memory Free Raises **before rolling**, like Intellect Free Raises, and allocate them after the hit to Damage or Specials. Name the Memory and say in one sentence how it drives you in this moment, such as *"I think of the burning house."* Combat Memory Free Raises are spent even on a miss. Faded Memories grant nothing.
 
 ### Faded Memories
 A Memory **fades** through Hold Fast or when a character dies *(p. 229)*. No Memory is ever lost for good. Cross it out; it grants nothing until you recover it. **To recover it**, return to the places, seek out the people and face what happened. When the Architect decides you have done enough, make a **Spark Roll** *(p. 229)*: with **at least one 4 or 8**, the Memory returns. You may try **at most once per Safe Haven Rest**, and each attempt must be earned anew in play.
@@ -3053,7 +3054,7 @@ Every Spark is a **Fractured Self**. While Memories are faded, the Architect may
 ##### Example: Alaris Remembers
 Alaris' **Background Story** tells how she saved Liora, a girl with a demon's mark, from a Red Priest, and how Liora gave herself up to the Red Priests so that Alaris could escape.
 
-Now she studies an abandoned camp in the snow with **Tracker**, a Detection Check of **Wits 3k2** against **TN 8**. Before rolling she names her Background Story: *"I hid Liora from them for five years."* She gains a Free Raise and declares that she also wants to know how many of them there were. The TN stays **8**. She rolls **13**: six riders came through here and left toward the river.
+Now she studies an abandoned camp in the snow with **Tracker**, a Detection Check of **Wits 3k2** against **TN 8**. She rolls **13** and succeeds. Then she names her Background Story: *"I hid Liora from them for five years."* She gains a Free Raise and spends it on Insight — she also wants to know how many of them there were. The TN stayed **8**. Six riders came through here and left toward the river.
 }}
 
 <img src="https://assets.forge-vtt.com/6727fe2e3c793ad173f66d6b/destroyed-Faith%20Adventures/Rulebook/Alaris-Sheet-Memories.webp" style="display:block; width:100%; margin:8px auto 0 auto;" />
@@ -6284,7 +6285,7 @@ Example: Resolve 2, MR 4 normally rolls **2k2**. Even if Fear would remove both 
 | **1** | Add **+MR d8 Damage** to the attack's existing Damage Roll. For an **AoE**, add **+ceil(MR / 2) d8** instead (round the number of bonus dice up). |
 | **1** | Add **+MR** to **one existing numeric Special(X)** applied by the attack or Power. |
 
-**Weapon Specials:** A printed Weapon Special (for example **Precision(2)** or **Penetration(4)**) is a Raise option, not an automatic hit effect. It stays off until a Special Raise is allocated to it; the first such Raise turns it on at **printed rank + MR**, and each further Raise on it adds **+MR**. Specials printed by the Power itself apply on every successful hit as normal.
+**Weapon Specials:** A printed Weapon Special (for example **Precision(2)** or **Penetration(4)**) is a **once-only** Raise option, not an automatic hit effect. It stays off until a Special Raise is allocated to it; that single Raise turns it on at **printed rank + MR**. You cannot allocate further Raises to the same Weapon Special on that Power use. Specials printed by the Power itself still apply on every successful hit as normal and may receive multiple Special Raises (**+MR** each).
 
 Multiple Raises may be assigned to the same option. **Range, Melee Reach, AoE size, and Duration** use the attack's printed values and do not change through combat Raises. This keeps target declaration and Attack-Trigger Reactions in the normal pre-roll window.
 

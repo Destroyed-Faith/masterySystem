@@ -34,6 +34,11 @@ export interface DeclaredRaise {
     free?: boolean;
     /** Printed rank shown in the Raise menu. */
     printedRank?: number;
+    /**
+     * Weapon Special Raise: turn the printed Special on once at printed+MR.
+     * Further Raises on the same key do nothing (and the UI must not offer them twice).
+     */
+    onceOnly?: boolean;
     /** Attack-card label, so the table can see which Raise was picked. */
     label?: string;
 }
@@ -48,6 +53,8 @@ export interface RaiseOption {
     effect: RaiseEffectKind;
     targetSpecialKey?: string;
     printedRank?: number;
+    /** Weapon Special: selectable at most once per Power use. */
+    onceOnly?: boolean;
     slots: 1 | 2;
 }
 export interface ResolvePowerSnapshotParams {
@@ -142,6 +149,7 @@ export declare function sumCombatDamagePoolDice(parts: {
 }): number;
 export declare function buildAvailableRaiseOptions(snapshot: PowerSnapshot, _isSpell: boolean, opts?: {
     hasWeaponDamage?: boolean;
+    onceOnlySpecialKeys?: Iterable<string>;
 }): RaiseOption[];
 /** One line: 11d8 (5d8 Lor-Keth's Staff + 4d8 Power + 2d8 Raise). */
 export declare function formatHitBreakdown(weaponDice: number | undefined, powerDice: number, extra?: {

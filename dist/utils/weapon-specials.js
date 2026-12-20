@@ -2,8 +2,9 @@
  * Weapon Specials shared by artifacts, raise options, and the damage pipeline.
  *
  * Catalog Specials (Penetration, Precision, …) ride the wielded weapon as a
- * printed rank. They are off until a Raise turns that rank on. Matching
- * Weapon Specials from weapon, power, and artifact sources stack (add ranks).
+ * printed rank. They are off until a once-only Raise turns that rank on at
+ * printed + MR. Matching Weapon Specials from weapon, power, and artifact
+ * sources stack printed ranks (add ranks) before that Raise.
  */
 import { resolveArtifactBaseType } from './artifact-base-type-catalog.js';
 import { getEffectById, parseEffectString } from './special-effects.js';

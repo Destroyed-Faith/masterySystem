@@ -41,13 +41,17 @@ describe('weapon Precision in the damage Raise menu', () => {
   it('offers Precision as a Raise and puts printed + MR on the hit', () => {
     const merged = mergeWeaponSpecialsIntoSnapshot(plainAttack(), weaponSpecialEntries(crossbow));
     const { onHit, raiseSource } = parkWeaponSpecialsForRaises(merged, []);
-    const options = buildAvailableRaiseOptions(raiseSource, false);
+    const options = buildAvailableRaiseOptions(raiseSource, false, {
+      onceOnlySpecialKeys: raiseSource.specials.map((s) => s.key),
+    });
     expect(options.map((o) => o.id)).toEqual(
       expect.arrayContaining(['special:penetration', 'special:precision']),
     );
+    expect(options.find((o) => o.id === 'special:precision')?.onceOnly).toBe(true);
 
     const raise = declaredRaiseFromOptionId('special:precision', options);
     expect(raise).toBeTruthy();
+    expect(raise?.onceOnly).toBe(true);
     const resolved = resolvePowerSnapshot({
       base: onHit,
       declaredRaises: [raise!],
@@ -57,5 +61,22 @@ describe('weapon Precision in the damage Raise menu', () => {
     });
     expect(resolved.specials).toEqual([{ key: 'precision', rank: 4 }]);
     expect(snapshotToSpecialStrings(resolved).join(' ')).toMatch(/precision\s*\(\s*4\s*\)/i);
+  });
+
+  it('does not stack further Weapon Special Raises on the same key', () => {
+    const merged = mergeWeaponSpecialsIntoSnapshot(plainAttack(), weaponSpecialEntries(crossbow));
+    const { onHit, raiseSource } = parkWeaponSpecialsForRaises(merged, []);
+    const options = buildAvailableRaiseOptions(raiseSource, false, {
+      onceOnlySpecialKeys: raiseSource.specials.map((s) => s.key),
+    });
+    const raise = declaredRaiseFromOptionId('special:precision', options)!;
+    const resolved = resolvePowerSnapshot({
+      base: onHit,
+      declaredRaises: [raise, raise],
+      outcome: 'full',
+      masteryRank: 2,
+      isSpell: false,
+    });
+    expect(resolved.specials).toEqual([{ key: 'precision', rank: 4 }]);
   });
 });

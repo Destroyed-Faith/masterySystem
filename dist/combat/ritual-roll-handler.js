@@ -156,10 +156,6 @@ export async function performRitualRoll(actor, ritual, opts) {
             .map((m) => ({ id: m.id, title: m.title }));
         memoryFreeRaises = selectedMemories.length;
     }
-    if (selectedMemories.length) {
-        const next = markMemoriesUsed(readMemories(system), selectedMemories.map((m) => m.id));
-        await actor.update({ 'system.memories': next });
-    }
     if (memoryFreeRaises !== plannedMemoryRaises) {
         plan = planRitualRaises({ ...planInput, memoryFreeRaises });
     }
@@ -189,6 +185,11 @@ export async function performRitualRoll(actor, ritual, opts) {
         attackExplodeDiceOn78: trainingCrit,
     });
     const success = Math.floor(Number(result.total) || 0) >= finalTn;
+    // Profession-Check Memories: mark used only on success (failed Rituals gain no Free Raises).
+    if (success && selectedMemories.length) {
+        const next = markMemoriesUsed(readMemories(system), selectedMemories.map((m) => m.id));
+        await actor.update({ 'system.memories': next });
+    }
     const sealOpenMode = sealOpen && plan.tableStep >= 4;
     const effects = success
         ? sealOpenMode

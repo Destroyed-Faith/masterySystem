@@ -104,23 +104,9 @@ export async function executeSkillCheck(opts) {
         }
         skillCritActive = true;
     }
-    // Memories → Free Raises (trained Profession Checks outside combat only).
-    const { clearAllMemoryUsed: _unusedClear, ensureCharacterMemories, formatMemoriesChatLine, getUnusedMemories, markMemoriesUsed, memoriesEligibleForCheck, readMemories, } = await import('../rules/memories.js');
-    void _unusedClear;
-    const memoryEligible = memoriesEligibleForCheck({ actor, trained: plan.trained });
-    const requestedMemoryIds = Array.isArray(draft.selectedMemoryIds)
-        ? draft.selectedMemoryIds.map(String).filter(Boolean)
-        : [];
-    let selectedMemories = [];
-    let memoryFreeRaises = 0;
-    if (memoryEligible && requestedMemoryIds.length) {
-        const unused = new Map(getUnusedMemories(ensureCharacterMemories(system).memories).map((m) => [m.id, m]));
-        selectedMemories = requestedMemoryIds
-            .map((id) => unused.get(id))
-            .filter((m) => !!m)
-            .map((m) => ({ id: m.id, title: m.title }));
-        memoryFreeRaises = selectedMemories.length;
-    }
+    // Profession Check Free Raises (Memories / GM bonus) are chosen after success
+    // on the result card — never before the roll.
+    const memoryFreeRaises = 0;
     const advLabel = skillAdvantageLabel(plan.rank);
     let flavor = '';
     if (isComparative) {
@@ -147,16 +133,8 @@ export async function executeSkillCheck(opts) {
     if (challengeContribution) {
         flavor += ' Challenge contribution.';
     }
-    const memoryLine = formatMemoriesChatLine(selectedMemories);
-    if (memoryLine)
-        flavor += ` ${memoryLine}.`;
     if (opts.flavorExtra)
         flavor += ` ${opts.flavorExtra}`;
-    // Mark selected Memories used on the roll (success or fail).
-    if (selectedMemories.length) {
-        const next = markMemoriesUsed(readMemories(system), selectedMemories.map((m) => m.id));
-        await actor.update({ 'system.memories': next });
-    }
     const normalizedName = plan.skillName.trim().toLowerCase();
     const { masteryRoll } = await import('../dice/roll-handler.js');
     const result = await masteryRoll({
@@ -200,9 +178,11 @@ export async function executeSkillCheck(opts) {
             taskDescription: plan.taskDescription,
             gmVerified: plan.gmVerified,
             comparative: isComparative,
+            trained: plan.trained,
             challengeContribution,
-            challengeFreeRaisesTowardProgress: challengeContribution ? memoryFreeRaises : 0,
-            challengeFreeRaiseSource: challengeContribution && memoryFreeRaises > 0 ? 'memory' : undefined,
+            // Memory Free Raises toward Challenge progress are applied when locked after success.
+            challengeFreeRaisesTowardProgress: 0,
+            challengeFreeRaiseSource: undefined,
             baseTn: isComparative ? 0 : plan.baseTn,
         },
     });

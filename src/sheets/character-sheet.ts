@@ -9,7 +9,6 @@ import {
   canShowProfessionDelete,
   canShowProfessionRespec,
   ensureStartingProfessionSlots,
-  findSpecializationById,
   isCharacterPerceptionSpec,
   isLegacyFieldSpecialization,
   isProfessionRespecEnabled,
@@ -2874,7 +2873,6 @@ export class MasteryCharacterSheet extends BaseActorSheet {
 
     // Roll buttons work for everyone
     bindReliableControlClick(html, '.attribute-roll', this.#onAttributeRoll.bind(this));
-    bindReliableControlClick(html, '.spec-roll', this.#onSpecializationRoll.bind(this));
     bindReliableControlClick(html, '.spec-add', this.#onSpecializationAdd.bind(this));
     bindReliableControlClick(html, '.spec-add-learn', this.#onSpecializationLearn.bind(this));
     bindReliableControlClick(html, '.spec-grant', this.#onSpecializationGrant.bind(this));
@@ -6081,68 +6079,6 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     const cost = specializationRankUpCost((res.newRank ?? 1) - 1);
     ui.notifications?.info(`Specialization raised to Rank ${res.newRank} (${cost} XP).`);
     this.render(false);
-  }
-
-  /**
-   * DF 2026 ordinary Skill Check (sheet entry).
-   * Clicked Spec is entry context only — GM defines Attribute / TN / task.
-   * Prefer an open GM chat request; otherwise record verbally announced GM values.
-   * Player gameplay choice before the roll: Paid Raises only.
-   */
-  async #onSpecializationRoll(event: JQuery.ClickEvent) {
-    event.preventDefault();
-    const el = event.currentTarget as HTMLElement;
-    const specId = String(el.dataset.specId || '').trim();
-    const specs = readSpecializations((this.actor as any).system);
-    const spec = specId ? findSpecializationById(specs, specId) : null;
-    if (specId && !spec) {
-      ui.notifications?.warn('Specialization not found.');
-      return;
-    }
-
-    const { promptSkillCheckRollDialog } = await import('./skill-check-roll-dialog.js');
-    const { executeSkillCheck } = await import('./skill-check-execute.js');
-    const { findOpenSkillCheckRequestForActor, openSkillCheckForRequest } = await import(
-      '../chat/skill-check-request.js'
-    );
-
-    const actorId = String((this.actor as any).id || '');
-    const openReq = findOpenSkillCheckRequestForActor(actorId, spec?.id);
-    if (openReq) {
-      await openSkillCheckForRequest(
-        this.actor,
-        openReq.payload,
-        String(openReq.message.id),
-      );
-      return;
-    }
-
-    // No open GM request — record verbally announced GM check (not server-verified).
-    const skillRef = spec
-      ? { kind: 'specialization' as const, id: spec.id }
-      : { kind: 'untrained' as const };
-    const choice = await promptSkillCheckRollDialog({
-      actor: this.actor,
-      source: {
-        kind: 'sheet-verbal',
-        gmVerified: false,
-        taskDescription: '',
-        attributeKey: '',
-        baseTn: Number.NaN,
-        skill: skillRef,
-      },
-      lockGmFields: false,
-      title: spec ? `${spec.name} · Skill Check` : 'Untrained · Skill Check',
-    });
-    if (!choice) return;
-
-    const result = await executeSkillCheck({
-      actor: this.actor,
-      draft: choice.draft,
-    });
-    if (!result.ok) {
-      ui.notifications?.warn(result.error || 'Invalid Skill Check.');
-    }
   }
 
   /**

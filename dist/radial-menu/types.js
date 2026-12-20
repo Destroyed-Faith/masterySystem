@@ -26,6 +26,21 @@ export function radialMenuWorldScale(token) {
     return Math.max(0.5, Math.min(4, (half + 10) / MS_INNER_RADIUS));
 }
 /**
+ * Soft screen-size boost from Foundry canvas zoom (`canvas.stage.scale.x`).
+ * Zoomed out (scale &lt; 1): enlarge the menu a notch so wedges stay clickable.
+ * Zoomed in (scale &gt; 1): slight shrink so it does not dominate the view.
+ * At scale 1 → 1 (unchanged baseline).
+ */
+export function radialMenuZoomCompensation(stageScale) {
+    const z = Math.max(0.05, Number(stageScale) || 1);
+    if (z >= 1) {
+        // Mild dampening when zoomed in (cap at ~0.85).
+        return Math.max(0.85, 1 / Math.sqrt(z));
+    }
+    // Zoomed out: grow slower than pure 1/z (sqrt) so it still tracks the map a bit.
+    return Math.min(2.4, 1 / Math.sqrt(z));
+}
+/**
  * Check if grid is enabled on the current scene
  * @returns true if grid is enabled and not gridless
  */

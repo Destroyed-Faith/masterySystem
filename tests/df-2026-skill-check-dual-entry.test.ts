@@ -162,7 +162,33 @@ describe('DF 2026 GM-defined check — Tracking / Wits / TN 12', () => {
       success: true,
     });
     expect(ok.allocationStatus).toBe('pending');
+    expect(ok.trained).toBe(true);
+    expect(ok.freeRaisesAvailableAtSuccess).toBe(0);
     expect(skillCheckSuccessRaiseBudget(4, 2).available).toBe(2);
+
+    const zeroPaidPlan = planSkillCheckDraft({
+      system: trackingSystem,
+      draft: gmRequestDraft(0),
+    });
+    const zeroPaidOk = buildSkillCheckResolvedSnapshot({
+      plan: zeroPaidPlan,
+      actorId: 'mira',
+      source: gmRequestDraft(0).source,
+      rollTotal: 16,
+      success: true,
+    });
+    // Trained success stays pending so Free Raises can be chosen after the roll.
+    expect(zeroPaidOk.allocationStatus).toBe('pending');
+    expect(zeroPaidOk.freeRaisesAvailableAtSuccess).toBe(0);
+
+    const withFree = finalizeSkillCheckAllocation(
+      { ...zeroPaidOk, freeRaisesAvailableAtSuccess: 2 },
+      { insight: 2, scope: 0, speed: 0, quality: 0, efficiency: 0, safety: 0 },
+      'How many riders',
+    );
+    expect(withFree.ok).toBe(true);
+    expect(withFree.snapshot.freeRaisesAvailableAtSuccess).toBe(2);
+    expect(skillCheckSuccessRaiseBudget(4, 0, 2).available).toBe(2);
 
     const fail = buildSkillCheckResolvedSnapshot({
       plan,

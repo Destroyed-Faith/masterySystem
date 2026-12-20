@@ -44,11 +44,11 @@ export declare function executeApprovedSkillRoll(opts: {
     messageId: string;
     paidRaises?: number;
     declareSkillCrit?: boolean;
-    selectedMemoryIds?: string[];
+    physicalAttempt?: boolean;
 }): Promise<void>;
 /**
- * Sheet entry for an approved chat request: compact Paid Raises / Crit confirm only
- * (never the full Skill Check configuration dialog).
+ * Compact Paid Raises / Crit / Physical confirm for an approved chat request
+ * (never the full Skill Check configuration dialog). Free Raises stay post-success.
  */
 export declare function openSkillCheckForRequest(actor: any, payload: SkillCheckRequestPayload, messageId: string): Promise<void>;
 /** Kept for tests — consolidated HTML helper (no longer auto-published). */
