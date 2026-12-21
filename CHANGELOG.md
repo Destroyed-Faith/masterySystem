@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.919] - 2026-12-21
+
 ### Fixed
 
 - **Character sheet click handlers piled up:** Eight delegated click handlers (switch / add Weapon Set, Load badge, Artifact activate / upgrade, Progression Artifacts badge, creation-tour tabs) were added again on every sheet render, so one click ran them once per render so far (the Load badge could toggle back, Artifact upgrades were requested several times). They are now namespaced and cleared before binding; `tests/sheet-listener-idempotency.test.ts` guards all sheets against new ones.
