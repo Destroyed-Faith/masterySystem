@@ -194,6 +194,13 @@
         <p class="emr-hint">Players join via chat. You pick the Stealth specialist and resolve from the chat card.</p>
         {{/if}}
         {{/if}}
+        <div class="emr-field emr-checkbox-field">
+          <label>
+            <input type="checkbox" name="emr-physical-attempt" {{#if physicalAttempt}}checked{{/if}} />
+            Physical attempt (armor / shield pool penalty for everyone)
+          </label>
+        </div>
+        <p class="emr-hint">Applies to the whole Profession Check — every participant uses the same Physical / non-Physical setting.</p>
       {{else}}
       <div class="emr-field">
         <label class="emr-label">Challenge MR <span class="emr-sublabel">Standard TN = (8 × MR) − 2</span></label>

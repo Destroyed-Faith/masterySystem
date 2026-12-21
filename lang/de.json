@@ -188,7 +188,7 @@
       "editInitiativeFailed": "Initiative konnte nicht aktualisiert werden — siehe Konsole.",
       "delayInitiativeHint": "Initiative senken — vor Attack/Movement in dieser Runde",
       "delayInitiativeTitle": "Initiative senken",
-      "delayInitiativeLead": "Nur senken (keine Steine). Sieh, wer schon dran war. Gesperrt nach Attack oder Movement in dieser Runde. Order gilt sofort.",
+      "delayInitiativeLead": "Alle im Kampf stehen in der Liste (inkl. Gegner). Minus schiebt deine grüne Zeile nach unten (keine Steine). Gesperrt nach Attack oder Movement in dieser Runde.",
       "delayInitiativeDone": "Initiative gesenkt — Karussell neu geordnet.",
       "delayInitiativeBlocked": "Initiative senken nur bevor du Attack oder Movement in dieser Runde genutzt hast.",
       "iniStatusDone": "fertig",

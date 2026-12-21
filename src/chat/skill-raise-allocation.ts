@@ -111,6 +111,12 @@ function buildPanelHtml(snapshot: SkillCheckResolvedSnapshot, interactive: boole
   );
   const left = Math.max(0, budget.available - spent);
 
+  // Untrained successes are stored as finalized with an empty budget — say so
+  // before the "Raises assigned" summary so GMs are not looking for a missing table.
+  if (!trained) {
+    return `<div class="ms-sra-pending-ro">Untrained — no Raise effects (Scope / Speed / Quality / …).</div>`;
+  }
+
   if (snapshot.allocationStatus === 'finalized') {
     const parts = SKILL_RAISE_EFFECTS.filter((k) => (alloc[k] ?? 0) > 0)
       .map((k) => `${SKILL_RAISE_EFFECT_LABELS[k].label} ${alloc[k]}`)
@@ -130,12 +136,8 @@ function buildPanelHtml(snapshot: SkillCheckResolvedSnapshot, interactive: boole
       </div>`;
   }
 
-  if (!trained) {
-    return `<div class="ms-sra-pending-ro">Untrained — no Raises.</div>`;
-  }
-
   if (!interactive) {
-    return `<div class="ms-sra-pending-ro">Raises: ${budget.paid} Paid · Free Raises after success — waiting for the player / GM.</div>`;
+    return `<div class="ms-sra-pending-ro">Raises: ${budget.paid} Paid · Free Raises after success — waiting for the player or GM.</div>`;
   }
 
   const memories = listUnusedMemoriesForSnapshot(snapshot);
@@ -193,15 +195,15 @@ function buildPanelHtml(snapshot: SkillCheckResolvedSnapshot, interactive: boole
           <b>Free Raises (after success)</b>
           <strong class="ms-sra-free-live">0 Free</strong>
         </div>
-        <p class="ms-sra-hint">Choose Memories and/or GM bonus only after a successful roll. Failed checks gain none.</p>
+        <p class="ms-sra-hint">Memories and/or GM Free Raises. Add Free first, then spend them on effects below.</p>
         <div class="ms-sra-memories">${memoryRows}</div>
         ${gmBlock}
       </div>
       <div class="ms-sra-balance">
-        <b>Raises to allocate</b>
+        <b>Raise effects</b>
         <strong class="ms-sra-left">${left} / ${budget.available} left</strong>
       </div>
-      <div class="ms-sra-hint ms-sra-budget-hint">${budget.paid} Paid + <span class="ms-sra-free-in-hint">0</span> Free (same effects)</div>
+      <div class="ms-sra-hint ms-sra-budget-hint">${budget.paid} Paid + <span class="ms-sra-free-in-hint">0</span> Free — Scope / Speed / Quality / Efficiency / Insight / Safety</div>
       ${rows}
       <div class="ms-sra-field">
         <label for="ms-sra-benefit">Specific benefit (agree with GM)</label>

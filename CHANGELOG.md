@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.921] - 2026-12-21
+
+### Fixed
+
+- **Profession Check GM Modify:** Approving with a different Profession/TN is no longer overwritten by the player’s original propose (including a later re-propose); rolls re-read the live card so a late Modify is used.
+- **Profession Check Raise panel:** Skill-check results no longer show a misleading “Raises available” line. After a trained success the effects table (Scope / Speed / Quality / …) plus GM Free Raises show for GM and owner; Untrained successes say so instead of an empty “Raises assigned” block.
+
+### Changed
+
+- **Profession Check Physical attempt:** Set once on the Rolls request (whole check), not per player on the roll panel.
+- **Initiative lower preview:** Lists every combatant (enemies included). Minus moves your green row through the live order; the old “after X / before Y” line is gone.
+
 ## [0.9.920] - 2026-12-21
 
 ### Added

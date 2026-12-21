@@ -54,6 +54,59 @@ describe('Profession Check player responses (merge rules)', () => {
     expect(view.participants.a1.status).toBe('rejected');
   });
 
+  it('GM Modify skill is not overwritten by the original propose', () => {
+    const folded = mergePendingResponses(basePayload(), [
+      {
+        actorId: 'a1',
+        response: {
+          ...propose(100),
+          skill: { kind: 'untrained' },
+          attributeKey: 'might',
+        },
+      },
+    ]);
+    expect(folded.participants.a1.proposedSkill).toEqual({ kind: 'untrained' });
+    const modified = applyApprove(folded, 'a1', {
+      skill: { kind: 'specialization', id: 'physical:tracking' },
+      attributeKey: 'wits',
+      baseTn: 16,
+    });
+    expect(modified.participants.a1).toMatchObject({
+      status: 'approved',
+      skill: { kind: 'specialization', id: 'physical:tracking' },
+      attributeKey: 'wits',
+      baseTn: 16,
+    });
+    const view = mergePendingResponses(modified, [
+      {
+        actorId: 'a1',
+        response: {
+          ...propose(100),
+          skill: { kind: 'untrained' },
+          attributeKey: 'might',
+        },
+      },
+    ]);
+    expect(view.participants.a1.skill).toEqual({ kind: 'specialization', id: 'physical:tracking' });
+    expect(view.participants.a1.status).toBe('approved');
+    // Even a newer propose must not undo an approved Modify.
+    const newerPropose = mergePendingResponses(modified, [
+      {
+        actorId: 'a1',
+        response: {
+          ...propose(Date.now() + 10_000),
+          skill: { kind: 'untrained' },
+          attributeKey: 'might',
+        },
+      },
+    ]);
+    expect(newerPropose.participants.a1.skill).toEqual({
+      kind: 'specialization',
+      id: 'physical:tracking',
+    });
+    expect(newerPropose.participants.a1.status).toBe('approved');
+  });
+
   it('a revised proposal after a rejection shows again', () => {
     const folded = mergePendingResponses(basePayload(), [{ actorId: 'a1', response: propose(100) }]);
     const rejected = applyReject(folded, 'a1');

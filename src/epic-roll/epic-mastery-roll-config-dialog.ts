@@ -57,6 +57,7 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
   private sceneTitle = '';
   private flavor = '';
   private showTn = true;
+  private physicalAttempt = false;
   private tn = defaultTnConfig();
   private rollKind: EpicRollKind = 'skill';
   private attributeKey = 'might';
@@ -158,6 +159,7 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
       title: this.sceneTitle,
       flavor: this.flavor,
       showTn: this.showTn,
+      physicalAttempt: this.physicalAttempt,
       tn: this.tn,
       raiseTn,
       presets,
@@ -214,6 +216,9 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
     });
     bindInput('[name="emr-show-tn"]', (el) => {
       this.showTn = (el as HTMLInputElement).checked;
+    });
+    bindInput('[name="emr-physical-attempt"]', (el) => {
+      this.physicalAttempt = (el as HTMLInputElement).checked;
     });
     bindInput('[name="emr-challenge-mr"]', (el) => {
       this.tn.challengeMR = clampChallengeMR(
@@ -391,6 +396,7 @@ export class EpicMasteryRollConfigDialog extends BaseDialog {
         taskDescription: task,
         note: this.flavor.trim(),
         showTn: this.showTn,
+        physicalAttempt: this.physicalAttempt,
         mode: this.skillMode,
         baseTn: this.skillBaseTn,
         invitedActorIds: [...this.selectedIds],

@@ -68,6 +68,11 @@ describe('Publish open Skill Check request', () => {
     expect(p.schema).toBe(SKILL_CHECK_REQUEST_SCHEMA);
   });
 
+  it('physicalAttempt is a whole-request flag', () => {
+    const p = basePayload({ physicalAttempt: true });
+    expect(p.physicalAttempt).toBe(true);
+  });
+
   it('open join allows any actor when invitedActorIds is empty', () => {
     const p = basePayload();
     expect(canActorJoinRequest(p, 'alaris')).toBe(true);

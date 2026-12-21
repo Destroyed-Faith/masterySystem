@@ -92,6 +92,11 @@ export interface SkillCheckRequestPayload {
   baseTn: number;
   showTn: boolean;
   /**
+   * Whole-request flag: armor/shield pool penalty applies to every roll.
+   * Set by the GM when publishing — not chosen per participant.
+   */
+  physicalAttempt?: boolean;
+  /**
    * Optional audience restriction. Empty = any eligible PC may join.
    * When non-empty, only listed actor ids may Participate.
    */
@@ -234,6 +239,8 @@ export function applyApprove(
         : prev.baseTn != null
           ? Math.max(0, Math.floor(Number(prev.baseTn) || 0))
           : Math.max(0, Math.floor(Number(payload.baseTn) || 0));
+  // Stamp responseAt so a folded player propose cannot undo this GM decision.
+  const responseAt = Math.max(Number(prev.responseAt) || 0, Date.now());
   return {
     ...payload,
     lifecycle: 'rolling',
@@ -245,6 +252,9 @@ export function applyApprove(
         skill,
         attributeKey,
         baseTn,
+        proposedSkill: skill,
+        proposedAttributeKey: attributeKey,
+        responseAt,
       },
     },
   };
@@ -305,7 +315,10 @@ export function isResponsePending(
   response: ProfessionCheckResponse | null | undefined,
 ): boolean {
   if (!response || response.requestId !== payload.requestId) return false;
-  return (Number(response.at) || 0) > (Number(payload.participants[actorId]?.responseAt) || 0);
+  const participant = payload.participants[actorId];
+  // Approve stamps responseAt; a same-ms (or test) roll must still fold in once.
+  if (response.action === 'rolled' && participant?.status === 'approved') return true;
+  return (Number(response.at) || 0) > (Number(participant?.responseAt) || 0);
 }
 
 /** Apply one player response with the same rules the GM uses. Returns null when it does not apply. */
@@ -318,6 +331,19 @@ export function applyResponse(
   const current = payload.participants[actorId];
   if (response.action === 'decline') return applyDecline(payload, actorId);
   if (response.action === 'propose') {
+    // Never overwrite a GM approve / modify / completed roll with a stale propose.
+    // Still advance responseAt so absorb stops retrying the same actor flag.
+    if (current?.status === 'approved' || current?.status === 'rolled') {
+      const stamped = Math.max(Number(current.responseAt) || 0, Number(response.at) || 0);
+      if (stamped === (Number(current.responseAt) || 0)) return null;
+      return {
+        ...payload,
+        participants: {
+          ...payload.participants,
+          [actorId]: { ...current, responseAt: stamped },
+        },
+      };
+    }
     if (!response.skill || !response.attributeKey) return null;
     if (!canActorJoinRequest(payload, actorId) && current?.status !== 'rejected') return null;
     const skill: SkillCheckSkillRef =

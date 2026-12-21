@@ -158,6 +158,8 @@ export async function createSkillCheckRequest(input: {
   baseTn: number;
   mode?: SkillCheckRequestMode;
   showTn?: boolean;
+  /** Whole-request Physical attempt (armor/shield penalty for every roll). */
+  physicalAttempt?: boolean;
   invitedActorIds?: string[];
   comparative?: SkillCheckComparativeMeta;
   /** @deprecated Ignored — Detection is a normal Profession Check. */
@@ -177,6 +179,7 @@ export async function createSkillCheckRequest(input: {
     mode,
     baseTn: Math.max(0, Math.floor(Number(input.baseTn) || 0)),
     showTn: mode === 'comparative' ? false : input.showTn !== false,
+    ...(input.physicalAttempt ? { physicalAttempt: true } : {}),
     invitedActorIds: [...(input.invitedActorIds || [])],
     participants: {},
     ...(input.comparative ? { comparative: input.comparative } : {}),
@@ -209,14 +212,6 @@ function lifecycleBadge(payload: SkillCheckRequestPayload): string {
     default:
       return 'OPEN';
   }
-}
-
-function readPhysicalAttempt(root: HTMLElement | null, actorId?: string): boolean {
-  if (!root) return false;
-  const sel = actorId
-    ? `.ms-scr-physical-check[data-actor-id="${actorId}"]`
-    : '.ms-scr-physical-check';
-  return !!(root.querySelector(sel) as HTMLInputElement | null)?.checked;
 }
 
 function renderInlineRollControls(
@@ -252,11 +247,6 @@ function renderInlineRollControls(
       </label>`
     : '';
 
-  const physicalBlock = `<label class="ms-scr-physical-inline">
-      <input type="checkbox" class="ms-scr-physical-check" data-actor-id="${escapeHtml(p.actorId)}" name="ms-ms-scr-physical-check" form="ms-ui-only"/>
-      Physical attempt (armor / shield pool penalty)
-    </label>`;
-
   return `<div class="ms-scr-roll-panel" data-actor-id="${escapeHtml(p.actorId)}">
     <div class="ms-scr-roll-summary">
       <strong>${escapeHtml(actor?.name ?? p.actorId)}</strong>
@@ -266,7 +256,6 @@ function renderInlineRollControls(
     </div>
     ${paidBlock}
     ${critBlock}
-    ${physicalBlock}
     <p class="ms-scr-free-hint md-sublabel">Free Raises (Memories / GM) after a successful roll.</p>
     <button type="button" class="ms-scr-btn ms-scr-btn-primary ms-scr-roll"
       data-actor-id="${escapeHtml(p.actorId)}"
@@ -364,6 +353,9 @@ function renderRequestCardHtml(payload: SkillCheckRequestPayload): string {
     !isComparative && (payload.showTn || isGm())
       ? ` · Default TN <strong>${payload.baseTn}</strong>`
       : '';
+  const physicalLine = payload.physicalAttempt
+    ? ' · <strong>Physical</strong> (armor / shield pool penalty)'
+    : '';
 
   const modeLine = isAmbush
     ? 'Group Ambush (Comparative)'
@@ -457,7 +449,7 @@ function renderRequestCardHtml(payload: SkillCheckRequestPayload): string {
         <strong>${escapeHtml(payload.title)}</strong>
         <span class="ms-scr-badge">${lifecycleBadge(payload)}</span>
       </div>
-      <div class="ms-scr-meta">${escapeHtml(payload.taskDescription)} · <strong>${modeLine}</strong>${tnLine}</div>
+      <div class="ms-scr-meta">${escapeHtml(payload.taskDescription)} · <strong>${modeLine}</strong>${tnLine}${physicalLine}</div>
       ${payload.note ? `<div class="ms-scr-note">${escapeHtml(payload.note)}</div>` : ''}
       ${oppLine}
       ${inviteHint}
@@ -1063,20 +1055,23 @@ export async function executeApprovedSkillRoll(opts: {
   messageId: string;
   paidRaises?: number;
   declareSkillCrit?: boolean;
-  physicalAttempt?: boolean;
 }): Promise<void> {
   const actor = opts.actor;
   const actorId = String(actor.id);
-  const assigned = approvedAssignment(opts.payload, actorId);
+  // Always re-read the card so a GM Modify after an auto-prompted dialog is honored.
+  const msg = (globalThis as any).game?.messages?.get?.(opts.messageId);
+  const payload =
+    (msg ? effectiveSkillCheckRequest(msg) : null) || opts.payload;
+  const assigned = approvedAssignment(payload, actorId);
   if (!assigned) {
     (globalThis as any).ui?.notifications?.warn?.('Approach is not approved.');
     return;
   }
-  if (opts.payload.participants[actorId]?.status === 'rolled') {
+  if (payload.participants[actorId]?.status === 'rolled') {
     (globalThis as any).ui?.notifications?.info?.('Already rolled for this request.');
     return;
   }
-  if (!actionKeyOnce(`roll:${opts.payload.requestId}:${actorId}`)) {
+  if (!actionKeyOnce(`roll:${payload.requestId}:${actorId}`)) {
     return;
   }
 
@@ -1089,14 +1084,14 @@ export async function executeApprovedSkillRoll(opts: {
     actorId,
     paidRaises,
     declareSkillCrit: !!opts.declareSkillCrit,
-    physicalAttempt: !!opts.physicalAttempt,
+    physicalAttempt: !!payload.physicalAttempt,
     skill: assigned.skill,
     attributeKey: assigned.attributeKey,
     baseTn: assigned.baseTn,
     taskDescription: assigned.taskDescription,
     source: {
       kind: 'gm-request',
-      requestId: opts.payload.requestId,
+      requestId: payload.requestId,
       requestMessageId: opts.messageId,
       gmVerified: true,
       taskDescription: assigned.taskDescription,
@@ -1118,7 +1113,7 @@ export async function executeApprovedSkillRoll(opts: {
       allowedSkills: [assigned.skill],
     },
     comparative: isComparative,
-    flavorExtra: opts.payload.note ? `Note: ${opts.payload.note}` : undefined,
+    flavorExtra: payload.note ? `Note: ${payload.note}` : undefined,
   });
   if (!result.ok) {
     (globalThis as any).ui?.notifications?.warn?.(result.error ?? 'Roll failed.');
@@ -1148,7 +1143,7 @@ export async function executeApprovedSkillRoll(opts: {
     }
   } else {
     await writePlayerResponse(actor, {
-      requestId: opts.payload.requestId,
+      requestId: payload.requestId,
       messageId: opts.messageId,
       action: 'rolled',
       skill: assigned.skill,
@@ -1206,9 +1201,11 @@ export async function openSkillCheckForRequest(
   const critBlock = showCrit
     ? `<label class="ms-scr-crit-inline"><input type="checkbox" name="crit" /> Profession Crit (${preview.critRemaining}/${preview.critAllowance} left)</label>`
     : '';
-  const physicalBlock = `<label class="ms-scr-physical-inline"><input type="checkbox" name="physical" class="ms-scr-physical-check" /> Physical attempt (armor / shield pool penalty)</label>`;
+  const physicalNote = payload.physicalAttempt
+    ? `<p class="md-sublabel">Physical attempt — armor / shield pool penalty applies.</p>`
+    : '';
 
-  type RollChoice = { paidRaises: number; declareSkillCrit: boolean; physicalAttempt: boolean };
+  type RollChoice = { paidRaises: number; declareSkillCrit: boolean };
   const choice = await new Promise<RollChoice | null>(
     (resolve) => {
       let settled = false;
@@ -1226,7 +1223,7 @@ export async function openSkillCheckForRequest(
               · ${escapeHtml(cap(assigned.attributeKey))} ${escapeHtml(preview.poolLabel)}</p>
             ${paidBlock}
             ${critBlock}
-            ${physicalBlock}
+            ${physicalNote}
             <p class="md-sublabel">Free Raises (Memories / GM) after a successful roll.</p>
           </form>`,
           buttons: {
@@ -1240,12 +1237,9 @@ export async function openSkillCheckForRequest(
                 );
                 const crit = !!(root.querySelector('[name="crit"]') as HTMLInputElement | null)
                   ?.checked;
-                const physical = !!(root.querySelector('[name="physical"]') as HTMLInputElement | null)
-                  ?.checked;
                 done({
                   paidRaises: isComparative ? 0 : paid,
                   declareSkillCrit: crit,
-                  physicalAttempt: physical,
                 });
               },
             },
@@ -1287,11 +1281,10 @@ export async function openSkillCheckForRequest(
   if (!choice) return;
   await executeApprovedSkillRoll({
     actor,
-    payload,
+    payload, // executeApprovedSkillRoll re-reads the live card (honors GM Modify).
     messageId,
     paidRaises: choice.paidRaises,
     declareSkillCrit: choice.declareSkillCrit,
-    physicalAttempt: choice.physicalAttempt,
   });
 }
 
@@ -1770,7 +1763,6 @@ async function handleChatAction(btn: HTMLElement, messageEl: HTMLElement): Promi
       messageId: mid,
       paidRaises,
       declareSkillCrit,
-      physicalAttempt: readPhysicalAttempt(cardRoot, actorId),
     });
     return;
   }
