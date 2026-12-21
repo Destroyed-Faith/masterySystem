@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.923] - 2026-12-21
+
+### Changed
+
+- **Rule change — Vitality Maximization:** Activate **once per combat in any Preparation Phase** (was: first Preparation Phase only). The uses last for the rest of that combat; a second activation in the same combat is still refused. Rulebook (Stones chapter, Maximization Support, Damage step) and rules journals updated; the journal rebuild also picks up earlier rulebook edits that were not in the journals yet.
+
+### Fixed
+
+- **Temp HP stayed after being spent:** A hit that emptied a Temp HP pool (e.g. Stone: Temporary HP 40) could leave the pool in place when the damage was applied from a player's client. Foundry 14 update operators (`ForcedDeletion`) arrived on the GM as `{}` and merged as a no-op. Relayed updates now carry the operator correctly, and spent pools are zeroed instead of deleted, so the portrait, carousel and status panel drop to 0.
+- **Temp HP ± in the sheet status panel:** The Temp HP row now has working − / + buttons (a raise goes to the manual pool, a reduction drains pools in damage order).
+
 ## [0.9.922] - 2026-12-21
 
 ### Fixed

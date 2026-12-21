@@ -789,7 +789,7 @@ const HUNTERS_SCOURGE: EchoArtifactDefinition = {
         range: 'Self',
         duration: 'Instant',
         effect:
-          'Pre-fill Rank 2 of Vitality: Maximization. Pay Rank 1 normally; activate once at the first Preparation Phase. Limited Scourge Strike is an eligible Damage Roll. Does not grant extra Limited uses.',
+          'Pre-fill Rank 2 of Vitality: Maximization. Pay Rank 1 normally; activate once per combat in any Preparation Phase. Limited Scourge Strike is an eligible Damage Roll. Does not grant extra Limited uses.',
         special: 'Vitality Ability: Maximization (Stone Power Support, Rank 2)',
       },
       {

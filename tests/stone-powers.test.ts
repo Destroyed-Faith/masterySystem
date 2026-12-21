@@ -1149,3 +1149,17 @@ describe('STONE_POWERS_BY_ATTRIBUTE — GM editor coverage', () => {
     expect(STONE_POWERS_BY_ATTRIBUTE.might.some((p) => p.id === 'might.armorReduction')).toBe(true);
   });
 });
+
+describe('Vitality Maximization — once per combat in any Preparation Phase', () => {
+  it('can be activated in a later Round, but only once per combat', async () => {
+    const power = STONE_POWERS['vitality.damageMaximization'];
+    const actor: any = makeMockActor();
+    (globalThis as any).game.combat = { id: 'combat-1', round: 3, turn: 0, started: true, combatants: [] };
+    await power.apply({ actor, combatant: makeMockCombatant() as any, tier: 2, cost: stonePowerRankCost(power.id, 2) });
+    expect(actor._flags.damageMaximization).toMatchObject({ uses: 2, remaining: 2, combatId: 'combat-1', used: true });
+
+    // Second activation in the same combat is refused and keeps the first grant.
+    await power.apply({ actor, combatant: makeMockCombatant() as any, tier: 4, cost: stonePowerRankCost(power.id, 4) });
+    expect(actor._flags.damageMaximization).toMatchObject({ uses: 2, remaining: 2 });
+  });
+});

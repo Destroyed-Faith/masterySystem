@@ -737,7 +737,7 @@ const VITALITY_POWERS_RAW: StonePowerDraft[] = [
     category: 'action',
     oncePerCombat: true,
     description:
-      'Once per combat, at the first Preparation Phase, gain 1/2/3/4 Maximizations shared between complete Damage Rolls and Healing Rolls (every die is 8). Forced 8s are not natural 8s and do not explode. The same use also doubles the attack\'s numeric Specials (everything before Vulnerability); Special-only attacks may spend a use for Specials alone. Apply Damage Negation first, then maximize the remaining dice. Cannot be activated again this combat.',
+      'Once per combat, in any Preparation Phase, gain 1/2/3/4 Maximizations shared between complete Damage Rolls and Healing Rolls (every die is 8). Forced 8s are not natural 8s and do not explode. The same use also doubles the attack\'s numeric Specials (everything before Vulnerability); Special-only attacks may spend a use for Specials alone. Apply Damage Negation first, then maximize the remaining dice. Cannot be activated again this combat.',
     tiers: [
       { label: '1 Maximization', description: 'Maximize 1 complete Damage or Healing Roll this combat and double the numeric Specials of the same attack.', value: 1 },
       { label: '2 Maximizations', description: 'Maximize 2 complete Damage or Healing Rolls this combat and double the numeric Specials of the same attacks.', value: 2 },
@@ -754,11 +754,8 @@ const VITALITY_POWERS_RAW: StonePowerDraft[] = [
       }
       const uses = scaleStoneTier([1, 2, 3, 4], tier);
       if (uses <= 0) return;
-      const round = Math.max(1, Math.floor(Number(combat?.round) || 1));
-      if (combat?.started && round > 1) {
-        ui.notifications?.warn(`${(actor as any).name}: Maximization can only be activated in the first Preparation Phase.`);
-        return;
-      }
+      // Once per combat in any Preparation Phase (rule change 2026-12-21; was: first
+      // Preparation Phase only). The once-per-combat check above still applies.
       await (actor as any).setFlag?.('mastery-system', 'damageMaximization', {
         uses,
         remaining: uses,
