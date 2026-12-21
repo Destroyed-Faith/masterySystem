@@ -21,6 +21,7 @@ export function bindManualSheetTabs(
   root: HTMLElement,
   holder: { activeTab?: string },
   initialTab: string,
+  opts: { onActivate?: (tab: string) => void } = {},
 ): void {
   const navs = root.querySelectorAll<HTMLElement>('nav.sheet-tabs');
   if (!navs.length) return;
@@ -44,7 +45,10 @@ export function bindManualSheetTabs(
       el.addEventListener('click', (ev) => {
         ev.preventDefault();
         const tab = (ev.currentTarget as HTMLElement)?.dataset?.tab;
-        if (tab) activate(tab);
+        if (tab) {
+          activate(tab);
+          opts.onActivate?.(tab);
+        }
       });
     });
   }

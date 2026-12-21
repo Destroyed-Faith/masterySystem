@@ -4,6 +4,7 @@
  */
 
 import { captureFocusedField, restoreFocusedField } from './sheet-focus-sync.js';
+import { liftKeptTabParts, slotTabParts } from './sheet-tab-parts.js';
 import { MasteryActor } from '../documents/actor';
 import {
   buildSpecializationSheetRows,
@@ -284,6 +285,30 @@ export function fitActorNameFont(el: HTMLElement): void {
   el.title = el.scrollWidth > el.clientWidth ? String((el as HTMLInputElement).value ?? el.textContent ?? '') : '';
 }
 
+/** Tab name (data-tab) → render part id. Order = order in the sheet body. */
+const TAB_PART_BY_TAB: Record<string, string> = {
+  attributes: 'tabAttributes',
+  skills: 'tabSkills',
+  powers: 'tabPowers',
+  equipment: 'tabEquipment',
+  disadvantages: 'tabDisadvantages',
+  summons: 'tabSummons',
+  rituals: 'tabRituals',
+  'minor-magic': 'tabMinorMagic',
+  memories: 'tabMemories',
+};
+const TAB_PART_IDS: string[] = Object.values(TAB_PART_BY_TAB);
+
+function tabPartIdForTab(tab: string | undefined | null): string | null {
+  return (tab && TAB_PART_BY_TAB[tab]) || null;
+}
+
+/** Only the character sheet's own split template (NPC / Summon sheets keep one part). */
+function sheetUsesTabParts(app: any): boolean {
+  const parts = (app?.constructor as any)?.PARTS;
+  return !!parts?.shell && TAB_PART_IDS.every((id) => !!parts[id]);
+}
+
 export class MasteryCharacterSheet extends BaseActorSheet {
   /** Preserves <details open> for Token-Radial prefs across re-renders (checkbox updates call render). */
   private _radialManeuverPrefsDetailsOpen?: boolean;
@@ -305,6 +330,8 @@ export class MasteryCharacterSheet extends BaseActorSheet {
   #renderQueued: { options?: any; _options?: any } | null = null;
   /** Consecutive queued re-renders (guards against a render that writes every time). */
   #queuedRenderDepth = 0;
+  /** Tab parts skipped by a partial render: their DOM shows older data until reopened. */
+  #staleTabParts = new Set<string>();
   /** Last known scroll offsets (kept by scroll listeners, survives chained renders). */
   #scrollCache: Record<string, number> = {};
   /** True between a render and its scroll restore — DOM reads would be 0 then. */
@@ -580,11 +607,25 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     },
   };
 
-  /** @override */
-  static PARTS = {
-    body: {
-      template: 'systems/mastery-system/templates/actor/character-sheet.hbs',
-    },
+  /**
+   * One part for the frame (header, tab navigation, scroll body with an empty
+   * slot per tab) and one part per tab. Each rendered tab is moved into its slot
+   * (see `_replaceHTML`), so the DOM — and every CSS selector — matches the
+   * former single template. A document update re-renders the frame and the
+   * visible tab only; other tabs are refreshed when they are opened.
+   * @override
+   */
+  static PARTS: Record<string, { template: string }> = {
+    shell: { template: 'systems/mastery-system/templates/actor/character-sheet/shell.hbs' },
+    tabAttributes: { template: 'systems/mastery-system/templates/actor/character-sheet/tab-attributes.hbs' },
+    tabSkills: { template: 'systems/mastery-system/templates/actor/character-sheet/tab-skills.hbs' },
+    tabPowers: { template: 'systems/mastery-system/templates/actor/character-sheet/tab-powers.hbs' },
+    tabEquipment: { template: 'systems/mastery-system/templates/actor/character-sheet/tab-equipment.hbs' },
+    tabDisadvantages: { template: 'systems/mastery-system/templates/actor/character-sheet/tab-disadvantages.hbs' },
+    tabSummons: { template: 'systems/mastery-system/templates/actor/character-sheet/tab-summons.hbs' },
+    tabRituals: { template: 'systems/mastery-system/templates/actor/character-sheet/tab-rituals.hbs' },
+    tabMinorMagic: { template: 'systems/mastery-system/templates/actor/character-sheet/tab-minor-magic.hbs' },
+    tabMemories: { template: 'systems/mastery-system/templates/actor/character-sheet/tab-memories.hbs' },
   };
 
   /**
@@ -1992,9 +2033,61 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     const root = this.element as HTMLElement | null;
     if (root && this.rendered && !this.#scrollRestorePending) this.#captureScrollFromDom(root);
     const focus = captureFocusedField(content);
+    const split = sheetUsesTabParts(this);
+    // The frame part holds the tab slots: before it is replaced, lift out the tabs
+    // that are not re-rendered this time so they survive (DOM, listeners, scroll).
+    const keptTabs = split ? liftKeptTabParts(content, result, TAB_PART_IDS) : new Map<string, HTMLElement>();
     (super._replaceHTML as any)(result, content, options);
+    if (split) slotTabParts(content, TAB_PART_IDS, keptTabs, result);
     this.#restoreScrollFromCache();
     restoreFocusedField(content, focus);
+  }
+
+  /**
+   * Partial render: after the first paint a render request redraws the frame and
+   * the visible tab only. Hidden tabs are marked stale and redrawn when opened.
+   * @override
+   */
+  _configureRenderOptions(options: any): void {
+    const explicitParts = Array.isArray(options?.parts) ? [...options.parts] : null;
+    super._configureRenderOptions(options);
+    if (!sheetUsesTabParts(this)) return;
+    if (!this.rendered) {
+      // First paint: everything.
+      this.#staleTabParts.clear();
+      return;
+    }
+    const active = tabPartIdForTab(this.activeTab || this._initialTab);
+    const wanted = new Set<string>(explicitParts ?? []);
+    wanted.add('shell');
+    if (!explicitParts) {
+      if (active) wanted.add(active);
+      else TAB_PART_IDS.forEach((id) => wanted.add(id));
+    }
+    options.parts = Array.from(wanted);
+    for (const partId of TAB_PART_IDS) {
+      if (wanted.has(partId)) this.#staleTabParts.delete(partId);
+      else this.#staleTabParts.add(partId);
+    }
+  }
+
+  /** A stale tab was opened: redraw it (with the frame) before it is read. */
+  #onSheetTabActivated(tabName: string): void {
+    const partId = tabPartIdForTab(tabName);
+    if (!partId || !this.#staleTabParts.has(partId) || !this.rendered) return;
+    void this.render({ parts: ['shell', partId] });
+  }
+
+  /** DOM of tab parts that were not re-rendered and still show older data. */
+  #staleTabElements(): HTMLElement[] {
+    const root = this.element as HTMLElement | null;
+    if (!root || !this.#staleTabParts.size) return [];
+    const out: HTMLElement[] = [];
+    for (const partId of this.#staleTabParts) {
+      const el = root.querySelector(`[data-application-part="${partId}"]`) as HTMLElement | null;
+      if (el) out.push(el);
+    }
+    return out;
   }
 
   async #renderSheet(options?: any, _options?: any) {
@@ -2113,7 +2206,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     // stored value — otherwise the 140 stone stays locked after XP grants.
     void this.#syncLifetimeXpFromProgress();
 
-    bindManualSheetTabs(root, this, this._initialTab);
+    bindManualSheetTabs(root, this, this._initialTab, {
+      onActivate: (tab: string) => this.#onSheetTabActivated(tab),
+    });
     bindEditImage(root, this.actor);
 
     // V1 `dragDrop` option replacement: the equipment grid uses `.df-draggable-item`,
@@ -2142,7 +2237,17 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     }
 
     this.#closeEquipSlotFillMenu();
-    this.activateListeners($(root));
+    // Bind element listeners only in freshly rendered DOM: a stale tab kept from
+    // an earlier render still has its listeners, binding again would double them.
+    // Delegated handlers stay on the root (namespaced off/on, see activateListeners).
+    const $root = $(root);
+    const stale = this.#staleTabElements();
+    if (stale.length) {
+      const fullFind = $root.find.bind($root);
+      ($root as any).find = (selector: any) =>
+        fullFind(selector).filter((_i: number, el: Element) => !stale.some((t) => t === el || t.contains(el)));
+    }
+    this.activateListeners($root);
     this.#bindScrollCache(root);
     this.#restoreScrollFromCache();
   }
@@ -3491,7 +3596,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       '.tab.equipment .df-enc-band .df-draggable-item, .tab.equipment .df-consumable-slot .df-draggable-item, .tab.equipment .df-equip-slot .df-draggable-item';
     const ContextMenuCls = (foundry as any).applications?.ux?.ContextMenu;
     const rootEl = ((html as any)?.[0] ?? (this.element as any) ?? null) as HTMLElement | null;
-    if (ContextMenuCls && rootEl) {
+    // The root survives renders: create the menu once (one per render stacked up).
+    if (ContextMenuCls && rootEl && !(rootEl as any)._msInvEquipContextMenu) {
+      (rootEl as any)._msInvEquipContextMenu = true;
       new ContextMenuCls(rootEl, invEquipSelector, this.#inventoryEquipContextMenuEntries(), {
         eventName: 'contextmenu',
         jQuery: false
@@ -8148,6 +8255,17 @@ export class MasteryCharacterSheet extends BaseActorSheet {
 
   /** Status UI is button-driven — never let a form submit rewrite the live list. */
   _prepareSubmitData(event: any, form: any, formData: any, updateData?: any): any {
+    // Fields of a stale (not re-rendered) tab hold older values: never send them,
+    // or they would overwrite newer data (e.g. Health changed in combat).
+    const flat = formData?.object;
+    if (flat && typeof flat === 'object') {
+      for (const tab of this.#staleTabElements()) {
+        tab.querySelectorAll<HTMLElement>('[name]').forEach((el) => {
+          const name = (el as HTMLInputElement).name;
+          if (name) delete (flat as Record<string, unknown>)[name];
+        });
+      }
+    }
     const data = super._prepareSubmitData(event, form, formData, updateData);
     if (data?.system && Object.prototype.hasOwnProperty.call(data.system, 'statusEffects')) {
       delete data.system.statusEffects;

@@ -375,7 +375,7 @@ describe('K8 Summon natural tasks — owner Profession checks', () => {
 
 describe('K8 Summon Natural Task UI wiring', () => {
   it('exposes a Natural Task control on the Summon Bond sheet and dialog', () => {
-    const sheet = readFileSync(resolve('templates/actor/character-sheet.hbs'), 'utf8');
+    const sheet = readFileSync(resolve('templates/actor/character-sheet/tab-summons.hbs'), 'utf8');
     expect(sheet).toContain('js-sheet-summon-natural-task');
     expect(sheet).toContain('Natural Task');
 

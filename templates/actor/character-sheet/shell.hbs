@@ -1,0 +1,453 @@
+<div class="character-sheet-root {{cssClass}}{{#if sheetIdentity.progressionLocked}} ms-progression-locked{{/if}}">
+  {{> "systems/mastery-system/templates/actor/partials/actor-identity-banner.hbs"}}
+
+  <!-- Header -->
+  <header class="sheet-header">
+    <div class="sheet-header-main">
+    <div class="portrait-section">
+      <div class="profile-img-wrapper">
+        <div class="profile-img-container {{#unless editable}}locked{{/unless}}" data-image-type="portrait">
+          <img class="profile-img {{#if editable}}{{else}}locked{{/if}}" src="{{actor.img}}" title="{{actor.name}} Portrait" alt="{{actor.name}} Portrait" />
+          <div class="profile-overlay">
+            <div class="profile-zone profile-zone-edit" data-action="edit" data-img-type="portrait">
+              <span class="zone-label">EDIT</span>
+            </div>
+            <div class="profile-zone profile-zone-show" data-action="show" data-img-type="portrait">
+              <span class="zone-label">SHOW</span>
+            </div>
+          </div>
+        </div>
+        <div class="profile-img-label">PORTRAIT</div>
+      </div>
+      <div class="profile-img-wrapper">
+        <div class="profile-img-container profile-img-container-token {{#unless editable}}locked{{/unless}}" data-image-type="token">
+          <img class="profile-img {{#if editable}}{{else}}locked{{/if}}" src="{{default tokenImg actor.img}}" title="{{actor.name}} Token" alt="{{actor.name}} Token" />
+          <div class="profile-overlay">
+            <div class="profile-zone profile-zone-edit" data-action="edit" data-img-type="token">
+              <span class="zone-label">EDIT</span>
+            </div>
+            <div class="profile-zone profile-zone-show" data-action="show" data-img-type="token">
+              <span class="zone-label">SHOW</span>
+            </div>
+          </div>
+        </div>
+        <div class="profile-img-label">TOKEN</div>
+      </div>
+    </div>
+    
+    <div class="header-info">
+      <div class="mastery-rank-box" title="Mastery Rank">
+        <label>MR</label>
+        {{#if canEditMasteryRank}}
+        <select class="mastery-rank-select" data-dtype="Number" title="Mastery Rank" aria-label="Mastery Rank" name="ms-mastery-rank-select" form="ms-ui-only">
+          <option value="2" {{#if (eqNum system.mastery.rank 2)}}selected{{/if}}>2</option>
+          <option value="3" {{#if (eqNum system.mastery.rank 3)}}selected{{/if}}>3</option>
+          <option value="4" {{#if (eqNum system.mastery.rank 4)}}selected{{/if}}>4</option>
+          <option value="5" {{#if (eqNum system.mastery.rank 5)}}selected{{/if}}>5</option>
+          <option value="6" {{#if (eqNum system.mastery.rank 6)}}selected{{/if}}>6</option>
+          <option value="7" {{#if (eqNum system.mastery.rank 7)}}selected{{/if}}>7</option>
+          <option value="8" {{#if (eqNum system.mastery.rank 8)}}selected{{/if}}>8</option>
+        </select>
+        {{#if system.mastery.suggestedRank}}
+        <span class="rank-stone-hint" title="Empfehlung aus Total Stones (nur Hinweis, kein Auto-Rank-Up)">↗{{system.mastery.suggestedRank}}</span>
+        {{/if}}
+        {{else}}
+        <span class="rank-value">{{default system.mastery.rank 2}}</span>
+        {{/if}}
+      </div>
+      
+      {{#if creationComplete}}
+      <div class="points-box{{#if (userIsGM)}} points-box-gm-editable{{/if}}" title="Verfügbare XP zum Verteilen{{#if (userIsGM)}} — GM: zum Bearbeiten klicken{{/if}}">
+        <label>XP</label>
+        <div class="points-display">
+          <span class="points-value" id="sheet-xp-display">{{default spendableXp 0}}</span>
+          {{#if (userIsGM)}}
+          <button type="button" class="gm-edit-xp" title="GM: XP setzen / anpassen" aria-label="XP bearbeiten">
+            <i class="fas fa-pen"></i>
+          </button>
+          {{/if}}
+        </div>
+      </div>
+      <div class="points-box points-box-faith" title="Reroll Points: für Chat-Rerolls (je 1 pro Reroll)">
+        <label>Reroll Points</label>
+        <div class="points-display faith-fractures-display">
+          <span class="points-value" id="sheet-faith-current">{{default system.faithFractures.current 0}}</span>
+          <span class="points-label">/ {{default system.faithFractures.maximum 0}}</span>
+          {{#if (userIsGM)}}
+          <button type="button" class="gm-reset-reroll-points" title="Reroll Points auf das Maximum zurücksetzen" aria-label="Reroll Points zurücksetzen">
+            <i class="fas fa-undo"></i>
+          </button>
+          {{/if}}
+        </div>
+      </div>
+      <div class="points-box points-box-fear" title="Fear — removes 1 die per point from attribute pools until Safe Haven Rest. GM: call Fear Checks via Rolls in chat.">
+        <label>Fear</label>
+        <div class="points-display fear-display">
+          {{#if (userIsGM)}}
+          <input type="number" class="fear-value-input" name="system.fear" value="{{default system.fear 0}}" min="0" step="1" data-dtype="Number" title="GM: Fear level (checks via Rolls in chat)"/>
+          {{else}}
+          <span class="points-value">{{default system.fear 0}}</span>
+          {{/if}}
+        </div>
+      </div>
+      {{else}}
+      <!-- Attribute Distribution Counter -->
+      <div class="points-box creation-points creation-points-attr" title="Attribute Distribution: 2×4, 2×3, 3×2">
+        <label>Attr</label>
+        <div class="points-display attr-distribution-display">
+          <span class="attr-dist-item {{#if (eq creation.attrCount4 2)}}complete{{else}}remaining{{/if}}">4×{{creation.attrCount4}}/2</span>
+          <span class="attr-dist-item {{#if (eq creation.attrCount3 2)}}complete{{else}}remaining{{/if}}">3×{{creation.attrCount3}}/2</span>
+          <span class="attr-dist-item {{#if (eq creation.attrCount2 3)}}complete{{else}}remaining{{/if}}">2×{{creation.attrCount2}}/3</span>
+        </div>
+      </div>
+      
+      <div class="points-box creation-points" title="{{localize 'MASTERY.df2026.creation.specsHeaderTitle'}}">
+        <label>{{localize "MASTERY.df2026.creation.specsShortLabel"}}</label>
+        <div class="points-display">
+          <span class="points-value {{#if creation.specializationsValid}}complete{{else}}remaining{{/if}}">{{creation.specializationRank2Count}}</span>
+          <span class="points-label">/ {{creation.startingSpecializationCount}}</span>
+        </div>
+      </div>
+      
+      <div class="points-box creation-points" title="Disadvantages: {{creation.disadvantagePointsMin}}–{{creation.disadvantagePointsMax}} pts required to finish creation">
+        <label>DP</label>
+        <div class="points-display">
+          <span class="points-value {{#if creation.disadvantagesValid}}complete{{else}}remaining{{/if}}">{{creation.disadvantagePoints}}</span>
+          <span class="points-label">/ {{creation.disadvantagePointsMax}}</span>
+        </div>
+      </div>
+      {{/if}}
+      
+      <div class="character-name-box">
+        <button type="button" class="sheet-echo-btn{{#if creationGuideTabs.echo}} creation-tab-hint{{/if}}{{#unless echoView}} is-missing{{/unless}}" data-action="openEchoInfo" title="{{#if echoView}}{{echoView.def.name}}{{#if echoView.subChoice}} · {{echoView.subChoice.name}}{{/if}}{{else}}{{localize 'MASTERY.echo.info.choose'}}{{/if}}">
+          <i class="fas fa-mask" aria-hidden="true"></i>
+          <span class="sheet-echo-btn-label">{{#if echoView}}{{echoView.def.name}}{{else}}{{localize "MASTERY.echo.info.choose"}}{{/if}}</span>
+        </button>
+        {{#if editable}}
+          <input name="name" type="text" value="{{actor.name}}" placeholder="Character Name" class="js-actor-display-name" />
+          <button type="button" class="ms-save-actor-name js-save-actor-name" title="Name speichern / Save name">
+            <i class="fas fa-save" aria-hidden="true"></i>
+            <span>Save</span>
+          </button>
+        {{else}}
+          <h1>{{actor.name}}</h1>
+        {{/if}}
+        {{#if canEditCharacterStatus}}
+        <button type="button" class="js-status-add-open status-add-icon" title="Status hinzufügen" aria-label="Status hinzufügen">+</button>
+        {{/if}}
+      </div>
+    </div>
+    {{#if (userIsGM)}}
+    <div class="sheet-gm-menu">
+      <button type="button" class="sheet-gm-menu-toggle" aria-expanded="false" aria-haspopup="true" aria-label="{{localize 'MASTERY.sheet.gmMenu'}}" title="{{localize 'MASTERY.sheet.gmMenu'}}">
+        <i class="fas fa-ellipsis-vertical fa-ellipsis-v" aria-hidden="true"></i>
+      </button>
+      <div class="sheet-gm-menu-list" hidden>
+        {{#unless creationComplete}}
+        <button type="button" class="force-unlock-creation" title="GM Only: Force unlock character creation">
+          <i class="fas fa-unlock"></i> Force Unlock
+        </button>
+        {{/unless}}
+        <button type="button" class="reset-character" title="Wipe this character back to creation (keeps name + portrait; earned XP returned to the player's pool). Destructive, requires double confirmation.">
+          <i class="fas fa-trash-restore-alt"></i> Reset Character
+        </button>
+        <button type="button" class="gm-refresh-xp" title="{{localize 'MASTERY.sheet.refreshXpHint'}}">
+          <i class="fas fa-sync"></i> {{localize 'MASTERY.sheet.refreshXp'}}
+        </button>
+        {{#if v099.usesStones}}
+        <button type="button" class="gm-stone-audit" title="Lifetime-Leiste, Pools und Summon-Holds einsehen — gleiche Quelle wie Stone Powers.">
+          <i class="fas fa-gem"></i> Stone-Übersicht
+        </button>
+        <button type="button" class="gm-unblock-stones" title="Alle Attribut- und permanenten Colorless-Steine wieder Ready. Zuweisung bleibt.">
+          <i class="fas fa-unlock"></i> Steine entblocken
+        </button>
+        <button type="button" class="gm-toggle-stone-redistribute" title="Belegte Stein-Felder zum Lösen und Neuverteilen freigeben.">
+          <i class="fas fa-arrows-rotate"></i> {{#if v099.stoneRedistribute}}Neuverteilung beenden{{else}}Steine neu verteilen{{/if}}
+        </button>
+        <button type="button" class="gm-release-all-stones" title="Alle Zuweisungen lösen. Lifetime XP bleibt. Danach jedes Feld neu setzen, auch zwei Felder zu einem Permanent Colorless Stone.">
+          <i class="fas fa-eraser"></i> Alle Steine lösen
+        </button>
+        {{/if}}
+      </div>
+    </div>
+    {{/if}}
+    </div>
+  </header>
+  {{#if v099}}
+  <section class="v099-lifetime" aria-label="Lifetime XP">
+    <div class="v099-lifetime-head">
+      <span class="v099-lifetime-label" title="Gleicher Wert wie „Nach Ausgabe“ in den XP-Einstellungen (Netto + übrige XP).">Lifetime XP</span>
+      <span class="v099-lifetime-value">{{v099.lifetimeLabel}}</span>
+      <span class="v099-lifetime-meta">{{v099.stoneSummary}}</span>
+    </div>
+    {{#if v099.stoneRedistribute}}
+    <p class="v099-redistribute-hint">
+      <span>Steine sind zur Neuverteilung frei. Ein belegtes Feld anklicken, lösen oder anders zuweisen.</span>
+      {{#if (userIsGM)}}
+      <button type="button" class="gm-toggle-stone-redistribute v099-lock-stones" title="Zuweisung wieder sperren. Danach ändert niemand mehr ein Feld, bis du neu verteilst.">
+        <i class="fas fa-lock"></i> Steine sperren
+      </button>
+      {{/if}}
+    </p>
+    {{/if}}
+    <div class="v099-stone-grid" style="--v099-line-slots: {{v099.lineSlots}};">
+      {{#each v099.rows}}
+      <div class="v099-stone-row">
+        {{#each this}}
+        <button type="button" class="v099-stone-slot{{#if unlocked}} is-unlocked{{else}} is-locked{{/if}}{{#if assigned}} is-assigned{{else}}{{#if unlocked}} is-open{{/if}}{{/if}}{{#if canReassign}} is-reassignable{{/if}}" data-action="v099-assign-stone" data-slot-index="{{this.index}}" {{#unless (or canAssign canReassign)}}disabled{{/unless}} title="{{label}}">
+          <span class="v099-stone-mark">{{#if assigned}}{{abbrev}}{{else}}{{#if unlocked}}+{{/if}}{{/if}}</span>
+          <span class="v099-stone-threshold">{{label}}</span>
+        </button>
+        {{/each}}
+      </div>
+      {{/each}}
+    </div>
+  </section>
+  {{/if}}
+  <nav class="sheet-tabs tabs" data-group="primary" aria-label="{{localize 'MASTERY.sheet.tabs.nav'}}">
+      <a class="item{{#if creationGuideTabs.attributes}} creation-tab-hint{{/if}}" data-tab="attributes" aria-label="{{localize 'MASTERY.sheet.tabs.attributes'}}">
+        <i class="fas fa-fist-raised" aria-hidden="true"></i>
+        <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.attributes"}}</span>
+      </a>
+      <a class="item{{#if creationGuideTabs.skills}} creation-tab-hint{{/if}}" data-tab="skills" aria-label="{{localize 'MASTERY.sheet.tabs.skills'}}">
+        <i class="fas fa-list-check" aria-hidden="true"></i>
+        <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.skills"}}</span>
+      </a>
+      <a class="item{{#if creationGuideTabs.powers}} creation-tab-hint{{/if}}" data-tab="powers" aria-label="{{localize 'MASTERY.sheet.tabs.powers'}}">
+        <i class="fas fa-wand-sparkles" aria-hidden="true"></i>
+        <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.powers"}}</span>
+      </a>
+      <a class="item{{#if creationGuideTabs.equipment}} creation-tab-hint{{/if}}" data-tab="equipment" aria-label="{{localize 'MASTERY.sheet.tabs.equipment'}}">
+        <i class="fas fa-shield-alt" aria-hidden="true"></i>
+        <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.equipment"}}</span>
+      </a>
+      <a class="item{{#if creationGuideTabs.disadvantages}} creation-tab-hint{{/if}}" data-tab="disadvantages" aria-label="{{localize 'MASTERY.sheet.tabs.disadvantages'}}">
+        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+        <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.disadvantages"}}</span>
+      </a>
+      <a class="item" data-tab="summons" aria-label="{{localize 'MASTERY.sheet.tabs.summons'}}">
+        <i class="fas fa-paw" aria-hidden="true"></i>
+        <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.summons"}}</span>
+      </a>
+      <a class="item" data-tab="rituals" aria-label="{{localize 'MASTERY.sheet.tabs.rituals'}}">
+        <i class="fas fa-scroll" aria-hidden="true"></i>
+        <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.rituals"}}</span>
+      </a>
+      <a class="item" data-tab="minor-magic" aria-label="{{localize 'MASTERY.sheet.tabs.minorMagic'}}">
+        <i class="fas fa-flask" aria-hidden="true"></i>
+        <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.minorMagic"}}</span>
+      </a>
+      <a class="item" data-tab="memories" aria-label="{{localize 'MASTERY.sheet.tabs.memories'}}">
+        <i class="fas fa-book-open" aria-hidden="true"></i>
+        <span class="sheet-tab-label">{{localize "MASTERY.sheet.tabs.memories"}}</span>
+      </a>
+    </nav>
+
+  {{#if encounterSetupStatus}}
+  <section class="ms-encounter-setup" aria-label="{{localize 'MASTERY.encounterSetup.title'}}">
+    <div class="ms-encounter-setup-title">{{localize "MASTERY.encounterSetup.title"}}</div>
+    <div class="ms-encounter-setup-rows">
+      {{#each encounterSetupStatus.rows as |row|}}
+      <div class="ms-encounter-setup-row {{#if row.done}}is-done{{else}}is-open{{/if}}" title="{{row.tooltip}}">
+        <span class="ms-setup-mark">{{#if row.done}}✓{{else}}—{{/if}}</span>
+        <strong>{{row.label}}</strong>
+        <span class="ms-setup-summary">{{row.summary}}</span>
+        {{#if ../encounterSetupStatus.canForce}}
+        <button type="button" class="ms-setup-force-btn" data-action="forceEncounterSetup" data-kind="{{row.kind}}" title="{{localize 'MASTERY.encounterSetup.openForPlayer'}}">
+          {{localize "MASTERY.encounterSetup.open"}}
+        </button>
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{#if encounterSetupStatus.canForce}}
+    <div class="ms-encounter-setup-all">
+      <span>{{localize "MASTERY.encounterSetup.forceAll"}}</span>
+      <button type="button" class="ms-setup-force-btn" data-action="forceEncounterSetupAll" data-kind="passives">{{localize "MASTERY.encounterSetup.passives"}}</button>
+      <button type="button" class="ms-setup-force-btn" data-action="forceEncounterSetupAll" data-kind="stones">{{localize "MASTERY.encounterSetup.stones"}}</button>
+    </div>
+    {{/if}}
+  </section>
+  {{/if}}
+
+  <!-- Character Creation Banner -->
+  {{#unless creationComplete}}
+  <div class="creation-banner">
+    <div class="creation-banner-content">
+      <h3><i class="fas fa-user-edit"></i> Character Creation Mode</h3>
+      <p>Distribute attributes: <strong>2×4, 2×3, 3×2</strong> ({{#if creation.attributeDistributionValid}}done{{else}}{{creation.attrCount4}}/2×4, {{creation.attrCount3}}/2×3, {{creation.attrCount2}}/3×2{{/if}}). 
+      Professions: <strong>{{creation.specializationRank2Count}}</strong> / {{creation.startingSpecializationCount}} at Rank {{creation.startingSpecializationRank}} ({{creation.specializationBudgetHint}}). 
+      <strong>Disadvantages:</strong> <strong>{{creation.disadvantagePoints}}</strong> / {{creation.disadvantagePointsMax}} pts — <strong>at least {{creation.disadvantagePointsMin}} pts required</strong> to finalize.</p>
+      <button type="button" class="reset-creation-attributes" title="Set all attributes to 2 so you can redistribute (fixes hidden dropdown options)">
+        <i class="fas fa-undo"></i> Reset attributes
+      </button>
+      {{#if creation.canFinalize}}
+      <button type="button" class="finalize-creation">
+        <i class="fas fa-check-circle"></i> Finalize Character Creation
+      </button>
+      {{else}}
+      <span class="creation-status">
+        Remaining: Attributes ({{#if creation.attributeDistributionValid}}done{{else}}{{creation.attrCount4}}/2×4, {{creation.attrCount3}}/2×3, {{creation.attrCount2}}/3×2{{/if}}), Professions ({{#if creation.specializationsValid}}done{{else}}{{creation.specializationRank2Count}}/{{creation.startingSpecializationCount}} Rank {{creation.startingSpecializationRank}}{{/if}}), Powers ({{creation.powersSelected}}/{{creation.powersRequired}}){{#unless creation.disadvantagesValid}}, Disadvantages ({{creation.disadvantagePoints}}/{{creation.disadvantagePointsMin}}–{{creation.disadvantagePointsMax}} pts){{/unless}}{{#unless creation.echoCreationValid}}, Echo (not chosen){{/unless}}{{#unless creation.languagesCreationValid}}, Languages (need 1+ besides Common){{/unless}}.
+      </span>
+      {{/if}}
+    </div>
+  </div>
+  {{/unless}}
+
+  <!-- Compact Combat Stats Panel — always visible on every tab so the current
+       Armor / Evade / DR% / Initiative / HP / Stress values are at-a-glance.
+       The detailed per-source breakdowns remain in the Attributes tab cards. -->
+  {{#if combatStatsView}}
+  <div class="combat-stats-panel" aria-label="Current combat stats">
+    <div class="combat-stats-panel-title">
+      <i class="fas fa-shield-halved"></i>
+      <span>Aktuelle Kampfwerte</span>
+    </div>
+    <div class="combat-stats-panel-grid">
+      <div class="combat-stats-chip combat-stats-chip-armor">
+        <i class="fas fa-shield-alt"></i>
+        <span class="chip-label">Armor</span>
+        <span class="chip-value">{{combatStatsView.armor}}</span>
+        <div class="combat-stats-chip-tooltip" role="tooltip">
+          <p class="chip-tip-title">Armor composition</p>
+          {{#if combatStatsView.armorBreakdown}}
+          <ul>
+            {{#each combatStatsView.armorBreakdown}}
+            <li><span class="chip-tip-label">{{this.label}}</span><span class="chip-tip-val">{{this.display}}</span></li>
+            {{/each}}
+          </ul>
+          {{else}}
+          <p class="chip-tip-note">No breakdown available.</p>
+          {{/if}}
+          {{#if combatStatsView.armorFromActiveBuffs}}
+          <p class="chip-tip-note">Active Buff (combat): +{{combatStatsView.armorFromActiveBuffs}} Armor</p>
+          {{/if}}
+        </div>
+      </div>
+      <div class="combat-stats-chip combat-stats-chip-evade">
+        <i class="fas fa-wind"></i>
+        <span class="chip-label">Evade</span>
+        <span class="chip-value">{{combatStatsView.evade}}</span>
+        <div class="combat-stats-chip-tooltip" role="tooltip">
+          <p class="chip-tip-title">Evade composition</p>
+          {{#if combatStatsView.evadeBreakdown}}
+          <ul>
+            {{#each combatStatsView.evadeBreakdown}}
+            <li><span class="chip-tip-label">{{this.label}}</span><span class="chip-tip-val">{{this.display}}</span></li>
+            {{/each}}
+          </ul>
+          {{else}}
+          <p class="chip-tip-note">No breakdown available.</p>
+          {{/if}}
+          {{#if combatStatsView.evadeFromActiveBuffs}}
+          <p class="chip-tip-note">Active Buff (combat): +{{combatStatsView.evadeFromActiveBuffs}} Evade</p>
+          {{/if}}
+        </div>
+      </div>
+      <div class="combat-stats-chip combat-stats-chip-dr">
+        <i class="fas fa-user-shield"></i>
+        <span class="chip-label">DR</span>
+        <span class="chip-value">{{combatStatsView.drPct}}%</span>
+        <div class="combat-stats-chip-tooltip" role="tooltip">
+          <p class="chip-tip-title">Damage Reduction</p>
+          {{#if combatStatsView.drBreakdown}}
+          <ul>
+            {{#each combatStatsView.drBreakdown}}
+            <li><span class="chip-tip-label">{{this.label}}</span><span class="chip-tip-val">{{this.display}}</span></li>
+            {{/each}}
+          </ul>
+          {{else}}
+          <p class="chip-tip-note">No DR sources.</p>
+          {{/if}}
+        </div>
+      </div>
+      <div class="combat-stats-chip combat-stats-chip-initiative" title="Initiative-Wurf: {{combatStatsView.initiativeDice}}d8, plus Equipment-Mod {{combatStatsView.initiativeEquipmentDisplay}}.">
+        <i class="fas fa-bolt"></i>
+        <span class="chip-label">Init</span>
+        <span class="chip-value">{{combatStatsView.initiativeDice}}d8 {{combatStatsView.initiativeEquipmentDisplay}}</span>
+      </div>
+      <div class="combat-stats-chip combat-stats-chip-hp" title="HP (Summe aller Wundlevel-Bars).">
+        <i class="fas fa-heart"></i>
+        <span class="chip-label">HP</span>
+        <span class="chip-value">{{combatStatsView.hp.current}}/{{combatStatsView.hp.max}}</span>
+      </div>
+      {{#if false}}
+      <div class="combat-stats-chip combat-stats-chip-stress" title="Stress (Summe aller Stress-Bars).">
+        <i class="fas fa-brain"></i>
+        <span class="chip-label">Stress</span>
+        <span class="chip-value">{{combatStatsView.stress.current}}/{{combatStatsView.stress.max}}</span>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+
+  {{#if showCharacterStatusPanel}}
+  <div class="status-effects-panel character-status-panel character-status-panel--chips" aria-label="Active status">
+    <h3 class="character-status-title">
+      <span><i class="fas fa-bolt"></i> Status</span>
+      {{#if canEditCharacterStatus}}
+      <button type="button" class="js-status-add-open status-add-icon" title="Status hinzufügen" aria-label="Status hinzufügen">+</button>
+      {{/if}}
+    </h3>
+    {{#if characterStatusRows.length}}
+    <div class="status-effects-list status-effects-list--chips">
+      {{#each characterStatusRows as |effect|}}
+      <div class="status-effect-item status-effect-chip" data-status-kind="{{effect.kind}}" data-effect-index="{{effect.index}}">
+        <span class="effect-name">{{effect.name}}{{#if effect.hasValue}} {{effect.value}}{{/if}}</span>
+        {{#if @root.canEditCharacterStatus}}
+        <div class="effect-actions">
+          {{#if effect.hasValue}}
+          <button type="button" class="js-character-status-reduce effect-reduce" data-status-kind="{{effect.kind}}" data-effect-index="{{effect.index}}" data-steps="1" title="−1 Stufe" {{#unless effect.canReduce}}disabled{{/unless}}>−</button>
+          <button type="button" class="js-character-status-increase effect-increase" data-status-kind="{{effect.kind}}" data-effect-index="{{effect.index}}" data-steps="1" title="+1 Stufe" {{#unless effect.canIncrease}}disabled{{/unless}}>+</button>
+          {{/if}}
+          {{#if effect.showInvisTokenToggle}}
+          <button type="button" class="js-invis-token-effect effect-token-toggle{{#if effect.invisTokenEffectOn}} is-on{{/if}}" data-effect-index="{{effect.index}}" title="{{#if effect.invisTokenEffectOn}}Token-Effekt ausschalten{{else}}Token-Effekt einschalten{{/if}}" aria-pressed="{{#if effect.invisTokenEffectOn}}true{{else}}false{{/if}}">
+            <i class="fas {{#if effect.invisTokenEffectOn}}fa-eye{{else}}fa-eye-slash{{/if}}"></i>
+          </button>
+          {{/if}}
+          <button type="button" class="js-character-status-remove effect-remove" data-status-kind="{{effect.kind}}" data-effect-index="{{effect.index}}" title="Status entfernen">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <p class="character-status-empty">Keine Status.</p>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <!-- Sheet Body -->
+  <section class="sheet-body">
+    {{!-- Each tab is its own render part (see MasteryCharacterSheet.PARTS); the sheet moves the
+         rendered part into its slot, so the DOM matches the former single template. --}}
+    <div class="tab attributes" data-group="primary" data-tab="attributes" data-ms-tab-slot="tabAttributes"></div>
+    <div class="tab skills" data-group="primary" data-tab="skills" data-ms-tab-slot="tabSkills"></div>
+    <div class="tab powers" data-group="primary" data-tab="powers" data-ms-tab-slot="tabPowers"></div>
+    <div class="tab equipment" data-group="primary" data-tab="equipment" data-ms-tab-slot="tabEquipment"></div>
+    <div class="tab disadvantages" data-group="primary" data-tab="disadvantages" data-ms-tab-slot="tabDisadvantages"></div>
+    <div class="tab summons" data-group="primary" data-tab="summons" data-ms-tab-slot="tabSummons"></div>
+    <div class="tab rituals" data-group="primary" data-tab="rituals" data-ms-tab-slot="tabRituals"></div>
+    <div class="tab minor-magic" data-group="primary" data-tab="minor-magic" data-ms-tab-slot="tabMinorMagic"></div>
+    <div class="tab memories" data-group="primary" data-tab="memories" data-ms-tab-slot="tabMemories"></div>
+
+    {{#if creationComplete}}
+    <div class="ms-pending-changes-bar" hidden>
+      <div class="ms-pending-changes-summary">
+        <span class="ms-pending-changes-list"></span>
+        <span class="ms-pending-changes-xp"></span>
+      </div>
+      <div class="ms-pending-changes-actions">
+        <button type="button" class="ms-pending-confirm"><i class="fas fa-check"></i> Confirm</button>
+        {{#if isGM}}
+        <button type="button" class="ms-pending-confirm-free" title="GM: apply the changes without spending or refunding XP"><i class="fas fa-crown"></i> Confirm without paying XP</button>
+        {{/if}}
+        <button type="button" class="ms-pending-cancel"><i class="fas fa-times"></i> Cancel</button>
+      </div>
+    </div>
+    {{/if}}
+  </section>
+</div>

@@ -1,0 +1,97 @@
+    <div class="tab skills" data-group="primary" data-tab="skills">
+
+      <section class="specializations-panel">
+        <header class="specializations-header">
+          <h3><i class="fas fa-graduation-cap"></i> Professions</h3>
+          <div class="specializations-header-actions">
+            {{#if canEditSpecializations}}
+            {{#if needsProfessionMapping}}
+            <button type="button" class="spec-map-professions" title="Copy stored Specializations into Professions without renaming them">
+              Map to Professions
+            </button>
+            {{/if}}
+            {{#if creationComplete}}
+            <button type="button" class="spec-add-learn" title="Learn a new Profession at Rank 1 for {{specializationXpPerRank}} XP">
+              <i class="fas fa-plus"></i> Learn Profession ({{specializationXpPerRank}} XP)
+            </button>
+            {{#if isGM}}
+            <button type="button" class="spec-grant" title="GM: grant a Profession for free (any Rank, no XP)">
+              <i class="fas fa-gift"></i> Grant Profession
+            </button>
+            {{/if}}
+            {{else}}
+            <button type="button" class="spec-add" title="Add a Profession">
+              <i class="fas fa-plus"></i> Add Profession
+            </button>
+            {{/if}}
+            {{/if}}
+          </div>
+        </header>
+        <p class="stat-summary-hint specializations-hint">
+          Profession Checks are started by the GM (chat request): GM sets Task TN and Attribute; you propose a Profession and roll there. Profession Rank grants Profession Advantage / Profession Crit (not extra dice). Paid Raises (+4 TN each) before the roll; Free Raises after success. Passive value = 2 × Attribute.
+        </p>
+        {{#if system.combat.physicalSkillPenaltyDisplay}}
+        <p class="stat-summary-hint skills-equipment-penalty-hint"><i class="fas fa-shield-alt" aria-hidden="true"></i> {{system.combat.physicalSkillPenaltyDisplay}} from equipped armor / shield / body artifact (physical Profession attempts).</p>
+        {{/if}}
+
+        {{#if hasSpecializations}}
+        <div class="specializations-list">
+          {{#each specializations}}
+          <div class="spec-row" data-spec-id="{{this.id}}">
+            <div class="spec-main">
+              <span class="spec-name">{{this.name}}</span>
+              {{#if this.fieldLabel}}<span class="spec-field attr-badge">{{this.fieldLabel}}</span>{{/if}}
+              <span class="spec-scope">{{this.scope}}</span>
+              <span class="spec-hint" title="{{this.passiveHint}}">{{this.allowanceLabel}} · {{this.passiveHint}}</span>
+            </div>
+            {{#if (and @root.canEditSpecializations @root.showSpecializationRankUp)}}
+            <div class="spec-rank-stepper">
+              <button type="button" class="spec-rank-decrease" data-spec-id="{{this.id}}" title="Lower Rank (Pending)">
+                <i class="fas fa-minus"></i>
+              </button>
+              <div class="spec-rank" data-spec-id="{{this.id}}" title="Rank {{this.rank}} of 8">Rank <span class="spec-rank-num">{{this.rank}}</span><span class="spec-rank-pending" hidden></span></div>
+              <button type="button" class="spec-rank-increase" data-spec-id="{{this.id}}" title="Raise Rank (Pending, {{this.nextRankXpCost}} XP)" {{#if (gte this.rank 8)}}disabled{{/if}}>
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+            {{else}}
+            <div class="spec-rank" title="Rank {{this.rank}} of 8">Rank {{this.rank}}</div>
+            {{/if}}
+            {{#if @root.canEditSpecializations}}
+            <div class="spec-controls">
+              {{#if this.canBetaRespec}}
+              <button type="button" class="spec-respec" data-spec-id="{{this.id}}" title="Replace Rank 2 starting Profession (no XP change)"><i class="fas fa-exchange-alt"></i></button>
+              {{/if}}
+              <button type="button" class="spec-edit" data-spec-id="{{this.id}}" title="Edit Profession"><i class="fas fa-edit"></i></button>
+              {{#if this.canDeleteProfession}}
+              <button type="button" class="spec-delete" data-spec-id="{{this.id}}" title="Delete Profession"><i class="fas fa-trash"></i></button>
+              {{/if}}
+            </div>
+            {{/if}}
+          </div>
+          {{/each}}
+        </div>
+        {{else}}
+        <p class="stat-summary-hint specializations-empty">No Professions yet. Starting characters pick four Rank&nbsp;2 Professions. Noticing things is a Detection Check with a fitting Profession, or untrained.</p>
+        {{/if}}
+
+        {{#if creationComplete}}
+        <div class="safe-haven-rest-row">
+          <button type="button" class="safe-haven-rest" title="Rest at Safe Haven — restore Vitality save uses and Reroll Points">
+            <i class="fas fa-bed"></i> Safe Haven Rest
+          </button>
+          {{#if regenerationPassive.show}}
+          <button type="button" class="passive-regeneration-activate" title="{{regenerationPassive.title}}">
+            <i class="fas fa-heart"></i> Restoration ({{regenerationPassive.remaining}}/{{regenerationPassive.poolMax}})
+          </button>
+          {{/if}}
+          {{#if (userIsGM)}}
+          <button type="button" class="gm-award-faith-fracture" title="Reward playing out disadvantages (+1 Reroll Point, up to maximum)">
+            <i class="fas fa-plus-circle"></i> GM: +1 Reroll Point
+          </button>
+          {{/if}}
+        </div>
+        {{/if}}
+      </section>
+
+    </div>

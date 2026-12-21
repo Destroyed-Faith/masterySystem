@@ -1,0 +1,44 @@
+    <div class="tab minor-magic" data-group="primary" data-tab="minor-magic">
+      <div class="summons-tab-content">
+        <div class="summons-tab-header">
+          <h3><i class="fas fa-flask"></i> Minor Magic Items</h3>
+          <button type="button" class="safe-haven-rest dialog-btn dialog-btn-primary" title="Rest at a Safe Haven to create or replace Minor Magic Items">
+            <i class="fas fa-bed"></i> Safe Haven Rest
+          </button>
+        </div>
+        <p class="summons-tab-hint">Store one use of a purchased Active Power. Charges: <strong>{{minorMagicView.held}} / {{minorMagicView.limit}}</strong> (Mastery Rank).{{#if minorMagicView.givenAway}} {{minorMagicView.givenAway}} currently with other characters — still count until used or you shatter them.{{/if}} <strong>Safe Haven Rest</strong> is only needed to create or replace. You can <strong>Give</strong> your items to other players anytime, and <strong>Shatter</strong> (destroy / recall) any of your charges anytime — even ones you already handed out. Use or Give Back from this tab or by right-clicking the item in Equipment. No Stones.</p>
+        <div class="minor-magic-tab-embed">
+          {{#with minorMagicPanel}}
+          {{> "systems/mastery-system/templates/dialogs/minor-magic.hbs"}}
+          {{/with}}
+        </div>
+        {{#if minorMagicView.items.length}}
+        <ul class="summons-bond-list">
+          {{#each minorMagicView.items}}
+          <li class="summons-bond-card" data-item-id="{{this.id}}">
+            <div class="summons-bond-main">
+              <strong>{{this.name}}</strong>
+              <span class="summons-bond-meta">{{this.formLabel}}{{#if this.powerName}} · {{this.powerName}}{{/if}}{{#if this.actionCost}} · {{this.actionCost}}{{/if}} · 1 charge</span>
+              {{#if this.summary}}<span class="summons-bond-meta">{{this.summary}}</span>{{/if}}
+              {{#if this.locationLabel}}<span class="summons-bond-meta">{{this.locationLabel}}</span>{{/if}}
+            </div>
+            <div class="summons-bond-actions">
+              {{#unless this.givenAway}}
+              <button type="button" class="js-sheet-minor-magic-use dialog-btn dialog-btn-primary" data-item-id="{{this.id}}">Use</button>
+              <button type="button" class="js-sheet-minor-magic-give dialog-btn" data-item-id="{{this.id}}" title="Hand this item to another player">Give</button>
+              {{#if this.canGiveBack}}
+              <button type="button" class="js-sheet-minor-magic-give-back dialog-btn" data-item-id="{{this.id}}">Give Back</button>
+              {{/if}}
+              {{/unless}}
+              {{#if this.canDismiss}}
+              <button type="button" class="js-sheet-minor-magic-dismiss dialog-btn" data-item-id="{{this.id}}" title="Shatter this charge anytime — frees your Minor Magic slot">Shatter</button>
+              {{/if}}
+            </div>
+          </li>
+          {{/each}}
+        </ul>
+        {{else}}
+        <p class="summons-tab-hint">{{#if minorMagicView.canManage}}No Minor Magic Items yet. Create one to place a 1×1 consumable in inventory.{{else}}No Minor Magic Items yet. Empty places can only be filled during a Safe Haven Rest.{{/if}}</p>
+        {{/if}}
+      </div>
+    </div>

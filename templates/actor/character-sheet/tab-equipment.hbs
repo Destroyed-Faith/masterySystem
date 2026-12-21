@@ -1,0 +1,219 @@
+    <div class="tab equipment" data-group="primary" data-tab="equipment">
+      
+      <div class="equipment-overview">
+        <h3 style="width: 225px !important;"><i class="fas fa-shield-alt"></i> Equipment</h3>
+        <div class="equipment-controls equipment-controls--row">
+          <button type="button" class="general-items-btn" aria-label="Open General Items Storage">
+            <i class="fas fa-box"></i> General Items
+          </button>
+          <button type="button" class="custom-catalog-item-btn" data-action="openCustomCatalogItem" title="{{localize 'MASTERY.customCatalog.buttonHint'}}" aria-label="{{localize 'MASTERY.customCatalog.button'}}">
+            <i class="fas fa-plus"></i> {{localize "MASTERY.customCatalog.button"}}
+          </button>
+          {{#if creationComplete}}
+          <button type="button" class="progression-hub-btn stone-powers-btn-header{{#if hasSpendableXp}} xp-available{{/if}}" data-action="openProgressionHub" data-expand-section="artifacts">
+            <i class="fas fa-layer-group"></i> Progression
+          </button>
+          {{/if}}
+          {{#if hasProgressionArtifacts}}
+          <button type="button" class="artifact-evolution-btn stone-powers-btn-header{{#if hasSpendableXp}} xp-available{{/if}}" data-action="openArtifactEvolution">
+            <i class="fas fa-project-diagram"></i> Artifacts
+          </button>
+          {{/if}}
+          {{#if (userIsGM)}}
+          <button type="button" class="store-btn" aria-label="Open Store (GM Only)">
+            <i class="fas fa-store"></i> Store
+          </button>
+          {{/if}}
+        </div>
+      </div>
+      
+      {{#if equipmentUi}}
+      <div class="df-equipment-layout">
+        <div class="df-equipment-top">
+        <div class="df-enc-table">
+          <div class="df-enc-header">
+            <div class="df-enc-title">EQUIPMENT</div>
+            <div class="df-enc-coltitle">Normal Load</div>
+            <div class="df-enc-coltitle">Encumbered (−20% dice)</div>
+            <div class="df-enc-coltitle">Heavy Load (−50% dice)</div>
+          </div>
+          
+          <div class="df-enc-grids">
+            <div class="df-enc-band df-dropzone" data-df-drop="band" data-band="not">
+              {{#each equipmentUi.inventory.notCells}}
+                <div class="df-cell {{#if this.occupied}}df-cell--occupied{{/if}} {{#if this.item}}df-cell--item{{/if}}" data-col="{{this.col}}" data-row="{{this.row}}" style="grid-column: {{this.col}} / span {{default this.spanW 1}}; grid-row: {{this.row}} / span {{default this.spanH 1}};">
+                  {{#if this.item}}
+                    <div class="df-item-tile item df-draggable-item" data-item-id="{{this.item.id}}" data-inventory-size="{{this.item.system.inventorySize}}" draggable="true" title="{{this.item.name}}{{#if this.item.system.ammoContainer}} — {{localize 'MASTERY.ammunition.display' current=this.item.system.currentAmmunition max=this.item.system.capacity}}{{/if}}">
+                      <img class="df-item-icon" src="{{this.item.img}}" />
+                      {{#if this.item.system.ammoContainer}}
+                        <div class="df-item-ammo">{{localize "MASTERY.ammunition.display" current=this.item.system.currentAmmunition max=this.item.system.capacity}}</div>
+                      {{else if this.item.system.ammunition}}
+                        <div class="df-item-qty">{{default this.item.system.quantity 1}}</div>
+                      {{else if (eq this.item.type "gear")}}
+                        <div class="df-item-qty">{{default this.item.system.quantity 1}}</div>
+                      {{/if}}
+                    </div>
+                  {{/if}}
+                </div>
+              {{/each}}
+              {{#if equipmentUi.inventory.notOverflow}}
+                <div class="df-overflow">+{{equipmentUi.inventory.notOverflow}}</div>
+              {{/if}}
+            </div>
+            <div class="df-enc-band df-dropzone" data-df-drop="band" data-band="enc">
+              {{#each equipmentUi.inventory.encCells}}
+                <div class="df-cell {{#if this.occupied}}df-cell--occupied{{/if}} {{#if this.item}}df-cell--item{{/if}}" data-col="{{this.col}}" data-row="{{this.row}}" style="grid-column: {{this.col}} / span {{default this.spanW 1}}; grid-row: {{this.row}} / span {{default this.spanH 1}};">
+                  {{#if this.item}}
+                    <div class="df-item-tile item df-draggable-item" data-item-id="{{this.item.id}}" data-inventory-size="{{this.item.system.inventorySize}}" draggable="true" title="{{this.item.name}}{{#if this.item.system.ammoContainer}} — {{localize 'MASTERY.ammunition.display' current=this.item.system.currentAmmunition max=this.item.system.capacity}}{{/if}}">
+                      <img class="df-item-icon" src="{{this.item.img}}" />
+                      {{#if this.item.system.ammoContainer}}
+                        <div class="df-item-ammo">{{localize "MASTERY.ammunition.display" current=this.item.system.currentAmmunition max=this.item.system.capacity}}</div>
+                      {{else if this.item.system.ammunition}}
+                        <div class="df-item-qty">{{default this.item.system.quantity 1}}</div>
+                      {{else if (eq this.item.type "gear")}}
+                        <div class="df-item-qty">{{default this.item.system.quantity 1}}</div>
+                      {{/if}}
+                    </div>
+                  {{/if}}
+                </div>
+              {{/each}}
+              {{#if equipmentUi.inventory.encOverflow}}
+                <div class="df-overflow">+{{equipmentUi.inventory.encOverflow}}</div>
+              {{/if}}
+            </div>
+            <div class="df-enc-band df-dropzone" data-df-drop="band" data-band="heavy">
+              {{#each equipmentUi.inventory.heavyCells}}
+                <div class="df-cell {{#if this.occupied}}df-cell--occupied{{/if}} {{#if this.item}}df-cell--item{{/if}}" data-col="{{this.col}}" data-row="{{this.row}}" style="grid-column: {{this.col}} / span {{default this.spanW 1}}; grid-row: {{this.row}} / span {{default this.spanH 1}};">
+                  {{#if this.item}}
+                    <div class="df-item-tile item df-draggable-item" data-item-id="{{this.item.id}}" data-inventory-size="{{this.item.system.inventorySize}}" draggable="true" title="{{this.item.name}}{{#if this.item.system.ammoContainer}} — {{localize 'MASTERY.ammunition.display' current=this.item.system.currentAmmunition max=this.item.system.capacity}}{{/if}}">
+                      <img class="df-item-icon" src="{{this.item.img}}" />
+                      {{#if this.item.system.ammoContainer}}
+                        <div class="df-item-ammo">{{localize "MASTERY.ammunition.display" current=this.item.system.currentAmmunition max=this.item.system.capacity}}</div>
+                      {{else if this.item.system.ammunition}}
+                        <div class="df-item-qty">{{default this.item.system.quantity 1}}</div>
+                      {{else if (eq this.item.type "gear")}}
+                        <div class="df-item-qty">{{default this.item.system.quantity 1}}</div>
+                      {{/if}}
+                    </div>
+                  {{/if}}
+                </div>
+              {{/each}}
+              {{#if equipmentUi.inventory.heavyOverflow}}
+                <div class="df-overflow">+{{equipmentUi.inventory.heavyOverflow}}</div>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="df-equipment-bottom">
+        <aside class="df-equipment-side">
+          <div class="df-equipped-panel">
+            <h4>Equipped</h4>
+            {{#if equipmentUi.weaponSets}}
+            <div class="df-weapon-set-switches" role="group" aria-label="{{localize 'MASTERY.weaponSets.groupLabel'}}">
+              <span class="df-weapon-set-heading">{{localize "MASTERY.weaponSets.groupLabel"}}</span>
+              {{#each equipmentUi.weaponSets.choices}}
+              <button type="button" class="df-weapon-set-switch{{#if this.active}} is-active{{/if}}" data-action="switchWeaponSet" data-weapon-set="{{this.target}}" title="{{this.title}}" aria-pressed="{{#if this.active}}true{{else}}false{{/if}}">{{this.label}}</button>
+              {{/each}}
+              {{#if equipmentUi.weaponSets.canAddSlot}}
+              <button type="button" class="df-weapon-set-switch df-weapon-set-add" data-action="addWeaponSet" title="{{localize 'MASTERY.weaponSets.addSlotHint'}}" aria-label="{{localize 'MASTERY.weaponSets.addSlot'}}">+</button>
+              {{/if}}
+              {{#if equipmentUi.weaponSets.stowed}}
+              <span class="df-weapon-set-unarmed" title="{{localize 'MASTERY.weaponSets.stowedStatusHint'}}">{{localize "MASTERY.weaponSets.emptyHandLabel"}}</span>
+              {{/if}}
+            </div>
+            <ul class="df-weapon-set-preview">
+              {{#each equipmentUi.weaponSets.choices}}
+              <li class="df-weapon-set-line{{#if this.active}} is-active{{/if}}"><strong>{{this.label}}</strong> {{this.summary}}</li>
+              {{/each}}
+            </ul>
+            {{/if}}
+            <div class="df-equipped-grid">
+              {{#each equipmentUi.equipSlots}}
+                <div class="df-equip-slot df-dropzone slot-{{this.key}}" data-df-drop="equip-slot" data-slot="{{this.key}}">
+                  <div class="df-slot-label">{{this.label}}</div>
+                  {{#if this.item}}
+                    <div class="df-item-tile item df-draggable-item" data-item-id="{{this.item.id}}" data-inventory-size="{{this.item.system.inventorySize}}" draggable="true" title="{{this.item.name}}{{#if this.ammoLabel}} — {{this.ammoLabel}}{{/if}}">
+                      <img class="df-item-icon" src="{{this.item.img}}" />
+                      {{#if this.ammoLabel}}
+                        <div class="df-item-ammo">{{this.ammoLabel}}</div>
+                      {{/if}}
+                      {{#if this.loadState}}
+                        <div class="df-load-badge {{#if this.loadState.unloaded}}is-unloaded{{else}}is-loaded{{/if}}"
+                          data-action="toggleWeaponLoad" data-item-id="{{this.item.id}}" role="button" tabindex="0"
+                          title="{{#if this.loadState.unloaded}}Unloaded — Reload: 1 Attack Action or Quick Load (Movement){{else}}Loaded — the next shot unloads it{{/if}}">
+                          {{#if this.loadState.unloaded}}Unloaded{{else}}Loaded{{/if}}
+                        </div>
+                      {{/if}}
+                      {{#if this.artifactMeta}}
+                      <div class="df-artifact-badge {{#unless this.artifactMeta.linked}}df-artifact-badge--inactive{{/unless}} {{#if this.artifactMeta.unwired}}df-artifact-badge--unwired{{/if}}"
+                        data-action="openProgressionArtifacts" role="button" tabindex="0"
+                        title="Open Progression — Artifacts">
+                        L{{this.artifactMeta.currentSystemLevel}}{{#unless this.artifactMeta.linked}} · inaktiv{{else}} · aktiv{{/unless}}
+                      </div>
+                      {{/if}}
+                    </div>
+                  {{else}}
+                    <div class="df-slot-empty{{#if this.emptyUnarmed}} is-unarmed{{/if}}">{{this.emptyLabel}}</div>
+                  {{/if}}
+                </div>
+              {{/each}}
+              {{#each consumableSlots.inlineSlots}}
+                <div class="df-consumable-slot df-dropzone slot-consumable-{{this.index}}{{#unless this.empty}} is-filled{{/unless}}" data-df-drop="consumable-slot" data-slot-index="{{this.index}}" title="{{this.label}}">
+                  <div class="df-slot-label">{{this.label}}</div>
+                  {{#if this.item}}
+                    <div class="df-item-tile item df-draggable-item" data-item-id="{{this.item.id}}" data-inventory-size="{{this.item.system.inventorySize}}" draggable="true" title="{{this.name}}{{#if this.powerName}} — {{this.powerName}}{{/if}}">
+                      <img class="df-item-icon" src="{{this.img}}" />
+                      <span class="df-consumable-badge">{{localize "MASTERY.consumable.badge"}}</span>
+                    </div>
+                  {{else}}
+                    <div class="df-slot-empty">{{localize "MASTERY.consumable.empty"}}</div>
+                  {{/if}}
+                </div>
+              {{/each}}
+            </div>
+            {{#if consumableSlots.extraSlots.length}}
+            <div class="df-consumable-more">
+              {{#each consumableSlots.extraSlots}}
+                <div class="df-consumable-slot df-dropzone slot-consumable-{{this.index}}{{#unless this.empty}} is-filled{{/unless}}" data-df-drop="consumable-slot" data-slot-index="{{this.index}}" title="{{this.label}}">
+                  <div class="df-slot-label">{{this.label}}</div>
+                  {{#if this.item}}
+                    <div class="df-item-tile item df-draggable-item" data-item-id="{{this.item.id}}" data-inventory-size="{{this.item.system.inventorySize}}" draggable="true" title="{{this.name}}{{#if this.powerName}} — {{this.powerName}}{{/if}}">
+                      <img class="df-item-icon" src="{{this.img}}" />
+                      <span class="df-consumable-badge">{{localize "MASTERY.consumable.badge"}}</span>
+                    </div>
+                  {{else}}
+                    <div class="df-slot-empty">{{localize "MASTERY.consumable.empty"}}</div>
+                  {{/if}}
+                </div>
+              {{/each}}
+            </div>
+            {{/if}}
+            <div class="df-consumable-panel">
+            </div>
+            {{#if equippedConsumableActions.length}}
+            <div class="df-consumable-actions">
+              <h4>{{localize "MASTERY.consumable.attackActions"}}</h4>
+              <ul class="df-consumable-action-list">
+                {{#each equippedConsumableActions}}
+                <li class="df-consumable-action">
+                  <img src="{{this.img}}" alt="" />
+                  <span class="df-consumable-action-name">{{this.name}}{{#if this.powerName}} <em>({{this.powerName}})</em>{{/if}}</span>
+                  <button type="button" class="js-use-equipped-consumable" data-item-id="{{this.itemId}}">{{localize "MASTERY.consumable.use"}}</button>
+                </li>
+                {{/each}}
+              </ul>
+            </div>
+            {{/if}}
+          </div>
+          <aside class="df-equip-trash df-dropzone" data-df-drop="equip-trash" title="Drag item here to delete">
+            <i class="fas fa-trash-alt" aria-hidden="true"></i>
+            <span class="df-equip-trash-label">Drop to delete</span>
+          </aside>
+        </aside>
+        </div>
+      </div>
+      {{/if}}
+      
+    </div>

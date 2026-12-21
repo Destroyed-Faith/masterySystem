@@ -2863,7 +2863,16 @@ function setupXpManagementInline() {
 async function preloadTemplates() {
   const templatePaths = [
     // Actor sheets (only load existing templates)
-    'systems/mastery-system/templates/actor/character-sheet.hbs',
+    'systems/mastery-system/templates/actor/character-sheet/shell.hbs',
+    'systems/mastery-system/templates/actor/character-sheet/tab-attributes.hbs',
+    'systems/mastery-system/templates/actor/character-sheet/tab-skills.hbs',
+    'systems/mastery-system/templates/actor/character-sheet/tab-powers.hbs',
+    'systems/mastery-system/templates/actor/character-sheet/tab-equipment.hbs',
+    'systems/mastery-system/templates/actor/character-sheet/tab-disadvantages.hbs',
+    'systems/mastery-system/templates/actor/character-sheet/tab-summons.hbs',
+    'systems/mastery-system/templates/actor/character-sheet/tab-rituals.hbs',
+    'systems/mastery-system/templates/actor/character-sheet/tab-minor-magic.hbs',
+    'systems/mastery-system/templates/actor/character-sheet/tab-memories.hbs',
     'systems/mastery-system/templates/actor/partials/actor-identity-banner.hbs',
     'systems/mastery-system/templates/actor/partials/combat-senses-config.hbs',
     'systems/mastery-system/templates/actor/partials/npc-attack-targeting.hbs',

@@ -1,0 +1,935 @@
+    <div class="tab attributes" data-group="primary" data-tab="attributes">
+
+      <!-- Attributes Grid Section -->
+      <div class="attributes-grid-section">
+        <div class="attributes-header-with-confirm">
+          {{#if creationComplete}}
+          <div class="attribute-xp-distribution-controls">
+            <div class="attribute-xp-confirm-row">
+              <div class="attribute-xp-confirm-pair">
+                <button type="button" class="confirm-attribute-changes" id="confirm-attribute-changes-btn" disabled>
+                  <i class="fas fa-check"></i> Confirm Changes
+                </button>
+                <button type="button" class="cancel-attribute-changes" id="cancel-attribute-changes-btn" disabled>
+                  <i class="fas fa-times"></i> Cancel
+                </button>
+              </div>
+              <button type="button" class="stone-powers-btn stone-powers-btn-header" data-action="openStonePowers" title="Stone powers">
+                <i class="fas fa-gem"></i> Stone powers
+              </button>
+              {{#if showInitiativeShopButton}}
+              <button type="button" class="stone-powers-btn stone-powers-btn-header" data-action="openInitiativeShop" title="{{localize 'MASTERY.startEncounter.shopButtonHint'}}">
+                <i class="fas fa-shop"></i> {{localize "MASTERY.startEncounter.shopButton"}}
+              </button>
+              {{/if}}
+              {{#if creationComplete}}
+              <button type="button" class="progression-hub-btn stone-powers-btn-header{{#if hasSpendableXp}} xp-available{{/if}}" data-action="openProgressionHub" title="Unified progression — attributes, skills, powers, artifacts">
+                <i class="fas fa-layer-group"></i> Progression
+              </button>
+              {{/if}}
+              {{#if hasProgressionArtifacts}}
+              <button type="button" class="artifact-evolution-btn stone-powers-btn-header{{#if hasSpendableXp}} xp-available{{/if}}" data-action="openArtifactEvolution" title="Artifact evolution — link and upgrade along the tree">
+                <i class="fas fa-project-diagram"></i> Artifact evolution
+              </button>
+              {{/if}}
+            </div>
+          </div>
+          {{else}}
+          <div class="attribute-xp-confirm-row">
+          <button type="button" class="stone-powers-btn stone-powers-btn-header" data-action="openStonePowers" title="Stone powers">
+            <i class="fas fa-gem"></i> Stone powers
+          </button>
+          {{#if showInitiativeShopButton}}
+          <button type="button" class="stone-powers-btn stone-powers-btn-header" data-action="openInitiativeShop" title="{{localize 'MASTERY.startEncounter.shopButtonHint'}}">
+            <i class="fas fa-shop"></i> {{localize "MASTERY.startEncounter.shopButton"}}
+          </button>
+          {{/if}}
+          {{#if creationComplete}}
+          <button type="button" class="progression-hub-btn stone-powers-btn-header{{#if hasSpendableXp}} xp-available{{/if}}" data-action="openProgressionHub" title="Unified progression">
+            <i class="fas fa-layer-group"></i> Progression
+          </button>
+          {{/if}}
+          {{#if hasProgressionArtifacts}}
+          <button type="button" class="artifact-evolution-btn stone-powers-btn-header{{#if hasSpendableXp}} xp-available{{/if}}" data-action="openArtifactEvolution" title="Artifact evolution — link and upgrade along the tree">
+            <i class="fas fa-project-diagram"></i> Artifact evolution
+          </button>
+          {{/if}}
+          </div>
+          {{/if}}
+        </div>
+
+        {{#unless creationComplete}}
+        <p class="attr-creation-hint">
+          <i class="fas fa-hand-pointer"></i>
+          Tipp: Klick auf das <strong>runde Feld</strong>, um <strong>8 / 6 / 4 / 2</strong> zu wählen. <strong>Grün</strong> passt, <strong>Rot</strong> muss noch verteilt werden.
+        </p>
+        {{/unless}}
+        
+        <!-- Row 1: Physical + Mental Attributes -->
+        <div class="attributes-grid">
+          
+          <!-- Might -->
+          {{#with system.attributes.might}}
+            <div class="attribute-card" data-attribute="might">
+              <div class="attribute-card-header">
+                <h4 class="attribute-name"><i class="fas fa-dumbbell"></i> Might</h4>
+                <div class="attribute-value-with-button">
+                  {{#if ../creationComplete}}
+                  <div class="attribute-value">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <span class="attribute-pending-change" data-attribute="might" style="display: none;"><span class="pending-delta"></span></span>
+                  </div>
+                  <div class="attribute-controls attribute-controls-vertical">
+                    <button type="button" class="attr-increase-xp" data-attribute="might" title="Increase Attribute (Pending)">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                    <button type="button" class="attr-decrease-xp" data-attribute="might" title="Decrease Attribute (Pending)" disabled>
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                  {{else}}
+                  <div class="attribute-value attribute-value--creation {{#if @root.creation.attrCreationOk.might}}is-ok{{else}}is-open{{/if}}">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <i class="fas fa-caret-down attribute-creation-handle" aria-hidden="true"></i>
+                    <select class="attr-creation-select" title="Attributwert auswählen" aria-label="Might-Wert auswählen" data-attribute="might" name="ms-attr-creation-select" form="ms-ui-only">
+                      {{#if @root.creation.attrCreationSelect.might.s2}}<option value="2" {{#if (eq value 2)}}selected{{/if}}>2</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.might.s3}}<option value="3" {{#if (eq value 3)}}selected{{/if}}>3</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.might.s4}}<option value="4" {{#if (eq value 4)}}selected{{/if}}>4</option>{{/if}}
+                    </select>
+                  </div>
+                  {{/if}}
+                </div>
+              </div>
+              
+              {{#if ../creationComplete}}
+              <div class="minor-expressions-card minor-expressions-card--button-only">
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="might" title="Echo Imprints (Might){{#if @root.echoImprintsByAttr.might}}&#10;{{@root.echoImprintsByAttr.might}}{{/if}}">Echo Imprints{{#if @root.echoImprintsByAttr.might}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.might}})</span>{{/if}}</button>
+              </div>
+              {{else}}
+              <div class="minor-expressions-card minor-expressions-card--muted">
+                <span>Echo Imprints after character creation is finished</span>
+              </div>
+              {{/if}}
+              
+              <!-- Roll Button -->
+              <button type="button" class="attribute-roll" data-attribute="might" title="Roll Might">
+                <i class="fas fa-dice-d8"></i> Roll Might
+              </button>
+            </div>
+          {{/with}}
+          
+          <!-- Agility -->
+          {{#with system.attributes.agility}}
+            <div class="attribute-card" data-attribute="agility">
+              <div class="attribute-card-header">
+                <h4 class="attribute-name"><i class="fas fa-running"></i> Agility</h4>
+                <div class="attribute-value-with-button">
+                  {{#if ../creationComplete}}
+                  <div class="attribute-value">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <span class="attribute-pending-change" data-attribute="agility" style="display: none;"><span class="pending-delta"></span></span>
+                  </div>
+                  <div class="attribute-controls attribute-controls-vertical">
+                    <button type="button" class="attr-increase-xp" data-attribute="agility" title="Increase Attribute (Pending)">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                    <button type="button" class="attr-decrease-xp" data-attribute="agility" title="Decrease Attribute (Pending)" disabled>
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                  {{else}}
+                  <div class="attribute-value attribute-value--creation {{#if @root.creation.attrCreationOk.agility}}is-ok{{else}}is-open{{/if}}">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <i class="fas fa-caret-down attribute-creation-handle" aria-hidden="true"></i>
+                    <select class="attr-creation-select" title="Attributwert auswählen" aria-label="Agility-Wert auswählen" data-attribute="agility" name="ms-attr-creation-select" form="ms-ui-only">
+                      {{#if @root.creation.attrCreationSelect.agility.s2}}<option value="2" {{#if (eq value 2)}}selected{{/if}}>2</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.agility.s3}}<option value="3" {{#if (eq value 3)}}selected{{/if}}>3</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.agility.s4}}<option value="4" {{#if (eq value 4)}}selected{{/if}}>4</option>{{/if}}
+                    </select>
+                  </div>
+                  {{/if}}
+                </div>
+              </div>
+              
+              {{#if ../creationComplete}}
+              <div class="minor-expressions-card minor-expressions-card--button-only">
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="agility" title="Echo Imprints (Agility){{#if @root.echoImprintsByAttr.agility}}&#10;{{@root.echoImprintsByAttr.agility}}{{/if}}">Echo Imprints{{#if @root.echoImprintsByAttr.agility}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.agility}})</span>{{/if}}</button>
+              </div>
+              {{else}}
+              <div class="minor-expressions-card minor-expressions-card--muted">
+                <span>Echo Imprints after character creation is finished</span>
+              </div>
+              {{/if}}
+              
+              <button type="button" class="attribute-roll" data-attribute="agility">
+                <i class="fas fa-dice-d8"></i> Roll Agility
+              </button>
+            </div>
+          {{/with}}
+          
+          <!-- Vitality -->
+          {{#with system.attributes.vitality}}
+            <div class="attribute-card" data-attribute="vitality">
+              <div class="attribute-card-header">
+                <h4 class="attribute-name"><i class="fas fa-heart"></i> Vitality</h4>
+                <div class="attribute-value-with-button">
+                  {{#if ../creationComplete}}
+                  <div class="attribute-value">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <span class="attribute-pending-change" data-attribute="vitality" style="display: none;"><span class="pending-delta"></span></span>
+                  </div>
+                  <div class="attribute-controls attribute-controls-vertical">
+                    <button type="button" class="attr-increase-xp" data-attribute="vitality" title="Increase Attribute (Pending)">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                    <button type="button" class="attr-decrease-xp" data-attribute="vitality" title="Decrease Attribute (Pending)" disabled>
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                  {{else}}
+                  <div class="attribute-value attribute-value--creation {{#if @root.creation.attrCreationOk.vitality}}is-ok{{else}}is-open{{/if}}">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <i class="fas fa-caret-down attribute-creation-handle" aria-hidden="true"></i>
+                    <select class="attr-creation-select" title="Attributwert auswählen" aria-label="Vitality-Wert auswählen" data-attribute="vitality" name="ms-attr-creation-select" form="ms-ui-only">
+                      {{#if @root.creation.attrCreationSelect.vitality.s2}}<option value="2" {{#if (eq value 2)}}selected{{/if}}>2</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.vitality.s3}}<option value="3" {{#if (eq value 3)}}selected{{/if}}>3</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.vitality.s4}}<option value="4" {{#if (eq value 4)}}selected{{/if}}>4</option>{{/if}}
+                    </select>
+                  </div>
+                  {{/if}}
+                </div>
+              </div>
+              
+              {{#if ../creationComplete}}
+              <div class="minor-expressions-card minor-expressions-card--button-only">
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="vitality" title="Echo Imprints (Vitality){{#if @root.echoImprintsByAttr.vitality}}&#10;{{@root.echoImprintsByAttr.vitality}}{{/if}}">Echo Imprints{{#if @root.echoImprintsByAttr.vitality}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.vitality}})</span>{{/if}}</button>
+              </div>
+              {{else}}
+              <div class="minor-expressions-card minor-expressions-card--muted">
+                <span>Echo Imprints after character creation is finished</span>
+              </div>
+              {{/if}}
+              
+              <button type="button" class="attribute-roll" data-attribute="vitality">
+                <i class="fas fa-dice-d8"></i> Roll Vitality
+              </button>
+            </div>
+          {{/with}}
+          
+          <!-- Wits -->
+          {{#with system.attributes.wits}}
+            <div class="attribute-card" data-attribute="wits">
+              <div class="attribute-card-header">
+                <h4 class="attribute-name"><i class="fas fa-brain"></i> Wits</h4>
+                <div class="attribute-value-with-button">
+                  {{#if ../creationComplete}}
+                  <div class="attribute-value">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <span class="attribute-pending-change" data-attribute="wits" style="display: none;"><span class="pending-delta"></span></span>
+                  </div>
+                  <div class="attribute-controls attribute-controls-vertical">
+                    <button type="button" class="attr-increase-xp" data-attribute="wits" title="Increase Attribute (Pending)">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                    <button type="button" class="attr-decrease-xp" data-attribute="wits" title="Decrease Attribute (Pending)" disabled>
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                  {{else}}
+                  <div class="attribute-value attribute-value--creation {{#if @root.creation.attrCreationOk.wits}}is-ok{{else}}is-open{{/if}}">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <i class="fas fa-caret-down attribute-creation-handle" aria-hidden="true"></i>
+                    <select class="attr-creation-select" title="Attributwert auswählen" aria-label="Wits-Wert auswählen" data-attribute="wits" name="ms-attr-creation-select" form="ms-ui-only">
+                      {{#if @root.creation.attrCreationSelect.wits.s2}}<option value="2" {{#if (eq value 2)}}selected{{/if}}>2</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.wits.s3}}<option value="3" {{#if (eq value 3)}}selected{{/if}}>3</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.wits.s4}}<option value="4" {{#if (eq value 4)}}selected{{/if}}>4</option>{{/if}}
+                    </select>
+                  </div>
+                  {{/if}}
+                </div>
+              </div>
+              
+              {{#if ../creationComplete}}
+              <div class="minor-expressions-card minor-expressions-card--button-only">
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="wits" title="Echo Imprints (Wits){{#if @root.echoImprintsByAttr.wits}}&#10;{{@root.echoImprintsByAttr.wits}}{{/if}}">Echo Imprints{{#if @root.echoImprintsByAttr.wits}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.wits}})</span>{{/if}}</button>
+              </div>
+              {{else}}
+              <div class="minor-expressions-card minor-expressions-card--muted">
+                <span>Echo Imprints after character creation is finished</span>
+              </div>
+              {{/if}}
+              
+              <button type="button" class="attribute-roll" data-attribute="wits">
+                <i class="fas fa-dice-d8"></i> Roll Wits
+              </button>
+            </div>
+          {{/with}}
+          
+        </div>
+        
+        <!-- Row 2: Mental/Social Attributes -->
+        <div class="attributes-grid">
+          
+          <!-- Intellect -->
+          {{#with system.attributes.intellect}}
+            <div class="attribute-card" data-attribute="intellect">
+              <div class="attribute-card-header">
+                <h4 class="attribute-name"><i class="fas fa-book"></i> Intellect</h4>
+                <div class="attribute-value-with-button">
+                  {{#if ../creationComplete}}
+                  <div class="attribute-value">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <span class="attribute-pending-change" data-attribute="intellect" style="display: none;"><span class="pending-delta"></span></span>
+                  </div>
+                  <div class="attribute-controls">
+                    <button type="button" class="attr-decrease-xp" data-attribute="intellect" title="Decrease Attribute (Pending)" disabled>
+                      <i class="fas fa-minus"></i>
+                    </button>
+                    <button type="button" class="attr-increase-xp" data-attribute="intellect" title="Increase Attribute (Pending)">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                  </div>
+                  {{else}}
+                  <div class="attribute-value attribute-value--creation {{#if @root.creation.attrCreationOk.intellect}}is-ok{{else}}is-open{{/if}}">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <i class="fas fa-caret-down attribute-creation-handle" aria-hidden="true"></i>
+                    <select class="attr-creation-select" title="Attributwert auswählen" aria-label="Intellect-Wert auswählen" data-attribute="intellect" name="ms-attr-creation-select" form="ms-ui-only">
+                      {{#if @root.creation.attrCreationSelect.intellect.s2}}<option value="2" {{#if (eq value 2)}}selected{{/if}}>2</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.intellect.s3}}<option value="3" {{#if (eq value 3)}}selected{{/if}}>3</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.intellect.s4}}<option value="4" {{#if (eq value 4)}}selected{{/if}}>4</option>{{/if}}
+                    </select>
+                  </div>
+                  {{/if}}
+                </div>
+              </div>
+              
+              {{#if ../creationComplete}}
+              <div class="minor-expressions-card minor-expressions-card--button-only">
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="intellect" title="Echo Imprints (Intellect){{#if @root.echoImprintsByAttr.intellect}}&#10;{{@root.echoImprintsByAttr.intellect}}{{/if}}">Echo Imprints{{#if @root.echoImprintsByAttr.intellect}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.intellect}})</span>{{/if}}</button>
+              </div>
+              {{else}}
+              <div class="minor-expressions-card minor-expressions-card--muted">
+                <span>Echo Imprints after character creation is finished</span>
+              </div>
+              {{/if}}
+              
+              <button type="button" class="attribute-roll" data-attribute="intellect">
+                <i class="fas fa-dice-d8"></i> Roll Intellect
+              </button>
+            </div>
+          {{/with}}
+          
+          <!-- Resolve -->
+          {{#with system.attributes.resolve}}
+            <div class="attribute-card" data-attribute="resolve">
+              <div class="attribute-card-header">
+                <h4 class="attribute-name"><i class="fas fa-mountain"></i> Resolve</h4>
+                <div class="attribute-value-with-button">
+                  {{#if ../creationComplete}}
+                  <div class="attribute-value">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <span class="attribute-pending-change" data-attribute="resolve" style="display: none;"><span class="pending-delta"></span></span>
+                  </div>
+                  <div class="attribute-controls">
+                    <button type="button" class="attr-decrease-xp" data-attribute="resolve" title="Decrease Attribute (Pending)" disabled>
+                      <i class="fas fa-minus"></i>
+                    </button>
+                    <button type="button" class="attr-increase-xp" data-attribute="resolve" title="Increase Attribute (Pending)">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                  </div>
+                  {{else}}
+                  <div class="attribute-value attribute-value--creation {{#if @root.creation.attrCreationOk.resolve}}is-ok{{else}}is-open{{/if}}">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <i class="fas fa-caret-down attribute-creation-handle" aria-hidden="true"></i>
+                    <select class="attr-creation-select" title="Attributwert auswählen" aria-label="Resolve-Wert auswählen" data-attribute="resolve" name="ms-attr-creation-select" form="ms-ui-only">
+                      {{#if @root.creation.attrCreationSelect.resolve.s2}}<option value="2" {{#if (eq value 2)}}selected{{/if}}>2</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.resolve.s3}}<option value="3" {{#if (eq value 3)}}selected{{/if}}>3</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.resolve.s4}}<option value="4" {{#if (eq value 4)}}selected{{/if}}>4</option>{{/if}}
+                    </select>
+                  </div>
+                  {{/if}}
+                </div>
+              </div>
+              
+              {{#if ../creationComplete}}
+              <div class="minor-expressions-card minor-expressions-card--button-only">
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="resolve" title="Echo Imprints (Resolve){{#if @root.echoImprintsByAttr.resolve}}&#10;{{@root.echoImprintsByAttr.resolve}}{{/if}}">Echo Imprints{{#if @root.echoImprintsByAttr.resolve}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.resolve}})</span>{{/if}}</button>
+              </div>
+              {{else}}
+              <div class="minor-expressions-card minor-expressions-card--muted">
+                <span>Echo Imprints after character creation is finished</span>
+              </div>
+              {{/if}}
+              
+              <button type="button" class="attribute-roll" data-attribute="resolve">
+                <i class="fas fa-dice-d8"></i> Roll Resolve
+              </button>
+            </div>
+          {{/with}}
+          
+          <!-- Influence -->
+          {{#with system.attributes.influence}}
+            <div class="attribute-card" data-attribute="influence">
+              <div class="attribute-card-header">
+                <h4 class="attribute-name"><i class="fas fa-users"></i> Influence</h4>
+                <div class="attribute-value-with-button">
+                  {{#if ../creationComplete}}
+                  <div class="attribute-value">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <span class="attribute-pending-change" data-attribute="influence" style="display: none;"><span class="pending-delta"></span></span>
+                  </div>
+                  <div class="attribute-controls">
+                    <button type="button" class="attr-decrease-xp" data-attribute="influence" title="Decrease Attribute (Pending)" disabled>
+                      <i class="fas fa-minus"></i>
+                    </button>
+                    <button type="button" class="attr-increase-xp" data-attribute="influence" title="Increase Attribute (Pending)">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                  </div>
+                  {{else}}
+                  <div class="attribute-value attribute-value--creation {{#if @root.creation.attrCreationOk.influence}}is-ok{{else}}is-open{{/if}}">
+                    <span class="attribute-base-value">{{default value 0}}</span>
+                    <i class="fas fa-caret-down attribute-creation-handle" aria-hidden="true"></i>
+                    <select class="attr-creation-select" title="Attributwert auswählen" aria-label="Influence-Wert auswählen" data-attribute="influence" name="ms-attr-creation-select" form="ms-ui-only">
+                      {{#if @root.creation.attrCreationSelect.influence.s2}}<option value="2" {{#if (eq value 2)}}selected{{/if}}>2</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.influence.s3}}<option value="3" {{#if (eq value 3)}}selected{{/if}}>3</option>{{/if}}
+                      {{#if @root.creation.attrCreationSelect.influence.s4}}<option value="4" {{#if (eq value 4)}}selected{{/if}}>4</option>{{/if}}
+                    </select>
+                  </div>
+                  {{/if}}
+                </div>
+              </div>
+              
+              {{#if ../creationComplete}}
+              <div class="minor-expressions-card minor-expressions-card--button-only">
+                <button type="button" class="echo-imprints-open minor-expressions-open" data-attribute="influence" title="Echo Imprints (Influence){{#if @root.echoImprintsByAttr.influence}}&#10;{{@root.echoImprintsByAttr.influence}}{{/if}}">Echo Imprints{{#if @root.echoImprintsByAttr.influence}} <span class="echo-imprints-count">({{@root.echoImprintCountByAttr.influence}})</span>{{/if}}</button>
+              </div>
+              {{else}}
+              <div class="minor-expressions-card minor-expressions-card--muted">
+                <span>Echo Imprints after character creation is finished</span>
+              </div>
+              {{/if}}
+              
+              <button type="button" class="attribute-roll" data-attribute="influence">
+                <i class="fas fa-dice-d8"></i> Roll Influence
+              </button>
+            </div>
+          {{/with}}
+          
+        </div>
+      </div>
+
+      <!-- Combat Stats Section -->
+      <div class="combat-stats-section">
+        <h3><i class="fas fa-shield-alt"></i> Combat Statistics</h3>
+        
+        <div class="combat-stats-grid">
+          <!-- Evade -->
+          <div class="combat-stat-card combat-stat-card--tooltip">
+            <div class="combat-stat-tooltip" role="tooltip">
+              <p class="stat-summary-hint">Equipment, artifacts, and always-on Passives. Active Buffs apply in combat only.</p>
+              {{#if system.combat.evadeBreakdownRows}}
+              <ul class="combat-stat-breakdown">
+                {{#each system.combat.evadeBreakdownRows}}
+                <li>
+                  <span class="bd-main"><span class="bd-label">{{this.label}}</span><span class="bd-val">{{this.display}}</span></span>
+                  <span class="bd-detail">{{this.detail}}</span>
+                </li>
+                {{/each}}
+              </ul>
+              {{/if}}
+              {{#if system.combat.evadeFromActiveBuffs}}
+              <p class="stat-summary-hint mechanics-summary-hint">Active buff (combat only): +{{system.combat.evadeFromActiveBuffs}} Evade</p>
+              {{/if}}
+              {{#if system.combat.physicalSkillPenaltyDisplay}}
+              <p class="stat-summary-hint mechanics-summary-hint">Equipment: {{system.combat.physicalSkillPenaltyDisplay}}</p>
+              {{/if}}
+            </div>
+            <div class="stat-icon evade-icon"><i class="fas fa-wind"></i></div>
+            <div class="stat-content">
+              <label>Evade (total) <i class="fas fa-info-circle combat-stat-hint-icon" aria-hidden="true"></i></label>
+              <div class="stat-value">{{default system.combat.evadeTotal 8}}</div>
+            </div>
+          </div>
+          
+          <!-- Armor -->
+          <div class="combat-stat-card combat-stat-card--tooltip">
+            <div class="combat-stat-tooltip" role="tooltip">
+              <p class="stat-summary-hint">MR + equipped armor/shield + always-on Passives.</p>
+              {{#if system.combat.armorBreakdownRows}}
+              <ul class="combat-stat-breakdown">
+                {{#each system.combat.armorBreakdownRows}}
+                <li>
+                  <span class="bd-main"><span class="bd-label">{{this.label}}</span><span class="bd-val">{{this.display}}</span></span>
+                  <span class="bd-detail">{{this.detail}}</span>
+                </li>
+                {{/each}}
+              </ul>
+              {{/if}}
+              {{#if system.combat.armorFromActiveBuffs}}
+              <p class="stat-summary-hint mechanics-summary-hint">Active buff (combat only): +{{system.combat.armorFromActiveBuffs}} Armor</p>
+              {{/if}}
+              {{#if system.combat.artifactBodyArmorTypeLabel}}
+              <p class="stat-summary-hint mechanics-summary-hint">Body artifact: {{system.combat.artifactBodyArmorTypeLabel}}{{#if system.combat.physicalSkillPenaltyDisplay}} · {{system.combat.physicalSkillPenaltyDisplay}}{{/if}}</p>
+              {{/if}}
+              {{#if system.derived.mechanicsBreakdown.regen.length}}
+              <p class="stat-summary-hint mechanics-summary-hint">Regeneration</p>
+              <ul class="combat-stat-breakdown mechanics-breakdown-list">
+                {{#each system.derived.mechanicsBreakdown.regen}}
+                <li>
+                  <span class="bd-main"><span class="bd-label">{{this.source}}</span><span class="bd-val">Regen({{this.value}})</span></span>
+                </li>
+                {{/each}}
+              </ul>
+              {{/if}}
+              {{#if system.derived.mechanicsBreakdown.healing.length}}
+              <p class="stat-summary-hint mechanics-summary-hint">Healing (mechanics)</p>
+              <ul class="combat-stat-breakdown mechanics-breakdown-list">
+                {{#each system.derived.mechanicsBreakdown.healing}}
+                <li>
+                  <span class="bd-main"><span class="bd-label">{{this.source}}</span><span class="bd-val">{{this.value}}</span></span>
+                </li>
+                {{/each}}
+              </ul>
+              {{/if}}
+              {{#if system.derived.mechanicsBreakdown.modifySpecialDeclared.length}}
+              <p class="stat-summary-hint mechanics-summary-hint">Modify special (declared)</p>
+              <ul class="combat-stat-breakdown mechanics-breakdown-list">
+                {{#each system.derived.mechanicsBreakdown.modifySpecialDeclared}}
+                <li>
+                  <span class="bd-main"><span class="bd-label">{{this.source}}</span><span class="bd-detail">{{this.text}}</span></span>
+                </li>
+                {{/each}}
+              </ul>
+              {{/if}}
+              {{#if system.derived.mechanicsBreakdown.grantNextHitDeclared.length}}
+              <p class="stat-summary-hint mechanics-summary-hint">Next hit / spell (declared)</p>
+              <ul class="combat-stat-breakdown mechanics-breakdown-list">
+                {{#each system.derived.mechanicsBreakdown.grantNextHitDeclared}}
+                <li>
+                  <span class="bd-main"><span class="bd-label">{{this.source}}</span><span class="bd-detail">{{this.text}}</span></span>
+                </li>
+                {{/each}}
+              </ul>
+              {{/if}}
+            </div>
+            <div class="stat-icon armor-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="stat-content">
+              <label>Armor (total soak) <i class="fas fa-info-circle combat-stat-hint-icon" aria-hidden="true"></i></label>
+              <div class="stat-value">{{default system.combat.armorTotal 0}}</div>
+            </div>
+          </div>
+          
+          <!-- Initiative -->
+          <div class="combat-stat-card combat-stat-card--tooltip">
+            <div class="combat-stat-tooltip" role="tooltip">
+              <p class="stat-summary-hint">Roll: sum of exploding d8s + equipment / Passive modifier below. The roll stands as rolled.</p>
+              {{#if system.combat.initiativeEquipmentRows}}
+              <ul class="combat-stat-breakdown">
+                {{#each system.combat.initiativeEquipmentRows}}
+                <li>
+                  <span class="bd-main"><span class="bd-label">{{this.label}}</span><span class="bd-val">{{this.display}}</span></span>
+                  <span class="bd-detail">{{this.detail}}</span>
+                </li>
+                {{/each}}
+                <li class="combat-bd-total">
+                  <span class="bd-main"><span class="bd-label">Equipment / Passive total</span><span class="bd-val">{{default system.combat.initiativeEquipmentTotalDisplay "0"}}</span></span>
+                  <span class="bd-detail">Applied on initiative roll (before Initiative Shop)</span>
+                </li>
+              </ul>
+              {{/if}}
+              {{#if attributeScaling}}
+              {{#if (ne (default system.scaling.witsInitiativeBonus 0) 0)}}
+              <p class="stat-footnote-wits">Wits/8: +{{default system.scaling.witsInitiativeBonus 0}} Initiative</p>
+              {{/if}}
+              {{/if}}
+            </div>
+            <div class="stat-icon initiative-icon"><i class="fas fa-bolt"></i></div>
+            <div class="stat-content">
+              <label>Initiative (basis) <i class="fas fa-info-circle combat-stat-hint-icon" aria-hidden="true"></i></label>
+              <div class="stat-value">{{default system.combat.initiativeMasteryRank 2}}d8</div>
+            </div>
+          </div>
+
+          {{#if system.combat.passiveDefenseSpecialRows.length}}
+          <!-- Passive specials: DR / Phasing / Damage Negation / Parry -->
+          <div class="combat-stat-card combat-stat-card--tooltip combat-stat-card--wide">
+            <div class="combat-stat-tooltip" role="tooltip">
+              <p class="stat-summary-hint">Always-on Passive defenses (not Active Buffs).</p>
+              <ul class="combat-stat-breakdown">
+                {{#each system.combat.passiveDefenseSpecialRows}}
+                <li>
+                  <span class="bd-main"><span class="bd-label">{{this.label}}</span><span class="bd-val">{{this.display}}</span></span>
+                  <span class="bd-detail">{{this.detail}}</span>
+                </li>
+                {{/each}}
+              </ul>
+            </div>
+            <div class="stat-icon armor-icon"><i class="fas fa-layer-group"></i></div>
+            <div class="stat-content">
+              <label>Passive Defenses <i class="fas fa-info-circle combat-stat-hint-icon" aria-hidden="true"></i></label>
+              <div class="stat-value combat-stat-value--multi">
+                {{#each system.combat.passiveDefenseSpecialRows}}
+                <span class="combat-stat-chip">{{this.label}} {{this.display}}</span>
+                {{/each}}
+              </div>
+            </div>
+          </div>
+          {{/if}}
+        </div>
+      </div>
+      
+      <div style="margin-top: 30px;"></div>
+      
+      <!-- Health Section (Stress track retired — Health uses the full width) -->
+      <div class="health-stress-section">
+        <div class="health-stress-grid health-stress-grid--solo">
+          <div class="health-bars-container">
+            <div class="health-section-header">
+              <div class="health-section-title-block">
+                <h4><i class="fas fa-heart"></i> Health</h4>
+                <p class="health-section-sub">
+                  Vitality × 4 per wound bar. Green highlight = active bar (pool penalty from that level).
+                </p>
+              </div>
+              <div class="health-summary-meta">
+                {{#if healthSheetSummary}}
+                <span class="health-meta-chip" title="Sum of all wound bars">
+                  <i class="fas fa-heart"></i>
+                  <strong>{{healthSheetSummary.current}}</strong>/{{healthSheetSummary.max}} HP
+                </span>
+                <span class="health-meta-chip health-meta-chip--level" title="Active wound level (drives pool penalty)">
+                  {{healthSheetSummary.activeLevel}}
+                </span>
+                {{#if healthSheetSummary.scarredCount}}
+                <span class="health-meta-chip health-meta-chip--scar" title="Scarred wound bars">
+                  {{healthSheetSummary.scarredCount}} Scarred
+                </span>
+                {{/if}}
+                {{/if}}
+                <div class="health-temp-hp">
+                  <label title="Temporary hit points — absorbed before wound bars">Temp HP</label>
+                  <input type="number" name="system.health.tempHP" value="{{default system.health.tempHP 0}}" data-dtype="Number" min="0" />
+                </div>
+              </div>
+            </div>
+            {{#if healthFallback.show}}
+            <div class="health-fallback" title="Sheet fallback for the Healing bar">
+              {{#if healthFallback.healing.show}}
+              <span class="health-fallback-chip">
+                <i class="fas fa-heart-pulse"></i>
+                <span>Healing {{healthFallback.healing.detail}}</span>
+                <button type="button" class="health-fallback-heal" {{#unless healthFallback.healing.canUse}}disabled{{/unless}}>Use</button>
+              </span>
+              {{/if}}
+              {{#if healthFallback.restoration.show}}
+              <span class="health-fallback-chip">
+                <i class="fas fa-heart"></i>
+                <span>Restoration {{healthFallback.restoration.remaining}}/{{healthFallback.restoration.poolMax}}</span>
+                <button type="button" class="health-fallback-restoration" {{#unless healthFallback.restoration.canUse}}disabled{{/unless}}>Use</button>
+              </span>
+              {{/if}}
+            </div>
+            {{/if}}
+            <div class="health-bars-list">
+              {{#each system.health.bars as |bar index|}}
+              <div class="health-bar-row {{#if (eq index ../system.health.currentBar)}}active{{/if}}{{#if bar.scarred}} is-scarred{{/if}}">
+                <div class="health-bar-info">
+                  <span class="health-bar-name">
+                    {{#if (eq bar.penalty 0)}}
+                      Healthy (no penalty)
+                    {{else if (eq bar.penalty -1)}}
+                      Bruised (−10% pool)
+                    {{else if (eq bar.penalty -2)}}
+                      Injured (−20% pool)
+                    {{else if (eq bar.penalty -4)}}
+                      Wounded (−40% pool)
+                    {{else if (eq bar.penalty -5)}}
+                      Broken (−50% pool)
+                    {{else if (eq bar.penalty -6)}}
+                      Incapacitated (out)
+                    {{else}}
+                      {{bar.name}}{{#if bar.penalty}} ({{bar.penalty}} penalty){{/if}}
+                    {{/if}}
+                    {{#if bar.scarred}}
+                      <span class="health-bar-scarred-badge" title="Scarred Health Bar — empty until Remove Scar or Safe Haven Rest">Scarred</span>
+                    {{/if}}
+                  </span>
+                  {{#if (userIsGM)}}
+                  <span class="health-bar-gm-actions">
+                    <button type="button"
+                      class="gm-toggle-scar-health-bar{{#if bar.scarred}} is-on{{/if}}"
+                      data-bar-index="{{index}}"
+                      title="{{#if bar.scarred}}Fill this Scarred bar back to maximum{{else}}Scar this bar (set it to 0){{/if}}">
+                      Scarred
+                    </button>
+                    <button type="button"
+                      class="gm-restore-health-bar"
+                      data-bar-index="{{index}}"
+                      title="Diese Bar und alle schwereren darunter (bis Incapacitated) auf Maximum setzen">
+                      <i class="fas fa-heart"></i> Wiederherstellen
+                    </button>
+                  </span>
+                  {{/if}}
+                </div>
+                <div class="health-bar-inputs">
+                  <input type="number" name="system.health.bars.{{index}}.current" value="{{bar.current}}" data-dtype="Number" min="0" max="{{bar.max}}" />
+                  <span class="health-bar-separator">/</span>
+                  <input type="number" name="system.health.bars.{{index}}.max" value="{{bar.max}}" data-dtype="Number" min="0" readonly />
+                </div>
+                <div class="health-bar-boxes">
+                  {{#times bar.max}}
+                  <span class="health-box {{#if (lt @index bar.current)}}filled{{else}}empty{{/if}}"></span>
+                  {{/times}}
+                </div>
+              </div>
+              {{/each}}
+            </div>
+            <p class="health-section-foot">
+              Scarred bars stay empty until Remove Scar or a Safe Haven Rest. Temp HP is spent before any wound bar.
+            </p>
+          </div>
+
+          {{#if false}}
+          <!-- Stress Bars (mechanical track retired) -->
+          <div class="stress-bars-container">
+            <h4><i class="fas fa-brain"></i> Stress (2 × (Resolve + Intellect) per bar)</h4>
+            <div class="stress-bars-list">
+              {{#each system.stress.bars as |bar index|}}
+              <div class="stress-bar-row {{#if (eq index ../system.stress.currentBar)}}active{{/if}}">
+                <div class="stress-bar-info">
+                  <span class="stress-bar-name">{{bar.name}}</span>
+                  {{#if (userIsGM)}}
+                  <button type="button"
+                    class="gm-restore-stress-bar"
+                    data-bar-index="{{index}}"
+                    title="Diese Stress-Bar und alle schwereren darunter (bis Breaking) auf Maximum setzen">
+                    <i class="fas fa-brain"></i> Wiederherstellen
+                  </button>
+                  {{/if}}
+                </div>
+                <div class="stress-bar-inputs">
+                  <input type="number" name="system.stress.bars.{{index}}.current" value="{{bar.current}}" data-dtype="Number" min="0" max="{{bar.max}}" />
+                  <span class="stress-bar-separator">/</span>
+                  <input type="number" name="system.stress.bars.{{index}}.max" value="{{bar.max}}" data-dtype="Number" min="0" readonly />
+                </div>
+                <div class="stress-bar-boxes">
+                  {{#times bar.max}}
+                  <span class="stress-box {{#if (lt @index bar.current)}}filled{{else}}empty{{/if}}"></span>
+                  {{/times}}
+                </div>
+              </div>
+              {{/each}}
+            </div>
+          </div>
+          {{/if}}
+        </div>
+      </div>
+      
+      <!-- Notes (bio / languages / blood — character settings) -->
+      <details class="sheet-notes-section">
+        <summary><i class="fas fa-book-open"></i> {{localize "MASTERY.sheet.notesSection"}}</summary>
+        <div class="sheet-notes-body">
+          <div class="form-group languages-section">
+            <label>{{localize "MASTERY.sheet.languages"}}</label>
+            <div class="languages-row">
+              <span class="languages-list">
+                {{#if languagesView.list}}
+                  {{#each languagesView.list}}<span class="language-tag">{{this.name}}</span>{{/each}}
+                {{else}}
+                  <span class="language-empty">Common Tongue</span>
+                {{/if}}
+              </span>
+              <button type="button" class="open-languages-btn{{#unless languagesView.creationValid}} needs-pick{{/unless}}">
+                <i class="fas fa-language"></i> {{localize "MASTERY.sheet.pickLanguages"}}
+              </button>
+            </div>
+            {{#unless languagesView.creationValid}}
+            <p class="hint hint-warning">
+              <i class="fas fa-exclamation-triangle"></i>
+              Pick at least 1 additional language at character creation.
+            </p>
+            {{/unless}}
+          </div>
+
+          <div class="form-group">
+            <label>{{localize "MASTERY.sheet.bloodColor"}}</label>
+            <div class="blood-color-input-group">
+              <input type="color" name="system.bloodColor" id="blood-color-picker" value="{{default system.bloodColor '#8b0000'}}" title="Choose the color for blood pools when this character takes damage"/>
+              <input type="text" class="blood-color-text" id="blood-color-text" value="{{default system.bloodColor '#8b0000'}}" placeholder="#8b0000" pattern="^#[0-9A-Fa-f]{6}$" title="Hex color code"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>{{localize "MASTERY.sheet.concept"}}</label>
+            {{#if editable}}
+            <prose-mirror name="system.bio.concept" value="{{system.bio.concept}}" toggled document-uuid="{{actor.uuid}}">{{{enrichedBio.concept}}}</prose-mirror>
+            {{else}}
+            {{{enrichedBio.concept}}}
+            {{/if}}
+          </div>
+
+          <div class="form-group">
+            <label>{{localize "MASTERY.sheet.appearance"}}</label>
+            {{#if editable}}
+            <prose-mirror name="system.bio.appearance" value="{{system.bio.appearance}}" toggled document-uuid="{{actor.uuid}}">{{{enrichedBio.appearance}}}</prose-mirror>
+            {{else}}
+            {{{enrichedBio.appearance}}}
+            {{/if}}
+          </div>
+
+          <div class="form-group">
+            <label>{{localize "MASTERY.sheet.notes"}}</label>
+            {{#if editable}}
+            <prose-mirror name="system.bio.notes" value="{{system.bio.notes}}" toggled document-uuid="{{actor.uuid}}">{{{enrichedBio.notes}}}</prose-mirror>
+            {{else}}
+            {{{enrichedBio.notes}}}
+            {{/if}}
+          </div>
+        </div>
+      </details>
+
+      <!-- Schticks (editable during and after character creation) -->
+      <div class="schticks-section">
+        <h3><i class="fas fa-star"></i> Schticks</h3>
+        {{#if creationComplete}}
+        <p class="schticks-post-creation-hint">You can update Schticks and manifestations anytime; changes save when you leave a field.</p>
+        {{/if}}
+        <table class="schticks-table">
+          <thead>
+            <tr>
+              <th class="rank-column">
+                <span class="rank-header">Rank</span>
+              </th>
+              <th class="schtick-column">Schtick</th>
+              <th class="manifestation-column">Manifestation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each creation.schticksRows}}
+            <tr class="schtick-row" data-rank="{{this.rank}}">
+              <td class="rank-cell">
+                <span 
+                  class="rank-number" 
+                  title="{{lookup (lookup ../creation.rankTooltips this.rank) 'description'}} | Example: {{lookup (lookup ../creation.rankTooltips this.rank) 'example'}}"
+                >
+                  {{this.rank}}
+                </span>
+              </td>
+              <td class="schtick-cell">
+                <input 
+                  type="text" 
+                  class="schtick-input" 
+                  data-rank="{{this.rank}}"
+                  value="{{this.schtickName}}"
+                  placeholder="Enter Schtick name..."
+                  title="Enter a Schtick name for Rank {{this.rank}}"
+                  {{#unless @root.editable}}readonly disabled{{/unless}}
+                 name="ms-schtick-input" form="ms-ui-only"/>
+              </td>
+              <td class="manifestation-cell">
+                <input 
+                  type="text" 
+                  class="schtick-manifestation-input" 
+                  data-rank="{{this.rank}}"
+                  value="{{this.manifestation}}"
+                  placeholder="Describe the manifestation..."
+                  title="Describe how this Schtick manifests at Rank {{this.rank}}"
+                  {{#unless @root.editable}}readonly disabled{{/unless}}
+                 name="ms-schtick-manifestation-input" form="ms-ui-only"/>
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+      {{!-- Manual Adjustments — player/GM-authored additive bonuses layered
+           on top of the calculated stats. All fields default to 0 (no
+           change). Positive values add, negative subtract. Health/Stress
+           bonuses add to every bar's max. --}}
+      <div class="manual-adjustments-section{{#unless (userIsGM)}} is-readonly{{/unless}}">
+        <h3><i class="fas fa-wrench"></i> Manual Adjustments
+          {{#if (userIsGM)}}
+            <span class="manual-adjustments-badge manual-adjustments-badge-gm">GM Edit</span>
+          {{else}}
+            <span class="manual-adjustments-badge manual-adjustments-badge-readonly">Read-only</span>
+          {{/if}}
+        </h3>
+        <p class="section-help">
+          Additive bonuses applied on top of calculated stats. Use for edge
+          cases (&ldquo;+5 HP on every bar&rdquo;, GM-granted perks, etc.).
+          All fields default to 0. Only the GM can edit these values.
+        </p>
+
+        <div class="manual-adjustments-grid">
+          <div class="manual-adjustments-card manual-combat-card">
+            <h4><i class="fas fa-shield-alt"></i> Combat Totals</h4>
+            <div class="manual-adjustments-row">
+              <label>Armor Bonus</label>
+              <input type="number" name="system.manual.combat.armor" value="{{system.manual.combat.armor}}" data-dtype="Number" step="1" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+            </div>
+            <div class="manual-adjustments-row">
+              <label>Evade Bonus</label>
+              <input type="number" name="system.manual.combat.evade" value="{{system.manual.combat.evade}}" data-dtype="Number" step="1" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+            </div>
+            <div class="manual-adjustments-row">
+              <label title="Damage Reduction percentage (clamped 0-100)">DR % Bonus</label>
+              <input type="number" name="system.manual.combat.damageReductionPct" value="{{system.manual.combat.damageReductionPct}}" data-dtype="Number" step="1" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+            </div>
+            <div class="manual-adjustments-row">
+              <label>Initiative Bonus</label>
+              <input type="number" name="system.manual.combat.initiative" value="{{system.manual.combat.initiative}}" data-dtype="Number" step="1" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+            </div>
+          </div>
+
+          <div class="manual-adjustments-card manual-rolls-card">
+            <h4><i class="fas fa-dice-d8"></i> Roll Bonuses</h4>
+            <div class="manual-rolls-grid">
+              <span></span>
+              <span class="manual-rolls-header" title="Extra d8 mastery dice">+d8</span>
+              <span class="manual-rolls-header" title="Flat bonus to the roll total">+Flat</span>
+
+              <label title="Applies to every roll">Any Roll</label>
+              <input type="number" name="system.manual.rolls.any.dice" value="{{system.manual.rolls.any.dice}}" data-dtype="Number" step="1" min="0" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+              <input type="number" name="system.manual.rolls.any.flat" value="{{system.manual.rolls.any.flat}}" data-dtype="Number" step="1" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+
+              <label>Attack</label>
+              <input type="number" name="system.manual.rolls.attack.dice" value="{{system.manual.rolls.attack.dice}}" data-dtype="Number" step="1" min="0" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+              <input type="number" name="system.manual.rolls.attack.flat" value="{{system.manual.rolls.attack.flat}}" data-dtype="Number" step="1" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+
+              <label>Skill</label>
+              <input type="number" name="system.manual.rolls.skill.dice" value="{{system.manual.rolls.skill.dice}}" data-dtype="Number" step="1" min="0" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+              <input type="number" name="system.manual.rolls.skill.flat" value="{{system.manual.rolls.skill.flat}}" data-dtype="Number" step="1" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+
+              <label title="Applied in the damage dialog pipeline">Damage</label>
+              <input type="number" name="system.manual.rolls.damage.dice" value="{{system.manual.rolls.damage.dice}}" data-dtype="Number" step="1" min="0" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+              <input type="number" name="system.manual.rolls.damage.flat" value="{{system.manual.rolls.damage.flat}}" data-dtype="Number" step="1" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+            </div>
+          </div>
+
+          <div class="manual-adjustments-card manual-hpstress-card">
+            <h4><i class="fas fa-heart"></i> Health &amp; Stress Bars</h4>
+            <div class="manual-adjustments-row">
+              <label title="Added to every Health bar's max (4 bars). Negative values also allowed.">+ Health / bar</label>
+              <input type="number" name="system.manual.health.barMaxBonus" value="{{system.manual.health.barMaxBonus}}" data-dtype="Number" step="1" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+            </div>
+            {{#if false}}
+            <div class="manual-adjustments-row">
+              <label title="Added to every Stress bar's max (4 bars). Negative values also allowed.">+ Stress / bar</label>
+              <input type="number" name="system.manual.stress.barMaxBonus" value="{{system.manual.stress.barMaxBonus}}" data-dtype="Number" step="1" {{#unless (userIsGM)}}readonly disabled{{/unless}} />
+            </div>
+            {{/if}}
+            <p class="manual-adjustments-note">
+              Current HP scales proportionally when you change Health / bar.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-senses-mount" data-battle-senses-mount aria-busy="true">
+        <p class="stat-summary-hint battle-senses-loading"><i class="fas fa-eye"></i> Loading combat senses…</p>
+      </div>
+
+    </div>

@@ -24,7 +24,13 @@ function expectTemplateCompiles(relativePath: string, context: Record<string, un
 }
 
 describe('character sheet combat senses regression', () => {
-  const template = readRepoFile('templates/actor/character-sheet.hbs');
+  // The sheet template is split into a frame + one part per tab: read them together.
+  const template = [
+    'shell', 'tab-attributes', 'tab-skills', 'tab-powers', 'tab-equipment', 'tab-disadvantages',
+    'tab-summons', 'tab-rituals', 'tab-minor-magic', 'tab-memories',
+  ]
+    .map((n) => readRepoFile(`templates/actor/character-sheet/${n}.hbs`))
+    .join('\n');
   const partial = readRepoFile('templates/actor/partials/combat-senses-config.hbs');
   const printTemplate = readRepoFile('templates/actor/character-print.hbs');
   const sheetSource = readRepoFile('src/sheets/character-sheet.ts');

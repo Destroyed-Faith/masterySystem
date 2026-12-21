@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.928] - 2026-12-21
+
+### Changed
+
+- **Character sheet — render parts:** The sheet template is split into a frame part (header, tab navigation, scroll body) and one part per tab (`templates/actor/character-sheet/`). Each tab part is moved into its slot, so the DOM and all CSS selectors stay as before. A document update now redraws the frame and the visible tab only; other tabs are redrawn when opened. Element listeners are bound only in freshly rendered DOM (no doubles on kept tabs); form submits leave out fields of tabs that were not redrawn, so their older values cannot overwrite newer data. NPC and Summon sheets keep their single template.
+
+### Fixed
+
+- **Inventory right-click menu stacked up:** The equipment context menu was created again on every sheet render; it is now created once per sheet window.
+
 ## [0.9.927] - 2026-12-21
 
 ### Fixed

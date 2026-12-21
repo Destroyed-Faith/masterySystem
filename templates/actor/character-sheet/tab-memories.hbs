@@ -1,0 +1,67 @@
+    <div class="tab memories" data-group="primary" data-tab="memories">
+      <div class="memories-tab-content">
+        <div class="summons-tab-header">
+          <h3><i class="fas fa-book-open"></i> {{localize "MASTERY.sheet.tabs.memories"}}</h3>
+        </div>
+        {{#if memoriesView.moduleEnabled}}
+        <div class="memory-raise-counter" title="{{localize "MASTERY.sheet.memories.counterHint"}}">
+          <span class="memory-raise-counter-label">{{localize "MASTERY.sheet.memories.counter"}}</span>
+          <strong class="memory-raise-counter-value">{{memoriesView.unusedCount}} / {{memoriesView.activeCount}}</strong>
+          <span class="memory-raise-counter-used">{{localize "MASTERY.sheet.memories.usedCount" count=memoriesView.usedCount}}</span>
+        </div>
+        <p class="summons-tab-hint">{{localize "MASTERY.sheet.memories.hint"}}</p>
+        {{#if memoriesView.missingCount}}
+        <p class="summons-tab-hint">Missing Memories (faded): <strong>{{memoriesView.missingCount}}</strong></p>
+        {{/if}}
+        {{#if memoriesView.pendingAdventure}}
+        <p class="summons-tab-hint memories-pending-hint">{{localize "MASTERY.sheet.memories.pendingHint"}}</p>
+        {{else}}
+        {{#unless memoriesView.isGm}}
+        <p class="summons-tab-hint">{{localize "MASTERY.sheet.memories.noPending"}}</p>
+        {{/unless}}
+        {{/if}}
+        {{/if}}
+
+        {{#if memoriesView.showModuleActions}}
+        <div class="memory-actions" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+          {{#if memoriesView.canFlashback}}
+          <button type="button" class="js-memory-flashback dialog-btn">Flashback ({{memoriesView.flashbacksRemaining}} left)</button>
+          {{/if}}
+          {{#if memoriesView.canAllowRecovery}}
+          <button type="button" class="js-memory-allow-recovery dialog-btn">Rückholung erlauben</button>
+          {{/if}}
+          {{#if memoriesView.canAttemptRecovery}}
+          <button type="button" class="js-memory-attempt-recovery dialog-btn">Memory Recovery (Spark)</button>
+          {{/if}}
+          {{#if memoriesView.canSparkReturn}}
+          <button type="button" class="js-spark-return dialog-btn dialog-btn-primary">Funke kehrt zurück</button>
+          {{/if}}
+        </div>
+        {{/if}}
+
+        <ul class="memory-list">
+          {{#each memoriesView.entries}}
+          <li class="memory-entry{{#if this.used}} is-used{{/if}}{{#if this.isFaded}} is-faded{{/if}}" data-memory-id="{{this.id}}">
+            <textarea class="js-memory-text memory-entry-text" data-memory-id="{{this.id}}" rows="3" placeholder="{{this.placeholder}}" {{#unless this.canEdit}}readonly{{/unless}}>{{this.text}}</textarea>
+            {{#if (or this.used this.isFaded this.canDelete)}}
+            <div class="memory-entry-meta">
+              {{#if this.isFaded}}<span class="memory-entry-tag is-faded">{{localize "MASTERY.sheet.memories.faded"}}</span>{{/if}}
+              {{#if this.used}}<span class="memory-entry-tag is-used" title="{{localize "MASTERY.sheet.memories.usedHint"}}">{{localize "MASTERY.sheet.memories.used"}}</span>{{/if}}
+              {{#if this.canDelete}}
+              <button type="button" class="js-memory-delete memory-entry-delete" data-memory-id="{{this.id}}" title="Delete Memory"><i class="fas fa-trash"></i></button>
+              {{/if}}
+            </div>
+            {{/if}}
+          </li>
+          {{/each}}
+        </ul>
+
+        {{#if memoriesView.moduleEnabled}}
+        {{#if memoriesView.canAddAdventure}}
+        <button type="button" class="js-memory-add-adventure dialog-btn dialog-btn-primary">
+          <i class="fas fa-plus"></i> {{localize "MASTERY.sheet.memories.addAdventure"}}
+        </button>
+        {{/if}}
+        {{/if}}
+      </div>
+    </div>
