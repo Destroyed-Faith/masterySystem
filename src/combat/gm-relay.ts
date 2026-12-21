@@ -4,6 +4,7 @@
  */
 
 import { ENCOUNTER_SOCKET, canCurrentUserUpdateDocument, hasActiveGm } from './combat-permissions.js';
+import { encodeSocketOperators } from '../utils/socket-operators.js';
 
 const pending = new Map<string, (ok: boolean, reason?: string) => void>();
 
@@ -33,7 +34,7 @@ async function askGm(payload: Record<string, unknown>): Promise<boolean> {
       clearTimeout(timer);
       resolve(answered);
     });
-    g.game.socket.emit(ENCOUNTER_SOCKET, { ...payload, requestId, replyTo });
+    g.game.socket.emit(ENCOUNTER_SOCKET, encodeSocketOperators({ ...payload, requestId, replyTo }));
   });
   if (!ok && !gmVisible) {
     g.ui?.notifications?.warn?.('Kein GM verbunden — Änderung nicht möglich.');
@@ -64,7 +65,7 @@ export async function askGmForResult(
       clearTimeout(timer);
       resolve(ok ? { ok: true } : { ok: false, reason: reason ?? 'gm-rejected' });
     });
-    g.game.socket.emit(ENCOUNTER_SOCKET, { ...payload, requestId, replyTo });
+    g.game.socket.emit(ENCOUNTER_SOCKET, encodeSocketOperators({ ...payload, requestId, replyTo }));
   });
 }
 
@@ -102,7 +103,7 @@ export async function askRemoteUserDecision(
       clearTimeout(timer);
       resolve(answered);
     });
-    g.game.socket.emit(ENCOUNTER_SOCKET, { ...payload, requestId, replyTo, targetUserId });
+    g.game.socket.emit(ENCOUNTER_SOCKET, encodeSocketOperators({ ...payload, requestId, replyTo, targetUserId }));
   });
 }
 

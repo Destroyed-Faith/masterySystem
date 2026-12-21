@@ -5614,10 +5614,14 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     event.stopPropagation();
     if (!canCurrentUserUpdateDocument(this.actor)) return;
     const btn = event.currentTarget as HTMLElement;
+    const kind = String(btn.dataset.statusKind ?? '');
     const index = Number(btn.dataset.effectIndex ?? -1);
     const steps = Math.max(1, Number(btn.dataset.steps ?? 1) || 1);
     const rows = buildCharacterStatusRows(this.actor);
-    const row = rows.find((r) => r.kind === 'special' && r.index === index);
+    const row =
+      kind === 'tempHP'
+        ? rows.find((r) => r.kind === 'tempHP')
+        : rows.find((r) => r.kind === 'special' && r.index === index);
     if (!row) return;
     await reduceCharacterStatusRow(this.actor, row, steps);
   }
@@ -5627,10 +5631,14 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     event.stopPropagation();
     if (!canCurrentUserUpdateDocument(this.actor)) return;
     const btn = event.currentTarget as HTMLElement;
+    const kind = String(btn.dataset.statusKind ?? '');
     const index = Number(btn.dataset.effectIndex ?? -1);
     const steps = Math.max(1, Number(btn.dataset.steps ?? 1) || 1);
     const rows = buildCharacterStatusRows(this.actor);
-    const row = rows.find((r) => r.kind === 'special' && r.index === index);
+    const row =
+      kind === 'tempHP'
+        ? rows.find((r) => r.kind === 'tempHP')
+        : rows.find((r) => r.kind === 'special' && r.index === index);
     if (!row?.canIncrease) return;
     await raiseCharacterStatusRow(this.actor, row, steps);
   }

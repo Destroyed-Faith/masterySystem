@@ -197,7 +197,21 @@ export function getTempHPSources(actor: any): TempHPSourcesFlag {
   if (!raw || typeof raw !== 'object') return {};
   const out: TempHPSourcesFlag = {};
   for (const [k, v] of Object.entries(raw as Record<string, TempHPSource>)) {
-    if (v && typeof v === 'object') out[k] = { ...v, origin: { ...v.origin } };
+    // Spent pools are stored as value 0 (see buildSourcesPatch) and count as gone.
+    if (v && typeof v === 'object' && Math.floor(Number(v.value) || 0) > 0) {
+      out[k] = { ...v, origin: { ...v.origin } };
+    }
+  }
+  return out;
+}
+
+/** Every stored pool, spent (value 0) ones included — for the final cleanup only. */
+function getStoredTempHPSourceEntries(actor: any): Record<string, TempHPSource> {
+  const raw = getActorFlags(actor).tempHPSources;
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Record<string, TempHPSource> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, TempHPSource>)) {
+    if (v && typeof v === 'object') out[k] = v;
   }
   return out;
 }
@@ -326,6 +340,7 @@ async function safeActorUpdate(actor: any, patch: Record<string, unknown>): Prom
 function buildSourcesPatch(
   nextSources: TempHPSourcesFlag,
   previousKeys: string[],
+  opts: { hardDelete?: boolean } = {},
 ): Record<string, unknown> {
   const patch: Record<string, unknown> = {
     'system.health.tempHP': sumTempHPSources(nextSources),
@@ -333,7 +348,15 @@ function buildSourcesPatch(
   const nextKeySet = new Set(Object.keys(nextSources));
   for (const k of previousKeys) {
     if (!nextKeySet.has(k)) {
-      patchForcedDelete(patch, `${FLAG_BASE}.${k}`);
+      if (opts.hardDelete) {
+        patchForcedDelete(patch, `${FLAG_BASE}.${k}`);
+      } else {
+        // A spent pool is zeroed, not deleted: a ForcedDeletion does not survive
+        // the player → GM relay (sockets send it as `{}`, which merges as a no-op),
+        // so a depleted Stone pool stayed at 40. Every reader ignores value 0;
+        // combat end removes the keys for good.
+        patch[`${FLAG_BASE}.${k}.value`] = 0;
+      }
     }
   }
   for (const [k, v] of Object.entries(nextSources)) {
@@ -974,7 +997,11 @@ export async function clearTempHPSourcesOnCombatEnd(
   combat?: any,
 ): Promise<void> {
   if (!actor) return;
-  const sources = getTempHPSources(actor);
+  // Spent (value 0) pools are removed here too, so they do not pile up across fights.
+  const sources: TempHPSourcesFlag = {};
+  for (const [k, v] of Object.entries(getStoredTempHPSourceEntries(actor))) {
+    sources[k] = { ...v, origin: { ...v.origin } };
+  }
   const prevKeys = Object.keys(sources);
   if (prevKeys.length === 0) return;
 
@@ -995,7 +1022,7 @@ export async function clearTempHPSourcesOnCombatEnd(
     delete sources[k];
   }
 
-  const patch = buildSourcesPatch(sources, prevKeys);
+  const patch = buildSourcesPatch(sources, prevKeys, { hardDelete: true });
   patch['system.health.tempHP'] = sumTempHPSources(sources) + residue;
   await safeActorUpdate(actor, patch);
 }
@@ -1069,7 +1096,7 @@ export async function clearTempHPSourcesForCombat(combat: any): Promise<void> {
     const id = String(actor?.id ?? actor?._id ?? '');
     if (!id || seen.has(id)) continue;
     const temp = Math.max(0, Math.floor(Number(actor?.system?.health?.tempHP ?? 0) || 0));
-    const sources = getTempHPSources(actor);
+    const sources = getStoredTempHPSourceEntries(actor);
     if (temp <= 0 && Object.keys(sources).length === 0) continue;
     seen.add(id);
     actors.push(actor);

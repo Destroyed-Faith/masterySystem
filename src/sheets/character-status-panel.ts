@@ -74,8 +74,10 @@ export function buildCharacterStatusRows(actor: Actor | null | undefined): Chara
       name: tempHPSourcesLine ? `Temp HP (${tempHPSourcesLine})` : 'Temp HP',
       value: tempHP,
       hasValue: true,
-      canReduce: false,
-      canIncrease: false,
+      // ± adjusts the total; the actor's _preUpdate turns that into pool changes
+      // (a raise goes to the manual pool, a reduction drains in damage order).
+      canReduce: true,
+      canIncrease: true,
       showInvisTokenToggle: false,
       invisTokenEffectOn: false,
     });
@@ -93,7 +95,19 @@ export async function removeCharacterStatusRow(actor: Actor, row: CharacterStatu
   await writeActorStatusList(actor, list.filter((_, i) => i !== row.index));
 }
 
+/** Temp HP total ± steps (never below 0). */
+async function adjustTempHPTotal(actor: Actor, delta: number): Promise<void> {
+  const current = Math.max(0, Math.floor(Number((actor as any)?.system?.health?.tempHP ?? 0) || 0));
+  const next = Math.max(0, current + Math.trunc(delta));
+  if (next === current) return;
+  await (actor as any).update({ 'system.health.tempHP': next });
+}
+
 export async function reduceCharacterStatusRow(actor: Actor, row: CharacterStatusRow, steps: number): Promise<void> {
+  if (row.kind === 'tempHP') {
+    await adjustTempHPTotal(actor, -Math.max(1, Math.floor(steps) || 1));
+    return;
+  }
   if (row.kind !== 'special') return;
   const list = readActorStatusEffects(actor);
   if (row.index < 0 || row.index >= list.length) return;
@@ -101,6 +115,10 @@ export async function reduceCharacterStatusRow(actor: Actor, row: CharacterStatu
 }
 
 export async function raiseCharacterStatusRow(actor: Actor, row: CharacterStatusRow, steps: number): Promise<void> {
+  if (row.kind === 'tempHP') {
+    await adjustTempHPTotal(actor, Math.max(1, Math.floor(steps) || 1));
+    return;
+  }
   if (row.kind !== 'special' || !row.canIncrease) return;
   const list = readActorStatusEffects(actor);
   if (row.index < 0 || row.index >= list.length) return;

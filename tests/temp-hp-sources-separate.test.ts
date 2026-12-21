@@ -182,8 +182,8 @@ describe('direct writes of the Temp HP total', () => {
     const changed: any = { 'system.health.tempHP': 0 };
     expect(rewriteDirectTempHPWrite(actor, changed)).toBe(true);
     expect(changed['system.health.tempHP']).toBe(0);
-    expect(`flags.mastery-system.tempHPSources.${STONE_TEMP_HP_KEY}` in changed
-      || `flags.mastery-system.tempHPSources.-=${STONE_TEMP_HP_KEY}` in changed).toBe(true);
+    // The spent Stone pool is zeroed (not deleted) so the write also survives the GM relay.
+    expect(changed[`flags.mastery-system.tempHPSources.${STONE_TEMP_HP_KEY}.value`]).toBe(0);
   });
 
   it('source-aware writes pass through untouched', async () => {
@@ -205,5 +205,31 @@ describe('direct writes of the Temp HP total', () => {
     });
     expect(actor.system.health.tempHP).toBe(35);
     expect(getTempHPSources(actor)[MANUAL_TEMP_HP_KEY]?.value).toBe(15);
+  });
+});
+
+describe('spent pools are zeroed, not deleted (survives the GM relay)', () => {
+  it('a hit that empties Stone + passive pools leaves 0 Temp HP and no live pool', async () => {
+    const actor = makeActor();
+    const combat = { id: 'c1', round: 1, combatants: [] };
+    await grantStoneTempHP(actor, 40, combat);
+    await upsertTempHPSource(actor, 'passive:p1:combatStart', {
+      value: 20,
+      declared: 20,
+      kind: 'one-shot',
+      origin: { ownerKind: 'passive', powerId: 'p1', name: 'Temporary Hit Points', triggerKind: 'combatStart' },
+      combatId: 'c1',
+      createdAt: Date.now() + 1,
+    });
+    expect(actor.system.health.tempHP).toBe(60);
+    const hit = previewTempHPConsumption(actor, 68);
+    expect(hit.reducedBy).toBe(60);
+    expect(hit.remainingDamage).toBe(8);
+    // Simulate the socket: operators would become {}, plain values survive.
+    const wire = JSON.parse(JSON.stringify(hit.patch));
+    await actor.update(wire);
+    expect(actor.system.health.tempHP).toBe(0);
+    expect(sumTempHPSources(getTempHPSources(actor))).toBe(0);
+    expect(describeTempHPSources(actor)).toEqual([]);
   });
 });

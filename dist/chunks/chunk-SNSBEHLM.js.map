@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../src/utils/mastery-localize.ts"],
-  "sourcesContent": ["/** Foundry i18n with English fallback when keys are missing (e.g. in unit tests). */\r\nexport function masteryLocalize(key: string, fallback: string): string {\r\n  const raw = (globalThis as any).game?.i18n?.localize?.(key);\r\n  if (typeof raw === 'string' && raw.length > 0 && raw !== key) return raw;\r\n  return fallback;\r\n}\r\n\r\nexport function masteryFormat(key: string, data: Record<string, string | number>, fallback: string): string {\r\n  const raw = (globalThis as any).game?.i18n?.format?.(key, data);\r\n  if (typeof raw === 'string' && raw.length > 0 && raw !== key) return raw;\r\n  return fallback;\r\n}\r\n"],
-  "mappings": "8CACO,SAAS,gBAAgB,IAAa,SAA0B,CACrE,IAAM,IAAO,WAAmB,MAAM,MAAM,WAAW,GAAG,EAC1D,OAAI,OAAO,KAAQ,UAAY,IAAI,OAAS,GAAK,MAAQ,IAAY,IAC9D,QACT,CAEO,SAAS,cAAc,IAAa,KAAuC,SAA0B,CAC1G,IAAM,IAAO,WAAmB,MAAM,MAAM,SAAS,IAAK,IAAI,EAC9D,OAAI,OAAO,KAAQ,UAAY,IAAI,OAAS,GAAK,MAAQ,IAAY,IAC9D,QACT,CAXA,gFACgB,0CAMA",
-  "names": []
-}

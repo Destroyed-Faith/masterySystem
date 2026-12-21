@@ -21,6 +21,10 @@ const updateActorViaGm = vi.fn(async (actor: any, patch: Record<string, unknown>
     const sources = actor.flags['mastery-system'].tempHPSources;
     if (rest.startsWith('-=')) {
       delete sources[rest.slice(2)];
+    } else if (rest.endsWith('.value')) {
+      // Spent pools are zeroed (`<key>.value = 0`) instead of deleted.
+      const key = rest.slice(0, -'.value'.length);
+      sources[key] = { ...(sources[key] || {}), value: v };
     } else {
       sources[rest] = v;
     }

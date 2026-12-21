@@ -3,6 +3,7 @@
  * owning player — not only the GM. Combat document writes stay on the GM.
  */
 
+import { decodeSocketOperators } from '../utils/socket-operators.js';
 import {
   ENCOUNTER_SOCKET,
   resolveLiveCombat,
@@ -67,8 +68,10 @@ export function registerEncounterSocket(): void {
   });
 }
 
-async function handleEncounterSocket(payload: any): Promise<void> {
-  if (!payload || typeof payload !== 'object') return;
+async function handleEncounterSocket(rawPayload: any): Promise<void> {
+  if (!rawPayload || typeof rawPayload !== 'object') return;
+  // Rebuild update operators (ForcedDeletion) that the sender encoded for the socket.
+  const payload = decodeSocketOperators(rawPayload);
   if (payload.type === 'raisePlanLive') {
     if (payload.fromUserId && payload.fromUserId === game.user?.id) return;
     const { applyRemoteRaisePlan } = await import('./attack-executor.js');
