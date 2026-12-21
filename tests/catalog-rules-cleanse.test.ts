@@ -8,7 +8,7 @@ import { getTemplate } from '../src/utils/powers/templates/index.js';
 
 /** Actives.md 1223–1238 — Cleanse(X) at PL 1..16. */
 const ACTIVES_MD_RANGED_SINGLE_CLEANSE: readonly number[] = [
-  3, 4, 5, 6, 7, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13,
+  3, 5, 6, 6, 7, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, // Power Compendium 2026-12-13
 ];
 
 describe('CLEANSE_RANGED_SINGLE ↔ Actives.md 1223–1238', () => {

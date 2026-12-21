@@ -3,7 +3,7 @@
  *
  * Day index convention:
  * - Day index 0 = Year 0, day of year 1 (first Turningday of the epoch).
- * - dayIndex = year * 360 + (dayOfYear - 1) for all integer years.
+ * - dayIndex = year * 256 + (dayOfYear - 1) for all integer years.
  * - Negative day indices represent dates before the epoch year.
  */
 

@@ -630,6 +630,12 @@ export async function convertInitiativeToColorlessStones(
   if (preview.stones <= 0) return null;
   await combatant.update?.({ initiative: preview.remainingInitiative });
   await combatant.setFlag?.('mastery-system', 'msInitiativeValue', preview.remainingInitiative);
+  // The score left after the first Round's exchange is the combat maximum that
+  // every later Round returns to (Regelwerk 2026-12-21).
+  const round = Math.floor(Number(combatant.combat?.round ?? (globalThis as any).game?.combat?.round) || 0);
+  if (round <= 1) {
+    await combatant.setFlag?.('mastery-system', 'msInitialInitiativeScore', preview.remainingInitiative);
+  }
   await addInitiativeColorlessStones(owner, preview.stones);
   await copyColorlessPile(owner, actor);
   return { stones: preview.stones, remainingInitiative: preview.remainingInitiative };

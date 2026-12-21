@@ -72,8 +72,8 @@
         "displayName": "Rending Spiral",
         "stageEffectTexts": [
           "Apply **Lacerate(5)** to each hit creature; **no damage**.",
-          "Apply **Lacerate(9)** to each hit creature; **no damage**. This replaces Rending Spiral I.",
-          "Apply **Lacerate(10)** to each hit creature; **no damage**. This replaces Rending Spiral II."
+          "Apply **Lacerate(7)** to each hit creature; **no damage**. This replaces Rending Spiral I.",
+          "Apply **Lacerate(9)** to each hit creature; **no damage**. This replaces Rending Spiral II."
         ],
         "chosenSpecial": {
           "key": "lacerate",

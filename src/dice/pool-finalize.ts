@@ -25,7 +25,6 @@ import {
   normalizeTargetRefs,
 } from '../system/pool-reduction.js';
 import { getFear } from '../combat/fear.js';
-import { diceAfterFear } from '../rules/fear-health.js';
 import { applyHealthAndEncumbrancePenalties } from '../utils/encumbrance.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
 
@@ -150,15 +149,15 @@ export function finalizeRolledPool(
     numDice = Math.max(0, numDice - flatReduction);
   }
 
-  // DF 2026: Fear removes dice but protects a floor of two rolled dice when
-  // the pool (before Fear) had at least two.
+  // Fear removes one die per point like any other flat reduction. The Mastery
+  // floor (step c) protects the roll; there is no separate Fear floor
+  // (Regelwerk 2026-12-21). Fear Checks themselves stay `Resolve k1`.
   if (shouldApplyFearToPool(options)) {
     const fear = getFear(actor);
     if (fear > 0) {
-      const afterFear = diceAfterFear(numDice, fear);
+      const afterFear = Math.max(0, numDice - fear);
       const applied = numDice - afterFear;
       if (applied > 0) notes.push(`Fear: −${applied} dice`);
-      else if (numDice >= 2) notes.push('Fear: floor of 2 dice');
       numDice = afterFear;
     }
   }

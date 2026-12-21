@@ -309,8 +309,9 @@ export async function runMasteryCombatRoundAdvancePipeline(
       console.warn('Mastery System | Absorption stone release failed', err);
     }
     try {
-      // Each Round starts again at the combat-max Initiative (initial roll / Boost).
-      // Initiative Exchange then lowers from that max; mid-round fine-tune does not carry over.
+      // Each Round starts again at the combat maximum: the score left after the first
+      // Round's Initiative Exchange. No exchange or Boost in later Rounds; mid-round
+      // lowering does not carry over.
       const maxIni = readInitialInitiativeScore(combatant);
       if (maxIni != null) {
         await combatant.update?.({ initiative: maxIni });

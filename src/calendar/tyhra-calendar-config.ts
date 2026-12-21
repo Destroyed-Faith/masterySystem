@@ -10,13 +10,17 @@ export const TYHRA_CALENDAR_ID = 'tyhra';
 export const TYHRA_CALENDAR: TyhraCalendarDefinition = {
   id: TYHRA_CALENDAR_ID,
   name: 'Tyhra',
+  // Regelwerk 2026-12-21: a month is 32 days (four Tides of 8); its 32nd day is the
+  // month's Veil Day. `daysPerMonth` counts the 31 ordinary days before that Veil Day.
+  // Year = 8 × 32 = 256 days. Day = 4 Watches = 32 Forearms (hours) of 8 Fists × 8 Thumbs
+  // (64 Tyhran minutes); a Thumb is 64 Blinks.
   daysPerWeek: 8,
-  daysPerYear: 360,
-  daysPerMonth: 44,
-  weeksPerYear: 45,
-  hoursPerDay: 40,
-  minutesPerHour: 40,
-  secondsPerMinute: 88,
+  daysPerYear: 256,
+  daysPerMonth: 31,
+  weeksPerYear: 32,
+  hoursPerDay: 32,
+  minutesPerHour: 64,
+  secondsPerMinute: 64,
   /** Year 0, day 1 (day index 0) is the calendar epoch. */
   epochYear: 0,
   weekdays: [
@@ -50,14 +54,14 @@ export const TYHRA_CALENDAR: TyhraCalendarDefinition = {
     { index: 7, key: 'silenceVeil', name: 'Silence-Veil', omen: 'The sky listens.', afterMonthIndex: 7 },
   ],
   seasons: [
-    { index: 0, key: 'whitewake', name: 'Whitewake', startDayOfYear: 1, endDayOfYear: 90 },
-    { index: 1, key: 'ashbloom', name: 'Ashbloom', startDayOfYear: 91, endDayOfYear: 180 },
-    { index: 2, key: 'prismheat', name: 'Prismheat', startDayOfYear: 181, endDayOfYear: 270 },
-    { index: 3, key: 'riftfall', name: 'Riftfall', startDayOfYear: 271, endDayOfYear: 360 },
+    { index: 0, key: 'whitewake', name: 'Whitewake', startDayOfYear: 1, endDayOfYear: 64 },
+    { index: 1, key: 'ashbloom', name: 'Ashbloom', startDayOfYear: 65, endDayOfYear: 128 },
+    { index: 2, key: 'prismheat', name: 'Prismheat', startDayOfYear: 129, endDayOfYear: 192 },
+    { index: 3, key: 'riftfall', name: 'Riftfall', startDayOfYear: 193, endDayOfYear: 256 },
   ],
 };
 
-/** Month + following veil = 45 days per block. */
+/** 31 ordinary days + the month's closing Veil Day = 32 days per month block. */
 export const TYHRA_BLOCK_SIZE = TYHRA_CALENDAR.daysPerMonth + 1;
 
 export const TYHRA_CALENDAR_FOLDER_NAME = 'Tyhra Calendar';

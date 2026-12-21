@@ -55,10 +55,10 @@
         "name": "Binding Circle III",
         "type": "Ranged AoE",
         "range": "68m",
-        "aoe": "Radius 7m",
+        "aoe": "Radius 8m",
         "duration": "Instant",
-        "effect": "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(7)**; **no Power damage**. This replaces Binding Circle II.",
-        "special": "Spell, Root(7)",
+        "effect": "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(6)**; **no Power damage**. This replaces Binding Circle II.",
+        "special": "Spell, Root(6)",
         "powerTemplateId": "active-ranged-aoe-damage-t5",
         "chosenSpecialKey": "root",
         "rank": 16,
@@ -73,8 +73,8 @@
         "range": "68m",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Use the Main Spell of this Staff's tradition at PL 16: **Blight(15)**. One creature; **no Power damage**. This replaces Main Spell II.",
-        "special": "Spell, Blight(15)",
+        "effect": "Use the Main Spell of this Staff's tradition at PL 16: **Blight(16)**. One creature; **no Power damage**. This replaces Main Spell II.",
+        "special": "Spell, Blight(16)",
         "powerTemplateId": "active-ranged-instant-special-t3",
         "chosenSpecialKey": "blight",
         "rank": 16,
@@ -107,8 +107,8 @@
         "displayName": "Binding Circle",
         "stageEffectTexts": [
           "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(3)**; **no Power damage**.",
-          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(5)**; **no Power damage**. This replaces Binding Circle I.",
-          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(7)**; **no Power damage**. This replaces Binding Circle II."
+          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(4)**; **no Power damage**. This replaces Binding Circle I.",
+          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(6)**; **no Power damage**. This replaces Binding Circle II."
         ],
         "isSpell": true,
         "castingAttribute": "intellect",
@@ -124,9 +124,9 @@
         "powerTemplateId": "active-ranged-instant-special-t3",
         "displayName": "Main Spell",
         "stageEffectTexts": [
-          "Use the Main Spell of this Staff's tradition at PL 4: **Blight(7)**. One creature; **no Power damage**.",
+          "Use the Main Spell of this Staff's tradition at PL 4: **Blight(8)**. One creature; **no Power damage**.",
           "Use the Main Spell of this Staff's tradition at PL 10: **Blight(12)**. One creature; **no Power damage**. This replaces Main Spell I.",
-          "Use the Main Spell of this Staff's tradition at PL 16: **Blight(15)**. One creature; **no Power damage**. This replaces Main Spell II."
+          "Use the Main Spell of this Staff's tradition at PL 16: **Blight(16)**. One creature; **no Power damage**. This replaces Main Spell II."
         ],
         "isSpell": true,
         "castingAttribute": "intellect",
@@ -363,7 +363,7 @@
       {
         "id": "witchStaffBlight-pw-8",
         "name": "Binding Circle III",
-        "fluff": "Special: Spell, Root(7)",
+        "fluff": "Special: Spell, Root(6)",
         "category": "active",
         "tags": [
           "spell"
@@ -560,14 +560,14 @@
             },
             "aoe": {
               "shape": "radius",
-              "m": 7,
-              "radiusM": 7
+              "m": 8,
+              "radiusM": 8
             },
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(7)**; **no Power damage**. This replaces Binding Circle II."
+              "text": "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(6)**; **no Power damage**. This replaces Binding Circle II."
             },
             "specials": [],
             "lvl": 8
@@ -577,7 +577,7 @@
       {
         "id": "witchStaffBlight-pw-9",
         "name": "Main Spell III",
-        "fluff": "Special: Spell, Blight(15)",
+        "fluff": "Special: Spell, Blight(16)",
         "category": "active",
         "tags": [
           "spell"
@@ -777,7 +777,7 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Use the Main Spell of this Staff's tradition at PL 16: **Blight(15)**. One creature; **no Power damage**. This replaces Main Spell II."
+              "text": "Use the Main Spell of this Staff's tradition at PL 16: **Blight(16)**. One creature; **no Power damage**. This replaces Main Spell II."
             },
             "specials": [],
             "lvl": 9

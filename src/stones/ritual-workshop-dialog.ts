@@ -104,7 +104,7 @@ export class RitualWorkshopController {
   approach = '';
   /** Raises declared before rolling (0–8); spent on the Raise table after success. */
   declaredRaises = 0;
-  /** One declared Raise reserved for Speed (1 Forearm instead of 1 Tyhran Hour). */
+  /** One declared Raise reserved for Speed (4 Fists instead of 1 Tyhran Hour). */
   speed = false;
   /** Seal Passage: open an existing seal (Raise 4 mode) instead of sealing. */
   sealOpen = false;
@@ -371,7 +371,7 @@ export class RitualWorkshopController {
       ? [
           `On success: ${sealOpen ? 'Raise 4 (opening)' : `Raise ${plan.tableStep}`} on the table`,
           plan.genericRaises > 0 ? `${plan.genericRaises} for normal Raise effects` : '',
-          plan.speedRaises ? '1 for Speed (1 Forearm)' : '',
+          plan.speedRaises ? '1 for Speed (4 Fists)' : '',
         ]
           .filter(Boolean)
           .join(' · ')
@@ -498,7 +498,7 @@ export class RitualWorkshopController {
         },
         {
           label: 'Time',
-          text: `${ritual?.time ?? '1 Tyhran Hour'}. Speed is the one Raise effect chosen before you begin: one Speed Raise halves the time to 1 Forearm (+4 TN). Further Speed Raises have no effect.`,
+          text: `${ritual?.time ?? '1 Tyhran Hour'}. Speed is the one Raise effect chosen before you begin: one Speed Raise halves the time to 4 Fists (+4 TN). Further Speed Raises have no effect.`,
         },
       ],
     };

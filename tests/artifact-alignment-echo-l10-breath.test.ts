@@ -159,15 +159,15 @@ describe('Dragon Head Breath Weapon — Core Melee AoE', () => {
     expect(String(b1?.effect)).not.toMatch(/Might or Agility|Cone/);
     expect(String(b1?.effect)).not.toMatch(/no Bite damage/i);
     expect(String(b2?.effect)).toMatch(/\*\*7d8\*\* Power Damage \(plus matching Bite Weapon Damage\)/);
-    expect(String(b2?.effect)).toMatch(/Ruin\(9\)/);
+    expect(String(b2?.effect)).toMatch(/Ruin\(7\)/);
     expect(String(b3?.effect)).toMatch(/\*\*13d8\*\* Power Damage \(plus matching Bite Weapon Damage\)/);
-    expect(String(b3?.effect)).toMatch(/Ruin\(10\)/);
-    expect(breathWeaponRowDisplay(1).aoe).toBe('Damage: radius 3 m / Ruin: radius 3 m');
-    expect(breathWeaponRowDisplay(4).aoe).toBe('Damage: radius 6 m / Ruin: radius 5 m');
-    expect(breathWeaponRowDisplay(7).aoe).toBe('Damage: radius 8 m / Ruin: radius 7 m');
+    expect(String(b3?.effect)).toMatch(/Ruin\(9\)/);
+    expect(breathWeaponRowDisplay(1).aoe).toBe('Radius 3 m');
+    expect(breathWeaponRowDisplay(4).aoe).toBe('Radius 6 m');
+    expect(breathWeaponRowDisplay(7).aoe).toBe('Radius 8 m');
     expect(breathDamageRadiusMeters(1)).toBe(3);
-    expect(breathRuinRadiusMeters(4)).toBe(5);
-    expect(breathRuinRadiusMeters(7)).toBe(7);
+    expect(breathRuinRadiusMeters(4)).toBe(6);
+    expect(breathRuinRadiusMeters(7)).toBe(8);
   });
 
   it('L10 is Artifact Awakening', () => {

@@ -77,7 +77,7 @@ describe('Dragon Breath L3 — Cone specialty, Instant AoE flags', () => {
     expect(damage?.dragonHeadDamageBreath).toBe(true);
     expect(ruin?.dragonHeadBreathMode).toBe('ruin');
     expect(damageBreathSharedPoolFormula(3)).toBe('3d8+5d8');
-    expect(breathWeaponRowDisplay(3).aoe).toMatch(/radius 3 m/);
+    expect(breathWeaponRowDisplay(3).aoe).toMatch(/radius 3 m/i);
   });
 });
 

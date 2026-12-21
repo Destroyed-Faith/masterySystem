@@ -73,15 +73,15 @@ afterEach(() => {
 });
 
 describe('Watch → lighting (AUTO)', () => {
-  it('splits the 40-hour day into four Watches', () => {
+  it('splits the 32-hour day (4 Watches × 8 Forearms) into four Watches', () => {
     expect(watchFromHour(0)).toBe(0);
-    expect(watchFromHour(9)).toBe(0);
-    expect(watchFromHour(10)).toBe(1);
-    expect(watchFromHour(19)).toBe(1);
-    expect(watchFromHour(20)).toBe(2);
-    expect(watchFromHour(29)).toBe(2);
-    expect(watchFromHour(30)).toBe(3);
-    expect(watchFromHour(39)).toBe(3);
+    expect(watchFromHour(7)).toBe(0);
+    expect(watchFromHour(8)).toBe(1);
+    expect(watchFromHour(15)).toBe(1);
+    expect(watchFromHour(16)).toBe(2);
+    expect(watchFromHour(23)).toBe(2);
+    expect(watchFromHour(24)).toBe(3);
+    expect(watchFromHour(31)).toBe(3);
     expect(watchFromHour(99)).toBe(3);
   });
 

@@ -73,8 +73,8 @@
         "range": "20m",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Use the Main Spell of this Staff's tradition at PL 4: **Blight(7)**. One creature; **no Power damage**.",
-        "special": "Spell, Blight(7)",
+        "effect": "Use the Main Spell of this Staff's tradition at PL 4: **Blight(8)**. One creature; **no Power damage**.",
+        "special": "Spell, Blight(8)",
         "powerTemplateId": "active-ranged-instant-special-t3",
         "chosenSpecialKey": "blight",
         "rank": 4,
@@ -107,8 +107,8 @@
         "displayName": "Binding Circle",
         "stageEffectTexts": [
           "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(3)**; **no Power damage**.",
-          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(5)**; **no Power damage**. This replaces Binding Circle I.",
-          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(7)**; **no Power damage**. This replaces Binding Circle II."
+          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(4)**; **no Power damage**. This replaces Binding Circle I.",
+          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(6)**; **no Power damage**. This replaces Binding Circle II."
         ],
         "isSpell": true,
         "castingAttribute": "intellect",
@@ -124,9 +124,9 @@
         "powerTemplateId": "active-ranged-instant-special-t3",
         "displayName": "Main Spell",
         "stageEffectTexts": [
-          "Use the Main Spell of this Staff's tradition at PL 4: **Blight(7)**. One creature; **no Power damage**.",
+          "Use the Main Spell of this Staff's tradition at PL 4: **Blight(8)**. One creature; **no Power damage**.",
           "Use the Main Spell of this Staff's tradition at PL 10: **Blight(12)**. One creature; **no Power damage**. This replaces Main Spell I.",
-          "Use the Main Spell of this Staff's tradition at PL 16: **Blight(15)**. One creature; **no Power damage**. This replaces Main Spell II."
+          "Use the Main Spell of this Staff's tradition at PL 16: **Blight(16)**. One creature; **no Power damage**. This replaces Main Spell II."
         ],
         "isSpell": true,
         "castingAttribute": "intellect",
@@ -577,7 +577,7 @@
       {
         "id": "witchStaffBlight-pw-3",
         "name": "Main Spell I",
-        "fluff": "Special: Spell, Blight(7)",
+        "fluff": "Special: Spell, Blight(8)",
         "category": "active",
         "tags": [
           "spell"
@@ -633,7 +633,7 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Use the Main Spell of this Staff's tradition at PL 4: **Blight(7)**. One creature; **no Power damage**."
+              "text": "Use the Main Spell of this Staff's tradition at PL 4: **Blight(8)**. One creature; **no Power damage**."
             },
             "specials": [],
             "lvl": 3

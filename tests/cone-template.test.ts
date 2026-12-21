@@ -93,17 +93,17 @@ describe('breath weapon catalogue radii (Dragon Head)', () => {
     expect(breathRadiusMeters(1)).toBe(3);
     expect(breathRadiusMeters(4)).toBe(6);
     expect(breathRadiusMeters(7)).toBe(8);
-    expect(breathRadiusMeters(4, 'ruin')).toBe(5);
+    expect(breathRadiusMeters(4, 'ruin')).toBe(6);
     expect(breathWeaponRowDisplay(1)).toEqual({
       range: 'Self',
-      aoe: 'Damage: radius 3 m / Ruin: radius 3 m',
+      aoe: 'Radius 3 m',
     });
     expect(
       progressionRowRangeAoe({ level: 4, name: 'Breath Weapon II', artifactFunctionId: 'dragon-breath', range: '20m', aoe: 'Radius 5m' }),
-    ).toEqual({ range: 'Self', aoe: 'Damage: radius 6 m / Ruin: radius 5 m' });
+    ).toEqual({ range: 'Self', aoe: 'Radius 6 m' });
     expect(
       progressionRowRangeAoe({ level: 7, name: 'Breath Weapon III', artifactFunctionId: 'dragon-breath', range: 'Self', aoe: 'x' }),
-    ).toEqual({ range: 'Self', aoe: 'Damage: radius 8 m / Ruin: radius 7 m' });
+    ).toEqual({ range: 'Self', aoe: 'Radius 8 m' });
     expect(progressionRowRangeAoe({ level: 2, name: 'Draconic Roar I', range: 'Self', aoe: 'Aura 8m' })).toEqual({
       range: 'Self',
       aoe: 'Aura 8m',

@@ -57,8 +57,8 @@
         "range": "44m",
         "aoe": "Radius 6m",
         "duration": "Instant",
-        "effect": "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(5)**; **no Power damage**. This replaces Binding Circle I.",
-        "special": "Spell, Root(5)",
+        "effect": "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(4)**; **no Power damage**. This replaces Binding Circle I.",
+        "special": "Spell, Root(4)",
         "powerTemplateId": "active-ranged-aoe-damage-t5",
         "chosenSpecialKey": "root",
         "rank": 10,
@@ -107,8 +107,8 @@
         "displayName": "Binding Circle",
         "stageEffectTexts": [
           "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(3)**; **no Power damage**.",
-          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(5)**; **no Power damage**. This replaces Binding Circle I.",
-          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(7)**; **no Power damage**. This replaces Binding Circle II."
+          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(4)**; **no Power damage**. This replaces Binding Circle I.",
+          "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(6)**; **no Power damage**. This replaces Binding Circle II."
         ],
         "isSpell": true,
         "castingAttribute": "intellect",
@@ -363,7 +363,7 @@
       {
         "id": "witchStaffRuin-pw-5",
         "name": "Binding Circle II",
-        "fluff": "Special: Spell, Root(5)",
+        "fluff": "Special: Spell, Root(4)",
         "category": "active",
         "tags": [
           "spell"
@@ -495,7 +495,7 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(5)**; **no Power damage**. This replaces Binding Circle I."
+              "text": "Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(4)**; **no Power damage**. This replaces Binding Circle I."
             },
             "specials": [],
             "lvl": 5

@@ -95,7 +95,7 @@ export interface PerformRitualRollOptions {
   declareTrainingCrit?: boolean;
   /** Raises declared before rolling (0–8); spent on the Raise table after success. */
   declaredRaises?: number;
-  /** Reserve one declared Raise for Speed (1 Forearm). */
+  /** Reserve one declared Raise for Speed (4 Fists instead of 1 Tyhran Hour). */
   speed?: boolean;
   /** Seal Passage: open an existing seal (Raise 4 mode) instead of sealing. */
   sealOpen?: boolean;
@@ -269,7 +269,7 @@ export async function performRitualRoll(
 
   const extraLines = success
     ? [
-        plan.speedRaises ? 'Speed: 1 Raise — performed in 1 Forearm.' : '',
+        plan.speedRaises ? 'Speed: 1 Raise — performed in 4 Fists.' : '',
         plan.genericRaises > 0
           ? `${plan.genericRaises} Raise(s) left for normal Raise effects (Scope, Quality, Efficiency, Insight, Safety).`
           : '',

@@ -53,10 +53,10 @@
         "name": "Rending Spiral III",
         "type": "Melee AoE",
         "range": "Self",
-        "aoe": "Radius 7m",
+        "aoe": "Radius 8m",
         "duration": "Instant",
-        "effect": "Apply **Lacerate(10)** to each hit creature; **no damage**. This replaces Rending Spiral II.",
-        "special": "Lacerate(10)",
+        "effect": "Apply **Lacerate(9)** to each hit creature; **no damage**. This replaces Rending Spiral II.",
+        "special": "Lacerate(9)",
         "powerTemplateId": "active-melee-aoe-damage-t4",
         "chosenSpecialKey": "lacerate",
         "rank": 16
@@ -99,8 +99,8 @@
         "displayName": "Rending Spiral",
         "stageEffectTexts": [
           "Apply **Lacerate(5)** to each hit creature; **no damage**.",
-          "Apply **Lacerate(9)** to each hit creature; **no damage**. This replaces Rending Spiral I.",
-          "Apply **Lacerate(10)** to each hit creature; **no damage**. This replaces Rending Spiral II."
+          "Apply **Lacerate(7)** to each hit creature; **no damage**. This replaces Rending Spiral I.",
+          "Apply **Lacerate(9)** to each hit creature; **no damage**. This replaces Rending Spiral II."
         ],
         "chosenSpecial": {
           "key": "lacerate",
@@ -349,7 +349,7 @@
       {
         "id": "dragonClaws-pw-8",
         "name": "Rending Spiral III",
-        "fluff": "Special: Lacerate(10)",
+        "fluff": "Special: Lacerate(9)",
         "category": "active",
         "tags": [],
         "cost": {
@@ -543,14 +543,14 @@
             },
             "aoe": {
               "shape": "radius",
-              "m": 7,
-              "radiusM": 7
+              "m": 8,
+              "radiusM": 8
             },
             "duration": {
               "kind": "instant"
             },
             "effect": {
-              "text": "Apply **Lacerate(10)** to each hit creature; **no damage**. This replaces Rending Spiral II."
+              "text": "Apply **Lacerate(9)** to each hit creature; **no damage**. This replaces Rending Spiral II."
             },
             "specials": [],
             "lvl": 8

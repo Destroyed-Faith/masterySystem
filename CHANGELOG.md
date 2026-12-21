@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.930] - 2026-12-21
+
+### Changed
+
+- **Rulebook and Power Compendium:** the new Regelwerk (Part I "Start Here", reorganised chapters) and Power Compendium edition v0.9 are the repository sources. Rules journals regenerated; new "Start Here" journal, separate Glossary and Special Descriptions pages, and a GM-only "Running Enemies (GM)" journal with the Red Priest bestiary.
+- **Power catalogue synced with the Compendium:** the Canonical Actives copy is rebuilt from the Compendium's tables, so the runtime catalogue follows it. Changed values include Ranged Single Target Attack (4d8 at PL 2 and matching steps; Limited Ranged = 4 ×), Melee Damage Transfer (5 / 11 / 17 at PL 4 / 9 / 14), Ranged Push / Pull (5 PP tolerance, e.g. 4 m at PL 2), Ranged Cleanse and many Special Actives (ranks and AoE radii of the grouped Special tables). Echo Artifact texts and pack updated to the new values (Rending Spiral 5 / 7 / 9, Ruin Breath 5 / 7 / 9 with one radius 3 / 6 / 8 m, Binding Circle and Crystalized Root 3 / 4 / 6, Blight Staff Main Spell 8 / 12 / 16, Frostwave PL 4 / 10 / 16 = Slow 5 / 7 / 9).
+- **Initiative:** Initiative Boost and Initiative Exchange happen only in the first Round. The score left after that exchange is the combat maximum; every later Round returns to it and goes straight to Stone assignment.
+- **Permanent Colorless Stones** can be created from Mastery Rank 3 (existing ones are kept).
+- **Time and calendar:** Tyhran day = 4 Watches = 32 Forearms (hours) of 64 Thumbs; a month is 32 days (four Tides of 8, the 32nd day is its Veil Day); the year has 256 days and four 64-day Seasons. Scene lighting follows the 8-hour Watches. A Ritual's Speed Raise halves the time to 4 Fists.
+- **Fear** reduces pools like any other flat reduction; only the Mastery floor protects the roll.
+
+### Fixed (Regelwerk)
+
+- Damage Roll paragraph no longer names Passive: Maximization; the second Premium list now includes Power Weaving and Maximization; Addiction table uses the 32-day month.
+- Weapon Specials: the rule "off until one Raise turns it on at printed rank + MR" is back in the Raise section, and the First Fight follows it. Armor includes Mastery Rank in Part I and the First Fight (Mara 19, Ilen 6).
+
 ## [0.9.929] - 2026-12-21
 
 ### Changed

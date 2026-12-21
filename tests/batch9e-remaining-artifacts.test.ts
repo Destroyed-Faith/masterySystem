@@ -111,10 +111,10 @@ describe('Batch 9E — Alchemist Coat', () => {
 });
 
 describe('Batch 9E — Dragon Claws', () => {
-  it('Rending Spiral II is Lacerate(9); I/III stay 5/10; special-only (no Power Dice)', async () => {
+  it('Rending Spiral I/II/III are Lacerate(5/7/9); special-only (no Power Dice)', async () => {
     expect(row('dragonClaws', 2).special).toBe('Lacerate(5)');
-    expect(row('dragonClaws', 5).special).toBe('Lacerate(9)');
-    expect(row('dragonClaws', 8).special).toBe('Lacerate(10)');
+    expect(row('dragonClaws', 5).special).toBe('Lacerate(7)');
+    expect(row('dragonClaws', 8).special).toBe('Lacerate(9)');
     expect(isSpecialOnlyTemplateId('active-melee-aoe-damage-t4')).toBe(true);
 
     const stageII = await loadPowerSnapshotForArtifactOption({
@@ -123,7 +123,7 @@ describe('Batch 9E — Dragon Claws', () => {
       artifactRowLevel: 5,
       artifactIsSpell: false,
     } as any);
-    expect(stageII?.snapshot.specials).toEqual([{ key: 'lacerate', rank: 9 }]);
+    expect(stageII?.snapshot.specials).toEqual([{ key: 'lacerate', rank: 7 }]);
     expect(stageII?.snapshot.damageDice ?? 0).toBe(0);
   });
 

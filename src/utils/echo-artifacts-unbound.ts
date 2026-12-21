@@ -259,7 +259,7 @@ function witchBindingCircle(): [StageRow, StageRow, StageRow] {
       aoe: 'Radius 6 m',
       duration: 'Instant',
       effect:
-        'Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(5)**; **no Power damage**. This replaces Binding Circle I.',
+        'Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(4)**; **no Power damage**. This replaces Binding Circle I.',
       special: 'Ranged AoE Special: Root (PL 10)',
     },
     {
@@ -269,7 +269,7 @@ function witchBindingCircle(): [StageRow, StageRow, StageRow] {
       aoe: 'Radius 7 m',
       duration: 'Instant',
       effect:
-        'Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(7)**; **no Power damage**. This replaces Binding Circle II.',
+        'Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(6)**; **no Power damage**. This replaces Binding Circle II.',
       special: 'Ranged AoE Special: Root (PL 16)',
     },
   ];
@@ -286,7 +286,7 @@ function witchMainSpellPrinted(
     case 'ruin':
       return { label: 'Ruin', ranks: [6, 10, 13] };
     case 'blight':
-      return { label: 'Blight', ranks: [7, 12, 15] };
+      return { label: 'Blight', ranks: [8, 12, 16] };
   }
 }
 
@@ -385,8 +385,8 @@ function makeWitchStaff(opts: {
     spellResolution: 'spellAttack',
     stageEffectTexts: [
       'Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(3)**; **no Power damage**.',
-      'Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(5)**; **no Power damage**. This replaces Binding Circle I.',
-      'Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(7)**; **no Power damage**. This replaces Binding Circle II.',
+      'Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(4)**; **no Power damage**. This replaces Binding Circle I.',
+      'Make one AoE Attack Roll against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Root(6)**; **no Power damage**. This replaces Binding Circle II.',
     ],
   };
   const mainSpellSpecs: EchoArtifactProgressionPickSpec = {

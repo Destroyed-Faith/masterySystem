@@ -7835,7 +7835,7 @@
         "duration": "instant",
         "damageTransfer": true,
         "damageRider": {
-          "flat": "4d8"
+          "flat": "5d8"
         }
       },
       "legacyAgrees": true

@@ -96,6 +96,7 @@ describe('Permanent Colorless Stones — conversion and caps', () => {
       totalPermanent: 6,
       permanentColorless: 0,
       storedRank: 2,
+      lifetimeXp: 100, // MR 3: Permanent Colorless Stones are available from MR 3
     });
     expect(check.ok).toBe(true);
     expect(check.cap).toBe(2);
@@ -112,6 +113,7 @@ describe('Permanent Colorless Stones — conversion and caps', () => {
       totalPermanent: 6,
       permanentColorless: 0,
       storedRank: 2,
+      lifetimeXp: 100,
     });
     expect(check.ok).toBe(false);
     expect(check.reason).toMatch(/2 unassigned/);
@@ -125,9 +127,22 @@ describe('Permanent Colorless Stones — conversion and caps', () => {
       totalPermanent: 6,
       permanentColorless: 2,
       storedRank: 2,
+      lifetimeXp: 100,
     });
     expect(check.ok).toBe(false);
     expect(check.reason).toMatch(/starting Stones/);
+  });
+
+  it('is not available below Mastery Rank 3 (Regelwerk 2026-12-21)', () => {
+    const check = canConvertToPermanentColorless({
+      assignments: { ...emptyAssignments(), might: 2 },
+      totalPermanent: 6,
+      permanentColorless: 0,
+      storedRank: 2,
+    });
+    expect(check.masteryRank).toBe(2);
+    expect(check.ok).toBe(false);
+    expect(check.reason).toMatch(/Mastery Rank 3/);
   });
 
   it('does not consume the MR × 2 Attribute Stone limit', () => {

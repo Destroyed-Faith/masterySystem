@@ -2,6 +2,10 @@
  * Preparation Phase order for one combat round:
  * Initiative Boost → Initiative Exchange → Stone Assignment → locked.
  *
+ * Initiative Boost and Initiative Exchange happen only in the first Round of a
+ * combat (Regelwerk 2026-12-21). Later Rounds start at the combat maximum (the
+ * score left after the first Round's exchange) and go straight to assignment.
+ *
  * Initiative Boost must change Initiative before Exchange reads it.
  * Initiative Colorless Stones bought in Exchange are Ready in that same
  * Preparation Phase. Confirming the assignment locks the round; reopening
@@ -71,9 +75,17 @@ export function readPreparationPhase(
  */
 export function reconcilePreparationPhase(
   state: PreparationPhaseState,
-  opts: { boostAlreadyUsed?: boolean; assignmentConfirmed?: boolean },
+  opts: { boostAlreadyUsed?: boolean; assignmentConfirmed?: boolean; laterRound?: boolean },
 ): PreparationPhaseState {
   let next = state;
+  // Round 2+: no Initiative Boost and no Initiative Exchange.
+  if (opts.laterRound && next.assignment !== 'confirmed') {
+    next = {
+      ...next,
+      boost: next.boost === 'pending' ? 'skipped' : next.boost,
+      exchange: 'done',
+    };
+  }
   if (opts.boostAlreadyUsed && next.boost === 'pending') {
     next = { ...next, boost: 'applied', boostTier: next.boostTier };
   }
@@ -94,6 +106,11 @@ export function preparationStep(state: PreparationPhaseState, needsRoll = false)
   if (state.boost === 'pending') return 'boost';
   if (state.exchange === 'pending') return 'exchange';
   return 'assignment';
+}
+
+/** True when Initiative Boost / Exchange are still legal this Round (first Round only). */
+export function initiativeExchangeRound(round: number): boolean {
+  return Math.floor(Number(round) || 0) <= 1;
 }
 
 /** Initiative Exchange reads this score: the roll, then Initiative Boost. */

@@ -26,6 +26,7 @@ import { getEligibleSpecialsForTier } from './_specials.js';
 import { instantSpecialRank, zoneSpecialRank } from '../instant-special-ranks.js';
 import {
     ZONE_CANON_ID_BY_TIER,
+    aoeSpecialCanonId,
     canonicalActiveRow,
     canonicalRadiusM,
     canonicalRadiusSeries,
@@ -96,31 +97,34 @@ const RANGED_AOE_DMG_DICE: Record<ActiveSpecialTier, readonly number[]> = {
     5: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     6: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 };
-const MELEE_AOE_DMG_RADIUS: Record<ActiveSpecialTier, readonly number[]> = {
-    3: [2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 7],
-    4: [2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 7],
-    5: [2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7],
-    6: [1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6],
+/**
+ * Unbound AoE Special defaults per tier. The chosen Special replaces rank and
+ * radius at item creation (bindPoolSpecialsOnRow). The defaults follow the
+ * printed AoE Special table of the tier's typical Special (Power Compendium),
+ * so they never drift from the catalogue.
+ */
+const AOE_TIER_DEFAULT_SPECIAL: Record<ActiveSpecialTier, string> = {
+    3: 'blight',
+    4: 'lacerate',
+    5: 'corrode',
+    6: 'disoriented',
 };
-const RANGED_AOE_DMG_RADIUS: Record<ActiveSpecialTier, readonly number[]> = {
-    3: [2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6],
-    4: [2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7],
-    5: [2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7],
-    6: [1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6],
-};
+function aoeTierSeries(
+    flavour: 'melee' | 'ranged',
+    pick: (canonId: string, key: string) => number[],
+): Record<ActiveSpecialTier, readonly number[]> {
+    const out = {} as Record<ActiveSpecialTier, readonly number[]>;
+    for (const tier of [3, 4, 5, 6] as ActiveSpecialTier[]) {
+        const key = AOE_TIER_DEFAULT_SPECIAL[tier];
+        out[tier] = pick(aoeSpecialCanonId(flavour, key), key);
+    }
+    return out;
+}
+const MELEE_AOE_DMG_RADIUS = aoeTierSeries('melee', (id) => canonicalRadiusSeries(id));
+const RANGED_AOE_DMG_RADIUS = aoeTierSeries('ranged', (id) => canonicalRadiusSeries(id));
 /** Printed Special ranks for Instant Attack Martial Special AoE (full value). */
-const MELEE_AOE_DMG_SPECIAL: Record<ActiveSpecialTier, readonly number[]> = {
-    3: [2, 4, 4, 6, 6, 7, 7, 8, 9, 9, 10, 10, 10, 11, 11, 12],
-    4: [1, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 9, 10, 10],
-    5: [1, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8],
-    6: [2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8],
-};
-const RANGED_AOE_DMG_SPECIAL: Record<ActiveSpecialTier, readonly number[]> = {
-    3: [2, 4, 5, 5, 6, 6, 7, 8, 8, 9, 9, 9, 10, 10, 11, 12],
-    4: [1, 3, 3, 4, 4, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9],
-    5: [1, 2, 2, 3, 3, 4, 4, 4, 5, 6, 6, 6, 6, 7, 7, 7],
-    6: [2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 7],
-};
+const MELEE_AOE_DMG_SPECIAL = aoeTierSeries('melee', canonicalSpecialSeries);
+const RANGED_AOE_DMG_SPECIAL = aoeTierSeries('ranged', canonicalSpecialSeries);
 /** Persistent-zone radius per tier from the printed Zone tables (0 = no zone at that rank). */
 const ZONE_RADIUS_BY_TIER: Record<ActiveSpecialTier, readonly number[]> = {
     3: canonicalRadiusSeries(ZONE_CANON_ID_BY_TIER[3]),
@@ -297,13 +301,14 @@ function persistentZoneTemplate(tier: ActiveSpecialTier): PowerTemplate {
 /**
  * Control templates (Push / Pull).
  *
- * Source: Actives.md Melee / Ranged Push-Pull. The whole budget funds
+ * Source: Power Compendium Melee / Ranged Push-Pull. The whole budget funds
  * distance at `30 PP / 2 m`. Melee → `lvl × 2 m`. Ranged → range first,
- * remainder → distance (rounded down to even metres).
+ * remainder → distance. A 2 m step up to 5 PP over budget is granted
+ * (Compendium tolerance), e.g. Ranged PL 2 = 4 m.
  */
-/** Forced-movement distance funded by `pp` PP (30 PP / 2 m, even metres). */
+/** Forced-movement distance funded by `pp` PP (30 PP / 2 m, 5 PP tolerance). */
 function pushPullMeters(pp: number): number {
-    return Math.max(0, Math.floor(Math.floor(pp / 15) / 2) * 2);
+    return Math.max(0, Math.floor((Math.max(0, pp) + 5) / 30) * 2);
 }
 
 function controlTemplate(def: {
@@ -576,8 +581,9 @@ function rangedImagesTemplate(): PowerTemplate {
 const MELEE_SINGLE_DICE: readonly number[] = [
     2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32,
 ];
+// Power Compendium (2026-12-13): a step up to 5 PP over budget is granted.
 const RANGED_SINGLE_DICE: readonly number[] = [
-    2, 3, 5, 7, 8, 10, 12, 13, 15, 17, 18, 20, 22, 23, 25, 27,
+    2, 4, 5, 7, 9, 10, 12, 14, 15, 17, 19, 20, 22, 24, 25, 27,
 ];
 
 function singleWeaponAttackTemplate(flavour: 'melee' | 'ranged'): PowerTemplate {
@@ -1073,8 +1079,8 @@ const MENTAL_CONTROL_ROWS: readonly { targets: string; duration: string; scope: 
     { targets: 'MR + 4 creatures', duration: '44 Tyhran Days', scope: 'Impose complex noncombat control around one defined purpose, including linked instructions, attitudes, and conditional behavior.' },
 ];
 
-/** Printed Melee Single Target Damage Transfer dice, PL 1–16 (docs/Rules/Canonical/Actives.md). */
-const MELEE_DAMAGE_TRANSFER_DICE = [1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19] as const;
+/** Printed Melee Single Target Damage Transfer dice, PL 1–16 (Power Compendium 2026-12-13). */
+const MELEE_DAMAGE_TRANSFER_DICE = [1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 18, 19] as const;
 
 function damageTransferTemplate(kind: 'melee' | 'ranged'): PowerTemplate {
     const melee = kind === 'melee';

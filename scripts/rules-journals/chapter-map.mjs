@@ -16,6 +16,16 @@
 
 /** @type {ChapterSpec[]} */
 export const CHAPTER_SPECS = [
+  // ── Part I · Start Here (Regelwerk 2026-12-21) ───────────────────
+  { pack: 'rules-core', journal: 'Start Here', page: 'Is Destroyed Faith for You?', start: /^## Is Destroyed Faith for You\?/ },
+  { pack: 'rules-core', journal: 'Start Here', page: 'The World in Brief', start: /^## The World in Brief/ },
+  { pack: 'rules-core', journal: 'Start Here', page: 'The Role of the Players', start: /^## The Role of the Players/ },
+  { pack: 'rules-core', journal: 'Start Here', page: 'How the Game Works', start: /^## How the Game Works/ },
+  { pack: 'rules-core', journal: 'Start Here', page: 'Build Your Character', start: /^## Build Your Character\s*$/ },
+  { pack: 'rules-core', journal: 'Start Here', page: 'Your First Fight', start: /^## Your First Fight/ },
+  { pack: 'rules-core', journal: 'Start Here', page: 'What Comes Later', start: /^## What Comes Later/ },
+  { pack: 'rules-core', journal: 'Start Here', page: 'Character Concepts at a Glance', start: /^## Character Concepts at a Glance/ },
+
   // ── World & Echoes ──────────────────────────────────────────────
   { pack: 'rules-world', journal: 'World & Setting', page: 'Tyhra', start: /^## Tyhra\s*$/ },
   { pack: 'rules-world', journal: 'World & Setting', page: 'The Eight Laws', start: /^>\s*## The Eight Laws/ },
@@ -27,8 +37,6 @@ export const CHAPTER_SPECS = [
   { pack: 'rules-world', journal: 'World & Setting', page: 'The Realms of the Nine', start: /^#{2,4}\s+The Realms of the Nine/ },
 
   // ── Character Creation (Core) ───────────────────────────────────
-  { pack: 'rules-core', journal: 'Character Creation', page: 'Mastery System', start: /^## Mastery System\s*$/ },
-  { pack: 'rules-core', journal: 'Character Creation', page: 'The Spirit of Mastery', start: /^## The Spirit of Mastery/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Attributes', start: /^## Attributes\s*$/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Starting Attributes', start: /^### Starting Attributes/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Example: Attributes', start: /^## Example: Alaris Chooses Her Attributes/ },
@@ -39,7 +47,7 @@ export const CHAPTER_SPECS = [
   { pack: 'rules-core', journal: 'Character Creation', page: 'Schticks', start: /^## Schticks/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Example: Languages and Schticks', start: /^#{2,4}\s+Example: Alaris Chooses Languages and Schticks/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Challenge Rolls', start: /^## Challenge Rolls\s*$/ },
-  { pack: 'rules-core', journal: 'Character Creation', page: 'Challenge Rolls — Examples', start: /^## Challenge Rolls [—-] Examples/ },
+  { pack: 'rules-core', journal: 'Character Creation', page: 'Challenge Rolls — Examples', start: /^## Challenge Rolls(?: [—-]|:) Examples/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Disadvantages', start: /^## Disadvantages/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Example: Disadvantages', start: /^## Example: Alaris Chooses Disadvantages/ },
   { pack: 'rules-core', journal: 'Character Creation', page: 'Finished Character: Alaris', start: /^## The Finished Character: Alaris/ },
@@ -103,9 +111,14 @@ export const CHAPTER_SPECS = [
   // ── Advanced (GM-leaning) ───────────────────────────────────────
   { pack: 'rules-core', journal: 'Advanced & Optional', page: 'Game System Details', start: /^## Game System Details/ },
   { pack: 'rules-core', journal: 'Advanced & Optional', page: 'Limited Damage Powers', start: /^### Limited Damage Powers/ },
+  { pack: 'rules-core', journal: 'Advanced & Optional', page: 'Glossary', start: /^## Glossary\s*$/ },
+  { pack: 'rules-core', journal: 'Advanced & Optional', page: 'Special Descriptions', start: /^### Appendix: Special Descriptions/ },
+  // GM-only journal: one gmOnly page makes its whole journal GM-only.
+  { pack: 'rules-core', journal: 'Running Enemies (GM)', page: 'Running Enemies', start: /^## Appendix: Running Enemies/, gmOnly: true },
+  { pack: 'rules-core', journal: 'Running Enemies (GM)', page: 'Bestiary: The Red Priests of Myrial', start: /^## Bestiary: The Red Priests of Myrial/, gmOnly: true },
 
   // ── Character Concepts (examples, not classes) — after Appendices ──
-  { pack: 'rules-core', journal: 'Character Concepts', page: 'Build Your Own Legend', start: /^## Character Concepts\s*(—.*)?$/ },
+  { pack: 'rules-core', journal: 'Character Concepts', page: 'Build Your Own Legend', start: /^## (?:Appendix: )?Character Concepts\s*(—.*)?$/ },
 
   // ── Quick Reference (cheat sheets live in the PG appendix) ──────
   { pack: 'rules-quickref', journal: 'Player Cheat Sheets', page: 'Core Flow', start: /^#### \*\*Player Cheat Sheet: Core Flow\*\*/ },

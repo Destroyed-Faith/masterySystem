@@ -288,12 +288,12 @@ describe('Echo Artifact tree builder — Sentinel frames map to catalog Powers +
     expect(String(spiral?.aoe)).toMatch(/3/);
     const l5Rows = (tree.nodes[4].itemData.system as any).levelProgression as any[];
     const spiral2 = l5Rows.find((r) => String(r.name).includes('Rending Spiral'));
-    expect(spiral2?.special).toBe('Lacerate(9)');
-    expect(String(spiral2?.aoe)).toMatch(/5/);
+    expect(spiral2?.special).toBe('Lacerate(7)');
+    expect(String(spiral2?.aoe)).toMatch(/6/);
     const l8Rows = (tree.nodes[7].itemData.system as any).levelProgression as any[];
     const spiral3 = l8Rows.find((r) => String(r.name).includes('Rending Spiral'));
-    expect(spiral3?.special).toBe('Lacerate(10)');
-    expect(String(spiral3?.aoe)).toMatch(/7/);
+    expect(spiral3?.special).toBe('Lacerate(9)');
+    expect(String(spiral3?.aoe)).toMatch(/8/);
     const l3Rows = (tree.nodes[2].itemData.system as any).levelProgression as any[];
     const tail = l3Rows.find((r) => String(r.name).includes('Tail Sweep'));
     expect(tail?.powerTemplateId).toBe('active-melee-control-push-pull');

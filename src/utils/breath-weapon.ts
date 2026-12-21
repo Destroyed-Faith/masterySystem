@@ -91,9 +91,10 @@ export function breathRadiusMeters(
 export function breathWeaponRowDisplay(artifactLevel: number): { range: string; aoe: string } {
   const d = breathDamageRadiusMeters(artifactLevel);
   const r = breathRuinRadiusMeters(artifactLevel);
+  // Both modes share one radius in the Regelwerk (3 / 6 / 8 m): print it once.
   return {
     range: 'Self',
-    aoe: `Damage: radius ${d} m / Ruin: radius ${r} m`,
+    aoe: d === r ? `Radius ${d} m` : `Damage: radius ${d} m / Ruin: radius ${r} m`,
   };
 }
 

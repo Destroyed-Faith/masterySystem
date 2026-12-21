@@ -420,7 +420,7 @@ describe('artifact catalog snapshot', () => {
     expect(loaded?.snapshot.specials).toEqual([{ key: 'slow', rank: 6 }]);
   });
 
-  it('Rending Spiral I/II use Instant AoE Lacerate ranks 5 / 9', async () => {
+  it('Rending Spiral I/II use Instant AoE Lacerate ranks 5 / 7', async () => {
     const stageI = await loadPowerSnapshotForArtifactOption({
       artifactPowerTemplateId: 'active-melee-aoe-damage-t4',
       artifactChosenSpecialKey: 'lacerate',
@@ -436,7 +436,7 @@ describe('artifact catalog snapshot', () => {
       artifactRowLevel: 5,
       artifactIsSpell: false,
     } as any);
-    expect(stageII?.snapshot.specials).toEqual([{ key: 'lacerate', rank: 9 }]);
+    expect(stageII?.snapshot.specials).toEqual([{ key: 'lacerate', rank: 7 }]);
     expect(stageII?.snapshot.damageDice ?? 0).toBe(0);
   });
 

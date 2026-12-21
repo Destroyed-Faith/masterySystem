@@ -226,7 +226,7 @@ describe('Stepped Autofire — damage', () => {
 describe('Stepped Autofire — docs and journals', () => {
   it('Players Guide and actives rules describe the stepped chain', () => {
     const pg = readFileSync(join(ROOT, 'Destroyed_Faith_Regelwerk_Homebrewery.txt'), 'utf8');
-    expect(pg).toMatch(/Autofire — Stepped Attack Chain/i);
+    expect(pg).toMatch(/Autofire(?: —|:) Stepped Attack Chain/i);
     const actives = readFileSync(join(ROOT, 'docs/Rules/Canonical/Actives.md'), 'utf8');
     expect(actives).toMatch(/attack chain, not AoE/);
     expect(actives).toMatch(/4 × \(i − 1\)/);

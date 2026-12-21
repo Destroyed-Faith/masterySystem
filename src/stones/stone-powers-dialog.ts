@@ -119,6 +119,7 @@ import {
   planInitiativeExchange,
   preparationStep,
   readPreparationPhase,
+  initiativeExchangeRound,
   reconcilePreparationPhase,
   reopenPreparationAssignment,
   skipInitiativeBoost,
@@ -2512,6 +2513,7 @@ export class StonePowersDialog extends BaseDialog {
     return reconcilePreparationPhase(readPreparationPhase(raw, String(combat?.id || ''), round), {
       boostAlreadyUsed: isInitiativeBoostUsedThisCombat(this.combatant, this.actor),
       assignmentConfirmed: this.#isStoneAssignmentReviewMode(),
+      laterRound: !initiativeExchangeRound(round),
     });
   }
 

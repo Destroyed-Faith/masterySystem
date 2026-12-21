@@ -446,22 +446,22 @@ A straightforward melee strike that adds the printed Power Damage to matching We
 :
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Special** |
 |:--:|:--|:--:|:--:|:--:|:--|:--|
-| **1** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **2d8 damage**. | — |
-| **2** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **4d8 damage**. | — |
-| **3** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **6d8 damage**. | — |
-| **4** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **8d8 damage**. | — |
-| **5** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **10d8 damage**. | — |
-| **6** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **12d8 damage**. | — |
-| **7** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **14d8 damage**. | — |
-| **8** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **16d8 damage**. | — |
-| **9** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **18d8 damage**. | — |
-| **10** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **20d8 damage**. | — |
-| **11** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **22d8 damage**. | — |
-| **12** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **24d8 damage**. | — |
-| **13** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **26d8 damage**. | — |
-| **14** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **28d8 damage**. | — |
-| **15** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **30d8 damage**. | — |
-| **16** | Active | Melee Reach | — | Instant | Make **one melee weapon attack**. On hit, deal weapon damage + **32d8 damage**. | — |
+| **1** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **2d8 damage**. | — |
+| **2** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **4d8 damage**. | — |
+| **3** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **6d8 damage**. | — |
+| **4** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **8d8 damage**. | — |
+| **5** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **10d8 damage**. | — |
+| **6** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **12d8 damage**. | — |
+| **7** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **14d8 damage**. | — |
+| **8** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **16d8 damage**. | — |
+| **9** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **18d8 damage**. | — |
+| **10** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **20d8 damage**. | — |
+| **11** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **22d8 damage**. | — |
+| **12** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **24d8 damage**. | — |
+| **13** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **26d8 damage**. | — |
+| **14** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **28d8 damage**. | — |
+| **15** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **30d8 damage**. | — |
+| **16** | Active | Melee Reach | — | Instant | Make **one melee attack**. On hit, deal weapon damage + **32d8 damage**. | — |
 
 ---
 :
@@ -502,22 +502,22 @@ A straightforward ranged attack that adds the printed Power Damage to matching W
 :
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Special** |
 |:--:|:--|:--:|:--:|:--:|:--|:--|
-| **1** | Active | 8 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **2d8 damage**. | — |
-| **2** | Active | 12 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **3d8 damage**. | — |
-| **3** | Active | 16 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **5d8 damage**. | — |
-| **4** | Active | 20 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **7d8 damage**. | — |
-| **5** | Active | 24 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **8d8 damage**. | — |
-| **6** | Active | 28 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **10d8 damage**. | — |
-| **7** | Active | 32 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **12d8 damage**. | — |
-| **8** | Active | 36 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **13d8 damage**. | — |
-| **9** | Active | 40 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **15d8 damage**. | — |
-| **10** | Active | 44 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **17d8 damage**. | — |
-| **11** | Active | 48 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **18d8 damage**. | — |
-| **12** | Active | 52 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **20d8 damage**. | — |
-| **13** | Active | 56 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **22d8 damage**. | — |
-| **14** | Active | 60 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **23d8 damage**. | — |
-| **15** | Active | 64 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **25d8 damage**. | — |
-| **16** | Active | 68 m | — | Instant | Make **one ranged weapon attack**. On hit, deal weapon damage + **27d8 damage**. | — |
+| **1** | Active | 8 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **2d8 damage**. | — |
+| **2** | Active | 12 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **4d8 damage**. | — |
+| **3** | Active | 16 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **5d8 damage**. | — |
+| **4** | Active | 20 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **7d8 damage**. | — |
+| **5** | Active | 24 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **9d8 damage**. | — |
+| **6** | Active | 28 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **10d8 damage**. | — |
+| **7** | Active | 32 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **12d8 damage**. | — |
+| **8** | Active | 36 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **14d8 damage**. | — |
+| **9** | Active | 40 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **15d8 damage**. | — |
+| **10** | Active | 44 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **17d8 damage**. | — |
+| **11** | Active | 48 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **19d8 damage**. | — |
+| **12** | Active | 52 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **20d8 damage**. | — |
+| **13** | Active | 56 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **22d8 damage**. | — |
+| **14** | Active | 60 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **24d8 damage**. | — |
+| **15** | Active | 64 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **25d8 damage**. | — |
+| **16** | Active | 68 m | — | Instant | Make **one ranged attack**. On hit, deal weapon damage + **27d8 damage**. | — |
 
 }}
 
@@ -889,14 +889,14 @@ Apply **Blight(X)** as an Instant Special-only Active. The printed row gives the
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(4)**. |
-| **2** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(5)**. |
+| **2** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(6)**. |
 | **3** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(7)**. |
 | **4** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(8)**. |
 | **5** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(9)**. |
 | **6** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(10)**. |
 | **7** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(11)**. |
 | **8** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(12)**. |
-| **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(12)**. |
+| **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(13)**. |
 | **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(13)**. |
 | **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(14)**. |
 | **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Blight(15)**. |
@@ -1246,7 +1246,7 @@ Apply **Lacerate(X)** as an Instant Special-only Active. The printed row gives t
 | **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(11)**. |
 | **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(11)**. |
 | **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(12)**. |
-| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(12)**. |
+| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(13)**. |
 | **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(13)**. |
 | **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(14)**. |
 | **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(14)**. |
@@ -1307,7 +1307,7 @@ Apply **Mark(X)** as an Instant Special-only Active. The printed row gives the S
 | **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Mark(11)**. |
 | **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Mark(11)**. |
 | **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Mark(12)**. |
-| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Mark(12)**. |
+| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Mark(13)**. |
 | **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Mark(13)**. |
 | **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Mark(14)**. |
 | **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Mark(14)**. |
@@ -1423,7 +1423,7 @@ Apply **Ruin(X)** as an Instant Special-only Active. The printed row gives the S
 | **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(11)**. |
 | **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(11)**. |
 | **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(12)**. |
-| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(12)**. |
+| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(13)**. |
 | **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(13)**. |
 | **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(14)**. |
 | **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(14)**. |
@@ -1478,7 +1478,7 @@ Apply **Slow(X)** as an Instant Special-only Active. The printed row gives the S
 | **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Slow(11)**. |
 | **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Slow(11)**. |
 | **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Slow(12)**. |
-| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Slow(12)**. |
+| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Slow(13)**. |
 | **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Slow(13)**. |
 | **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Slow(14)**. |
 | **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Slow(14)**. |
@@ -1702,20 +1702,20 @@ Apply **Blight(X)** as an Instant Special-only Active. The printed row gives the
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Blight(4)**. |
 | **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Blight(5)**. |
-| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Blight(6)**. |
-| **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Blight(7)**. |
-| **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Blight(8)**. |
+| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Blight(7)**. |
+| **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Blight(8)**. |
+| **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Blight(9)**. |
 | **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Blight(9)**. |
 | **7** | Active, Special | 32 m | — | Instant | On successful delivery apply **Blight(10)**. |
 | **8** | Active, Special | 36 m | — | Instant | On successful delivery apply **Blight(11)**. |
-| **9** | Active, Special | 40 m | — | Instant | On successful delivery apply **Blight(11)**. |
+| **9** | Active, Special | 40 m | — | Instant | On successful delivery apply **Blight(12)**. |
 | **10** | Active, Special | 44 m | — | Instant | On successful delivery apply **Blight(12)**. |
 | **11** | Active, Special | 48 m | — | Instant | On successful delivery apply **Blight(13)**. |
 | **12** | Active, Special | 52 m | — | Instant | On successful delivery apply **Blight(13)**. |
 | **13** | Active, Special | 56 m | — | Instant | On successful delivery apply **Blight(14)**. |
-| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Blight(14)**. |
+| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Blight(15)**. |
 | **15** | Active, Special | 64 m | — | Instant | On successful delivery apply **Blight(15)**. |
-| **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Blight(15)**. |
+| **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Blight(16)**. |
 
 ---
 }}
@@ -1762,7 +1762,7 @@ Apply **Challenge(X)** as an Instant Special-only Active. The printed row gives 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Challenge(1)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Challenge(1)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Challenge(2)**. |
 | **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Challenge(2)**. |
 | **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Challenge(2)**. |
 | **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Challenge(3)**. |
@@ -1817,7 +1817,7 @@ Apply **Corrode(X)** as an Instant Special-only Active. The printed row gives th
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Corrode(2)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Corrode(3)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Corrode(4)**. |
 | **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Corrode(4)**. |
 | **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Corrode(5)**. |
 | **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Corrode(6)**. |
@@ -1945,7 +1945,7 @@ Apply **Expose(X)** as an Instant Special-only Active. The printed row gives the
 | **11** | Active, Special | 48 m | — | Instant | On successful delivery apply **Expose(7)**. |
 | **12** | Active, Special | 52 m | — | Instant | On successful delivery apply **Expose(8)**. |
 | **13** | Active, Special | 56 m | — | Instant | On successful delivery apply **Expose(8)**. |
-| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Expose(8)**. |
+| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Expose(9)**. |
 | **15** | Active, Special | 64 m | — | Instant | On successful delivery apply **Expose(9)**. |
 | **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Expose(9)**. |
 
@@ -1994,7 +1994,7 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Hex(2)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Hex(3)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Hex(4)**. |
 | **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Hex(4)**. |
 | **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Hex(5)**. |
 | **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Hex(6)**. |
@@ -2049,8 +2049,8 @@ Apply **Lacerate(X)** as an Instant Special-only Active. The printed row gives t
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Lacerate(3)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Lacerate(4)**. |
-| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Lacerate(5)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Lacerate(5)**. |
+| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Lacerate(6)**. |
 | **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Lacerate(6)**. |
 | **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Lacerate(7)**. |
 | **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Lacerate(8)**. |
@@ -2110,8 +2110,8 @@ Apply **Mark(X)** as an Instant Special-only Active. The printed row gives the S
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Mark(3)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Mark(4)**. |
-| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Mark(5)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Mark(5)**. |
+| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Mark(6)**. |
 | **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Mark(6)**. |
 | **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Mark(7)**. |
 | **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Mark(8)**. |
@@ -2165,7 +2165,7 @@ Apply **Root(X)** as an Instant Special-only Active. The printed row gives the S
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Root(2)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Root(3)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Root(4)**. |
 | **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Root(4)**. |
 | **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Root(5)**. |
 | **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Root(6)**. |
@@ -2226,8 +2226,8 @@ Apply **Ruin(X)** as an Instant Special-only Active. The printed row gives the S
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Ruin(3)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Ruin(4)**. |
-| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Ruin(5)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Ruin(5)**. |
+| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Ruin(6)**. |
 | **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Ruin(6)**. |
 | **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Ruin(7)**. |
 | **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Ruin(8)**. |
@@ -2281,8 +2281,8 @@ Apply **Slow(X)** as an Instant Special-only Active. The printed row gives the S
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Slow(3)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Slow(4)**. |
-| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Slow(5)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Slow(5)**. |
+| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Slow(6)**. |
 | **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Slow(6)**. |
 | **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Slow(7)**. |
 | **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Slow(8)**. |
@@ -2397,7 +2397,7 @@ Apply **Sundered(X)** as an Instant Special-only Active. The printed row gives t
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Sundered(2)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Sundered(3)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Sundered(4)**. |
 | **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Sundered(4)**. |
 | **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Sundered(5)**. |
 | **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Sundered(6)**. |
@@ -2526,20 +2526,20 @@ Apply **Blight(X)** as an Instant Special-only Active. The printed row gives the
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Blight(2)** to every creature hit in the area. |
-| **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Blight(4)** to every creature hit in the area. |
-| **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Blight(4)** to every creature hit in the area. |
+| **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Blight(5)** to every creature hit in the area. |
+| **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Blight(5)** to every creature hit in the area. |
 | **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
 | **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
 | **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Blight(7)** to every creature hit in the area. |
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Blight(7)** to every creature hit in the area. |
 | **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Blight(8)** to every creature hit in the area. |
-| **9** | Active, Special | Self | Radius 5 m | Instant | Apply **Blight(9)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Blight(9)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 6 m | Instant | Apply **Blight(10)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 6 m | Instant | Apply **Blight(10)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 7 m | Instant | Apply **Blight(10)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 7 m | Instant | Apply **Blight(11)** to every creature hit in the area. |
-| **15** | Active, Special | Self | Radius 7 m | Instant | Apply **Blight(11)** to every creature hit in the area. |
+| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Blight(8)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Blight(8)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Blight(8)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Blight(8)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Blight(8)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Blight(9)** to every creature hit in the area. |
+| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Blight(10)** to every creature hit in the area. |
 | **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Blight(11)** to every creature hit in the area. |
 
 ---
@@ -2595,10 +2595,10 @@ Apply **Challenge(X)** as an Instant Special-only Active. The printed row gives 
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
 | **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
 | **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Challenge(3)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 6 m | Instant | Apply **Challenge(3)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Challenge(3)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 7 m | Instant | Apply **Challenge(3)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
 | **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Challenge(3)** to every creature hit in the area. |
 | **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Challenge(3)** to every creature hit in the area. |
 | **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Challenge(3)** to every creature hit in the area. |
@@ -2650,11 +2650,11 @@ Apply **Corrode(X)** as an Instant Special-only Active. The printed row gives th
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Corrode(5)** to every creature hit in the area. |
 | **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Corrode(5)** to every creature hit in the area. |
 | **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Corrode(5)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Corrode(6)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 6 m | Instant | Apply **Corrode(6)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Corrode(6)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 7 m | Instant | Apply **Corrode(7)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 7 m | Instant | Apply **Corrode(7)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Corrode(5)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Corrode(5)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Corrode(5)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Corrode(5)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Corrode(6)** to every creature hit in the area. |
 | **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Corrode(7)** to every creature hit in the area. |
 | **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Corrode(7)** to every creature hit in the area. |
 
@@ -2764,13 +2764,13 @@ Apply **Expose(X)** as an Instant Special-only Active. The printed row gives the
 | **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Expose(3)** to every creature hit in the area. |
 | **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
-| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Expose(5)** to every creature hit in the area. |
-| **9** | Active, Special | Self | Radius 5 m | Instant | Apply **Expose(5)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Expose(5)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 6 m | Instant | Apply **Expose(5)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Expose(5)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 7 m | Instant | Apply **Expose(6)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 7 m | Instant | Apply **Expose(6)** to every creature hit in the area. |
+| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
+| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Expose(5)** to every creature hit in the area. |
 | **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Expose(6)** to every creature hit in the area. |
 | **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Expose(6)** to every creature hit in the area. |
 
@@ -2827,11 +2827,11 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
 | **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
 | **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 6 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 7 m | Instant | Apply **Hex(7)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 7 m | Instant | Apply **Hex(7)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
 | **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(7)** to every creature hit in the area. |
 | **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(7)** to every creature hit in the area. |
 
@@ -2872,22 +2872,22 @@ Apply **Lacerate(X)** as an Instant Special-only Active. The printed row gives t
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Lacerate(1)** to every creature hit in the area. |
+| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Lacerate(2)** to every creature hit in the area. |
 | **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Lacerate(4)** to every creature hit in the area. |
 | **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Lacerate(4)** to every creature hit in the area. |
 | **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
 | **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
 | **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
-| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
-| **9** | Active, Special | Self | Radius 5 m | Instant | Apply **Lacerate(8)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 5 m | Instant | Apply **Lacerate(9)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 5 m | Instant | Apply **Lacerate(9)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 6 m | Instant | Apply **Lacerate(9)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 6 m | Instant | Apply **Lacerate(10)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 6 m | Instant | Apply **Lacerate(10)** to every creature hit in the area. |
-| **15** | Active, Special | Self | Radius 7 m | Instant | Apply **Lacerate(10)** to every creature hit in the area. |
-| **16** | Active, Special | Self | Radius 7 m | Instant | Apply **Lacerate(10)** to every creature hit in the area. |
+| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
+| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(8)** to every creature hit in the area. |
+| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(8)** to every creature hit in the area. |
+| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(9)** to every creature hit in the area. |
 
 ---
 }}
@@ -2933,22 +2933,22 @@ Apply **Mark(X)** as an Instant Special-only Active. The printed row gives the S
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Mark(1)** to every creature hit in the area. |
+| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Mark(2)** to every creature hit in the area. |
 | **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Mark(4)** to every creature hit in the area. |
 | **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Mark(4)** to every creature hit in the area. |
 | **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
 | **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
 | **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Mark(6)** to every creature hit in the area. |
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Mark(6)** to every creature hit in the area. |
-| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Mark(7)** to every creature hit in the area. |
-| **9** | Active, Special | Self | Radius 5 m | Instant | Apply **Mark(8)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 5 m | Instant | Apply **Mark(9)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 5 m | Instant | Apply **Mark(9)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 6 m | Instant | Apply **Mark(9)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 6 m | Instant | Apply **Mark(10)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 6 m | Instant | Apply **Mark(10)** to every creature hit in the area. |
-| **15** | Active, Special | Self | Radius 7 m | Instant | Apply **Mark(10)** to every creature hit in the area. |
-| **16** | Active, Special | Self | Radius 7 m | Instant | Apply **Mark(10)** to every creature hit in the area. |
+| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Mark(6)** to every creature hit in the area. |
+| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Mark(6)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Mark(7)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Mark(7)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Mark(7)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Mark(7)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Mark(8)** to every creature hit in the area. |
+| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Mark(8)** to every creature hit in the area. |
+| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Mark(9)** to every creature hit in the area. |
 
 ---
 
@@ -2996,11 +2996,11 @@ Apply **Root(X)** as an Instant Special-only Active. The printed row gives the S
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Root(5)** to every creature hit in the area. |
 | **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Root(5)** to every creature hit in the area. |
 | **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Root(5)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Root(6)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 6 m | Instant | Apply **Root(6)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Root(6)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 7 m | Instant | Apply **Root(7)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 7 m | Instant | Apply **Root(7)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Root(5)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Root(5)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Root(5)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Root(5)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Root(6)** to every creature hit in the area. |
 | **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Root(7)** to every creature hit in the area. |
 | **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Root(7)** to every creature hit in the area. |
 
@@ -3048,22 +3048,22 @@ Apply **Ruin(X)** as an Instant Special-only Active. The printed row gives the S
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Ruin(1)** to every creature hit in the area. |
+| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Ruin(2)** to every creature hit in the area. |
 | **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Ruin(4)** to every creature hit in the area. |
 | **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Ruin(4)** to every creature hit in the area. |
 | **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
 | **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
 | **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
-| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
-| **9** | Active, Special | Self | Radius 5 m | Instant | Apply **Ruin(8)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 5 m | Instant | Apply **Ruin(9)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 5 m | Instant | Apply **Ruin(9)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 6 m | Instant | Apply **Ruin(9)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 6 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 6 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
-| **15** | Active, Special | Self | Radius 7 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
-| **16** | Active, Special | Self | Radius 7 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
+| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(8)** to every creature hit in the area. |
+| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(8)** to every creature hit in the area. |
+| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(9)** to every creature hit in the area. |
 
 ---
 
@@ -3103,22 +3103,22 @@ Apply **Slow(X)** as an Instant Special-only Active. The printed row gives the S
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Slow(1)** to every creature hit in the area. |
+| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Slow(2)** to every creature hit in the area. |
 | **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Slow(4)** to every creature hit in the area. |
 | **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Slow(4)** to every creature hit in the area. |
 | **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
 | **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
 | **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Slow(6)** to every creature hit in the area. |
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Slow(6)** to every creature hit in the area. |
-| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Slow(7)** to every creature hit in the area. |
-| **9** | Active, Special | Self | Radius 5 m | Instant | Apply **Slow(8)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 5 m | Instant | Apply **Slow(9)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 5 m | Instant | Apply **Slow(9)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 6 m | Instant | Apply **Slow(9)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 6 m | Instant | Apply **Slow(10)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 6 m | Instant | Apply **Slow(10)** to every creature hit in the area. |
-| **15** | Active, Special | Self | Radius 7 m | Instant | Apply **Slow(10)** to every creature hit in the area. |
-| **16** | Active, Special | Self | Radius 7 m | Instant | Apply **Slow(10)** to every creature hit in the area. |
+| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Slow(6)** to every creature hit in the area. |
+| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Slow(6)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Slow(7)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Slow(7)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Slow(7)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Slow(7)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Slow(8)** to every creature hit in the area. |
+| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Slow(8)** to every creature hit in the area. |
+| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Slow(9)** to every creature hit in the area. |
 
 ---
 }}
@@ -3228,11 +3228,11 @@ Apply **Sundered(X)** as an Instant Special-only Active. The printed row gives t
 | **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
 | **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
 | **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 6 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 7 m | Instant | Apply **Sundered(7)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 7 m | Instant | Apply **Sundered(7)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
 | **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(7)** to every creature hit in the area. |
 | **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(7)** to every creature hit in the area. |
 
@@ -3342,16 +3342,16 @@ Apply **Blight(X)** as an Instant Special-only Active. The printed row gives the
 | **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Blight(5)** to every creature hit in the area. |
 | **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Blight(5)** to every creature hit in the area. |
 | **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
-| **7** | Active, Special | 32 m | Radius 4 m | Instant | Apply **Blight(7)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Blight(7)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 5 m | Instant | Apply **Blight(8)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 5 m | Instant | Apply **Blight(9)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 5 m | Instant | Apply **Blight(9)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 6 m | Instant | Apply **Blight(9)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 6 m | Instant | Apply **Blight(10)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 6 m | Instant | Apply **Blight(10)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 6 m | Instant | Apply **Blight(11)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 6 m | Instant | Apply **Blight(12)** to every creature hit in the area. |
+| **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Blight(6)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Blight(7)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Blight(8)** to every creature hit in the area. |
 
 ---
 }}
@@ -3412,7 +3412,7 @@ Apply **Challenge(X)** as an Instant Special-only Active. The printed row gives 
 | **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
 | **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
 | **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Challenge(2)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Challenge(3)** to every creature hit in the area. |
 
 ---
 
@@ -3461,13 +3461,13 @@ Apply **Corrode(X)** as an Instant Special-only Active. The printed row gives th
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Corrode(4)** to every creature hit in the area. |
 | **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Corrode(4)** to every creature hit in the area. |
 | **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Corrode(4)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Corrode(5)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Corrode(5)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 6 m | Instant | Apply **Corrode(6)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 6 m | Instant | Apply **Corrode(6)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 7 m | Instant | Apply **Corrode(6)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 7 m | Instant | Apply **Corrode(6)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 7 m | Instant | Apply **Corrode(7)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Corrode(4)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Corrode(4)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Corrode(4)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Corrode(4)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Corrode(4)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Corrode(5)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Corrode(6)** to every creature hit in the area. |
 
 ---
 }}
@@ -3520,13 +3520,13 @@ Apply **Disoriented(X)** as an Instant Special-only Active. The printed row give
 | **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Disoriented(1)** to every creature hit in the area. |
 | **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Disoriented(1)** to every creature hit in the area. |
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Disoriented(1)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Disoriented(2)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 5 m | Instant | Apply **Disoriented(2)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Disoriented(2)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Disoriented(2)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Disoriented(1)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Disoriented(1)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Disoriented(1)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Disoriented(1)** to every creature hit in the area. |
 | **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Disoriented(2)** to every creature hit in the area. |
 | **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Disoriented(2)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 7 m | Instant | Apply **Disoriented(2)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Disoriented(2)** to every creature hit in the area. |
 | **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Disoriented(2)** to every creature hit in the area. |
 | **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Disoriented(2)** to every creature hit in the area. |
 
@@ -3581,14 +3581,14 @@ Apply **Expose(X)** as an Instant Special-only Active. The printed row gives the
 | **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Expose(3)** to every creature hit in the area. |
 | **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Expose(3)** to every creature hit in the area. |
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Expose(3)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 5 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Expose(3)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Expose(3)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Expose(3)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Expose(3)** to every creature hit in the area. |
 | **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
 | **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 7 m | Instant | Apply **Expose(5)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 7 m | Instant | Apply **Expose(5)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Expose(4)** to every creature hit in the area. |
 | **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Expose(5)** to every creature hit in the area. |
 
 ---
@@ -3644,13 +3644,13 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
 | **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
 | **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 6 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 6 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 7 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 7 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 7 m | Instant | Apply **Hex(7)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
 
 ---
 }}
@@ -3696,22 +3696,22 @@ Apply **Lacerate(X)** as an Instant Special-only Active. The printed row gives t
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Lacerate(1)** to every creature hit in the area. |
+| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Lacerate(2)** to every creature hit in the area. |
 | **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Lacerate(3)** to every creature hit in the area. |
 | **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Lacerate(3)** to every creature hit in the area. |
 | **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Lacerate(4)** to every creature hit in the area. |
 | **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Lacerate(4)** to every creature hit in the area. |
 | **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 5 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 6 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 6 m | Instant | Apply **Lacerate(8)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 6 m | Instant | Apply **Lacerate(9)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 6 m | Instant | Apply **Lacerate(9)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 7 m | Instant | Apply **Lacerate(9)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
 
 ---
 }}
@@ -3757,22 +3757,22 @@ Apply **Mark(X)** as an Instant Special-only Active. The printed row gives the S
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Mark(1)** to every creature hit in the area. |
+| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Mark(2)** to every creature hit in the area. |
 | **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Mark(3)** to every creature hit in the area. |
 | **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Mark(3)** to every creature hit in the area. |
 | **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Mark(4)** to every creature hit in the area. |
 | **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Mark(4)** to every creature hit in the area. |
 | **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Mark(6)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 5 m | Instant | Apply **Mark(6)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Mark(6)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Mark(7)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 6 m | Instant | Apply **Mark(7)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 6 m | Instant | Apply **Mark(8)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 6 m | Instant | Apply **Mark(9)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 6 m | Instant | Apply **Mark(9)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 7 m | Instant | Apply **Mark(9)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Mark(5)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Mark(6)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Mark(7)** to every creature hit in the area. |
 
 ---
 }}
@@ -3827,13 +3827,13 @@ Apply **Root(X)** as an Instant Special-only Active. The printed row gives the S
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Root(4)** to every creature hit in the area. |
 | **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Root(4)** to every creature hit in the area. |
 | **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Root(4)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Root(5)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Root(5)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 6 m | Instant | Apply **Root(6)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 6 m | Instant | Apply **Root(6)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 7 m | Instant | Apply **Root(6)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 7 m | Instant | Apply **Root(6)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 7 m | Instant | Apply **Root(7)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Root(4)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Root(4)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Root(4)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Root(4)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Root(4)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Root(5)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Root(6)** to every creature hit in the area. |
 
 ---
 }}
@@ -3879,22 +3879,22 @@ Apply **Ruin(X)** as an Instant Special-only Active. The printed row gives the S
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Ruin(1)** to every creature hit in the area. |
+| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Ruin(2)** to every creature hit in the area. |
 | **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Ruin(3)** to every creature hit in the area. |
 | **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Ruin(3)** to every creature hit in the area. |
 | **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Ruin(4)** to every creature hit in the area. |
 | **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Ruin(4)** to every creature hit in the area. |
 | **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 5 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 6 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 6 m | Instant | Apply **Ruin(8)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 6 m | Instant | Apply **Ruin(9)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 6 m | Instant | Apply **Ruin(9)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 7 m | Instant | Apply **Ruin(9)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
 
 ---
 }}
@@ -3940,22 +3940,22 @@ Apply **Slow(X)** as an Instant Special-only Active. The printed row gives the S
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Slow(1)** to every creature hit in the area. |
+| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Slow(2)** to every creature hit in the area. |
 | **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Slow(3)** to every creature hit in the area. |
 | **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Slow(3)** to every creature hit in the area. |
 | **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Slow(4)** to every creature hit in the area. |
 | **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Slow(4)** to every creature hit in the area. |
 | **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Slow(6)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 5 m | Instant | Apply **Slow(6)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Slow(6)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Slow(7)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 6 m | Instant | Apply **Slow(7)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 6 m | Instant | Apply **Slow(8)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 6 m | Instant | Apply **Slow(9)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 6 m | Instant | Apply **Slow(9)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 7 m | Instant | Apply **Slow(9)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Slow(5)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Slow(6)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Slow(7)** to every creature hit in the area. |
 
 ---
 }}
@@ -4008,13 +4008,13 @@ Apply **Soulburn(X)** as an Instant Special-only Active. The printed row gives t
 | **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Soulburn(1)** to every creature hit in the area. |
 | **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Soulburn(1)** to every creature hit in the area. |
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Soulburn(1)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Soulburn(2)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 5 m | Instant | Apply **Soulburn(2)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Soulburn(2)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Soulburn(2)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Soulburn(1)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Soulburn(1)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Soulburn(1)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Soulburn(1)** to every creature hit in the area. |
 | **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Soulburn(2)** to every creature hit in the area. |
 | **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Soulburn(2)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 7 m | Instant | Apply **Soulburn(2)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Soulburn(2)** to every creature hit in the area. |
 | **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Soulburn(2)** to every creature hit in the area. |
 | **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Soulburn(2)** to every creature hit in the area. |
 
@@ -4071,13 +4071,13 @@ Apply **Sundered(X)** as an Instant Special-only Active. The printed row gives t
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
 | **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
 | **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 6 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 6 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 7 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 7 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 7 m | Instant | Apply **Sundered(7)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
 
 ---
 }}
@@ -4130,13 +4130,13 @@ Apply **Weaken(X)** as an Instant Special-only Active. The printed row gives the
 | **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Weaken(1)** to every creature hit in the area. |
 | **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Weaken(1)** to every creature hit in the area. |
 | **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Weaken(1)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Weaken(2)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 5 m | Instant | Apply **Weaken(2)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Weaken(2)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 6 m | Instant | Apply **Weaken(2)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Weaken(1)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Weaken(1)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Weaken(1)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Weaken(1)** to every creature hit in the area. |
 | **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Weaken(2)** to every creature hit in the area. |
 | **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Weaken(2)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 7 m | Instant | Apply **Weaken(2)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Weaken(2)** to every creature hit in the area. |
 | **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Weaken(2)** to every creature hit in the area. |
 | **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Weaken(2)** to every creature hit in the area. |
 
@@ -4260,19 +4260,19 @@ Limited attacks use the usual **Attack or Casting Roll, defenses, Action economy
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Limited Damage Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Limited Active | 8 m | — | Instant | On hit, deal **8d8 Limited Power Damage** (base 2d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
-| **2** | Limited Active | 12 m | — | Instant | On hit, deal **12d8 Limited Power Damage** (base 3d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
+| **2** | Limited Active | 12 m | — | Instant | On hit, deal **16d8 Limited Power Damage** (base 4d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 | **3** | Limited Active | 16 m | — | Instant | On hit, deal **20d8 Limited Power Damage** (base 5d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 | **4** | Limited Active | 20 m | — | Instant | On hit, deal **28d8 Limited Power Damage** (base 7d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
-| **5** | Limited Active | 24 m | — | Instant | On hit, deal **32d8 Limited Power Damage** (base 8d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
+| **5** | Limited Active | 24 m | — | Instant | On hit, deal **36d8 Limited Power Damage** (base 9d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 | **6** | Limited Active | 28 m | — | Instant | On hit, deal **40d8 Limited Power Damage** (base 10d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 | **7** | Limited Active | 32 m | — | Instant | On hit, deal **48d8 Limited Power Damage** (base 12d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
-| **8** | Limited Active | 36 m | — | Instant | On hit, deal **52d8 Limited Power Damage** (base 13d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
+| **8** | Limited Active | 36 m | — | Instant | On hit, deal **56d8 Limited Power Damage** (base 14d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 | **9** | Limited Active | 40 m | — | Instant | On hit, deal **60d8 Limited Power Damage** (base 15d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 | **10** | Limited Active | 44 m | — | Instant | On hit, deal **68d8 Limited Power Damage** (base 17d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
-| **11** | Limited Active | 48 m | — | Instant | On hit, deal **72d8 Limited Power Damage** (base 18d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
+| **11** | Limited Active | 48 m | — | Instant | On hit, deal **76d8 Limited Power Damage** (base 19d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 | **12** | Limited Active | 52 m | — | Instant | On hit, deal **80d8 Limited Power Damage** (base 20d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 | **13** | Limited Active | 56 m | — | Instant | On hit, deal **88d8 Limited Power Damage** (base 22d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
-| **14** | Limited Active | 60 m | — | Instant | On hit, deal **92d8 Limited Power Damage** (base 23d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
+| **14** | Limited Active | 60 m | — | Instant | On hit, deal **96d8 Limited Power Damage** (base 24d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 | **15** | Limited Active | 64 m | — | Instant | On hit, deal **100d8 Limited Power Damage** (base 25d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 | **16** | Limited Active | 68 m | — | Instant | On hit, deal **108d8 Limited Power Damage** (base 27d8 x4) plus matching Weapon Damage (Martial) or Spell Focus Damage (Spell); one target. |
 
@@ -4455,22 +4455,22 @@ A melee damage-to-self-healing transfer that siphons only real HP removed from t
 :
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Special** |
 |:--:|:--|:--:|:--:|:--:|:--|:--|
-| **1** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **1d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **2** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **2d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **3** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **3d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **4** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **4d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **5** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **6d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **6** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **7d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **7** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **8d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **8** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **9d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **9** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **10d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **10** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **12d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **11** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **13d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **12** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **14d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **13** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **15d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **14** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **16d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **15** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **18d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **16** | Active | Melee Reach | — | Instant | Make one melee weapon attack. On hit, deal weapon damage + **19d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **1** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **1d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **2** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **2d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **3** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **3d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **4** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **5d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **5** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **6d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **6** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **7d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **7** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **8d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **8** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **9d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **9** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **11d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **10** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **12d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **11** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **13d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **12** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **14d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **13** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **15d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **14** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **17d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **15** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **18d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **16** | Active | Melee Reach | — | Instant | Make one melee attack. On hit, deal weapon damage + **19d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
 
 ---
 }}
@@ -4516,22 +4516,22 @@ A ranged damage-to-self-healing transfer, usable through Martial or legal Spell 
 :
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Special** |
 |:--:|:--|:--:|:--:|:--:|:--|:--|
-| **1** | Active | 8 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **1d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **2** | Active | 12 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **2d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **3** | Active | 16 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **3d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **4** | Active | 20 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **4d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **5** | Active | 24 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **5d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **6** | Active | 28 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **6d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **7** | Active | 32 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **7d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **8** | Active | 36 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **8d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **9** | Active | 40 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **9d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **10** | Active | 44 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **10d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **11** | Active | 48 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **11d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **12** | Active | 52 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **12d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **13** | Active | 56 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **13d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **14** | Active | 60 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **14d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **15** | Active | 64 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **15d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
-| **16** | Active | 68 m | — | Instant | Make one ranged weapon attack. On hit, deal weapon damage + **16d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **1** | Active | 8 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **1d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **2** | Active | 12 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **2d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **3** | Active | 16 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **3d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **4** | Active | 20 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **4d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **5** | Active | 24 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **5d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **6** | Active | 28 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **6d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **7** | Active | 32 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **7d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **8** | Active | 36 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **8d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **9** | Active | 40 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **9d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **10** | Active | 44 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **10d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **11** | Active | 48 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **11d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **12** | Active | 52 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **12d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **13** | Active | 56 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **13d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **14** | Active | 60 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **14d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **15** | Active | 64 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **15d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
+| **16** | Active | 68 m | — | Instant | Make one ranged attack. On hit, deal weapon damage + **16d8 damage**; heal yourself for the actual HP lost by the target after mitigation (current active Health Bar only). | — |
 
 ---
 }}
@@ -4649,19 +4649,19 @@ A ranged martial control technique that forces the target away from the impact p
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Special** |
 |:--:|:--|:--:|:--:|:--:|:--|:--|
 | **1** | Active | 8 m | — | Instant | No direct damage. | **Push 2 m / Pull 2 m** |
-| **2** | Active | 12 m | — | Instant | No direct damage. | **Push 2 m / Pull 2 m** |
+| **2** | Active | 12 m | — | Instant | No direct damage. | **Push 4 m / Pull 4 m** |
 | **3** | Active | 16 m | — | Instant | No direct damage. | **Push 4 m / Pull 4 m** |
 | **4** | Active | 20 m | — | Instant | No direct damage. | **Push 6 m / Pull 6 m** |
 | **5** | Active | 24 m | — | Instant | No direct damage. | **Push 8 m / Pull 8 m** |
 | **6** | Active | 28 m | — | Instant | No direct damage. | **Push 10 m / Pull 10 m** |
 | **7** | Active | 32 m | — | Instant | No direct damage. | **Push 12 m / Pull 12 m** |
-| **8** | Active | 36 m | — | Instant | No direct damage. | **Push 12 m / Pull 12 m** |
+| **8** | Active | 36 m | — | Instant | No direct damage. | **Push 14 m / Pull 14 m** |
 | **9** | Active | 40 m | — | Instant | No direct damage. | **Push 14 m / Pull 14 m** |
 | **10** | Active | 44 m | — | Instant | No direct damage. | **Push 16 m / Pull 16 m** |
 | **11** | Active | 48 m | — | Instant | No direct damage. | **Push 18 m / Pull 18 m** |
 | **12** | Active | 52 m | — | Instant | No direct damage. | **Push 20 m / Pull 20 m** |
 | **13** | Active | 56 m | — | Instant | No direct damage. | **Push 22 m / Pull 22 m** |
-| **14** | Active | 60 m | — | Instant | No direct damage. | **Push 22 m / Pull 22 m** |
+| **14** | Active | 60 m | — | Instant | No direct damage. | **Push 24 m / Pull 24 m** |
 | **15** | Active | 64 m | — | Instant | No direct damage. | **Push 24 m / Pull 24 m** |
 | **16** | Active | 68 m | — | Instant | No direct damage. | **Push 26 m / Pull 26 m** |
 
@@ -4964,7 +4964,7 @@ A close-range support Active that removes negative Special value from one creatu
 | **9** | Active, Support | Touch / Melee Reach | None | Instant | Remove up to **Cleanse(11)** total negative Special value from one creature. |
 | **10** | Active, Support | Touch / Melee Reach | None | Instant | Remove up to **Cleanse(11)** total negative Special value from one creature. |
 | **11** | Active, Support | Touch / Melee Reach | None | Instant | Remove up to **Cleanse(12)** total negative Special value from one creature. |
-| **12** | Active, Support | Touch / Melee Reach | None | Instant | Remove up to **Cleanse(12)** total negative Special value from one creature. |
+| **12** | Active, Support | Touch / Melee Reach | None | Instant | Remove up to **Cleanse(13)** total negative Special value from one creature. |
 | **13** | Active, Support | Touch / Melee Reach | None | Instant | Remove up to **Cleanse(13)** total negative Special value from one creature. |
 | **14** | Active, Support | Touch / Melee Reach | None | Instant | Remove up to **Cleanse(14)** total negative Special value from one creature. |
 | **15** | Active, Support | Touch / Melee Reach | None | Instant | Remove up to **Cleanse(14)** total negative Special value from one creature. |
@@ -5008,8 +5008,8 @@ A ranged support Active that removes negative Special value from one creature wi
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Support | 8 m | None | Instant | Remove up to **Cleanse(3)** total negative Special value from one creature. |
-| **2** | Active, Support | 12 m | None | Instant | Remove up to **Cleanse(4)** total negative Special value from one creature. |
-| **3** | Active, Support | 16 m | None | Instant | Remove up to **Cleanse(5)** total negative Special value from one creature. |
+| **2** | Active, Support | 12 m | None | Instant | Remove up to **Cleanse(5)** total negative Special value from one creature. |
+| **3** | Active, Support | 16 m | None | Instant | Remove up to **Cleanse(6)** total negative Special value from one creature. |
 | **4** | Active, Support | 20 m | None | Instant | Remove up to **Cleanse(6)** total negative Special value from one creature. |
 | **5** | Active, Support | 24 m | None | Instant | Remove up to **Cleanse(7)** total negative Special value from one creature. |
 | **6** | Active, Support | 28 m | None | Instant | Remove up to **Cleanse(8)** total negative Special value from one creature. |

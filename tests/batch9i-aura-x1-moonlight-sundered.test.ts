@@ -119,11 +119,11 @@ describe('Batch 9I — Moonlight Shadow → Sundered Aura', () => {
 });
 
 describe('Batch 9I — Frostwave / Draconic Roar unchanged', () => {
-  it('Frostwave stays Melee AoE Slow PL 4/8/16', () => {
+  it('Frostwave is Melee AoE Slow PL 4/10/16', () => {
     const def = getGeneralArtifact('heartOfWinter')!;
     const picks = buildEchoProgressionPicks(def) as any[];
     const frost = picks.find((p) => /Frostwave/i.test(String(p.displayName || '')));
-    expect(frost?.stagePowerLevels).toEqual(['4', '8', '16']);
+    expect(frost?.stagePowerLevels).toEqual(['4', '10', '16']);
     expect(frost?.chosenSpecial?.key).toBe('slow');
   });
 

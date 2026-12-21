@@ -87,14 +87,14 @@ describe('Dragon Head Bite damage progression L1–10', () => {
 
   it('Ruin values and radii match Core PL 4/10/16', () => {
     expect(breathRuinValue(1)).toBe(5);
-    expect(breathRuinValue(4)).toBe(9);
-    expect(breathRuinValue(7)).toBe(10);
+    expect(breathRuinValue(4)).toBe(7);
+    expect(breathRuinValue(7)).toBe(9);
     expect(breathDamageRadiusMeters(1)).toBe(3);
     expect(breathDamageRadiusMeters(4)).toBe(6);
     expect(breathDamageRadiusMeters(7)).toBe(8);
     expect(breathRuinRadiusMeters(1)).toBe(3);
-    expect(breathRuinRadiusMeters(4)).toBe(5);
-    expect(breathRuinRadiusMeters(7)).toBe(7);
+    expect(breathRuinRadiusMeters(4)).toBe(6);
+    expect(breathRuinRadiusMeters(7)).toBe(8);
   });
 });
 
@@ -296,9 +296,9 @@ describe('Radial emits Damage Breath + Ruin Breath', () => {
     expect(ruin?.dragonHeadBreathMode).toBe('ruin');
     expect(ruin?.ignoreWeaponDamage).toBe(true);
     expect(ruin?.forcedWeaponItemId).toBeUndefined();
-    expect(ruin?.artifactRowSpecial).toMatch(/Ruin\(9\)/);
+    expect(ruin?.artifactRowSpecial).toMatch(/Ruin\(7\)/);
     expect(ruin?.aoeShape).toBe('radius');
-    expect(ruin?.aoeRadiusMeters).toBe(5);
+    expect(ruin?.aoeRadiusMeters).toBe(6);
   });
 });
 

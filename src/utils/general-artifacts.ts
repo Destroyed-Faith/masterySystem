@@ -402,8 +402,8 @@ const STARFALLEN_FORCESHIELD: GeneralArtifactDefinition = {
       spellResolution: 'spellAttack',
       stageEffectTexts: [
         'Use **Ranged AoE Special: Root (PL 4)** with Spell delivery. Apply **Root(3)** to hit creatures; no damage.',
-        'Use **Ranged AoE Special: Root (PL 10)** with Spell delivery. Apply **Root(5)** to hit creatures; no damage. This replaces Crystalized I.',
-        'Use **Ranged AoE Special: Root (PL 16)** with Spell delivery. Apply **Root(7)** to hit creatures; no damage. This replaces Crystalized II.',
+        'Use **Ranged AoE Special: Root (PL 10)** with Spell delivery. Apply **Root(4)** to hit creatures; no damage. This replaces Crystalized I.',
+        'Use **Ranged AoE Special: Root (PL 16)** with Spell delivery. Apply **Root(6)** to hit creatures; no damage. This replaces Crystalized II.',
       ],
     },
     3: {
@@ -538,12 +538,11 @@ const HEART_OF_WINTER: GeneralArtifactDefinition = {
       delivery: 'melee-aoe',
       special: 'slow',
       name: 'Frostwave',
-      // PL 8 (not 10) so catalogue Melee AoE Special: Slow prints Slow(7) / Radius 5 m.
-      stagePowerLevels: ['4', '8', '16'],
+      stagePowerLevels: ['4', '10', '16'],
       stageEffectTexts: [
         'Use **Melee AoE Special: Slow (PL 4)**. Make one self-centered AoE Attack Roll and compare it separately against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Slow(5)** (Radius 3 m); **no direct Power, Weapon, or Spell Focus Damage**.',
-        'Use **Melee AoE Special: Slow (PL 8)**. Make one self-centered AoE Attack Roll and compare it separately against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Slow(7)** (Radius 5 m); **no direct Power, Weapon, or Spell Focus Damage**. This replaces Frostwave I.',
-        'Use **Melee AoE Special: Slow (PL 16)**. Make one self-centered AoE Attack Roll and compare it separately against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Slow(10)** (Radius 7 m); **no direct Power, Weapon, or Spell Focus Damage**. This replaces Frostwave II.',
+        'Use **Melee AoE Special: Slow (PL 10)**. Make one self-centered AoE Attack Roll and compare it separately against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Slow(7)** (Radius 6 m); **no direct Power, Weapon, or Spell Focus Damage**. This replaces Frostwave I.',
+        'Use **Melee AoE Special: Slow (PL 16)**. Make one self-centered AoE Attack Roll and compare it separately against the Evade of each creature in the area; individual defenses and Dive for Cover apply. Each creature hit gains **Slow(9)** (Radius 8 m); **no direct Power, Weapon, or Spell Focus Damage**. This replaces Frostwave II.',
       ],
     },
   },

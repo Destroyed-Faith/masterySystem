@@ -9,6 +9,7 @@
  * not read any of this.
  */
 
+import { TYHRA_CALENDAR } from '../calendar/tyhra-calendar-config.js';
 import {
   describeLighting,
   effectiveSightRangeM,
@@ -64,7 +65,7 @@ export function getCurrentWatch(): WatchIndex | null {
     if (settings.get('mastery-system', 'calendarEnabled') === false) return null;
     const hour = Number(settings.get('mastery-system', 'currentHour'));
     if (!Number.isFinite(hour)) return null;
-    return watchFromHour(hour, 40);
+    return watchFromHour(hour, TYHRA_CALENDAR.hoursPerDay);
   } catch {
     return null;
   }

@@ -1,5 +1,5 @@
 /**
- * Batch 9G.3 — Heart of Winter Frostwave = Melee AoE Special: Slow PL 4/8/16.
+ * Batch 9G.3 — Heart of Winter Frostwave = Melee AoE Special: Slow PL 4/10/16.
  */
 import { describe, expect, it } from 'vitest';
 import { getGeneralArtifact } from '../src/utils/general-artifacts.js';
@@ -24,37 +24,35 @@ function frostwave(level: number) {
 }
 
 describe('Batch 9G.3 — Heart of Winter Frostwave', () => {
-  it('catalogue Instant AoE Slow PL 4/8/16 = Slow(5)/Slow(7)/Slow(10) radii 3/5/7', () => {
+  it('catalogue Instant AoE Slow PL 4/10/16 = Slow(5)/Slow(7)/Slow(9) radii 3/6/8', () => {
     expect(meleeAoeInstantSlowRank(4)).toBe(5);
     expect(meleeAoeInstantSlowRadiusM(4)).toBe(3);
-    expect(meleeAoeInstantSlowRank(8)).toBe(7);
-    expect(meleeAoeInstantSlowRadiusM(8)).toBe(5);
-    expect(meleeAoeInstantSlowRank(16)).toBe(10);
-    expect(meleeAoeInstantSlowRadiusM(16)).toBe(7);
-    expect(meleeAoeInstantSlowRank(10)).toBe(9);
+    expect(meleeAoeInstantSlowRank(10)).toBe(7);
+    expect(meleeAoeInstantSlowRadiusM(10)).toBe(6);
+    expect(meleeAoeInstantSlowRank(16)).toBe(9);
+    expect(meleeAoeInstantSlowRadiusM(16)).toBe(8);
   });
 
-  it('grants PL 4 / 8 / 16 (not PL 10 on middle unlock)', () => {
+  it('grants PL 4 / 10 / 16 (Regelwerk 2026-12-21)', () => {
     const pick = buildEchoProgressionPicks(getGeneralArtifact('heartOfWinter')!).find(
       (p: any) => p.level === 3,
     ) as any;
-    expect(pick.stagePowerLevels).toEqual(['4', '8', '16']);
+    expect(pick.stagePowerLevels).toEqual(['4', '10', '16']);
     expect(pick.powerTemplateId).toBe('active-melee-aoe-damage-t4');
     expect(pick.chosenSpecial?.key).toBe('slow');
   });
 
-  it('L3/6/9 print Slow(5)/Slow(7)/Slow(10), radii 3/5/7, and replace prior stages', () => {
+  it('L3/6/9 print Slow(5)/Slow(7)/Slow(9), radii 3/6/8, and replace prior stages', () => {
     const stages = [
       { L: 3, name: 'Frostwave I', slow: 5, radius: 3, pl: 4 },
-      { L: 6, name: 'Frostwave II', slow: 7, radius: 5, pl: 8 },
-      { L: 9, name: 'Frostwave III', slow: 10, radius: 7, pl: 16 },
+      { L: 6, name: 'Frostwave II', slow: 7, radius: 6, pl: 10 },
+      { L: 9, name: 'Frostwave III', slow: 9, radius: 8, pl: 16 },
     ];
     for (const s of stages) {
       const row = frostwave(s.L);
       expect(row.name).toBe(s.name);
       expect(row.powerTemplateId).toBe('active-melee-aoe-damage-t4');
       expect(row.special).toMatch(new RegExp(`Slow\\(${s.slow}\\)`));
-      expect(row.special).not.toMatch(/Slow\(9\)/);
       expect(String(row.aoe || '')).toMatch(new RegExp(`Radius\\s*${s.radius}\\s*m`, 'i'));
       expect(row.effect).toMatch(new RegExp(`Slow\\(${s.slow}\\)`));
       expect(row.effect).toMatch(new RegExp(`PL ${s.pl}`));
@@ -90,6 +88,6 @@ describe('Batch 9G.3 — Heart of Winter Frostwave', () => {
     const sys = tree.nodes[5].itemData.system as any;
     const fw = sys.levelProgression.find((r: any) => /Frostwave II/i.test(String(r.name)));
     expect(fw?.special).toMatch(/Slow\(7\)/);
-    expect(String(fw?.aoe || '')).toMatch(/Radius\s*5\s*m/i);
+    expect(String(fw?.aoe || '')).toMatch(/Radius\s*6\s*m/i);
   });
 });

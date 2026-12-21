@@ -65,12 +65,12 @@ describe('Batch 9B.1 — Witch Staff catalogue', () => {
     );
   });
 
-  it('Binding Circle PL 4/10/16 → Root(3/5/7), range 20/44/68, radius 3/6/7', () => {
+  it('Binding Circle PL 4/10/16 → Root(3/4/6), range 20/44/68, radius 3/6/8', () => {
     for (const key of STAFFS) {
       const levels = [
         { L: 2, root: 3, range: '20 m', radius: '3' },
-        { L: 5, root: 5, range: '44 m', radius: '6' },
-        { L: 8, root: 7, range: '68 m', radius: '7' },
+        { L: 5, root: 4, range: '44 m', radius: '6' },
+        { L: 8, root: 6, range: '68 m', radius: '8' },
       ];
       for (const exp of levels) {
         const row = rowAt(key, exp.L);
@@ -86,7 +86,7 @@ describe('Batch 9B.1 — Witch Staff catalogue', () => {
     }
   });
 
-  it('Main Spell printed ranks match PH (Weaken 2/3/4, Ruin 6/10/13, Blight 7/12/15)', () => {
+  it('Main Spell printed ranks match PH (Weaken 2/3/4, Ruin 6/10/13, Blight 8/12/16)', () => {
     const cases: Array<{
       key: (typeof STAFFS)[number];
       special: string;
@@ -108,7 +108,7 @@ describe('Batch 9B.1 — Witch Staff catalogue', () => {
       {
         key: 'witchStaffBlight',
         special: 'Blight',
-        ranks: [7, 12, 15],
+        ranks: [8, 12, 16],
         templateId: 'active-ranged-instant-special-t3',
       },
     ];
@@ -148,7 +148,7 @@ describe('Batch 9B.1 — Witch Staff catalogue', () => {
 
   it('Binding Circle runtime snapshot is special-only Root with catalogue ranks', async () => {
     for (const artifactLevel of [2, 5, 8] as const) {
-      const expectedRank = artifactLevel === 2 ? 3 : artifactLevel === 5 ? 5 : 7;
+      const expectedRank = artifactLevel === 2 ? 3 : artifactLevel === 5 ? 4 : 6;
       const option = {
         artifactPowerTemplateId: 'active-ranged-aoe-damage-t5',
         artifactChosenSpecialKey: 'root',
@@ -169,7 +169,7 @@ describe('Batch 9B.1 — Witch Staff catalogue', () => {
         pl,
       );
       expect(bound.specials?.[0]?.rank).toBe(expectedRank);
-      expect(bound.aoe?.radiusM).toBe(artifactLevel === 2 ? 3 : artifactLevel === 5 ? 6 : 7);
+      expect(bound.aoe?.radiusM).toBe(artifactLevel === 2 ? 3 : artifactLevel === 5 ? 6 : 8);
     }
   });
 
@@ -177,7 +177,7 @@ describe('Batch 9B.1 — Witch Staff catalogue', () => {
     const cases = [
       { key: 'weaken', tid: 'active-ranged-instant-special-t6', L: 3, rank: 2 },
       { key: 'ruin', tid: 'active-ranged-instant-special-t4', L: 3, rank: 6 },
-      { key: 'blight', tid: 'active-ranged-instant-special-t3', L: 3, rank: 7 },
+      { key: 'blight', tid: 'active-ranged-instant-special-t3', L: 3, rank: 8 },
     ] as const;
     for (const c of cases) {
       const option = {

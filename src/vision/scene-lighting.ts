@@ -94,7 +94,7 @@ export function lightingStateForManualMode(mode: LightingMode): LightingState | 
 }
 
 /** A Day has four Watches of equal length. */
-export function watchFromHour(hour: number, hoursPerDay = 40): WatchIndex {
+export function watchFromHour(hour: number, hoursPerDay = 32): WatchIndex {
   const perWatch = Math.max(1, Math.floor(hoursPerDay / 4));
   const h = Math.max(0, Math.floor(Number(hour) || 0));
   const idx = Math.min(3, Math.floor(h / perWatch));

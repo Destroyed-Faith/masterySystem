@@ -296,9 +296,13 @@ export function unassignedPermanentStones(args: {
   return total - sumAssignments(args.assignments) - permanentColorlessEarnedCost(colorless);
 }
 
+/** Permanent Colorless Stones are available from Mastery Rank 3 (Regelwerk 2026-12-21). */
+export const PERMANENT_COLORLESS_MIN_MR = 3;
+
 /**
  * Convert **2** unassigned earned Stones into **1** Permanent Colorless Stone.
- * The 2 starting Stones cannot be converted. There is no Mastery Rank cap.
+ * The 2 starting Stones cannot be converted. Available from Mastery Rank 3;
+ * there is no further Mastery Rank cap. Existing Colorless Stones are kept.
  */
 export function canConvertToPermanentColorless(args: {
   assignments: Record<string, number>;
@@ -312,6 +316,14 @@ export function canConvertToPermanentColorless(args: {
   const masteryRank = masteryRankForStoneLimits(total, args.lifetimeXp);
   const cap = permanentColorlessCap(total);
   const colorless = Math.max(0, Math.floor(Number(args.permanentColorless) || 0));
+  if (masteryRank < PERMANENT_COLORLESS_MIN_MR) {
+    return {
+      ok: false,
+      masteryRank,
+      cap,
+      reason: `Permanent Colorless Stones are available from Mastery Rank ${PERMANENT_COLORLESS_MIN_MR}.`,
+    };
+  }
   if (colorless >= cap) {
     return {
       ok: false,

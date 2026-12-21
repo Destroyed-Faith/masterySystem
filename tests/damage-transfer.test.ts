@@ -10,7 +10,7 @@ import {
 import * as healMod from '../src/combat/heal-resolution';
 import { ACTIVE_TEMPLATES } from '../src/utils/powers/templates/actives';
 
-const MELEE_DICE = [1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19];
+const MELEE_DICE = [1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 18, 19]; // Power Compendium 2026-12-13
 
 function installFoundry(): void {
   const g = globalThis as any;

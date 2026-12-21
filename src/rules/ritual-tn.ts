@@ -46,7 +46,7 @@ export function ritualTrainingModifiers(rank: number): {
   };
 }
 
-/** Speed is the one Raise effect chosen before the Ritual: 1 Raise halves the time to 1 Forearm. */
+/** Speed is the one Raise effect chosen before the Ritual: 1 Raise halves the time to 4 Fists (half a Forearm). */
 export const RITUAL_SPEED_RAISES = 1;
 
 export interface RitualRaisePlan {
@@ -99,7 +99,7 @@ export function planRitualRaises(opts: {
   taskLevel: number;
   /** Number of Raises declared before rolling (0–8). */
   declaredRaises?: number;
-  /** Reserve one declared Raise for Speed (1 Forearm instead of 1 Tyhran Hour). */
+  /** Reserve one declared Raise for Speed (4 Fists instead of 1 Tyhran Hour). */
   speed?: boolean;
   /** Seal Passage: declare opening (Raise 4 mode) before rolling. */
   openMode?: boolean;

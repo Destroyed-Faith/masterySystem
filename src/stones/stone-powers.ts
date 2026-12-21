@@ -1156,6 +1156,11 @@ const WITS_POWERS_RAW: StonePowerDraft[] = [
         ui.notifications?.warn(`${(actor as any).name}: Initiative Boost already used this combat.`);
         return;
       }
+      // Initiative Boost only during the first Round's Initiative Exchange (Regelwerk 2026-12-21).
+      if (Math.floor(Number(combat?.round) || 0) > 1) {
+        ui.notifications?.warn(`${(actor as any).name}: Initiative Boost is only available in the first Round.`);
+        return;
+      }
       const mr = getRulesMasteryRank(actor);
       const bonus = initiativeBoostAmount(tier, mr);
       const roundState = getRoundState(actor, combat);
