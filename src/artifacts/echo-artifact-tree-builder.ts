@@ -62,7 +62,7 @@ import { getTemplate } from '../utils/powers/templates/index.js';
  * can detect stale library copies and refresh them in place.
  */
 /** Bumped 2026-11-04 Batch 9I: Moonlight Shadow → Sundered Aura; Special Aura ×1 tables. */
-export const ECHO_ARTIFACT_SEED_VERSION = 63;
+export const ECHO_ARTIFACT_SEED_VERSION = 64; // 64: Compendium v0.9 Specials, Heartseeker rework (2026-12-21)
 
 const ARTIFACT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 const ALL_POWER_LEVEL_KEYS: PowerLevelKey[] = [
@@ -139,9 +139,9 @@ function starfallenShieldValueForLevel(level: number): number {
 function heartOfWinterShieldArmorForLevel(level: number): number {
   return clampLevel(level) + 4;
 }
-/** Heartseeker artifact Precision bonus — 0 (L1–3), 2/3/4 from L4/L7/L10 (stacks on crossbow Precision(4)). */
+/** Heartseeker artifact Precision bonus — 0 (L1–3), 1/2/3 from L4/L7/L10 (combines with crossbow Precision(4); Regelwerk). */
 function heartseekerPrecisionBonusForLevel(level: number): number {
-  return weaponSpecialRankForLevel([0, 2, 3, 4], level);
+  return weaponSpecialRankForLevel([0, 1, 2, 3], level);
 }
 /** Falcon Wide Brim Evade — +1 (L1–2), +2 (L3–4), … +5 (L9–10). */
 function falconWideBrimEvadeForLevel(level: number): number {

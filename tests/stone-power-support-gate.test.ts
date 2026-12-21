@@ -222,12 +222,12 @@ describe('Ringchain — Not a Target Rank 2 / 3 / 4 at Artifact Levels 1 / 5 / 9
   });
 });
 
-describe('Heartseeker — Killing Focus shares the guarded Crit path', () => {
-  it('supports agility.crit and cannot skip unpaid Ranks', () => {
+describe('Heartseeker — Maximization Support shares the guarded Premium path (rework 2026-12-21)', () => {
+  it('supports vitality.damageMaximization and cannot skip unpaid Ranks', () => {
     const fn = GENERAL_ARTIFACTS.heartseeker?.stoneFunction;
     expect(fn?.kind).toBe('stonePowerSupport');
-    expect(fn?.stonePowerId).toBe('agility.crit');
-    const first = resolveStonePowerActivation('agility.crit', 0, 4);
+    expect(fn?.stonePowerId).toBe('vitality.damageMaximization');
+    const first = resolveStonePowerActivation('vitality.damageMaximization', 0, 4);
     expect(first.tier).toBe(1);
     expect(first.cost).toBe(2);
   });

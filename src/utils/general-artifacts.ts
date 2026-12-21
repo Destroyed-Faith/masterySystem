@@ -560,34 +560,48 @@ const HEARTSEEKER: GeneralArtifactDefinition = {
   slot: 'bothHands',
   baseProfile: 'twoHandedWeaponRanged',
   description:
-    'A massive two-handed Artifact Crossbow built for calculated volleys, armor-breaking shots, and decisive kills. Its mechanism draws with supernatural force, aligning every bolt along invisible lines of weakness.',
+    'A massive two-handed Artifact Crossbow built for one decisive shot, armor-breaking bolts, and calculated kills. Its mechanism draws with supernatural force, aligning every bolt along invisible lines of weakness.',
   restriction:
-    'Heartseeker occupies both the Main Hand and Off Hand Slots. A character wielding Heartseeker cannot use another weapon, shield, hand focus, claw Artifact, or hand-based magical item at the same time. Penetration and Precision on Base Value B apply only to attacks made with Heartseeker.',
-  // Killing Focus pre-fills Crit Rank 2 / 3 / 4 (default level schedule).
-  // The pre-filled Rank costs no Stones; lower Ranks are paid normally.
+    'Heartseeker occupies both the Main Hand and Off Hand Slots. A character wielding Heartseeker cannot use another weapon, shield, hand focus, claw Artifact, or hand-based magical item at the same time. Penetration and Precision apply only to attacks made with Heartseeker.',
+  // Rework 2026-12-21 (Daniel): L1/4/7 Heartseeker Shot (Limited Ranged Single Target
+  // Attack); L2/5/8 Maximization Support (Vitality, Premium; pre-fills Rank 2 / 3 / 4);
+  // L3/6/9 Armorbreaker (Ranged Single Target Special: Corrode). Same frame as Hunter's Scourge.
   stoneFunction: {
     kind: 'stonePowerSupport',
-    attribute: 'agility',
-    stonePowerId: 'agility.crit',
+    attribute: 'vitality',
+    stonePowerId: 'vitality.damageMaximization',
     level: 2,
-    name: 'Killing Focus',
+    name: 'Maximization Support',
   },
   baseValues: [
     { slot: 'a', label: 'Weapon Damage', note: '5d8 to 14d8 (Heavy Crossbow 4d8 base + 1d8/level).' },
     {
       slot: 'b',
       label: 'Precision',
-      note: 'Precision(2) from L4, Precision(3) from L7, Precision(4) at L10 — added to crossbow Precision(4).',
+      note: 'Precision(1) from L4, Precision(2) from L7, Precision(3) at L10 — combines with the crossbow Precision(4).',
     },
   ],
-  // Compatibility catalogue:
-  //   L1 Divided Execution → Ranged Split Attack
-  //   L2 Killing Focus → Agility Crit Support
-  //   L3 Armorbreaker → Active Buff: Damage + Penetration
-  //   L10 Artifact Awakening
   progressionPickSpecs: {
-    1: { templateId: 'active-ranged-weapon-split', name: 'Divided Execution' },
-    3: { templateId: 'ab-damage-penetration', name: 'Armorbreaker' },
+    1: {
+      name: 'Heartseeker Shot',
+      templateId: 'active-ranged-limited-single',
+      limited: true,
+      stageEffectTexts: [
+        'Use **Limited Ranged Single Target Attack** (PL 4) with Heartseeker: on hit, deal Weapon Damage + printed **+7d8** Power Damage (**×4** at resolution = **+28d8** Power). Weapon Damage is added once and is not multiplied. **Shares the character\'s one global Limited use per Safe Haven Rest**; spent on declaration (a miss still costs the use).',
+        'Use **Limited Ranged Single Target Attack** (PL 10) with Heartseeker: on hit, deal Weapon Damage + printed **+17d8** Power Damage (**×4** = **+68d8** Power). Weapon Damage ×1. **Shares the one global Limited use per Safe Haven Rest**. This replaces Heartseeker Shot I.',
+        'Use **Limited Ranged Single Target Attack** (PL 16) with Heartseeker: on hit, deal Weapon Damage + printed **+27d8** Power Damage (**×4** = **+108d8** Power). Weapon Damage ×1. **Shares the one global Limited use per Safe Haven Rest**. This replaces Heartseeker Shot II.',
+      ],
+    },
+    3: {
+      name: 'Armorbreaker',
+      templateId: 'active-ranged-instant-special-t5',
+      special: 'corrode',
+      stageEffectTexts: [
+        'Make one ranged Special Attack with Heartseeker against one creature. On a hit apply **Corrode(5)**; no damage.',
+        'Make one ranged Special Attack with Heartseeker against one creature. On a hit apply **Corrode(8)**; no damage. This replaces Armorbreaker I.',
+        'Make one ranged Special Attack with Heartseeker against one creature. On a hit apply **Corrode(11)**; no damage. This replaces Armorbreaker II.',
+      ],
+    },
   },
   levelProgression: [artifactAwakeningRow('Heartseeker')],
 };

@@ -6644,7 +6644,7 @@ Alaris begins with the **Moonlight Greatsword**, Sjossfur with **Heartseeker** a
 **Attributes:** Might 3 · Agility 4 · Vitality 3 · Intellect 2 · Resolve 2 · Influence 2 · Wits 4. **Stones:** Agility, Wits.  
 **Combat:** Attack Agility 4k2 · Evade 12 · Armor 6 (Light Armor 4, MR 2) · 12 HP per Bar · Initiative +8 (Passive).  
 **Powers:** Ranged Single Target Attack (13d8, Penetration(4)) · Ranged Single Target Special: Mark (Mark(5)) · Passive: Evade, Initiative · Reaction: Reposition · Active Buff: Critical.  
-**Artifact:** Heartseeker (Heavy Crossbow 5d8, Precision(4); Divided Execution I: two shots, 14d8 each). **Armor:** mundane Light Armor.  
+**Artifact:** Heartseeker (Heavy Crossbow 5d8, Precision(4); Heartseeker Shot I: one Limited shot per Safe Haven Rest, 28d8 Power Damage + 5d8 Weapon Damage). **Armor:** mundane Light Armor.  
 **Professions:** Resistance Scout, Tracker, Mechanist, Column Leader. **Imprints:** Needle Balance, Waymark.  
 **Disadvantages:** Hunted: The One Who Saw (2), Survivor's Guilt: The Raid (2), Oath: No One Left Behind (2), Takes Command (2).
 
@@ -10740,13 +10740,13 @@ Shield Armor stacks with other Armor as normal.
 
 ### Heartseeker
 
-Heartseeker is a massive two-handed Artifact Crossbow built for calculated volleys, armor-breaking shots, and decisive kills.
+Heartseeker is a massive two-handed Artifact Crossbow built for one decisive shot, armor-breaking bolts, and calculated kills.
 
 Its mechanism draws with supernatural force, aligning every bolt along invisible lines of weakness before releasing it with devastating precision.
 
 | Slot | Base Type | Artifact Functions | Binding |
 | --- | --- | --- | --- |
-| Main Hand + Off Hand | Heavy Crossbow | Weapon Damage / Precision / Ranged Split Attack / Crit Stone Power Support / Armorbreaker (Ranged Single Target Special: Corrode) | Bound |
+| Main Hand + Off Hand | Heavy Crossbow | Weapon Damage / Precision / Heartseeker Shot (Limited Ranged Single Target Attack) / Maximization Support / Armorbreaker (Ranged Single Target Special: Corrode) | Bound |
 
 Heartseeker occupies **both hand Slots exclusively**.
 
@@ -10789,16 +10789,18 @@ Penetration and Precision apply only to attacks made with Heartseeker.
 
 | **Artifact Level** | **Artifact Name** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 | :--: | :-- | :-- | :--: | :--: | :--: | :-- |
-| **1** | **Divided Execution I**<span class="artifactTechnicalReference">Ranged Split Attack (PL 4, Heartseeker only)</span> | Active | 20 m | — | Instant | Make up to **2 ranged weapon attacks** with Heartseeker. Split your Attack Pool between them. Each successful attack rolls its full Damage Pool equal to Heartseeker's Weapon Damage + **5d8 damage**. |
-| **2** | **Killing Focus I**<span class="artifactTechnicalReference">Agility Ability: Crit (Stone Power Support, Tier 2)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2** of **Agility Ability: Crit**. Tier 1 must still be paid (Premium cost: 2 Stones). |
+| **1** | **Heartseeker Shot I**<span class="artifactTechnicalReference">Limited Ranged Single Target Attack (PL 4; Heartseeker source only)</span> | Active (Limited) | 20 m | — | Instant | **28d8 Power Damage** (printed 7d8 ×4) + Heartseeker's Weapon Damage on hit. |
+| **2** | **Maximization Support I**<span class="artifactTechnicalReference">Vitality Ability: Maximization (Stone Power Support, Tier 2)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 2**; pay **2 Stones** for Tier 1 (Premium); **2 shared uses per Combat**. |
 | **3** | **Armorbreaker I**<span class="artifactTechnicalReference">Ranged Single Target Special: Corrode (PL 4)</span> | Artifact Active (Special) | 20 m | — | Instant | Make one ranged Special Attack against one creature. On a hit apply **Corrode(5)**. |
-| **4** | **Divided Execution II**<span class="artifactTechnicalReference">Ranged Split Attack (PL 10, Heartseeker only)</span> | Active | 44 m | — | Instant | Make up to **3 ranged weapon attacks** with Heartseeker. Split your Attack Pool between them. Each successful attack rolls its full Damage Pool equal to Heartseeker's Weapon Damage + **13d8 damage**. This replaces Divided Execution I. |
-| **5** | **Killing Focus II**<span class="artifactTechnicalReference">Agility Ability: Crit (Stone Power Support, Tier 3)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3** of **Agility Ability: Crit**. **Tiers 1 and 2** must still be paid (Premium cumulative: 6 Stones). This replaces Killing Focus I. |
+| **4** | **Heartseeker Shot II**<span class="artifactTechnicalReference">Limited Ranged Single Target Attack (PL 10; Heartseeker source only)</span> | Active (Limited) | 44 m | — | Instant | **68d8 Power Damage** (printed 17d8 ×4) + Heartseeker's Weapon Damage; replaces I. |
+| **5** | **Maximization Support II**<span class="artifactTechnicalReference">Vitality Ability: Maximization (Stone Power Support, Tier 3)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 3**; pay **6 Stones** for Tiers 1–2 (Premium); **3 shared uses per Combat**. |
 | **6** | **Armorbreaker II**<span class="artifactTechnicalReference">Ranged Single Target Special: Corrode (PL 10)</span> | Artifact Active (Special) | 44 m | — | Instant | Make one ranged Special Attack against one creature. On a hit apply **Corrode(8)**. This replaces Armorbreaker I. |
-| **7** | **Divided Execution III**<span class="artifactTechnicalReference">Ranged Split Attack (PL 16, Heartseeker only)</span> | Active | 68 m | — | Instant | Make up to **4 ranged weapon attacks** with Heartseeker. Split your Attack Pool between them. Each successful attack rolls its full Damage Pool equal to Heartseeker's Weapon Damage + **21d8 damage**. This replaces Divided Execution II. |
-| **8** | **Killing Focus III**<span class="artifactTechnicalReference">Agility Ability: Crit (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4** of **Agility Ability: Crit**. **Tiers 1, 2 and 3** must still be paid (Premium cumulative: 12 Stones). This replaces Killing Focus II. |
+| **7** | **Heartseeker Shot III**<span class="artifactTechnicalReference">Limited Ranged Single Target Attack (PL 16; Heartseeker source only)</span> | Active (Limited) | 68 m | — | Instant | **108d8 Power Damage** (printed 27d8 ×4) + Heartseeker's Weapon Damage; replaces II. |
+| **8** | **Maximization Support III**<span class="artifactTechnicalReference">Vitality Ability: Maximization (Stone Power Support, Tier 4)</span> | Stone Power Support | Self | — | Instant | Pre-fill **Tier 4**; pay **12 Stones** for Tiers 1–3 (Premium); **4 shared uses per Combat**. |
 | **9** | **Armorbreaker III**<span class="artifactTechnicalReference">Ranged Single Target Special: Corrode (PL 16)</span> | Artifact Active (Special) | 68 m | — | Instant | Make one ranged Special Attack against one creature. On a hit apply **Corrode(11)**. This replaces Armorbreaker II. |
 | **10** | **Artifact Awakening**<span class="artifactTechnicalReference">Artifact Level 10: Awakening (Heartseeker)</span> | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** rules. |
+
+**Notes:** All Heartseeker Shots share the wielder's **one Limited use per Safe Haven Rest**, spent on declaration. Limited multiplies only **Power Damage**, never Heartseeker's Weapon Damage. Heartseeker Shot is a normal ranged weapon attack: it needs Heartseeker loaded (**Load**) and is an eligible **Maximization** Damage Roll. Maximization Support follows the normal Vitality Stone rules: the listed Tier is pre-filled, lower Tiers require legal access and payment, and it adds **no additional Limited charges**.
 
 \page
 {{pageNumber,auto}}

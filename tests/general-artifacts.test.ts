@@ -473,12 +473,13 @@ describe('Heartseeker', () => {
       expect(sysAt(tree, lvl).artifactWeapon.damage).toBe(expected[lvl - 1]);
     }
     expect(baseValue(tree, 3, 'Precision')).toBeUndefined();
-    expect(baseValue(tree, 4, 'Precision').value).toBe(2);
-    expect(baseValue(tree, 7, 'Precision').value).toBe(3);
-    expect(baseValue(tree, 10, 'Precision').value).toBe(4);
+    // Regelwerk: Precision(1) L4–6, (2) L7–9, (3) L10 → effective Precision 5 / 6 / 7.
+    expect(baseValue(tree, 4, 'Precision').value).toBe(1);
+    expect(baseValue(tree, 7, 'Precision').value).toBe(2);
+    expect(baseValue(tree, 10, 'Precision').value).toBe(3);
     expect(sysAt(tree, 7).artifactWeapon.specials).toEqual([
       { specialId: 'penetration', value: 4 },
-      { specialId: 'precision', value: 7 },
+      { specialId: 'precision', value: 6 },
     ]);
   });
 
@@ -489,37 +490,40 @@ describe('Heartseeker', () => {
     expect(tree.nodes[0].itemData.img).toBe(getEchoArtifactIcon('heartseeker'));
   });
 
-  it('builds all three lines from catalog picks (Split Attack + Critical stone + Damage/Penetration buff)', () => {
+  it('builds all three lines (Limited Shot + Maximization Support + Corrode Special) — rework 2026-12-21', () => {
     const def = getGeneralArtifact('heartseeker')!;
     const picks = buildEchoProgressionPicks(def) as any[];
     expect(picks[0]).toMatchObject({
       kind: 'power',
-      powerTemplateId: 'active-ranged-weapon-split',
+      powerTemplateId: 'active-ranged-limited-single',
     });
     expect(picks[1].kind).toBe('stoneFunction');
     expect(picks[2]).toMatchObject({
       kind: 'power',
-      powerTemplateId: 'ab-damage-penetration',
+      powerTemplateId: 'active-ranged-instant-special-t5',
     });
 
     const byLevel = new Map(resolvedProgression(def).map((r: any) => [r.level, r]));
+    const shots: Record<number, string> = { 1: '28d8', 4: '68d8', 7: '108d8' };
     for (const lvl of [1, 4, 7]) {
       const row = byLevel.get(lvl) as any;
-      expect(row.name).toMatch(/Divided Execution/);
-      expect(row.type).toBe('Ranged');
+      expect(row.name).toMatch(/Heartseeker Shot/);
+      expect(String(row.effect)).toContain(shots[lvl]);
+      expect(String(row.effect)).toMatch(/global Limited use/);
     }
-    for (const lvl of [2, 5, 8]) expect((byLevel.get(lvl) as any).name).toMatch(/Killing Focus/);
+    for (const lvl of [2, 5, 8]) expect((byLevel.get(lvl) as any).name).toMatch(/Maximization Support/);
+    const corrode: Record<number, string> = { 3: 'Corrode(5)', 6: 'Corrode(8)', 9: 'Corrode(11)' };
     for (const lvl of [3, 6, 9]) {
       const row = byLevel.get(lvl) as any;
       expect(row.name).toMatch(/Armorbreaker/);
-      expect(row.type).toBe('Active Buff');
+      expect(String(row.special)).toContain(corrode[lvl]);
     }
     expect((byLevel.get(10) as any).name).toBe('Artifact Awakening');
 
     expect(sysAt(tree, 2).stoneFunction).toEqual({
       kind: 'stonePowerSupport',
-      attribute: 'agility',
-      stonePowerId: 'agility.crit',
+      attribute: 'vitality',
+      stonePowerId: 'vitality.damageMaximization',
     });
   });
 });

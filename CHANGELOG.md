@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.932] - 2026-12-21
+
+### Changed
+
+- **Heartseeker rework (trial):** L1/4/7 **Heartseeker Shot** = Limited Ranged Single Target Attack (PL 4/10/16: printed 7d8 / 17d8 / 27d8, ×4 = 28d8 / 68d8 / 108d8 Power Damage + Weapon Damage; shares the one global Limited use per Safe Haven Rest; needs Heartseeker loaded). L2/5/8 **Maximization Support** (Vitality, Premium; pre-fills Tier 2 / 3 / 4) replaces Killing Focus (Crit). L3/6/9 **Armorbreaker** is now the rulebook's Ranged Single Target Special: Corrode (5 / 8 / 11) instead of a Damage + Penetration Buff. Precision bonus follows the rulebook (+1 / +2 / +3 from L4 / L7 / L10, effective Precision 5 / 6 / 7). Regelwerk (Heartseeker section, Sjossfur Danis) updated.
+- **Artifact seed version 64:** the world Artifact library refreshes on load and pushes the new texts and values (Heartseeker and the Compendium v0.9 changes from 0.9.930) to the copies on characters.
+
 ## [0.9.931] - 2026-12-21
 
 ### Changed
