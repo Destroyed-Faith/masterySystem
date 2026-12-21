@@ -38,6 +38,7 @@ import { excludeAlliesFromAoePool } from './combat/aoe-target-filter.js';
 import { utilitySingleTargetAllowsSelf } from './utility-targeting-rules.js';
 import { artifactLevelToTemplateRank } from './utils/artifact-spell-pick.js';
 import { getTemplate } from './utils/powers/templates/index.js';
+import { aoeShapePickerEnabled, runAoeShapePicker } from './aoe-shape/aoe-shape-picker.js';
 
 export { utilitySingleTargetAllowsSelf };
 type PlacementColors = {
@@ -130,6 +131,8 @@ interface UtilityTargetingState {
   hitPads?: Map<string, PIXI.Graphics>;
   validTargetIds?: Set<string>;
   confirming?: boolean;
+  /** AoE Shape rule: covered cell keys ("i,j") when the area is not a plain circle. */
+  shapeCells?: string[] | null;
 }
 
 // Global utility targeting state
@@ -1083,6 +1086,12 @@ function finalizeSupportRadiusTargets(state: UtilityTargetingState): void {
  * Start radius utility mode
  */
 export function startUtilityRadiusMode(token: any, option: RadialCombatOption): void {
+  // AoE Shape rule: hex/square scenes with the picker on arrange the radius budget first.
+  if ((option.aoeRadiusMeters || 0) > 0 && aoeShapePickerEnabled()) {
+    endUtilityTargeting(false);
+    void startShapedUtilityRadiusMode(token, option);
+    return;
+  }
   // Cancel any existing utility targeting
   endUtilityTargeting(false);
   
@@ -1367,6 +1376,154 @@ export function startUtilityRadiusMode(token: any, option: RadialCombatOption): 
   window.addEventListener('keydown', state.onKeyDown);
 }
 
+/** Candidate map for tokens picked by the AoE shape (same fields as findCandidatesInRadius). */
+function candidatesFromTokenIds(
+  casterToken: any,
+  tokenIds: readonly string[],
+  targetGroup: TargetGroup,
+): Map<string, UtilityTargetState> {
+  const candidates = new Map<string, UtilityTargetState>();
+  for (const id of tokenIds) {
+    const token = canvas.tokens?.get(id);
+    if (!token || token.id === casterToken?.id || tokenIsExcludedAsTarget(token)) continue;
+    candidates.set(token.id, {
+      token,
+      inRadius: true,
+      selected: matchesTargetGroup(casterToken, token, targetGroup),
+      isAlly: isAlly(casterToken, token),
+      isEnemy: isEnemy(casterToken, token),
+      originalAlpha: token.alpha,
+    });
+  }
+  return candidates;
+}
+
+/**
+ * Radius AoE with the AoE Shape picker: arrange the cells, then hand the
+ * covered creatures to the same finalize paths as the classic radius mode.
+ */
+async function startShapedUtilityRadiusMode(token: any, option: RadialCombatOption): Promise<void> {
+  token.control?.({ releaseOthers: false });
+  const rangeMeters = option.rangeMeters || option.range || 0;
+  const radiusMeters = option.aoeRadiusMeters || 0;
+  const targetGroup = (option.defaultTargetGroup || 'ally') as TargetGroup;
+  const supportAuto = isSupportRadiusAutoResolve(option);
+  const placement = placementColorsFromOption(option);
+
+  const pick = await runAoeShapePicker({
+    casterToken: token,
+    option,
+    radiusSteps: masteryPowerMaxSteps(radiusMeters),
+    rangeMeters,
+    color: placement.hex,
+  });
+  if (!pick) {
+    ui.notifications?.info(
+      option.aoePlacementProfile === 'hostile-zone'
+        ? 'Zonenwahl abgebrochen'
+        : isSupportPlacement(option)
+          ? `${option.aoePlacementProfile === 'cleanse' ? 'Cleanse' : 'Heal'} abgebrochen`
+          : 'AoE abgebrochen',
+    );
+    return;
+  }
+
+  const highlightId = `mastery-aoe-${option.id}`;
+  const state: UtilityTargetingState = {
+    casterToken: token,
+    option,
+    rangeMeters,
+    radiusMeters,
+    center: { x: pick.anchor.x, y: pick.anchor.y },
+    candidates: candidatesFromTokenIds(token, pick.tokenIds, targetGroup),
+    selectedTargets: new Set(),
+    highlightId,
+    placement,
+    previewGraphics: null,
+    rangeLineGraphics: null,
+    panelApp: null,
+    onPointerMove: () => {},
+    onPointerDown: () => {},
+    onKeyDown: () => {},
+    manualMode: option.allowManualTargetSelection !== false,
+    excludeAllies:
+      option.aoePlacementProfile === 'hostile-zone' ||
+      option.aoePlacementProfile === 'melee-burst' ||
+      option.burstMeleeAoE === true,
+    shapeCells: pick.spec.kind === 'circle' ? null : [...pick.keys],
+  };
+  activeUtilityTargeting = state;
+  for (const t of canvas.tokens?.placeables || []) {
+    (t as any)._originalAlpha = t.alpha;
+  }
+  highlightGridOffsets(pick.offsets, highlightId, placement.hex, placement.hexAlpha);
+
+  if (supportAuto) {
+    finalizeSupportRadiusTargets(state);
+    return;
+  }
+  if (isAttackInstantAoe(option)) {
+    const isPersistentZone = await (async () => {
+      if (option.aoePlacementProfile !== 'hostile-zone' || !option.item) return false;
+      try {
+        const { isPersistentZonePower } = await import('./combat/persistent-zone-runtime.js');
+        return isPersistentZonePower(option.item);
+      } catch {
+        return false;
+      }
+    })();
+    if (!isPersistentZone && autoAcquireHostileAoeTargets(state) <= 0) {
+      ui.notifications?.warn?.('AoE: no hostile targets in the area.');
+      endUtilityTargeting(true);
+      void startShapedUtilityRadiusMode(token, option);
+      return;
+    }
+    updateCandidateVisuals(state);
+    void confirmUtilityTargets(state);
+    return;
+  }
+
+  for (const [tokenId, candidate] of state.candidates.entries()) {
+    if (state.excludeAllies && candidate.isAlly) {
+      candidate.selected = false;
+      continue;
+    }
+    if (candidate.selected) state.selectedTargets.add(tokenId);
+  }
+  state.onPointerDown = (ev: PIXI.FederatedPointerEvent) => {
+    if (ev.button === 2 || ev.button === 1) {
+      endUtilityTargeting(false);
+      return;
+    }
+    if (ev.button !== 0 || !state.manualMode) return;
+    const worldPos = eventWorldPoint(ev);
+    const clickedToken = pickTokenAtPoint(worldPos.x, worldPos.y, {
+      onlyIds: state.candidates.keys(),
+      noCenterFallback: true,
+    });
+    if (!clickedToken || !state.candidates.has(clickedToken.id)) return;
+    const candidate = state.candidates.get(clickedToken.id)!;
+    if (state.excludeAllies && candidate.isAlly && !candidate.selected) {
+      ui.notifications?.info('Verbündete/Spieler sind ausgenommen.');
+      return;
+    }
+    candidate.selected = !candidate.selected;
+    if (candidate.selected) state.selectedTargets.add(clickedToken.id);
+    else state.selectedTargets.delete(clickedToken.id);
+    updateCandidateVisuals(state);
+    if (state.panelApp) $(state.panelApp.element).find('#selected-count').text(state.selectedTargets.size);
+  };
+  state.onKeyDown = (ev: KeyboardEvent) => {
+    if (ev.key === 'Escape') endUtilityTargeting(false);
+  };
+  updateCandidateVisuals(state);
+  canvas.stage.on('pointerdown', state.onPointerDown);
+  window.addEventListener('keydown', state.onKeyDown);
+  const panel = createTargetSelectionPanel(state);
+  state.panelApp = panel;
+  panel.render(true);
+}
+
 /**
  * Confirm utility targets and resolve power
  */
@@ -1586,6 +1743,7 @@ async function confirmUtilityTargets(state: UtilityTargetingState): Promise<void
           item: state.option.item,
           centerX: state.center.x,
           centerY: state.center.y,
+          cells: state.shapeCells ?? null,
           combat,
           scene: state.casterToken?.document?.parent ?? (globalThis as any).canvas?.scene,
         });

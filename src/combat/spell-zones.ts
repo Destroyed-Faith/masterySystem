@@ -31,6 +31,10 @@ export interface PersistentZone {
   centerX?: number | null;
   centerY?: number | null;
   radiusMeters?: number;
+  /** AoE Shape rule: covered grid cells ("i,j"); absent = the printed circle. */
+  cells?: string[];
+  /** Scene Region drawn for a shaped zone. */
+  regionId?: string | null;
   /**
    * `${combatId}:${round}` → creature ids already affected this Round.
    * Identity: zoneId + creatureId + combatRound.
@@ -71,6 +75,8 @@ export function createPersistentZone(input: {
   centerX?: number | null;
   centerY?: number | null;
   radiusMeters?: number;
+  cells?: readonly string[] | null;
+  regionId?: string | null;
   appliedByRound?: Record<string, string[]>;
 }): PersistentZone {
   const creatorId = String(input.creatorId || '');
@@ -91,6 +97,8 @@ export function createPersistentZone(input: {
     centerX: input.centerX ?? null,
     centerY: input.centerY ?? null,
     radiusMeters: Math.max(0, Number(input.radiusMeters) || 0),
+    ...(input.cells && input.cells.length ? { cells: input.cells.map(String) } : {}),
+    ...(input.regionId ? { regionId: String(input.regionId) } : {}),
     appliedByRound: input.appliedByRound ? { ...input.appliedByRound } : {},
     // No automatic round expiry (Z02).
     expiresAfterRound: null,
@@ -209,7 +217,14 @@ export function creatureInsideZone(
   x: number,
   y: number,
   distanceMeters: (centerX: number, centerY: number) => number,
+  cellKeyAt?: ((x: number, y: number) => string | null) | null,
 ): boolean {
+  // Shaped zone (AoE Shape rule): membership by covered grid cell.
+  if (Array.isArray(zone.cells) && zone.cells.length && typeof cellKeyAt === 'function') {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+    const key = cellKeyAt(x, y);
+    return !!key && zone.cells.includes(key);
+  }
   if (zone.centerX == null || zone.centerY == null || (zone.radiusMeters ?? 0) <= 0) return false;
   if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
   return distanceMeters(Number(zone.centerX), Number(zone.centerY)) <= (zone.radiusMeters ?? 0);
@@ -241,12 +256,13 @@ export function spellZonesEntered(
     /** Ignored — zones do not use Spell Resistance (Z04). */
     spellResistance?: number;
     distanceMeters: (centerX: number, centerY: number) => number;
+    cellKeyAt?: ((x: number, y: number) => string | null) | null;
   },
 ): ZoneEntryHit[] {
   if (!Number.isFinite(args.x) || !Number.isFinite(args.y)) return [];
   const hits: ZoneEntryHit[] = [];
   for (const zone of zones) {
-    if (!creatureInsideZone(zone, args.x, args.y, args.distanceMeters)) continue;
+    if (!creatureInsideZone(zone, args.x, args.y, args.distanceMeters, args.cellKeyAt)) continue;
     if (zoneAlreadyApplied(zone, args.roundKey, args.creatureId)) continue;
     hits.push({
       zoneId: zone.id,
@@ -303,6 +319,8 @@ function normalizeLegacyZone(raw: any): PersistentZone {
     centerX: raw.centerX ?? null,
     centerY: raw.centerY ?? null,
     radiusMeters: Math.max(0, Number(raw.radiusMeters) || 0),
+    ...(Array.isArray(raw.cells) && raw.cells.length ? { cells: raw.cells.map(String) } : {}),
+    ...(raw.regionId ? { regionId: String(raw.regionId) } : {}),
     appliedByRound:
       raw.appliedByRound && typeof raw.appliedByRound === 'object' ? { ...raw.appliedByRound } : {},
     spellBaseTn: raw.spellBaseTn,

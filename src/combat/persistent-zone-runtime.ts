@@ -46,6 +46,16 @@ function tokenCenter(tokenDoc: any): { x: number; y: number } | null {
   return { x: x + (w * grid) / 2, y: y + (h * grid) / 2 };
 }
 
+/** Grid cell under a point — only when the zone's scene is the viewed canvas scene. */
+function cellKeyAtFor(scene: any): ((x: number, y: number) => string | null) | null {
+  const c = (globalThis as any).canvas;
+  if (!c?.grid?.getOffset || !scene || c.scene?.id !== scene.id) return null;
+  return (x: number, y: number) => {
+    const o = c.grid.getOffset({ x, y });
+    return o && o.i !== undefined && o.j !== undefined ? `${o.i},${o.j}` : null;
+  };
+}
+
 function sceneTokens(scene: any): any[] {
   const tokens = scene?.tokens?.contents ?? scene?.tokens;
   if (!tokens) return [];
@@ -175,6 +185,49 @@ async function createMeasuredTemplate(args: {
   }
 }
 
+async function deleteZoneRegion(sceneId: string | null | undefined, regionId: string | null | undefined) {
+  if (!sceneId || !regionId) return;
+  try {
+    const scene = (globalThis as any).game?.scenes?.get?.(sceneId);
+    const region = scene?.regions?.get?.(regionId);
+    if (region && typeof region.delete === 'function') await region.delete();
+  } catch (err) {
+    console.warn('Mastery System | Persistent Zone region cleanup failed', err);
+  }
+}
+
+/** Shaped zone: draw its cells as a Scene Region (one polygon per cell). */
+async function createZoneRegion(args: { scene: any; cells: readonly string[]; name: string }): Promise<string | null> {
+  const scene = args.scene;
+  const grid = (globalThis as any).canvas?.grid;
+  if (!scene || typeof scene.createEmbeddedDocuments !== 'function' || !grid?.getVertices) return null;
+  if ((globalThis as any).canvas?.scene?.id !== scene.id) return null;
+  try {
+    const shapes = args.cells
+      .map((key) => {
+        const [i, j] = key.split(',').map(Number);
+        const verts = grid.getVertices({ i, j }) ?? [];
+        const points = verts.flatMap((v: any) => [Number(v.x), Number(v.y)]);
+        return points.length >= 6 ? { type: 'polygon', points } : null;
+      })
+      .filter(Boolean);
+    if (!shapes.length) return null;
+    const created = await scene.createEmbeddedDocuments('Region', [
+      {
+        name: args.name,
+        color: '#7e57c2',
+        shapes,
+        visibility: (globalThis as any).CONST?.REGION_VISIBILITY?.ALWAYS ?? 2,
+        flags: { 'mastery-system': { persistentZone: true, zoneName: args.name } },
+      },
+    ]);
+    return created?.[0]?.id ? String(created[0].id) : null;
+  } catch (err) {
+    console.warn('Mastery System | Persistent Zone region create failed', err);
+    return null;
+  }
+}
+
 /**
  * Place a Persistent Zone: spend 1 Attack Action, no rolls, apply Specials immediately.
  */
@@ -183,6 +236,8 @@ export async function createPersistentZoneFromPower(args: {
   item: any;
   centerX: number;
   centerY: number;
+  /** AoE Shape rule: covered cells; null/empty = printed circle. */
+  cells?: readonly string[] | null;
   combat?: any | null;
   scene?: any | null;
   /** Skip Attack Action spend (tests / already paid). */
@@ -216,7 +271,11 @@ export async function createPersistentZoneFromPower(args: {
   const scene = args.scene ?? (globalThis as any).canvas?.scene ?? null;
   const sceneId = scene?.id ? String(scene.id) : null;
   const zoneId = newZoneId(String(creator.id || 'creator'));
-  const templateId = scene
+  const shaped = Array.isArray(args.cells) && args.cells.length > 0;
+  const regionId = scene && shaped
+    ? await createZoneRegion({ scene, cells: args.cells!, name: String(args.item.name || 'Persistent Zone') })
+    : null;
+  const templateId = scene && !shaped
     ? await createMeasuredTemplate({
         scene,
         x: args.centerX,
@@ -242,6 +301,8 @@ export async function createPersistentZoneFromPower(args: {
     centerX: args.centerX,
     centerY: args.centerY,
     radiusMeters: profile.radiusMeters,
+    cells: shaped ? args.cells : null,
+    regionId,
   });
 
   const next = appendSpellZone(readSpellZones(creator), zone);
@@ -300,7 +361,7 @@ export async function applyZoneToCreaturesInArea(
     const center = tokenCenter(tok);
     if (!center) continue;
     const dist = (cx: number, cy: number) => metersBetween(scene, cx, cy, center.x, center.y);
-    if (!creatureInsideZone(updated, center.x, center.y, dist)) continue;
+    if (!creatureInsideZone(updated, center.x, center.y, dist, cellKeyAtFor(scene))) continue;
     const creatureId = String(actor.id || '');
     if (zoneAlreadyApplied(updated, roundKey, creatureId)) continue;
     await applyZoneSpecialToCreature(updated, actor, creator);
@@ -334,6 +395,7 @@ export async function applyPersistentZonesOnCreatureEnter(
       roundKey,
       creatureId,
       distanceMeters: (cx, cy) => metersBetween(scene, cx, cy, center.x, center.y),
+      cellKeyAt: cellKeyAtFor(scene),
     });
     if (!hits.length) continue;
     let next = zones.map((z) => ({ ...z, appliedByRound: { ...z.appliedByRound } }));
@@ -383,7 +445,7 @@ export async function applyPersistentZonesAtTargetTurnStart(
     let changed = false;
     for (const zone of zones) {
       const dist = (cx: number, cy: number) => metersBetween(scene, cx, cy, center.x, center.y);
-      if (!creatureInsideZone(zone, center.x, center.y, dist)) continue;
+      if (!creatureInsideZone(zone, center.x, center.y, dist, cellKeyAtFor(scene))) continue;
       if (zoneAlreadyApplied(zone, roundKey, creatureId)) continue;
       await applyZoneSpecialToCreature(zone, creature, creator);
       next = next.map((z) =>
@@ -401,6 +463,7 @@ export async function endPersistentZone(creator: any, zoneId: string): Promise<b
   const zone = zones.find((z) => z.id === zoneId);
   if (!zone) return false;
   await deleteMeasuredTemplate(zone.sceneId, zone.measuredTemplateId);
+  await deleteZoneRegion(zone.sceneId, zone.regionId);
   await writeSpellZones(creator, removeSpellZone(zones, zoneId));
   try {
     (globalThis as any).ui?.notifications?.info?.(`${zone.name} ended.`);
@@ -415,6 +478,7 @@ export async function endAllPersistentZones(creator: any): Promise<void> {
   const zones = readSpellZones(creator);
   for (const zone of zones) {
     await deleteMeasuredTemplate(zone.sceneId, zone.measuredTemplateId);
+    await deleteZoneRegion(zone.sceneId, zone.regionId);
   }
   await writeSpellZones(creator, []);
 }

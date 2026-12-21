@@ -1589,7 +1589,36 @@ export async function handleChosenCombatOption(token: any, option: RadialCombatO
         aoeRadiusMeters: option.aoeRadiusMeters,
         tags: option.tags,
       });
-      const collectedBurstIds = collectMeleeBurstHostileTokenIds(token, option);
+      let collectedBurstIds: string[];
+      const { aoeShapePickerEnabled, runAoeShapePicker } = await import('./aoe-shape/aoe-shape-picker.js');
+      if (aoeShapePickerEnabled()) {
+        // AoE Shape rule: arrange the burst's cells around the attacker first.
+        const { gridStepsFromMeters } = await import('./utils/grid-range.js');
+        const { tokenIsHostileTo } = await import('./combat/threatened-ranged.js');
+        const burstM =
+          typeof option.burstMeleeRadiusMeters === 'number' && option.burstMeleeRadiusMeters > 0
+            ? option.burstMeleeRadiusMeters
+            : typeof option.range === 'number'
+              ? option.range
+              : 2;
+        const pick = await runAoeShapePicker({
+          casterToken: token,
+          option,
+          radiusSteps: gridStepsFromMeters(burstM),
+          rangeMeters: 0,
+          color: 0xff8833,
+        });
+        if (!pick) {
+          ui.notifications?.info?.('Melee AoE abgebrochen');
+          return;
+        }
+        collectedBurstIds = pick.tokenIds.filter((id) => {
+          const t = canvas.tokens?.get(id);
+          return !!t?.actor && tokenIsHostileTo(token, t);
+        });
+      } else {
+        collectedBurstIds = collectMeleeBurstHostileTokenIds(token, option);
+      }
       const effectiveBurstIds = excludeAlliesFromAoePool(token, collectedBurstIds);
       if (!effectiveBurstIds.length) {
         ui.notifications?.warn?.('Melee AoE: no hostile targets in range.');

@@ -274,6 +274,13 @@ export async function clearStuckMasteryOverlays(): Promise<void> {
   }
 
   try {
+    const { isAoeShapePickerActive, cancelAoeShapePicker } = await import('../aoe-shape/aoe-shape-picker.js');
+    if (isAoeShapePickerActive()) cancelAoeShapePicker();
+  } catch {
+    /* ignore */
+  }
+
+  try {
     const { endGuidedMovement } = await import('../token-action-selector.js');
     endGuidedMovement(false);
   } catch {

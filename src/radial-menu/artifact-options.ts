@@ -531,7 +531,8 @@ export function buildArtifactRadialOptions(actor: any): RadialCombatOption[] {
                     /melee/i.test(rowType) || range === 0 || (row.range || '').trim().toLowerCase() === 'self';
                 if (meleeLike) {
                     option.burstMeleeAoE = true;
-                    option.burstMeleeRadiusMeters = aoe.radiusM;
+                    // Range & AoE Boost widens the burst too (same radius as aoeRadiusMeters).
+                    option.burstMeleeRadiusMeters = option.aoeRadiusMeters;
                     option.range = aoe.radiusM ?? range;
                     option.rangeMeters = option.range;
                     option.meleeReachMeters = aoe.radiusM;
@@ -563,7 +564,7 @@ export function buildArtifactRadialOptions(actor: any): RadialCombatOption[] {
                     range: dmgL,
                     rangeMeters: dmgL,
                     burstMeleeAoE: true,
-                    burstMeleeRadiusMeters: dmgL,
+                    burstMeleeRadiusMeters: dmgL + radiusBonus,
                     meleeReachMeters: dmgL,
                     defaultTargetGroup: 'enemy',
                     allowManualTargetSelection: false,
@@ -588,7 +589,7 @@ export function buildArtifactRadialOptions(actor: any): RadialCombatOption[] {
                     range: ruinL,
                     rangeMeters: ruinL,
                     burstMeleeAoE: true,
-                    burstMeleeRadiusMeters: ruinL,
+                    burstMeleeRadiusMeters: ruinL + radiusBonus,
                     meleeReachMeters: ruinL,
                     defaultTargetGroup: 'enemy',
                     allowManualTargetSelection: false,

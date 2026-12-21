@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.935] - 2026-12-21
+
+### Added
+
+- **AoE Shape rule (Regelwerk, Core Terms):** A Radius AoE covers as many Hexes as its printed circle (Radius 3 m = 37, 6 m = 127, 8 m = 217). On each use the cells can be arranged as Circle (default), Line, Block, Ring or a free shape. All cells connected, starting at the caster (Melee/Self) or containing the placed point (Ranged; a Ring is centred on it), no cell farther than 4 × the printed Radius. A creature counts as inside if any occupied Hex is. Cones and Special Auras keep their printed shape. Persistent Zones may be placed in a shape.
+- **AoE shape window:** Every Radius AoE (placed Ranged AoE, Melee bursts, Self/Support AoE, Persistent Zones) opens a small window with the shape buttons, width (Line/Block), inner distance (Ring), free painting (left click / drag adds, right click removes), a cell counter, the 4 × Radius limit and the number of affected creatures. Circle still places with one click; Line/Block/Ring are aimed with the mouse. The last shape per power is remembered.
+- **Artifact shapes:** For Artifact Powers the GM can fix the shape ("Form für dieses Artefakt festlegen"); players then only aim it. If the GM leaves it open, the owning player may fix it.
+- **Client setting "AoE-Formwahl":** Off restores the old behaviour (circle, Melee AoE fires immediately). Gridless scenes always use the old circle.
+
+### Fixed
+
+- Artifact Melee bursts (e.g. Breath Weapon, Rending Spiral, Frostwave) now include the Range & AoE Boost radius when collecting targets.
+
 ## [0.9.934] - 2026-12-21
 
 ### Changed

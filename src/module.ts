@@ -84,6 +84,7 @@ import { initializeGmEffectsBar } from './ui/gm-effects-bar.js';
 import { registerApplySpecialRegionBehavior } from './regions/apply-special-behavior.js';
 import { registerRulesJournalHooks } from './rules-journals/rules-index.js';
 import { initializeSpecialTokenArea, registerSpecialTokenAreaSettings } from './ui/special-token-area.js';
+import { registerAoeShapeSettings } from './aoe-shape/aoe-shape-picker.js';
 import { registerCarouselClientSettings } from './ui/combat-carousel-settings.js';
 import { registerPowerWeavingSettings } from './power-weaving/weave-settings.js';
 import { initializeEncounterStart, beginEncounter, launchLiveCombat } from './combat/encounter-start.js';
@@ -245,6 +246,7 @@ function registerAllMasteryInitSettings(): void {
   registerHealingBarSettings();
   registerGmEffectsBarSettings();
   registerSpecialTokenAreaSettings();
+  registerAoeShapeSettings();
   registerCarouselClientSettings();
   registerPowerWeavingSettings();
 }
