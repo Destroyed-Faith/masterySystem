@@ -1,2 +1,0 @@
-import{ATTRIBUTE_CONTEST_FLAG,answerAttributeContest,buildContestCardHtml,contestConsequence,contestTitle,detectTargetUnaware,init_contest_card,promptContestAttribute,registerContestCardClickHandler,startAttributeContest}from"./chunk-4QHR54T6.js";import"./chunk-ZS2G3AWO.js";import"./chunk-IKRHDPD7.js";init_contest_card();export{ATTRIBUTE_CONTEST_FLAG,answerAttributeContest,buildContestCardHtml,contestConsequence,contestTitle,detectTargetUnaware,promptContestAttribute,registerContestCardClickHandler,startAttributeContest};
-//# sourceMappingURL=contest-card-JBF2XIG7.js.map

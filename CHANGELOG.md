@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.937] - 2026-12-21
+
+### Changed
+
+- **AoE Shape is set on the character sheet, not at use.** Every Power with a Radius AoE (Powers tab) has an **"AoE: …"** button that opens the shape editor: a hex map of the Power's budget (caster or placed point in the middle, arrow = aim), shape buttons Circle / Line / Block / Ring / Free, width and ring distance, free painting (click / drag), cell counter and the 4 × Radius check. The shape is saved with the Power.
+- **At use** the AoE takes exactly that shape: Self/Melee Circles fire at once as before; other Self shapes are aimed with the mouse and confirmed with a click; Ranged shapes are placed on a point in range and point away from the caster. Free patterns turn in 60° steps with the aim. No shape window at use any more.
+- **Artifact AoEs** are listed under "Artefakt-AoEs" in the Powers tab; the GM's shape can only be changed by the GM, otherwise the owner may set it.
+- A stored shape that no longer fits (e.g. smaller radius) falls back to the Circle with a warning.
+- Rulebook AoE Shape text: the shape is recorded with the Power; at use you only place and aim it.
+
 ## [0.9.936] - 2026-12-21
 
 ### Changed

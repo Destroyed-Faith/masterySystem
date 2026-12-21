@@ -710,6 +710,55 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     await promptPendingPowerDeliveries(this.actor);
   }
 
+  /** Open the AoE Shape editor for a Power item or an Artifact AoE row. */
+  async #onPowerAoeShape(event: JQuery.TriggeredEvent) {
+    event.preventDefault?.();
+    event.stopPropagation?.();
+    const el = event.currentTarget as HTMLElement | null;
+    if (!el) return;
+    const itemId = el.dataset.itemId || '';
+    const optionKey = el.dataset.optionKey || '';
+    const item = this.actor.items.get(itemId);
+    if (!item) return;
+    if (!(item as any).isOwner && !(game as any).user?.isGM) {
+      ui.notifications?.warn('Keine Berechtigung, diese AoE-Form zu ändern.');
+      return;
+    }
+    if (el.dataset.locked === '1') {
+      ui.notifications?.info('Diese AoE-Form hat der Spielleiter festgelegt.');
+      return;
+    }
+    try {
+      const { openAoeShapeEditor, powerItemRadiusAoeInfo } = await import('../aoe-shape/aoe-shape-editor.js');
+      let radiusM = Number(el.dataset.radius) || 0;
+      let selfAnchored = el.dataset.self === '1';
+      if (!optionKey) {
+        const templates = (await import('../utils/powers/index.js')).ALL_POWER_TEMPLATES ?? [];
+        const opts = await import('../radial-menu/options.js');
+        const info = powerItemRadiusAoeInfo(item, templates, {
+          radius: opts.parseAoERadius as any,
+          shape: opts.parseAoEShape as any,
+        });
+        if (!info) {
+          ui.notifications?.warn('Diese Power hat auf ihrem Level keine Radius-AoE.');
+          return;
+        }
+        radiusM = info.radiusM;
+        selfAnchored = info.selfAnchored;
+      }
+      if (!(radiusM > 0)) return;
+      await openAoeShapeEditor({
+        item,
+        optionKey: optionKey || null,
+        name: el.dataset.name || String(item.name || 'AoE'),
+        radiusM,
+        selfAnchored,
+      });
+    } catch (err) {
+      console.error('Mastery System | AoE shape editor failed', err);
+    }
+  }
+
   async #onReplacePower(event: JQuery.ClickEvent) {
     event.preventDefault();
     event.stopPropagation();
@@ -1660,6 +1709,12 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       }
     } catch (err) {
       console.warn('Mastery System | encounter setup status failed', err);
+    }
+    try {
+      const { buildPowerAoeShapeContext } = await import('../aoe-shape/aoe-shape-editor.js');
+      Object.assign(context, await buildPowerAoeShapeContext(this.actor));
+    } catch (err) {
+      console.warn('Mastery System | AoE shape context failed', err);
     }
     if (context.creationComplete) {
       context.powersByTypeGroups = this.#buildPowersByTypeGroups(context.items?.powers || []);
@@ -3967,6 +4022,8 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     
     // Power details toggle
     html.find('.power-toggle-details').on('click', this.#onPowerToggleDetails.bind(this));
+    // AoE Shape (stored with the Power, used when the AoE is placed)
+    bindReliableControlClick(html, '.power-aoe-shape-btn', this.#onPowerAoeShape.bind(this));
     html
       .off('click.msPowersCollapseAll', '.powers-collapse-all-btn')
       .on('click.msPowersCollapseAll', '.powers-collapse-all-btn', this.#onPowersCollapseAllToggle.bind(this));
@@ -7026,6 +7083,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     $scope.find('.mastery-rank-select').prop('disabled', false);
     $scope.find('.power-radial-checkbox').prop('disabled', false);
     $scope.find('.power-display-name-input').prop('disabled', false);
+    $scope.find('.power-aoe-shape-btn').prop('disabled', false);
     
     // Double-check all creation buttons are enabled
     const addDisadvantageBtn = $scope.find('.add-disadvantage-btn');

@@ -499,7 +499,7 @@ function isAoeSpecObject(aoe: unknown): aoe is AoeSpec {
 /**
  * Parse AoE radius from string (e.g. "Radius 2m") or from AoeSpec (`radiusM` or legacy `m`).
  */
-function parseAoERadius(aoeInput: string | AoeSpec | undefined): number | undefined {
+export function parseAoERadius(aoeInput: string | AoeSpec | undefined): number | undefined {
   if (aoeInput === undefined || aoeInput === null || aoeInput === '') {
     return undefined;
   }
@@ -526,7 +526,7 @@ function parseAoERadius(aoeInput: string | AoeSpec | undefined): number | undefi
 /**
  * Parse AoE shape from string or AoeSpec (object definitions use `m` instead of `radiusM`).
  */
-function parseAoEShape(aoeInput: string | AoeSpec | undefined): AoEShape {
+export function parseAoEShape(aoeInput: string | AoeSpec | undefined): AoEShape {
   if (aoeInput === undefined || aoeInput === null || aoeInput === '') {
     return 'none';
   }

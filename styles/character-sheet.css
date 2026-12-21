@@ -14055,3 +14055,28 @@ aside#tooltip,
   font-size: 11px;
   line-height: 1;
 }
+
+/* AoE Shape button (stored with the Power, used when the AoE is placed) */
+.mastery-system.sheet.actor.character .power-aoe-shape-btn {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0 0 0 8px;
+  padding: 3px 8px;
+  font-size: 11px;
+  line-height: 1.2;
+  border-radius: 5px;
+  border: 1px solid rgba(201, 163, 90, 0.75);
+  background: rgba(30, 30, 30, 0.55);
+  color: #f1dcae;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mastery-system.sheet.actor.character .power-aoe-shape-btn:hover {
+  background: rgba(201, 163, 90, 0.25);
+}
+.mastery-aoe-shape-editor .window-content {
+  color: #eee;
+}
+.mastery-aoe-shape-editor .ms-aoe-shape-svg polygon[data-key] {
+  cursor: pointer;
+}

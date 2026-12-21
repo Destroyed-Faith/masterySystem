@@ -106,39 +106,31 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-function body(): HTMLElement {
-  return document.querySelector('.mastery-aoe-shape-panel') as HTMLElement;
-}
-function clickPanel(selector: string) {
-  (body().querySelector(selector) as HTMLElement).click();
+function powerOption(id: string, shape: any) {
+  return { id, name: id, item: { type: 'power', flags: shape ? { 'mastery-system': { aoeShape: shape } } : {} } } as any;
 }
 
-describe('AoE shape picker flow', () => {
-  it('Self AoE circle: one click confirms and covers the printed circle', async () => {
-    const p = runAoeShapePicker({ casterToken: tokens[0], option: { id: 'p1', name: 'Burst' } as any, radiusSteps: 3, rangeMeters: 0 });
-    expect(body().textContent).toContain('37 / 37');
-    fire('pointerdown', { x: 0, y: 0 });
-    const r = (await p) as AoeShapePickResult;
+describe('AoE placement uses the shape stored with the Power', () => {
+  it('Self circle (default) resolves at once, no clicks', async () => {
+    const r = (await runAoeShapePicker({ casterToken: tokens[0], option: powerOption('p1', null), radiusSteps: 3, rangeMeters: 0 })) as AoeShapePickResult;
     expect(r.keys.length).toBe(37);
     expect(r.tokenIds.sort()).toEqual(['e1', 'e3']);
+    expect((handlers.pointerdown ?? []).length).toBe(0);
   });
 
-  it('Self AoE line: aims with the mouse and reaches 4 × radius', async () => {
-    const p = runAoeShapePicker({ casterToken: tokens[0], option: { id: 'p2', name: 'Beam' } as any, radiusSteps: 2, rangeMeters: 0 });
-    clickPanel('[data-kind="line"]');
+  it('Self line: aimed with the mouse, reaches 4 × radius', async () => {
+    const p = runAoeShapePicker({ casterToken: tokens[0], option: powerOption('p2', { kind: 'line', width: 1 }), radiusSteps: 2, rangeMeters: 0 });
     fire('pointermove', { x: 900, y: 0 });
     fire('pointerdown', { x: 900, y: 0 });
     const r = (await p) as AoeShapePickResult;
     expect(r.spec.kind).toBe('line');
-    expect(r.keys.length).toBe(8); // reach 4 × 2, budget 19
+    expect(r.keys.length).toBe(8);
     expect(r.tokenIds.sort()).toEqual(['e1', 'e2']);
-    // The choice is remembered for this power.
-    expect(Object.values(settings.aoeShapeLastUsed ?? {})[0]).toMatchObject({ kind: 'line', width: 1 });
   });
 
-  it('Ranged AoE: the placed point must be in range; circle places on first click', async () => {
-    const p = runAoeShapePicker({ casterToken: tokens[0], option: { id: 'p3', name: 'Blast' } as any, radiusSteps: 1, rangeMeters: 4 });
-    fire('pointermove', { x: 1000, y: 0 }); // 10 steps away: out of range
+  it('Ranged: placed on a point in range; out of range is refused', async () => {
+    const p = runAoeShapePicker({ casterToken: tokens[0], option: powerOption('p3', null), radiusSteps: 1, rangeMeters: 4 });
+    fire('pointermove', { x: 1000, y: 0 });
     fire('pointerdown', { x: 1000, y: 0 });
     fire('pointermove', center({ i: 0, j: 3 }));
     fire('pointerdown', center({ i: 0, j: 3 }));
@@ -147,65 +139,41 @@ describe('AoE shape picker flow', () => {
     expect(r.tokenIds).toEqual(['e1']);
   });
 
-  it('Free painting: invalid gaps block confirmation, Enter confirms a valid area', async () => {
-    const p = runAoeShapePicker({ casterToken: tokens[0], option: { id: 'p4', name: 'Paint' } as any, radiusSteps: 1, rangeMeters: 0 });
-    clickPanel('[data-kind="free"]');
-    clickPanel('[data-act="free-clear"]');
-    fire('pointerdown', center({ i: 0, j: 1 }));
-    fire('pointerup', center({ i: 0, j: 1 }));
-    fire('pointerdown', center({ i: 0, j: 3 }));
-    fire('pointerup', center({ i: 0, j: 3 }));
-    expect(body().textContent).toContain('zusammenhängen');
-    expect((body().querySelector('[data-act="confirm"]') as HTMLButtonElement).disabled).toBe(true);
-    fire('pointerdown', center({ i: 0, j: 2 }));
-    fire('pointerup', center({ i: 0, j: 2 }));
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  it('Free pattern from the sheet turns with the aim (60° steps)', async () => {
+    // Designed pointing east: three cells in a row in front of the caster.
+    const shape = { kind: 'free', freeAxial: ['1,0', '2,0', '3,0'] };
+    const p = runAoeShapePicker({ casterToken: tokens[0], option: powerOption('p4', shape), radiusSteps: 1, rangeMeters: 0 });
+    fire('pointermove', { x: 600, y: 0 });
+    fire('pointerdown', { x: 600, y: 0 });
     const r = (await p) as AoeShapePickResult;
     expect(r.keys.sort()).toEqual(['0,1', '0,2', '0,3']);
     expect(r.tokenIds).toEqual(['e1']);
+    // Aim west → the pattern flips to the other side.
+    const p2 = runAoeShapePicker({ casterToken: tokens[0], option: powerOption('p4', shape), radiusSteps: 1, rangeMeters: 0 });
+    fire('pointermove', { x: -600, y: 0 });
+    fire('pointerdown', { x: -600, y: 0 });
+    expect(((await p2) as AoeShapePickResult).keys.sort()).toEqual(['0,-1', '0,-2', '0,-3']);
   });
 
-  it('Escape cancels and cleans up', async () => {
-    const p = runAoeShapePicker({ casterToken: tokens[0], option: { id: 'p5', name: 'X' } as any, radiusSteps: 2, rangeMeters: 0 });
+  it('A stored shape that no longer fits falls back to the circle', async () => {
+    const big = { kind: 'free', freeAxial: ['1,0', '2,0', '3,0', '4,0', '5,0', '6,0', '7,0', '8,0'] };
+    const r = (await runAoeShapePicker({ casterToken: tokens[0], option: powerOption('p5', big), radiusSteps: 1, rangeMeters: 0 })) as AoeShapePickResult;
+    expect(r.spec.kind).toBe('circle');
+    expect(r.keys.length).toBe(7);
+  });
+
+  it('Escape cancels an aimed shape and cleans up', async () => {
+    const p = runAoeShapePicker({ casterToken: tokens[0], option: powerOption('p6', { kind: 'block' }), radiusSteps: 2, rangeMeters: 0 });
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(await p).toBeNull();
-    expect(body()).toBeNull();
     expect((handlers.pointerdown ?? []).length).toBe(0);
   });
 
-  it('Artifact lock set by the GM forces the shape for players', async () => {
-    const item: any = {
-      type: 'artifact',
-      isOwner: true,
-      flags: {},
-      update: async (data: any) => {
-        for (const [k, v] of Object.entries(data)) {
-          const key = k.split('.').pop()!;
-          item.flags['mastery-system'] ??= { aoeShapeLocks: {} };
-          item.flags['mastery-system'].aoeShapeLocks ??= {};
-          if (key.startsWith('-=')) delete item.flags['mastery-system'].aoeShapeLocks[key.slice(2)];
-          else item.flags['mastery-system'].aoeShapeLocks[key] = v;
-        }
-      },
-    };
-    const option = { id: 'art-1', name: 'Moonlight', item } as any;
-    const p = runAoeShapePicker({ casterToken: tokens[0], option, radiusSteps: 2, rangeMeters: 0 });
-    clickPanel('[data-kind="line"]');
-    const lockBox = body().querySelector('[data-act="lock"]') as HTMLInputElement;
-    lockBox.click();
-    expect((body().querySelector('[data-act="lock"]') as HTMLInputElement).checked).toBe(true);
+  it('Artifact rows read the shape fixed on the artifact item', async () => {
+    const item = { type: 'artifact', flags: { 'mastery-system': { aoeShapeLocks: { 'art-1': { kind: 'line', width: 1, setBy: 'gm' } } } } };
+    const p = runAoeShapePicker({ casterToken: tokens[0], option: { id: 'art-1', name: 'Moon', item } as any, radiusSteps: 2, rangeMeters: 0 });
     fire('pointermove', { x: 900, y: 0 });
     fire('pointerdown', { x: 900, y: 0 });
-    await p;
-    await new Promise((r) => setTimeout(r, 0));
-    expect(item.flags['mastery-system'].aoeShapeLocks['art-1']).toMatchObject({ kind: 'line', setBy: 'gm' });
-
-    (globalThis as any).game.user.isGM = false;
-    const p2 = runAoeShapePicker({ casterToken: tokens[0], option, radiusSteps: 2, rangeMeters: 0 });
-    expect((body().querySelector('[data-kind="circle"]') as HTMLButtonElement).disabled).toBe(true);
-    fire('pointermove', { x: 900, y: 0 });
-    fire('pointerdown', { x: 900, y: 0 });
-    const r2 = (await p2) as AoeShapePickResult;
-    expect(r2.spec.kind).toBe('line');
+    expect(((await p) as AoeShapePickResult).spec.kind).toBe('line');
   });
 });

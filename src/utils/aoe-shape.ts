@@ -41,6 +41,10 @@ export interface AoeLattice {
   cellSize: number;
   /** Pixel distance between two parallel rows of cells (hex ≈ 0.866 × cellSize). */
   laneSpacing: number;
+  /** Hex map (6 neighbours) — free patterns rotate in 60° steps, squares in 90°. */
+  hex?: boolean;
+  /** Angle (radians) of the neighbour direction closest to east: pointy hex 0, flat hex ±30°. */
+  orientation?: number;
 }
 
 export interface AoeShapeSpec {
@@ -49,8 +53,13 @@ export interface AoeShapeSpec {
   width?: number;
   /** Ring: distance of the innermost ring from the anchor (≥ 1). */
   innerSteps?: number;
-  /** Free: painted cell keys. */
+  /** Free: painted cell keys (already on this lattice). */
   freeKeys?: string[];
+  /**
+   * Free: pattern designed on the sheet, axial hex coordinates "q,r" relative to
+   * the anchor with the aim pointing east. Placed by rotating it to the aim.
+   */
+  freeAxial?: string[];
 }
 
 export interface AoeShapeContext {
@@ -119,6 +128,7 @@ export function normalizeAoeShapeSpec(raw: unknown): AoeShapeSpec {
   if (src.width !== undefined) spec.width = normalizeAoeShapeWidth(src.width);
   if (src.innerSteps !== undefined) spec.innerSteps = Math.max(1, Math.floor(Number(src.innerSteps) || 1));
   if (Array.isArray(src.freeKeys)) spec.freeKeys = src.freeKeys.map(String);
+  if (Array.isArray(src.freeAxial)) spec.freeAxial = src.freeAxial.map(String);
   return spec;
 }
 
@@ -265,6 +275,7 @@ export function buildAoeShapeKeys(spec: AoeShapeSpec, ctx: AoeShapeContext): str
     case 'ring':
       return ringKeys(ctx, spec.innerSteps ?? defaultRingInnerSteps(ctx.radiusSteps), budget, maxSteps);
     case 'free': {
+      if (spec.freeAxial) return placeFreeAxial(spec.freeAxial, ctx);
       const out: string[] = [];
       const seen = new Set<string>();
       for (const key of spec.freeKeys ?? []) {
@@ -278,6 +289,85 @@ export function buildAoeShapeKeys(spec: AoeShapeSpec, ctx: AoeShapeContext): str
     default:
       return circleKeys(ctx.lattice, ctx.radiusSteps);
   }
+}
+
+/** Pointy-top axial (q, r) → centre offset in units of the neighbour distance. */
+export function axialToUnitPoint(q: number, r: number): AoePoint {
+  return { x: q + r / 2, y: (r * Math.sqrt(3)) / 2 };
+}
+
+export function axialDistance(q: number, r: number): number {
+  return Math.max(Math.abs(q), Math.abs(r), Math.abs(-q - r));
+}
+
+const AXIAL_DIRS: ReadonlyArray<readonly [number, number]> = [
+  [1, 0],
+  [1, -1],
+  [0, -1],
+  [-1, 0],
+  [-1, 1],
+  [0, 1],
+];
+
+/**
+ * Reference hex lattice for the sheet editor: axial keys "q,r", pointy-top,
+ * anchor "0,0", aim pointing east.
+ */
+export function axialHexLattice(maxSteps: number, size = 1): AoeLattice {
+  const m = Math.max(0, Math.floor(maxSteps));
+  const cells = new Map<string, AoeLatticeCell>();
+  for (let q = -m; q <= m; q++) {
+    for (let r = -m; r <= m; r++) {
+      const steps = axialDistance(q, r);
+      if (steps > m) continue;
+      const p = axialToUnitPoint(q, r);
+      cells.set(`${q},${r}`, { key: `${q},${r}`, x: p.x * size, y: p.y * size, steps });
+    }
+  }
+  return {
+    anchorKey: '0,0',
+    anchor: { x: 0, y: 0 },
+    cells,
+    neighbors: (key) => {
+      const [q, r] = key.split(',').map(Number);
+      return AXIAL_DIRS.map(([dq, dr]) => `${q + dq},${r + dr}`);
+    },
+    cellSize: size,
+    laneSpacing: size * 0.866,
+    hex: true,
+    orientation: 0,
+  };
+}
+
+/** Place a sheet-designed free pattern on the lattice, turned towards the aim. */
+function placeFreeAxial(axial: readonly string[], ctx: AoeShapeContext): string[] {
+  const { lattice } = ctx;
+  const base = Number(lattice.orientation) || 0;
+  const step = lattice.hex === false ? Math.PI / 2 : Math.PI / 3;
+  const d = ctx.direction;
+  const aim = d && Math.hypot(d.x, d.y) > 1e-9 ? Math.atan2(d.y, d.x) : base;
+  const rot = base + Math.round((aim - base) / step) * step;
+  const cos = Math.cos(rot);
+  const sin = Math.sin(rot);
+  const nearest = nearestCellFinder(lattice);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const a of axial) {
+    const [q, r] = String(a).split(',').map(Number);
+    if (!Number.isFinite(q) || !Number.isFinite(r)) continue;
+    const u = axialToUnitPoint(q, r);
+    const p = {
+      x: lattice.anchor.x + (u.x * cos - u.y * sin) * lattice.cellSize,
+      y: lattice.anchor.y + (u.x * sin + u.y * cos) * lattice.cellSize,
+    };
+    const cell = nearest(p);
+    // Off the lattice (beyond 4 × radius): keep a marker so validation reports it.
+    const key = cell ? cell.key : `off:${a}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  return out;
 }
 
 function connected(keys: readonly string[], lattice: AoeLattice): boolean {

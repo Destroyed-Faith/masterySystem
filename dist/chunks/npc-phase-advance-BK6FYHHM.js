@@ -1,0 +1,2 @@
+import{activateNpcBossPhaseFromSheet,buildNpcPhaseActivatePatch,init_npc_phase_advance,isNpcHealthPoolDepleted,maybeAdvanceNpcBossPhase}from"./chunk-LSVCDWZN.js";import"./chunk-TUO5HMIE.js";import"./chunk-J5LSSTXO.js";import"./chunk-IKRHDPD7.js";init_npc_phase_advance();export{activateNpcBossPhaseFromSheet,buildNpcPhaseActivatePatch,isNpcHealthPoolDepleted,maybeAdvanceNpcBossPhase};
+//# sourceMappingURL=npc-phase-advance-BK6FYHHM.js.map

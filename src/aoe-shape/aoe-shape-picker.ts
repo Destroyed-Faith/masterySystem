@@ -1,10 +1,9 @@
 /**
- * AoE Shape picker (Foundry adapter for src/utils/aoe-shape.ts).
+ * AoE Shape placement (Foundry adapter for src/utils/aoe-shape.ts).
  *
- * Lets the user arrange a Radius AoE's cell budget as Circle, Line, Block,
- * Ring or a freely painted area before the existing AoE pipeline acquires
- * targets. The picker only decides WHICH cells are covered; rolls, Dive for
- * Cover, damage and Specials stay in the existing AoE resolution.
+ * The shape (Circle, Line, Block, Ring, Free) is chosen on the character sheet
+ * per Power (see aoe-shape-editor.ts). At use the AoE is only placed and aimed
+ * in that shape; the existing AoE pipeline then resolves the covered creatures.
  */
 
 import type { RadialCombatOption } from '../radial-menu/types.js';
@@ -12,11 +11,9 @@ import {
   AOE_SHAPE_KINDS,
   AOE_SHAPE_LABEL_DE,
   AOE_SHAPE_PROBLEM_TEXT_DE,
-  aoeShapeBudget,
   aoeShapeMaxSteps,
+  axialHexLattice,
   buildAoeShapeKeys,
-  defaultBlockWidth,
-  defaultRingInnerSteps,
   normalizeAoeShapeWidth,
   validateAoeShape,
   type AoeLattice,
@@ -25,6 +22,7 @@ import {
   type AoeShapeContext,
   type AoeShapeKind,
   type AoeShapeSpec,
+  type AoeShapeValidation,
 } from '../utils/aoe-shape.js';
 import { clearHexHighlight, highlightGridOffsets } from '../utils/hex-highlighting.js';
 import { eventWorldPoint, resolveOverlayContainer, snapWorldCenter } from '../utils/grid-snap.js';
@@ -33,18 +31,19 @@ import { tokenIsExcludedAsTarget } from '../combat/defeated-token.js';
 
 const SCOPE = 'mastery-system';
 const SETTING_ENABLED = 'aoeShapePicker';
-const SETTING_LAST = 'aoeShapeLastUsed';
 const LOCK_FLAG = 'aoeShapeLocks';
+const POWER_FLAG = 'aoeShape';
 const HIGHLIGHT_LAYER = 'mastery-aoe-shape';
 
 type IJ = { i: number; j: number };
 
-/** Stored shape (relative free pattern so it can move with the anchor). */
+/** Shape stored with a Power on the sheet (free pattern in axial "q,r", aim = east). */
 export interface StoredAoeShape {
   kind: AoeShapeKind;
   width?: number;
   innerSteps?: number;
-  freeRel?: string[];
+  freeAxial?: string[];
+  /** Artifact rows: who fixed it (the GM's choice can only be changed by the GM). */
   setBy?: 'gm' | 'player';
 }
 
@@ -76,20 +75,13 @@ export function registerAoeShapeSettings(): void {
   if (!g.game?.settings?.register) return;
   try {
     g.game.settings.register(SCOPE, SETTING_ENABLED, {
-      name: 'AoE-Formwahl',
+      name: 'AoE-Formen',
       hint:
-        'Zeigt bei jeder Radius-AoE die Formwahl (Kreis, Linie, Block, Ring, Frei). Aus: Kreis wie bisher, Melee-AoE löst sofort aus.',
+        'Radius-AoEs nutzen die im Charakterbogen bei der Power gespeicherte Form (Kreis, Linie, Block, Ring, Frei). Aus: immer Kreis wie bisher.',
       scope: 'client',
       config: true,
       type: Boolean,
       default: true,
-    });
-    g.game.settings.register(SCOPE, SETTING_LAST, {
-      name: 'AoE shape memory',
-      scope: 'client',
-      config: false,
-      type: Object,
-      default: {},
     });
   } catch (err) {
     console.warn('Mastery System | AoE shape settings register failed', err);
@@ -169,6 +161,18 @@ export function buildFoundryAoeLattice(anchorPoint: AoePoint, maxSteps: number):
     .filter((d) => d > 0);
   const cellSize = near.length ? Math.min(...near) : Number(g.size) || 100;
   const hex = !!g.isHexagonal;
+  // Neighbour direction closest to east (pointy hex 0°, flat hex ±30°, square 0°).
+  let orientation = 0;
+  let best = Infinity;
+  for (const n of adjacent(start)) {
+    const c = centerOf(n);
+    if (!c) continue;
+    const a = Math.atan2(c.y - startCenter.y, c.x - startCenter.x);
+    if (Math.abs(a) < best) {
+      best = Math.abs(a);
+      orientation = a;
+    }
+  }
   return {
     anchorKey: keyOf(start),
     anchor: startCenter,
@@ -176,6 +180,8 @@ export function buildFoundryAoeLattice(anchorPoint: AoePoint, maxSteps: number):
     neighbors: (key) => adjacent(parseKey(key)).map(keyOf),
     cellSize,
     laneSpacing: hex ? cellSize * 0.866 : cellSize,
+    hex,
+    orientation,
   };
 }
 
@@ -210,42 +216,8 @@ export function aoeCellKeyAt(x: number, y: number): string | null {
   return o ? keyOf(o) : null;
 }
 
-/* Relative free patterns: cube deltas on hex grids, offset deltas on squares. */
-function toRel(anchorKey: string, keys: string[]): string[] {
-  const g = grid();
-  const a = parseKey(anchorKey);
-  if (g?.isHexagonal && typeof g.offsetToCube === 'function') {
-    const ac = g.offsetToCube(a);
-    return keys.map((k) => {
-      const c = g.offsetToCube(parseKey(k));
-      return `${c.q - ac.q},${c.r - ac.r}`;
-    });
-  }
-  return keys.map((k) => {
-    const o = parseKey(k);
-    return `${o.i - a.i},${o.j - a.j}`;
-  });
-}
-function fromRel(anchorKey: string, rel: string[]): string[] {
-  const g = grid();
-  const a = parseKey(anchorKey);
-  if (g?.isHexagonal && typeof g.cubeToOffset === 'function' && typeof g.offsetToCube === 'function') {
-    const ac = g.offsetToCube(a);
-    return rel.map((r) => {
-      const [dq, dr] = r.split(',').map(Number);
-      const q = ac.q + dq;
-      const rr = ac.r + dr;
-      return keyOf(readOffset(g.cubeToOffset({ q, r: rr, s: -q - rr })) ?? { i: NaN, j: NaN });
-    });
-  }
-  return rel.map((r) => {
-    const [di, dj] = r.split(',').map(Number);
-    return keyOf({ i: a.i + di, j: a.j + dj });
-  });
-}
-
 /* -------------------------------------------- */
-/*  Memory and Artifact locks                   */
+/*  Shape stored with the Power                 */
 /* -------------------------------------------- */
 
 export function aoeShapeOptionKey(option: RadialCombatOption): string {
@@ -261,59 +233,51 @@ export function isArtifactAoeOption(option: RadialCombatOption): boolean {
   );
 }
 
-export function readAoeShapeLock(option: RadialCombatOption): StoredAoeShape | null {
-  if (!isArtifactAoeOption(option)) return null;
-  const raw = option.item?.getFlag?.(SCOPE, LOCK_FLAG) ?? option.item?.flags?.[SCOPE]?.[LOCK_FLAG];
-  const lock = raw?.[aoeShapeOptionKey(option)];
-  return lock && typeof lock === 'object' && AOE_SHAPE_KINDS.includes(lock.kind) ? (lock as StoredAoeShape) : null;
+export function normalizeStoredAoeShape(raw: unknown): StoredAoeShape | null {
+  const src = (raw && typeof raw === 'object' ? raw : null) as Record<string, any> | null;
+  if (!src || !AOE_SHAPE_KINDS.includes(src.kind)) return null;
+  const out: StoredAoeShape = { kind: src.kind };
+  if (src.width !== undefined) out.width = normalizeAoeShapeWidth(src.width);
+  if (src.innerSteps !== undefined) out.innerSteps = Math.max(1, Math.floor(Number(src.innerSteps) || 1));
+  if (Array.isArray(src.freeAxial)) out.freeAxial = src.freeAxial.map(String);
+  if (src.setBy === 'gm' || src.setBy === 'player') out.setBy = src.setBy;
+  return out;
 }
 
-/** GM always; the owning player unless the GM set the lock. */
-export function canEditAoeShapeLock(option: RadialCombatOption, lock: StoredAoeShape | null): boolean {
-  const user = (globalThis as any).game?.user;
-  if (user?.isGM) return true;
-  if (!option.item?.isOwner) return false;
-  return lock?.setBy !== 'gm';
+/** Shape configured on the sheet for this option (Power item flag / Artifact row lock). */
+export function readConfiguredAoeShape(option: RadialCombatOption): StoredAoeShape | null {
+  const item = option?.item;
+  if (!item) return null;
+  const flags = item.flags?.[SCOPE] ?? {};
+  if (isArtifactAoeOption(option)) {
+    return normalizeStoredAoeShape(flags?.[LOCK_FLAG]?.[aoeShapeOptionKey(option)]);
+  }
+  return normalizeStoredAoeShape(flags?.[POWER_FLAG]);
 }
 
-async function writeAoeShapeLock(option: RadialCombatOption, shape: StoredAoeShape | null): Promise<void> {
-  const item = option.item;
-  if (!item?.update) return;
-  const key = aoeShapeOptionKey(option);
-  try {
-    if (shape) await item.update({ [`flags.${SCOPE}.${LOCK_FLAG}.${key}`]: shape });
-    else await item.update({ [`flags.${SCOPE}.${LOCK_FLAG}.-=${key}`]: null });
-  } catch (err) {
-    console.warn('Mastery System | AoE shape lock write failed', err);
-    (globalThis as any).ui?.notifications?.warn?.('Form konnte nicht am Artefakt gespeichert werden.');
-  }
+export function storedToSpec(stored: StoredAoeShape | null): AoeShapeSpec {
+  if (!stored) return { kind: 'circle' };
+  const spec: AoeShapeSpec = { kind: stored.kind };
+  if (stored.width !== undefined) spec.width = stored.width;
+  if (stored.innerSteps !== undefined) spec.innerSteps = stored.innerSteps;
+  if (stored.kind === 'free') spec.freeAxial = [...(stored.freeAxial ?? [])];
+  return spec;
 }
 
-function memoryKey(casterToken: any, option: RadialCombatOption): string {
-  return `${String(casterToken?.actor?.id || 'actor')}|${aoeShapeOptionKey(option)}`;
-}
-function readLastUsed(casterToken: any, option: RadialCombatOption): StoredAoeShape | null {
-  try {
-    const all = (globalThis as any).game?.settings?.get?.(SCOPE, SETTING_LAST) ?? {};
-    const v = all?.[memoryKey(casterToken, option)];
-    return v && AOE_SHAPE_KINDS.includes(v.kind) ? v : null;
-  } catch {
-    return null;
-  }
-}
-async function writeLastUsed(casterToken: any, option: RadialCombatOption, shape: StoredAoeShape): Promise<void> {
-  try {
-    const g = (globalThis as any).game;
-    const all = { ...(g?.settings?.get?.(SCOPE, SETTING_LAST) ?? {}) };
-    all[memoryKey(casterToken, option)] = shape;
-    await g?.settings?.set?.(SCOPE, SETTING_LAST, all);
-  } catch {
-    /* memory only */
-  }
+/** Check a stored shape against a radius on the reference hex lattice. */
+export function validateStoredAoeShape(
+  stored: StoredAoeShape | null,
+  radiusSteps: number,
+  selfAnchored: boolean,
+): AoeShapeValidation {
+  const lattice = axialHexLattice(aoeShapeMaxSteps(radiusSteps));
+  const ctx: AoeShapeContext = { lattice, radiusSteps, selfAnchored, direction: { x: 1, y: 0 } };
+  const spec = storedToSpec(stored);
+  return validateAoeShape(buildAoeShapeKeys(spec, ctx), ctx, spec.kind);
 }
 
 /* -------------------------------------------- */
-/*  Picker session                              */
+/*  Placement at use (no shape choice here)     */
 /* -------------------------------------------- */
 
 let activeCancel: (() => void) | null = null;
@@ -326,10 +290,11 @@ export function cancelAoeShapePicker(): void {
   activeCancel?.();
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-}
-
+/**
+ * Place the AoE in the shape stored with the Power. Self/Melee Circles resolve
+ * at once; other Self shapes are aimed with the mouse; Ranged shapes are placed
+ * on a point in range (aimed away from the caster).
+ */
 export function runAoeShapePicker(params: AoeShapePickParams): Promise<AoeShapePickResult | null> {
   cancelAoeShapePicker();
   const { casterToken, option } = params;
@@ -338,122 +303,75 @@ export function runAoeShapePicker(params: AoeShapePickParams): Promise<AoeShapeP
   const selfAnchored = !(params.rangeMeters > 0);
   const color = params.color ?? 0xff8833;
   const canvasRef: any = (globalThis as any).canvas;
+  const notify = (globalThis as any).ui?.notifications;
 
-  const lock = readAoeShapeLock(option);
-  const lockEditable = canEditAoeShapeLock(option, lock);
-  const artifact = isArtifactAoeOption(option);
-  const start: StoredAoeShape = lock ?? readLastUsed(casterToken, option) ?? { kind: 'circle' };
+  let stored = readConfiguredAoeShape(option);
+  if (stored && stored.kind !== 'circle') {
+    const v = validateStoredAoeShape(stored, radiusSteps, selfAnchored);
+    if (!v.ok) {
+      notify?.warn?.(
+        `${String(option.name || 'AoE')}: gespeicherte Form passt nicht (${v.problems
+          .map((p) => AOE_SHAPE_PROBLEM_TEXT_DE[p])
+          .join(' ')}) – Kreis wird verwendet.`,
+      );
+      stored = null;
+    }
+  }
+  const spec = storedToSpec(stored);
 
-  let spec: AoeShapeSpec = { kind: start.kind, width: start.width, innerSteps: start.innerSteps };
-  let freeRel: string[] | null = start.kind === 'free' && Array.isArray(start.freeRel) ? [...start.freeRel] : null;
-  let lockOn = !!lock;
-  let anchorPoint: AoePoint | null = selfAnchored ? snapWorldCenter(casterToken.center.x, casterToken.center.y) : null;
-  let anchorLocked = selfAnchored;
-  let lattice: AoeLattice | null = anchorPoint ? buildFoundryAoeLattice(anchorPoint, maxSteps) : null;
+  let lattice: AoeLattice | null = null;
   let direction: AoePoint = { x: 1, y: 0 };
   let keys: string[] = [];
-  let painting: 'add' | 'remove' | null = null;
   let inRange = selfAnchored;
+
+  const ctx = (): AoeShapeContext | null => (lattice ? { lattice, radiusSteps, selfAnchored, direction } : null);
+  const recompute = (): void => {
+    const c = ctx();
+    keys = c ? buildAoeShapeKeys(spec, c) : [];
+  };
+  const result = (): AoeShapePickResult | null =>
+    lattice
+      ? {
+          anchor: { x: lattice.anchor.x, y: lattice.anchor.y },
+          keys: [...keys],
+          offsets: keys.map(parseKey),
+          tokenIds: tokenIdsInAoeCells(keys, casterToken?.id),
+          spec: { ...spec },
+        }
+      : null;
+
+  if (selfAnchored) {
+    const anchor = snapWorldCenter(casterToken.center.x, casterToken.center.y);
+    lattice = buildFoundryAoeLattice(anchor, maxSteps);
+    if (!lattice) return Promise.resolve(null);
+    if (spec.kind === 'circle') {
+      recompute();
+      return Promise.resolve(result());
+    }
+  }
 
   const rangeLine = new (globalThis as any).PIXI.Graphics();
   resolveOverlayContainer()?.addChild?.(rangeLine);
 
-  // Body of the shape window; filled by renderPanel once the window exists.
-  let body: HTMLElement | null = null;
-  let onPanelClick: ((ev: MouseEvent) => void) | null = null;
-  let closeWindow: () => void = () => undefined;
-  let windowClosedByPicker = false;
-
-  const ctx = (): AoeShapeContext | null =>
-    lattice ? { lattice, radiusSteps, selfAnchored, direction } : null;
-
-  const recompute = (): void => {
-    const c = ctx();
-    if (!c) {
-      keys = [];
-      return;
-    }
-    if (spec.kind === 'free') {
-      if (freeRel === null) freeRel = toRel(c.lattice.anchorKey, buildAoeShapeKeys({ kind: 'circle' }, c));
-      spec = { kind: 'free', freeKeys: fromRel(c.lattice.anchorKey, freeRel) };
-    }
-    keys = buildAoeShapeKeys(spec, c);
-  };
-
-  const validation = () => {
-    const c = ctx();
-    return c ? validateAoeShape(keys, c, spec.kind) : null;
-  };
-
   const paint = (): void => {
-    const v = validation();
-    const ok = !!v?.ok && inRange;
+    const ok = inRange && keys.length > 0;
     highlightGridOffsets(keys.map(parseKey), HIGHLIGHT_LAYER, ok ? color : 0xff3333, ok ? 0.38 : 0.3);
-    renderPanel();
   };
 
-  const widthBounds = () => ({ min: 1, max: Math.max(1, maxSteps * 2 + 1) });
-
-  function renderPanel(): void {
-    const v = validation();
-    const budget = v?.budget ?? (lattice ? aoeShapeBudget(lattice, radiusSteps) : 0);
-    const locked = lockOn && !lockEditable;
-    const kindButtons = AOE_SHAPE_KINDS.map(
-      (k) =>
-        `<button type="button" data-kind="${k}" ${locked ? 'disabled' : ''} style="flex:1;padding:2px 4px;${
-          spec.kind === k ? 'background:#c9a35a;color:#111;font-weight:600;' : ''
-        }">${AOE_SHAPE_LABEL_DE[k]}</button>`,
-    ).join('');
-    let params = '';
-    if (spec.kind === 'line' || spec.kind === 'block') {
-      const w = spec.width ?? (spec.kind === 'block' ? defaultBlockWidth(budget) : 1);
-      params = `<div style="margin-top:6px">Breite: <button type="button" data-act="w-" ${locked ? 'disabled' : ''}>−</button>
-        <strong>${w}</strong> <button type="button" data-act="w+" ${locked ? 'disabled' : ''}>+</button> Felder</div>`;
-    } else if (spec.kind === 'ring') {
-      const inner = spec.innerSteps ?? defaultRingInnerSteps(radiusSteps);
-      params = `<div style="margin-top:6px">Innerer Abstand: <button type="button" data-act="r-" ${locked ? 'disabled' : ''}>−</button>
-        <strong>${inner}</strong> <button type="button" data-act="r+" ${locked ? 'disabled' : ''}>+</button> Felder</div>`;
-    } else if (spec.kind === 'free') {
-      params = `<div style="margin-top:6px;display:flex;gap:4px">
-        <button type="button" data-act="free-circle" ${locked ? 'disabled' : ''}>Kreis übernehmen</button>
-        <button type="button" data-act="free-clear" ${locked ? 'disabled' : ''}>Leeren</button></div>`;
-    }
-    const hint = !anchorLocked
-      ? 'Ausgangspunkt in Reichweite anklicken.'
-      : spec.kind === 'free'
-        ? 'Linksklick/Ziehen setzt Felder, Rechtsklick entfernt. Enter bestätigt, Esc bricht ab.'
-        : spec.kind === 'circle'
-          ? 'Klick oder Enter bestätigt, Esc/Rechtsklick bricht ab.'
-          : 'Maus richtet die Form aus. Klick oder Enter bestätigt, Esc/Rechtsklick bricht ab.';
-    const problems = v && !v.ok ? v.problems.map((p) => AOE_SHAPE_PROBLEM_TEXT_DE[p]).join(' ') : '';
-    const affected = lattice ? tokenIdsInAoeCells(keys, casterToken?.id).length : 0;
-    const lockRow = artifact
-      ? `<label style="display:block;margin-top:6px;${lockEditable ? '' : 'opacity:0.75'}">
-          <input type="checkbox" data-act="lock" ${lockOn ? 'checked' : ''} ${lockEditable ? '' : 'disabled'}>
-          Form für dieses Artefakt festlegen${lock?.setBy === 'gm' ? ' (Spielleiter)' : ''}</label>`
-      : '';
-    const canConfirm = anchorLocked && !!v?.ok;
-    if (!body) return;
-    body.innerHTML = `
-      <div style="display:flex;gap:3px">${kindButtons}</div>
-      ${params}
-      <div style="margin-top:6px">Felder: <strong>${v?.count ?? 0} / ${budget}</strong> · max. ${maxSteps} Felder vom Ausgangspunkt · betroffen: ${affected}</div>
-      ${problems ? `<div style="color:#ff8080;margin-top:4px">${escapeHtml(problems)}</div>` : ''}
-      <div style="opacity:0.8;margin-top:4px">${hint}</div>
-      ${lockRow}
-      <div style="display:flex;gap:6px;margin-top:8px">
-        <button type="button" data-act="confirm" ${canConfirm ? '' : 'disabled'} style="flex:1">Bestätigen</button>
-        <button type="button" data-act="cancel" style="flex:1">Abbrechen</button>
-      </div>`;
-  }
+  notify?.info?.(
+    selfAnchored
+      ? `${String(option.name || 'AoE')} (${AOE_SHAPE_LABEL_DE[spec.kind]}): mit der Maus ausrichten, Klick bestätigt, Rechtsklick/Esc bricht ab.`
+      : `${String(option.name || 'AoE')} (${AOE_SHAPE_LABEL_DE[spec.kind]}): Punkt in Reichweite anklicken, Rechtsklick/Esc bricht ab.`,
+  );
 
   return new Promise<AoeShapePickResult | null>((resolve) => {
     let done = false;
 
-    const cleanup = (): void => {
+    const finish = (r: AoeShapePickResult | null): void => {
+      if (done) return;
+      done = true;
       canvasRef?.stage?.off?.('pointermove', onMove);
       canvasRef?.stage?.off?.('pointerdown', onDown);
-      canvasRef?.stage?.off?.('pointerup', onUp);
       window.removeEventListener('keydown', onKey, true);
       clearHexHighlight(HIGHLIGHT_LAYER);
       try {
@@ -462,138 +380,28 @@ export function runAoeShapePicker(params: AoeShapePickParams): Promise<AoeShapeP
       } catch {
         /* ignore */
       }
-      windowClosedByPicker = true;
-      closeWindow();
       activeCancel = null;
+      resolve(r);
     };
-
-    const finish = (result: AoeShapePickResult | null): void => {
-      if (done) return;
-      done = true;
-      cleanup();
-      resolve(result);
-    };
-
-    const confirm = (): void => {
-      const v = validation();
-      if (!lattice || !anchorLocked || !v?.ok || !anchorPoint) {
-        (globalThis as any).ui?.notifications?.warn?.(
-          v && !v.ok ? v.problems.map((p) => AOE_SHAPE_PROBLEM_TEXT_DE[p]).join(' ') : 'Form ist noch nicht gültig.',
-        );
-        return;
-      }
-      const stored: StoredAoeShape = { kind: spec.kind };
-      if (spec.width !== undefined) stored.width = spec.width;
-      if (spec.innerSteps !== undefined) stored.innerSteps = spec.innerSteps;
-      if (spec.kind === 'free') stored.freeRel = toRel(lattice.anchorKey, keys);
-      void writeLastUsed(casterToken, option, stored);
-      if (artifact && lockEditable) {
-        const user = (globalThis as any).game?.user;
-        if (lockOn) void writeAoeShapeLock(option, { ...stored, setBy: user?.isGM ? 'gm' : 'player' });
-        else if (lock) void writeAoeShapeLock(option, null);
-      }
-      finish({
-        anchor: { x: lattice.anchor.x, y: lattice.anchor.y },
-        keys: [...keys],
-        offsets: keys.map(parseKey),
-        tokenIds: tokenIdsInAoeCells(keys, casterToken?.id),
-        spec: { ...spec },
-      });
-    };
-
     activeCancel = () => finish(null);
-
-    function attachBody(el: HTMLElement | null): void {
-      if (!el || body === el) return;
-      body = el;
-      body.addEventListener('click', (ev) => onPanelClick?.(ev as MouseEvent));
-      renderPanel();
-    }
-
-    /** Framed, draggable Foundry window (like the AoE target panel); plain box as fallback. */
-    function openShapeWindow(): void {
-      const api = (globalThis as any).foundry?.applications?.api;
-      const title = `${String(option.name || 'AoE')} — Form`;
-      if (api?.ApplicationV2) {
-        class AoeShapeWindow extends api.ApplicationV2 {
-          static DEFAULT_OPTIONS = {
-            id: 'mastery-aoe-shape-window',
-            classes: ['mastery-system', 'mastery-aoe-shape-window'],
-            position: { width: 380, height: 'auto', top: 80 },
-            window: { title, frame: true, positioned: true, resizable: false, minimizable: false },
-          };
-          async _renderHTML(): Promise<string> {
-            return '<div class="mastery-aoe-shape-body" style="font-size:13px"></div>';
-          }
-          _replaceHTML(result: string, content: HTMLElement): void {
-            content.innerHTML = result;
-          }
-          async _onRender(context: any, opts: any): Promise<void> {
-            await super._onRender?.(context, opts);
-            const root = (this as any).element as HTMLElement | null;
-            attachBody(root?.querySelector?.('.mastery-aoe-shape-body') as HTMLElement | null);
-          }
-          async _onClose(opts: any): Promise<void> {
-            await super._onClose?.(opts);
-            if (!windowClosedByPicker) finish(null);
-          }
-        }
-        const app = new AoeShapeWindow();
-        closeWindow = () => void app.close();
-        void app.render({ force: true });
-        return;
-      }
-      const box = document.createElement('div');
-      box.className = 'mastery-aoe-shape-panel';
-      box.style.cssText =
-        'position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100;width:360px;' +
-        'background:rgba(20,18,16,0.94);color:#eee;border:1px solid #c9a35a;border-radius:6px;padding:8px 10px;font-size:13px;';
-      document.body.appendChild(box);
-      closeWindow = () => box.remove();
-      attachBody(box);
-    }
-
-    const cellAt = (world: AoePoint): string | null => {
-      const o = readOffset(grid()?.getOffset?.(world));
-      return o ? keyOf(o) : null;
-    };
-
-    const applyPaint = (key: string | null): void => {
-      if (!key || !lattice || !painting) return;
-      const cur = new Set(keys);
-      if (painting === 'add') cur.add(key);
-      else cur.delete(key);
-      freeRel = toRel(lattice.anchorKey, Array.from(cur));
-      recompute();
-      paint();
-    };
 
     function onMove(ev: any): void {
       try {
         const world = eventWorldPoint(ev);
-        if (!anchorLocked) {
+        if (selfAnchored) {
+          if (!lattice) return;
+          direction = { x: world.x - lattice.anchor.x, y: world.y - lattice.anchor.y };
+        } else {
           const snapped = snapWorldCenter(world.x, world.y);
           inRange = isWithinMasteryPowerRange(casterToken.center, snapped, params.rangeMeters);
           rangeLine.clear();
           rangeLine.lineStyle(2, inRange ? color : 0xff4444, 0.8);
           rangeLine.moveTo(casterToken.center.x, casterToken.center.y);
           rangeLine.lineTo(snapped.x, snapped.y);
-          const k = cellAt(snapped);
-          if (!lattice || lattice.anchorKey !== k) {
-            anchorPoint = snapped;
-            lattice = buildFoundryAoeLattice(snapped, maxSteps);
-          }
+          const k = readOffset(grid()?.getOffset?.(snapped));
+          if (!lattice || !k || lattice.anchorKey !== keyOf(k)) lattice = buildFoundryAoeLattice(snapped, maxSteps);
           direction = { x: snapped.x - casterToken.center.x, y: snapped.y - casterToken.center.y };
-          recompute();
-          paint();
-          return;
         }
-        if (spec.kind === 'free') {
-          if (painting) applyPaint(cellAt(world));
-          return;
-        }
-        if (spec.kind === 'circle' || !lattice) return;
-        direction = { x: world.x - lattice.anchor.x, y: world.y - lattice.anchor.y };
         recompute();
         paint();
       } catch (err) {
@@ -602,47 +410,18 @@ export function runAoeShapePicker(params: AoeShapePickParams): Promise<AoeShapeP
     }
 
     function onDown(ev: any): void {
-      try {
-        const button = Number(ev?.button ?? ev?.data?.button ?? 0);
-        const world = eventWorldPoint(ev);
-        if (button === 2 || button === 1) {
-          if (spec.kind === 'free' && anchorLocked && button === 2) {
-            painting = 'remove';
-            applyPaint(cellAt(world));
-            painting = null;
-            return;
-          }
-          finish(null);
-          return;
-        }
-        if (button !== 0) return;
-        if (!anchorLocked) {
-          if (!inRange || !lattice) {
-            (globalThis as any).ui?.notifications?.warn?.('Ausgangspunkt liegt außerhalb der Reichweite.');
-            return;
-          }
-          anchorLocked = true;
-          rangeLine.clear();
-          recompute();
-          paint();
-          if (spec.kind === 'circle') confirm();
-          return;
-        }
-        if (spec.kind === 'free') {
-          const k = cellAt(world);
-          if (!k) return;
-          painting = keys.includes(k) ? 'remove' : 'add';
-          applyPaint(k);
-          return;
-        }
-        confirm();
-      } catch (err) {
-        console.error('Mastery System | AoE shape click failed', err);
+      const button = Number(ev?.button ?? ev?.data?.button ?? 0);
+      if (button === 2 || button === 1) {
+        finish(null);
+        return;
       }
-    }
-
-    function onUp(): void {
-      painting = null;
+      if (button !== 0) return;
+      if (!lattice || !keys.length) return;
+      if (!inRange) {
+        notify?.warn?.('Ausgangspunkt liegt außerhalb der Reichweite.');
+        return;
+      }
+      finish(result());
     }
 
     function onKey(ev: KeyboardEvent): void {
@@ -651,71 +430,15 @@ export function runAoeShapePicker(params: AoeShapePickParams): Promise<AoeShapeP
       if (ev.key === 'Escape') {
         ev.stopPropagation();
         finish(null);
-      } else if (ev.key === 'Enter') {
-        ev.stopPropagation();
-        ev.preventDefault();
-        confirm();
       }
     }
-
-    onPanelClick = (ev: MouseEvent) => {
-      const el = (ev.target as HTMLElement)?.closest?.('[data-kind],[data-act]') as HTMLElement | null;
-      if (!el) return;
-      const kind = el.dataset.kind as AoeShapeKind | undefined;
-      const act = el.dataset.act;
-      if (kind) {
-        const budget = lattice ? aoeShapeBudget(lattice, radiusSteps) : 0;
-        if (kind === 'free') {
-          freeRel = lattice ? toRel(lattice.anchorKey, keys) : null;
-          spec = { kind: 'free' };
-        } else if (kind === 'line') spec = { kind, width: 1 };
-        else if (kind === 'block') spec = { kind, width: defaultBlockWidth(budget) };
-        else if (kind === 'ring') spec = { kind, innerSteps: defaultRingInnerSteps(radiusSteps) };
-        else spec = { kind: 'circle' };
-        recompute();
-        paint();
-        return;
-      }
-      const { min, max } = widthBounds();
-      if (act === 'w-' || act === 'w+') {
-        const budget = lattice ? aoeShapeBudget(lattice, radiusSteps) : 0;
-        const cur = spec.width ?? (spec.kind === 'block' ? defaultBlockWidth(budget) : 1);
-        spec = { ...spec, width: Math.min(max, Math.max(min, normalizeAoeShapeWidth(cur + (act === 'w+' ? 2 : -2)))) };
-        if (act === 'w-' && cur <= 1) spec.width = 1;
-      } else if (act === 'r-' || act === 'r+') {
-        const cur = spec.innerSteps ?? defaultRingInnerSteps(radiusSteps);
-        spec = { ...spec, innerSteps: Math.min(Math.max(1, maxSteps), Math.max(1, cur + (act === 'r+' ? 1 : -1))) };
-      } else if (act === 'free-circle') {
-        const c = ctx();
-        freeRel = c ? toRel(c.lattice.anchorKey, buildAoeShapeKeys({ kind: 'circle' }, c)) : null;
-      } else if (act === 'free-clear') {
-        freeRel = [];
-      } else if (act === 'lock') {
-        lockOn = (el as HTMLInputElement).checked;
-      } else if (act === 'confirm') {
-        confirm();
-        return;
-      } else if (act === 'cancel') {
-        finish(null);
-        return;
-      } else return;
-      recompute();
-      paint();
-    };
-
-    openShapeWindow();
 
     canvasRef?.stage?.on?.('pointermove', onMove);
     canvasRef?.stage?.on?.('pointerdown', onDown);
-    canvasRef?.stage?.on?.('pointerup', onUp);
     window.addEventListener('keydown', onKey, true);
-
-    if (selfAnchored && !lattice) {
-      (globalThis as any).ui?.notifications?.warn?.('AoE-Form: Raster nicht verfügbar.');
-      finish(null);
-      return;
+    if (selfAnchored) {
+      recompute();
+      paint();
     }
-    recompute();
-    paint();
   });
 }
