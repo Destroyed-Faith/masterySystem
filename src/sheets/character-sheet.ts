@@ -3001,7 +3001,11 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       await StonePowersDialog.showForActor(this.actor, combatant, { explicit: true });
     });
 
-    html.on('click', '[data-action="switchWeaponSet"]', async (ev: JQuery.ClickEvent) => {
+    // ApplicationV2 keeps `this.element` across renders: every delegated handler on
+    // `html` needs a namespace + off(), or each render adds another copy and one
+    // click runs it once per render so far (Load badge toggled back, Artifact
+    // upgrade requested several times, …).
+    html.off('click.msWeaponSetSwitch').on('click.msWeaponSetSwitch', '[data-action="switchWeaponSet"]', async (ev: JQuery.ClickEvent) => {
       ev.preventDefault();
       ev.stopPropagation();
       if (!canCurrentUserUpdateDocument(this.actor)) return;
@@ -3011,7 +3015,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       await swapWeaponSet(this.actor, target);
     });
 
-    html.on('click', '[data-action="addWeaponSet"]', async (ev: JQuery.ClickEvent) => {
+    html.off('click.msWeaponSetAdd').on('click.msWeaponSetAdd', '[data-action="addWeaponSet"]', async (ev: JQuery.ClickEvent) => {
       ev.preventDefault();
       ev.stopPropagation();
       if (!(globalThis as any).game?.user?.isGM) return;
@@ -3034,7 +3038,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       await openProgressionHubDialog(this.actor, { expandSection: section as any });
     });
 
-    html.on('click', '.df-artifact-badge[data-action="openProgressionArtifacts"]', async (ev: JQuery.ClickEvent) => {
+    html.off('click.msArtifactBadge').on('click.msArtifactBadge', '.df-artifact-badge[data-action="openProgressionArtifacts"]', async (ev: JQuery.ClickEvent) => {
       ev.preventDefault();
       ev.stopPropagation();
       if (!this.actor.isOwner) return;
@@ -3042,7 +3046,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       await openProgressionHubDialog(this.actor, { expandSection: 'artifacts' });
     });
 
-    html.on('click', '.df-load-badge[data-action="toggleWeaponLoad"]', async (ev: JQuery.ClickEvent) => {
+    html.off('click.msWeaponLoad').on('click.msWeaponLoad', '.df-load-badge[data-action="toggleWeaponLoad"]', async (ev: JQuery.ClickEvent) => {
       ev.preventDefault();
       ev.stopPropagation();
       if (!this.actor.isOwner) return;
@@ -3065,7 +3069,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       this.render(false);
     });
 
-    html.on('click', '[data-action="artifact-activate"]', async (ev: JQuery.ClickEvent) => {
+    html.off('click.msArtifactActivate').on('click.msArtifactActivate', '[data-action="artifact-activate"]', async (ev: JQuery.ClickEvent) => {
       ev.preventDefault();
       ev.stopPropagation();
       if (!this.actor.isOwner) return;
@@ -3079,7 +3083,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       if (ok) this.render(false);
     });
 
-    html.on('click', '[data-action="artifact-upgrade"]', async (ev: JQuery.ClickEvent) => {
+    html.off('click.msArtifactUpgrade').on('click.msArtifactUpgrade', '[data-action="artifact-upgrade"]', async (ev: JQuery.ClickEvent) => {
       ev.preventDefault();
       ev.stopPropagation();
       if (!this.actor.isOwner) return;
@@ -3165,15 +3169,16 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     });
     
     // Mark creation-tour tabs as reviewed when the player opens them.
+    html.off('click.msCreationTour');
     if (!creationComplete) {
-      html.on('click', 'a[data-tab="disadvantages"]', async () => {
+      html.on('click.msCreationTour', 'a[data-tab="disadvantages"]', async () => {
         const system = (this.actor as any).system;
         if (!system.creation?.disadvantagesReviewed) {
           await this.actor.update({ 'system.creation.disadvantagesReviewed': true });
           this.render();
         }
       });
-      html.on('click', 'a[data-tab="equipment"]', async () => {
+      html.on('click.msCreationTour', 'a[data-tab="equipment"]', async () => {
         const system = (this.actor as any).system;
         if (!system.creation?.equipmentReviewed) {
           await this.actor.update({ 'system.creation.equipmentReviewed': true });

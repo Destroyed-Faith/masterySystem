@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Character sheet click handlers piled up:** Eight delegated click handlers (switch / add Weapon Set, Load badge, Artifact activate / upgrade, Progression Artifacts badge, creation-tour tabs) were added again on every sheet render, so one click ran them once per render so far (the Load badge could toggle back, Artifact upgrades were requested several times). They are now namespaced and cleared before binding; `tests/sheet-listener-idempotency.test.ts` guards all sheets against new ones.
+
 ### Changed
 
 - **Performance – turn change:** Turn start state (action counters, slip / safe movement flags, turn stone usage) is saved in one write instead of up to five. Only one client writes it: the active GM, or without a GM the first connected owner (GM and owner no longer write the same flags at the same time).

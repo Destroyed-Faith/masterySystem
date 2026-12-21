@@ -2,7 +2,7 @@
 
 Source: **unit-test fixtures** (catalog template ids + neutral ZZZ_* names). Not a Foundry reference world. Legacy path decides.
 
-Generated: 2026-12-18T00:09:14.940Z
+Generated: 2026-12-21T00:22:51.983Z
 
 ## Summary
 
