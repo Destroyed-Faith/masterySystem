@@ -6,6 +6,7 @@ import {
   firstUnfinishedTurnIndex,
   hasSpentAttackOrMovementThisRound,
   previewInitiativeLanding,
+  previewInitiativeOrder,
 } from '../src/combat/initiative-delay.js';
 
 vi.mock('../src/combat/action-economy.js', () => ({
@@ -159,7 +160,22 @@ describe('mid-round order helpers', () => {
     ).toBe(1);
   });
 
-  it('previewInitiativeLanding summarizes neighbors', () => {
+  it('previewInitiativeOrder includes every combatant and moves the actor', () => {
+    const ordered = previewInitiativeOrder({
+      combatants: [
+        { id: 'a', name: 'Alaris', initiative: 20 },
+        { id: 'npc', name: 'Jailer', initiative: 14 },
+        { id: 'b', name: 'Brannoc', initiative: 12 },
+        { id: 'c', name: 'Isel', initiative: 10 },
+      ],
+      moverId: 'b',
+      proposedIni: 9,
+    });
+    expect(ordered.map((r) => r.id)).toEqual(['a', 'npc', 'c', 'b']);
+    expect(ordered.find((r) => r.id === 'b')?.initiative).toBe(9);
+  });
+
+  it('previewInitiativeLanding reports slot after reorder', () => {
     const landing = previewInitiativeLanding({
       combatants: [
         { id: 'a', name: 'Alaris', initiative: 20 },
@@ -171,6 +187,6 @@ describe('mid-round order helpers', () => {
     });
     expect(landing.position).toBe(3);
     expect(landing.beforeName).toBe('Isel');
-    expect(landing.summary).toContain('Isel');
+    expect(landing.ordered.map((r) => r.id)).toEqual(['a', 'c', 'b']);
   });
 });

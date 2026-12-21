@@ -101,7 +101,10 @@ export interface InitiativeLandingPreview {
   beforeName: string | null;
   /** Acts immediately after you (later in the Round), if any. */
   afterName: string | null;
+  /** @deprecated Prefer the live ordered list in the dialog; kept for tests. */
   summary: string;
+  /** Full active order after applying the mover's proposed Initiative. */
+  ordered: InitiativeOrderPreviewRow[];
 }
 
 /** Sort higher Initiative first (Mastery carousel order). */
@@ -114,12 +117,15 @@ export function sortCombatantsByInitiativeDesc<T extends InitiativeOrderPreviewR
   });
 }
 
-/** Where the mover lands if their Initiative becomes `proposedIni`. */
-export function previewInitiativeLanding(opts: {
+/**
+ * Full Initiative order if the mover's score becomes `proposedIni`.
+ * Includes every non-defeated combatant (PCs and enemies).
+ */
+export function previewInitiativeOrder(opts: {
   combatants: InitiativeOrderPreviewRow[];
   moverId: string;
   proposedIni: number;
-}): InitiativeLandingPreview {
+}): InitiativeOrderPreviewRow[] {
   const moverId = String(opts.moverId || '');
   const proposed = Math.max(0, Math.floor(Number(opts.proposedIni) || 0));
   const active = opts.combatants
@@ -129,18 +135,30 @@ export function previewInitiativeLanding(opts: {
         ? { ...c, initiative: proposed }
         : { ...c, initiative: Math.floor(Number(c.initiative) || 0) },
     );
-  const ordered = sortCombatantsByInitiativeDesc(active);
+  return sortCombatantsByInitiativeDesc(active);
+}
+
+/** Where the mover lands if their Initiative becomes `proposedIni`. */
+export function previewInitiativeLanding(opts: {
+  combatants: InitiativeOrderPreviewRow[];
+  moverId: string;
+  proposedIni: number;
+}): InitiativeLandingPreview {
+  const moverId = String(opts.moverId || '');
+  const ordered = previewInitiativeOrder(opts);
   const idx = ordered.findIndex((c) => String(c.id) === moverId);
   const position = idx >= 0 ? idx + 1 : ordered.length;
   const total = ordered.length;
   const beforeName = idx > 0 ? ordered[idx - 1]?.name ?? null : null;
   const afterName = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1]?.name ?? null : null;
-  let summary = `Slot ${position} / ${total}`;
-  if (beforeName && afterName) summary = `After ${beforeName} · before ${afterName}`;
-  else if (beforeName) summary = `After ${beforeName} (last)`;
-  else if (afterName) summary = `First · before ${afterName}`;
-  else summary = 'Only combatant';
-  return { position, total, beforeName, afterName, summary };
+  return {
+    position,
+    total,
+    beforeName,
+    afterName,
+    summary: `Slot ${position} / ${total}`,
+    ordered,
+  };
 }
 
 export const MS_INITIAL_INITIATIVE_FLAG = 'msInitialInitiativeScore';

@@ -194,7 +194,7 @@
       "editInitiativeFailed": "Could not update initiative — see the console.",
       "delayInitiativeHint": "Lower your Initiative — before Attack/Movement this Round",
       "delayInitiativeTitle": "Lower Initiative",
-      "delayInitiativeLead": "Lower your Initiative only (no Stones). See who already acted. Blocked after Attack or Movement this Round. Order updates now.",
+      "delayInitiativeLead": "Everyone in the fight is listed (enemies included). Minus moves your green row down the order (no Stones). Blocked after Attack or Movement this Round.",
       "delayInitiativeDone": "Initiative lowered — carousel reordered.",
       "delayInitiativeBlocked": "Initiative can only be lowered before any Attack or Movement Action this Round.",
       "iniStatusDone": "acted",

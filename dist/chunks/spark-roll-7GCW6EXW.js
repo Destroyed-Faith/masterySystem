@@ -1,0 +1,2 @@
+import{SPARK_SUCCESS_FACES,evaluateSparkFaces,formatSparkRollChatHtml,init_spark_roll,isSparkSuccessFace,performSparkRoll,rollSparkFaces}from"./chunk-224NA3QW.js";import"./chunk-TBDHNOES.js";import"./chunk-2Y5Q6VKI.js";import"./chunk-IKRHDPD7.js";init_spark_roll();export{SPARK_SUCCESS_FACES,evaluateSparkFaces,formatSparkRollChatHtml,isSparkSuccessFace,performSparkRoll,rollSparkFaces};
+//# sourceMappingURL=spark-roll-7GCW6EXW.js.map

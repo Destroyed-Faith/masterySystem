@@ -16,6 +16,8 @@ export interface RollsSkillStartInput {
   mode: RollsSkillMode;
   /** Default Base TN for Standard checks. */
   baseTn: number;
+  /** Whole-request Physical attempt (armor/shield penalty for every roll). */
+  physicalAttempt?: boolean;
   /** Optional audience restriction; empty = open join. */
   invitedActorIds: string[];
   comparative: RollsComparativeConfig;
@@ -52,6 +54,7 @@ export async function startSkillWorkflowFromRolls(
     baseTn: Math.max(0, Math.floor(Number(input.baseTn) || 12)),
     mode: input.mode,
     showTn: input.showTn,
+    physicalAttempt: !!input.physicalAttempt,
     invitedActorIds: [...(input.invitedActorIds || [])],
     ...(input.mode === 'comparative'
       ? { comparative: toComparativeMeta(input.comparative) }

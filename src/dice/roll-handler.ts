@@ -1047,21 +1047,27 @@ async function sendRollToChat(
                       : 'MISS'
                 }</strong></span>
               </div>
-              ${result.raises > 0 ? `
+              ${
+                !skillCheckMeta && Number(result.raises) > 0
+                  ? `
                 <div class="result-line">
                   <span><strong>Raises available:</strong></span>
                   <span class="value"><strong>${result.raises}</strong></span>
-                </div>
-              ` : ''}
+                </div>`
+                  : ''
+              }
               ${
                 skillCheckMeta && result.success
                   ? `
               <div class="result-line md-sublabel">
                 <span>Raise budget:</span>
-                <span class="value">${skillCheckMeta.paidRaisesDeclared} Paid${
+                <span class="value">${Math.max(
+                  0,
+                  Math.floor(Number(skillCheckMeta.paidRaisesDeclared) || 0),
+                )} Paid${
                       skillCheckMeta.trained === false
                         ? ' · Untrained (no Raises)'
-                        : ' · Free Raises after success'
+                        : ' · Free Raises after success (panel below)'
                     }</span>
               </div>`
                   : ''

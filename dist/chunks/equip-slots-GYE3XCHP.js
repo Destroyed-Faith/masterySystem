@@ -1,0 +1,2 @@
+import{LEGACY_PAPERDOLL_SLOT_MAP,PAPERDOLL_SLOT_KEYS,getNormalizedEquipSlots,inferArtifactEquipSlots,inferDefaultEquipSlotsForType,init_equip_slots,listCarriedItemsForPaperdollSlot,normalizeSlotKey}from"./chunk-5LOZHQKC.js";import"./chunk-FUNMQHHY.js";import"./chunk-IKRHDPD7.js";init_equip_slots();export{LEGACY_PAPERDOLL_SLOT_MAP,PAPERDOLL_SLOT_KEYS,getNormalizedEquipSlots,inferArtifactEquipSlots,inferDefaultEquipSlotsForType,listCarriedItemsForPaperdollSlot,normalizeSlotKey};
+//# sourceMappingURL=equip-slots-GYE3XCHP.js.map

@@ -1,2 +1,0 @@
-import{DEFAULT_MANUAL_ADJUSTMENTS,init_manual_adjustments,manualKindFromRollKind,manualRollBonusForKind,normalizeManualAdjustments,readManualAdjustments}from"./chunk-HVNUL2CF.js";import"./chunk-IKRHDPD7.js";init_manual_adjustments();export{DEFAULT_MANUAL_ADJUSTMENTS,manualKindFromRollKind,manualRollBonusForKind,normalizeManualAdjustments,readManualAdjustments};
-//# sourceMappingURL=manual-adjustments-7AQB27UW.js.map

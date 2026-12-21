@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../src/chat/chat-message-permission.ts"],
-  "sourcesContent": ["/**\n * ChatMessage updates are allowed for the author and the GM. Other players\n * still render the same card, and must not write its flags.\n */\nexport function userMayUpdateChatMessage(\n  message: { canUserModify?: (user: unknown, action: string) => boolean; author?: { id?: string } | null } | null | undefined,\n  user: { id?: string; isGM?: boolean } | null | undefined,\n): boolean {\n  if (!message || !user) return false;\n  if (typeof message.canUserModify === 'function') {\n    try {\n      return message.canUserModify(user, 'update') === true;\n    } catch {\n      return false;\n    }\n  }\n  if (user.isGM === true) return true;\n  const authorId = message.author?.id ?? null;\n  return authorId != null && authorId === user.id;\n}\n"],
-  "mappings": "8CAIO,SAAS,yBACd,QACA,KACS,CACT,GAAI,CAAC,SAAW,CAAC,KAAM,MAAO,GAC9B,GAAI,OAAO,QAAQ,eAAkB,WACnC,GAAI,CACF,OAAO,QAAQ,cAAc,KAAM,QAAQ,IAAM,EACnD,MAAQ,CACN,MAAO,EACT,CAEF,GAAI,KAAK,OAAS,GAAM,MAAO,GAC/B,IAAM,SAAW,QAAQ,QAAQ,IAAM,KACvC,OAAO,UAAY,MAAQ,WAAa,KAAK,EAC/C,CAnBA,6FAIgB",
-  "names": []
-}

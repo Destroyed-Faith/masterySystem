@@ -614,6 +614,7 @@
   padding: 0.25rem 0.35rem;
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.12);
+  transition: background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
 }
 
 .ms-carousel-ini-name {
@@ -1677,7 +1678,21 @@ body.mastery-carousel-resizing #mastery-combat-carousel * {
 .ms-carousel-ini-row.is-readonly .ms-carousel-ini-value {
   opacity: 0.75;
 }
+.ms-carousel-ini-row.is-own {
+  background: rgba(46, 160, 90, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(90, 200, 120, 0.55);
+}
 .ms-carousel-ini-row.is-own .ms-carousel-ini-name {
   font-weight: 700;
+  color: #d8ffe6;
+}
+.ms-carousel-ini-row.is-npc.is-readonly {
+  background: rgba(140, 40, 40, 0.18);
+}
+.ms-carousel-ini-row.is-current:not(.is-own) {
+  box-shadow: inset 3px 0 0 #ffd166;
+}
+.ms-carousel-ini-row.is-done {
+  opacity: 0.55;
 }
 

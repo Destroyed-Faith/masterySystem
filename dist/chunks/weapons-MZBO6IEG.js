@@ -1,2 +1,0 @@
-import{WEAPONS,WEAPON_PROPERTIES,describeInnateAbility,getAllWeapons,getWeapon,getWeaponsByHands,getWeaponsByType,getWeaponsWithProperty,init_weapons,masteryWeaponCatalogKey,matchesMasteryWeaponCatalog}from"./chunk-S2A33RBA.js";import"./chunk-IKRHDPD7.js";init_weapons();export{WEAPONS,WEAPON_PROPERTIES,describeInnateAbility,getAllWeapons,getWeapon,getWeaponsByHands,getWeaponsByType,getWeaponsWithProperty,masteryWeaponCatalogKey,matchesMasteryWeaponCatalog};
-//# sourceMappingURL=weapons-MZBO6IEG.js.map
