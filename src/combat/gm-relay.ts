@@ -22,9 +22,14 @@ function newRequestId(): string {
 async function askGm(payload: Record<string, unknown>): Promise<boolean> {
   const g = globalThis as any;
   if (!g.game?.socket) return false;
+  const gmVisible = hasActiveGm();
+  if (!gmVisible) {
+    // Nobody can answer: say so now instead of after the 8 s timeout.
+    g.ui?.notifications?.warn?.('Kein GM verbunden — Änderung nicht möglich.');
+    return false;
+  }
   const requestId = newRequestId();
   const replyTo = String(g.game.user?.id || '');
-  const gmVisible = hasActiveGm();
   const ok = await new Promise<boolean>((resolve) => {
     const timer = setTimeout(() => {
       pending.delete(requestId);
@@ -36,9 +41,6 @@ async function askGm(payload: Record<string, unknown>): Promise<boolean> {
     });
     g.game.socket.emit(ENCOUNTER_SOCKET, encodeSocketOperators({ ...payload, requestId, replyTo }));
   });
-  if (!ok && !gmVisible) {
-    g.ui?.notifications?.warn?.('Kein GM verbunden — Änderung nicht möglich.');
-  }
   return ok;
 }
 

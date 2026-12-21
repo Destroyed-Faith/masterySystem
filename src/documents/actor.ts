@@ -166,6 +166,21 @@ export class MasteryActor extends Actor {
     return allowed;
   }
 
+  /**
+   * Removing a flag that is not set changes nothing, but Foundry still sends an
+   * update (one server round trip each). Cleanup paths unset a dozen flags per
+   * actor in a row — encounter preparation waited on ~70 of these before the
+   * carousel appeared. Skip the write when the flag is already absent.
+   */
+  async unsetFlag(scope: string, key: string): Promise<any> {
+    try {
+      if ((this as any).getFlag(scope, key) === undefined) return this;
+    } catch {
+      /* unknown scope etc. — let Foundry report it */
+    }
+    return (super.unsetFlag as any)(scope, key);
+  }
+
   async _preUpdate(changed: any, options: any, user: any) {
     if (options?.[LEGACY_SKILL_MIGRATION_OPTION] === true) return super._preUpdate(changed, options, user);
     const dropped = quarantineLegacySkillWrites(

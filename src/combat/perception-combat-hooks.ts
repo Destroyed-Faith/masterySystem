@@ -157,14 +157,17 @@ export async function resetPerceptionForCombatEnd(combat?: any): Promise<void> {
   } catch {
     /* best-effort */
   }
-  for (const actor of actors) {
-    try {
-      await clearPerceptionCombatEncounterState(actor);
-      await syncInvisibilityFromPowers(actor);
-    } catch (err) {
-      console.warn('Mastery System | perception combat-end reset failed', actor?.name, err);
-    }
-  }
+  // Independent actors: reset in parallel (each actor's two steps stay in order).
+  await Promise.all(
+    Array.from(actors).map(async (actor: any) => {
+      try {
+        await clearPerceptionCombatEncounterState(actor);
+        await syncInvisibilityFromPowers(actor);
+      } catch (err) {
+        console.warn('Mastery System | perception combat-end reset failed', actor?.name, err);
+      }
+    }),
+  );
 }
 
 /**

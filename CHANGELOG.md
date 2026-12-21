@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.924] - 2026-12-21
+
+### Changed
+
+- **Performance — encounter preparation:** The combat carousel opens right away; the stale-state cleanup runs afterwards and in parallel per actor. `unsetFlag` on an actor flag that is not set no longer sends an update (preparation used to wait on dozens of such no-op server round trips before anything appeared).
+- **GM relay without a GM:** A player request that needs the GM (e.g. lowering Initiative) now reports "Kein GM verbunden" immediately instead of after an 8-second wait.
+
+### Fixed
+
+- **Broken characters in chat cards / toasts:** 34 lines in the token action code were double-encoded ("â€”" instead of "—", "Ã¤" instead of "ä"), e.g. the Quick Load card. A new test guards `src`, `templates`, `lang` and `styles` against this.
+
 ## [0.9.923] - 2026-12-21
 
 ### Changed

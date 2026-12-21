@@ -223,6 +223,17 @@ export async function beginEncounter(combat: Combat): Promise<void> {
 
   await updateEncounterSetup(combat, { started: true });
 
+  // Show the carousel first: everything below is cleanup the players do not wait
+  // on visually, and it used to keep the screen empty for several seconds.
+  const currentSetup = getEncounterSetup(combat);
+  if (!currentSetup.carouselShown) {
+    CombatCarouselApp.open();
+    game.socket?.emit(ENCOUNTER_SOCKET, {
+      type: 'msShowCarousel',
+      combatId: combat.id
+    });
+  }
+
   if (game.user?.isGM) {
     try {
       const { clearStaleStoneStateBeforeEncounter } = await import('./combat-end-cleanup.js');
@@ -238,25 +249,19 @@ export async function beginEncounter(combat: Combat): Promise<void> {
     }
     try {
       const { refillStonePoolsFromAttributes } = await import('./action-economy.js');
-      for (const combatant of combat.combatants) {
-        const actor = combatant.actor;
-        if (!actor || actor.type !== 'character') continue;
-        if (!canCurrentUserUpdateDocument(actor)) continue;
-        // Explicit encounter start: the one place a full Round-1 refill is intended.
-        await refillStonePoolsFromAttributes(actor, { force: true });
-      }
+      // Explicit encounter start: the one place a full Round-1 refill is intended.
+      const pcs = new Set<any>(
+        Array.from(combat.combatants)
+          .map((combatant: any) => combatant.actor)
+          .filter((actor: any) => actor && actor.type === 'character' && canCurrentUserUpdateDocument(actor)),
+      );
+      await Promise.all(Array.from(pcs).map((actor: any) => refillStonePoolsFromAttributes(actor, { force: true })));
     } catch (err) {
       console.warn('Mastery System | Round-1 stone refill before encounter failed', err);
     }
   }
 
-  const currentSetup = getEncounterSetup(combat);
   if (!currentSetup.carouselShown) {
-    CombatCarouselApp.open();
-    game.socket?.emit(ENCOUNTER_SOCKET, {
-      type: 'msShowCarousel',
-      combatId: combat.id
-    });
     await updateEncounterSetup(combat, { carouselShown: true });
   }
 

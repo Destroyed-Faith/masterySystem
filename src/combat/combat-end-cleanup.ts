@@ -221,36 +221,43 @@ export async function clearNpcOngoingEffectsAfterCombat(combat: any): Promise<vo
  */
 export async function clearStaleStoneStateBeforeEncounter(combat: any): Promise<void> {
   if (!combat) return;
-  for (const actor of collectColorlessCleanupActors(combat)) {
-    try {
-      await clearInitiativeColorlessStones(actor);
-      await clearInspiredColorlessStones(actor);
-    } catch (err) {
-      console.warn('Mastery System | Colorless stone reset before encounter failed', err);
-    }
-  }
+  // Actors are independent documents: clean them in parallel (each actor's own
+  // steps stay in order). Sequentially this was one server round trip after the
+  // other for every combatant before preparation could show anything.
+  await Promise.all(
+    collectColorlessCleanupActors(combat).map(async (actor: any) => {
+      try {
+        await clearInitiativeColorlessStones(actor);
+        await clearInspiredColorlessStones(actor);
+      } catch (err) {
+        console.warn('Mastery System | Colorless stone reset before encounter failed', err);
+      }
+    }),
+  );
   // Safety net: Temp HP from a fight that ended without cleanup must not stack
   // onto the next encounter's stone Temporary HP.
   await resetTempHpAfterCombat(combat);
-  for (const actor of collectCleanupActors(combat)) {
-    try {
-      await actor.unsetFlag?.('mastery-system', 'stonePowersRoundPlan');
-    } catch (err) {
-      console.warn('Mastery System | Could not clear stale stone assignment snapshot', err);
-    }
-    try {
-      const { clearStoneCombatReady } = await import('../stones/stone-combat-ledger.js');
-      await clearStoneCombatReady(actor);
-    } catch (err) {
-      console.warn('Mastery System | Could not clear stale stone combat ledger', err);
-    }
-    try {
-      const { clearOncePerCombatStoneFlags } = await import('../stones/colorless-stones.js');
-      await clearOncePerCombatStoneFlags(actor);
-    } catch (err) {
-      console.warn('Mastery System | Could not clear once-per-combat stone flags', err);
-    }
-  }
+  const { clearStoneCombatReady } = await import('../stones/stone-combat-ledger.js');
+  const { clearOncePerCombatStoneFlags } = await import('../stones/colorless-stones.js');
+  await Promise.all(
+    collectCleanupActors(combat).map(async (actor: any) => {
+      try {
+        await actor.unsetFlag?.('mastery-system', 'stonePowersRoundPlan');
+      } catch (err) {
+        console.warn('Mastery System | Could not clear stale stone assignment snapshot', err);
+      }
+      try {
+        await clearStoneCombatReady(actor);
+      } catch (err) {
+        console.warn('Mastery System | Could not clear stale stone combat ledger', err);
+      }
+      try {
+        await clearOncePerCombatStoneFlags(actor);
+      } catch (err) {
+        console.warn('Mastery System | Could not clear once-per-combat stone flags', err);
+      }
+    }),
+  );
 }
 
 /** Single entry point for the `combatEnd` / `deleteCombat` hooks (GM only). */
