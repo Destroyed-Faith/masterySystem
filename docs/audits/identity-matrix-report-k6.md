@@ -1,6 +1,6 @@
 # Identity-Matrix Report (K6 final — all ranks 1–16)
 
-Generated: 2026-12-18T00:09:03.241Z
+Generated: 2026-12-21T01:10:46.014Z
 
 ## Coverage
 

@@ -1,0 +1,2 @@
+import{BASE_ARMOR,BASE_SHIELDS,BASE_WEAPONS,getAllArmor,getAllShields,getAllWeapons,getArmorByType,getArmorDefinitionForType,getShieldByType,getShieldDefinitionForType,getWeaponsByType,init_equipment,normalizeShieldTypeKey}from"./chunk-Y67PYZA4.js";import"./chunk-S2A33RBA.js";import"./chunk-IKRHDPD7.js";init_equipment();export{BASE_ARMOR,BASE_SHIELDS,BASE_WEAPONS,getAllArmor,getAllShields,getAllWeapons,getArmorByType,getArmorDefinitionForType,getShieldByType,getShieldDefinitionForType,getWeaponsByType,normalizeShieldTypeKey};
+//# sourceMappingURL=equipment-EVRCQQ2F.js.map

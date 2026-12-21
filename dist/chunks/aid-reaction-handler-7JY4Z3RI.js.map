@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../src/chat/aid-reaction-handler.ts"],
-  "sourcesContent": ["/**\r\n * DF 2026 \u2014 Aid retired.\r\n *\r\n * The Players Guide does not define Aid as a Basic Reaction or a +4 Final\r\n * Result bonus. Active Aid is removed from gameplay.\r\n *\r\n * This module only strips leftover `aid-skill-check` buttons from historical\r\n * chat cards so old messages cannot grant a bonus. It does not apply Aid.\r\n */\r\n\r\n/** Strip Aid buttons from rendered chat HTML (legacy cards). No bonus apply. */\r\nexport function registerAidReactionClickHandler(): void {\r\n  Hooks.on('renderChatMessageHTML', (_message: any, htmlRaw: HTMLElement | JQuery) => {\r\n    try {\r\n      const htmlEl = htmlRaw instanceof HTMLElement ? $(htmlRaw) : htmlRaw;\r\n      htmlEl.find('[data-action=\"aid-skill-check\"]').remove();\r\n      htmlEl.find('.skill-aid-panel').remove();\r\n    } catch (e) {\r\n      console.error('Mastery System | aid strip on chat render failed', e);\r\n    }\r\n  });\r\n}\r\n"],
-  "mappings": "wCAWO,SAAS,iCAAwC,CACtD,MAAM,GAAG,wBAAyB,CAAC,SAAe,UAAkC,CAClF,GAAI,CACF,IAAM,OAAS,mBAAmB,YAAc,EAAE,OAAO,EAAI,QAC7D,OAAO,KAAK,iCAAiC,EAAE,OAAO,EACtD,OAAO,KAAK,kBAAkB,EAAE,OAAO,CACzC,OAAS,EAAG,CACV,QAAQ,MAAM,mDAAoD,CAAC,CACrE,CACF,CAAC,CACH,CAVgB",
-  "names": []
-}

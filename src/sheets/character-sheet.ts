@@ -790,10 +790,14 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     const id = el.dataset.maneuverId;
     if (!id) return;
     // Opt-in maneuvers: shown only via showIds; checkbox remains "ausblenden".
+    // Write explicit booleans instead of `-=key` deletions: V14 deprecates that
+    // syntax, and a deletion only drops this document's own value — on an unlinked
+    // token (ActorDelta) the base actor's `true` showed through again, so a hidden
+    // maneuver (Move, Dash, Quick Load …) could never be switched back on.
     if (isOptInRadialManeuverId(id)) {
       if (el.checked) {
         await this.actor.update({
-          [`system.radialManeuverPrefs.showIds.-=${id}`]: null,
+          [`system.radialManeuverPrefs.showIds.${id}`]: false,
         });
       } else {
         await this.actor.update({
@@ -803,16 +807,9 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       this.render();
       return;
     }
-    // Foundry verschachtelte Updates mergen hideIds — einzelne Keys per -= entfernen, sonst bleibt „ausblenden“ aktiv.
-    if (el.checked) {
-      await this.actor.update({
-        [`system.radialManeuverPrefs.hideIds.${id}`]: true
-      });
-    } else {
-      await this.actor.update({
-        [`system.radialManeuverPrefs.hideIds.-=${id}`]: null
-      });
-    }
+    await this.actor.update({
+      [`system.radialManeuverPrefs.hideIds.${id}`]: el.checked,
+    });
     this.render();
   }
 

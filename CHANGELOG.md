@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.921] - 2026-12-21
+
+### Fixed
+
+- **Token Radial standard maneuvers could not be shown again:** Un-hiding a maneuver (Move, Dash, Quick Load, …) in the sheet's Token Radial panel wrote a `-=id` deletion. Foundry 14 deprecates that syntax, and a deletion only drops the document's own value, so a hidden maneuver could stay hidden. The panel now writes explicit `true` / `false` values (no more deprecation warnings for these toggles).
+
 ## [0.9.920] - 2026-12-21
 
 ### Added

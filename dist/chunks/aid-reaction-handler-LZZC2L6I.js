@@ -1,0 +1,2 @@
+import{__name}from"./chunk-IKRHDPD7.js";function registerAidReactionClickHandler(){Hooks.on("renderChatMessageHTML",(_message,htmlRaw)=>{try{let htmlEl=htmlRaw instanceof HTMLElement?$(htmlRaw):htmlRaw;htmlEl.find('[data-action="aid-skill-check"]').remove(),htmlEl.find(".skill-aid-panel").remove()}catch(e){console.error("Mastery System | aid strip on chat render failed",e)}})}__name(registerAidReactionClickHandler,"registerAidReactionClickHandler");export{registerAidReactionClickHandler};
+//# sourceMappingURL=aid-reaction-handler-LZZC2L6I.js.map
