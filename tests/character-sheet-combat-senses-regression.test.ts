@@ -72,8 +72,11 @@ describe('character sheet combat senses regression', () => {
     expect(sheetSource).not.toMatch(/#onBattleSenseSlotSelect/);
   });
 
-  it('blocks document re-renders during initial sheet mount', () => {
-    expect(sheetSource).toMatch(/if \(!this\.rendered \|\| this\.#isRendering\) return;/);
-    expect(sheetSource).toMatch(/#isRendering/);
+  it('never re-renders mid-mount: updates during a render are queued, not run or dropped', () => {
+    // _onUpdate: a render in flight queues one follow-up render and returns.
+    expect(sheetSource).toMatch(/if \(this\.#isRendering\) \{\s*this\.#renderQueued = this\.#renderQueued \?\? \{ options: false \};\s*return;\s*\}/);
+    expect(sheetSource).toMatch(/if \(!this\.rendered\) return;/);
+    // render(): nested calls are coalesced into one follow-up after the running render.
+    expect(sheetSource).toMatch(/this\.#renderQueued = \{ options, _options \};/);
   });
 });

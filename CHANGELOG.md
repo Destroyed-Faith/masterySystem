@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.927] - 2026-12-21
+
+### Fixed
+
+- **Character sheet — updates were dropped while it rendered:** An update or render request that arrived during a render was ignored, so the sheet could show stale data; the next form submit then sent those stale values back and undid fresh changes (inputs "not sticking", needing a second click). Requests are now queued and the sheet renders once more with current data (chain capped at 3).
+- **Character sheet — jump to the top on every render:** Scroll offsets were restored a frame after the new HTML was shown. They are now restored in the same synchronous step as the HTML swap, before the browser paints.
+- **Character sheet — focus and typing lost:** The focused field is focused again after a render, with the caret; text the user typed but has not submitted yet is kept, while a submitted value comes back from the document (so corrections such as clamping still show).
+- **Character sheet — double renders:** 15 explicit `render()` calls right after an update of the actor or its items were removed (Foundry already re-renders; with the queue they would have run twice).
+
 ## [0.9.926] - 2026-12-21
 
 ### Changed

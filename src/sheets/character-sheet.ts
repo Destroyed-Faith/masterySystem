@@ -3,6 +3,7 @@
  * Main player character sheet with tabs for attributes, skills, powers, etc.
  */
 
+import { captureFocusedField, restoreFocusedField } from './sheet-focus-sync.js';
 import { MasteryActor } from '../documents/actor';
 import {
   buildSpecializationSheetRows,
@@ -293,8 +294,17 @@ export class MasteryCharacterSheet extends BaseActorSheet {
    */
   private _powersListDetailsOpen?: boolean;
 
-  /** Block nested render() while a paint is in flight. */
+  /** A render is in flight; further requests are queued (see `render`). */
   #isRendering = false;
+  /**
+   * A render (or document update) arrived while another render was running.
+   * It used to be dropped, leaving the sheet on stale data — a later form submit
+   * then sent those stale values back and undid fresh changes. Now the running
+   * render repeats once with current data.
+   */
+  #renderQueued: { options?: any; _options?: any } | null = null;
+  /** Consecutive queued re-renders (guards against a render that writes every time). */
+  #queuedRenderDepth = 0;
   /** Last known scroll offsets (kept by scroll listeners, survives chained renders). */
   #scrollCache: Record<string, number> = {};
   /** True between a render and its scroll restore — DOM reads would be 0 then. */
@@ -810,7 +820,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     await this.actor.update({
       [`system.radialManeuverPrefs.hideIds.${id}`]: el.checked,
     });
-    this.render();
+    // Foundry re-renders the sheet after this update (queued if a render is running).
   }
 
   async #onWeavePresetAdd(event: JQuery.ClickEvent) {
@@ -866,7 +876,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     const item = this.actor.items.get(itemId);
     if (!item || item.type !== 'power') return;
     await item.update({ 'system.showInRadialMenu': el.checked });
-    this.render();
+    // Foundry re-renders the sheet after this update (queued if a render is running).
   }
 
   async #onPowerRankChange(event: JQuery.ChangeEvent) {
@@ -900,7 +910,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       };
       
       await item.update(updateData);
-      this.render();
+      // Foundry re-renders the sheet after this update (queued if a render is running).
     }
   }
 
@@ -1041,8 +1051,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       
       if (updates.length > 0) {
         await this.actor.updateEmbeddedDocuments('Item', updates);
-        // Re-render the sheet to update the display
-        this.render();
+        // Foundry re-renders the sheet after this update (queued if a render is running).
       }
     } catch (error) {
       console.error('Mastery System | [EQUIP TOGGLE] Error updating item', error);
@@ -1059,9 +1068,13 @@ export class MasteryCharacterSheet extends BaseActorSheet {
   _onUpdate(changed: Record<string, unknown>, options: unknown, _userId: string) {
     const opts = (options ?? {}) as { render?: boolean };
     if (opts.render === false) return;
-    // Never re-render mid–initial mount — actor migrations / form sync otherwise
-    // interrupt super.render() before activateListeners runs.
-    if (!this.rendered || this.#isRendering) return;
+    // Never re-render mid-render (or mid initial mount): queue one follow-up
+    // render with fresh data instead of dropping the update.
+    if (this.#isRendering) {
+      this.#renderQueued = this.#renderQueued ?? { options: false };
+      return;
+    }
+    if (!this.rendered) return;
 
     if (typeof super._onUpdate === 'function') {
       super._onUpdate(changed, options, _userId);
@@ -1938,14 +1951,50 @@ export class MasteryCharacterSheet extends BaseActorSheet {
   /** @override */
   async render(options?: any, _options?: any) {
     if (this.#isRendering) {
+      // Coalesce: whatever asked for a render now gets one right after this one.
+      this.#renderQueued = { options, _options };
       return this;
     }
     this.#isRendering = true;
+    let result: any;
     try {
-      return await this.#renderSheet(options, _options);
+      result = await this.#renderSheet(options, _options);
     } finally {
       this.#isRendering = false;
     }
+    const queued = this.#renderQueued;
+    this.#renderQueued = null;
+    if (queued && this.rendered) {
+      if (this.#queuedRenderDepth < 3) {
+        this.#queuedRenderDepth += 1;
+        try {
+          // A follow-up never re-opens or re-focuses the window.
+          const opts = typeof queued.options === 'object' && queued.options ? { ...queued.options, force: false } : false;
+          await this.render(opts, queued._options);
+        } finally {
+          this.#queuedRenderDepth -= 1;
+        }
+      } else {
+        console.warn('Mastery System | character sheet: stopped a chain of queued re-renders', this.actor?.name);
+      }
+    }
+    return result;
+  }
+
+  /**
+   * Swap in the new HTML and put scroll offsets and the focused field back in the
+   * same synchronous step, before the browser paints. Restoring a frame later
+   * showed the sheet at the top for a moment (the visible "jitter"), and a field
+   * the user was typing in lost focus and its unsaved text.
+   * @override
+   */
+  _replaceHTML(result: any, content: HTMLElement, options: any): void {
+    const root = this.element as HTMLElement | null;
+    if (root && this.rendered && !this.#scrollRestorePending) this.#captureScrollFromDom(root);
+    const focus = captureFocusedField(content);
+    (super._replaceHTML as any)(result, content, options);
+    this.#restoreScrollFromCache();
+    restoreFocusedField(content, focus);
   }
 
   async #renderSheet(options?: any, _options?: any) {
@@ -2034,6 +2083,19 @@ export class MasteryCharacterSheet extends BaseActorSheet {
   async _onRender(context: any, options: any) {
     await super._onRender?.(context, options);
     const root = this.element as HTMLElement;
+    // Mark a field's value as sent once its change event fires (form submits on
+    // change); `_replaceHTML` then lets the document's value win for that field.
+    if (root && !(root as any)._msSubmitMarkBound) {
+      (root as any)._msSubmitMarkBound = true;
+      root.addEventListener(
+        'change',
+        (ev) => {
+          const t = ev.target as HTMLInputElement | null;
+          if (t && t.dataset && 'value' in t) t.dataset.msSubmittedValue = String(t.value ?? '');
+        },
+        true,
+      );
+    }
     if (!root) return;
 
     try {
@@ -3172,14 +3234,14 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         const system = (this.actor as any).system;
         if (!system.creation?.disadvantagesReviewed) {
           await this.actor.update({ 'system.creation.disadvantagesReviewed': true });
-          this.render();
+          // Foundry re-renders the sheet after this update (queued if a render is running).
         }
       });
       html.on('click.msCreationTour', 'a[data-tab="equipment"]', async () => {
         const system = (this.actor as any).system;
         if (!system.creation?.equipmentReviewed) {
           await this.actor.update({ 'system.creation.equipmentReviewed': true });
-          this.render();
+          // Foundry re-renders the sheet after this update (queued if a render is running).
         }
       });
     }
@@ -5567,7 +5629,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
 
     await this.actor.update({ 'system.faithFractures.current': cur + 1 });
     (ui as any).notifications?.info(`${this.actor.name}: +1 Reroll Point (${cur + 1}/${max}).`);
-    this.render();
+    // Foundry re-renders the sheet after this update (queued if a render is running).
   }
 
   /** GM: put current Reroll Points back to the sheet maximum after an accidental spend. */
@@ -5590,7 +5652,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     }
     await this.actor.update({ 'system.faithFractures.current': max });
     (ui as any).notifications?.info(`${this.actor.name}: Reroll Points ${cur} → ${max}.`);
-    this.render();
+    // Foundry re-renders the sheet after this update (queued if a render is running).
   }
 
   async #onRemoveCharacterStatus(event: JQuery.ClickEvent) {
@@ -6930,7 +6992,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       try {
         await this.actor.update({ 'system.creation.complete': true });
         ui.notifications?.info('Character creation marked as complete.');
-        this.render();
+        // Foundry re-renders the sheet after this update (queued if a render is running).
       } catch (error) {
         console.error('Mastery System | Failed to force unlock', error);
         ui.notifications?.error('Failed to unlock character creation.');
@@ -7082,7 +7144,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             }
             await this.actor.update(updates);
             (ui as any).notifications?.info('Attributes reset. Choose values again from the dropdowns.');
-            await this.render();
+            // Foundry re-renders the sheet after this update (queued if a render is running).
           }
         },
         cancel: {
@@ -7380,7 +7442,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     const on = (this.actor as any).getFlag?.('mastery-system', STONE_REDISTRIBUTE_FLAG) === true;
     if (on) await (this.actor as any).unsetFlag('mastery-system', STONE_REDISTRIBUTE_FLAG);
     else await (this.actor as any).setFlag('mastery-system', STONE_REDISTRIBUTE_FLAG, true);
-    this.render();
+    // Foundry re-renders the sheet after this update (queued if a render is running).
   }
 
   async #onGmReleaseAllStones(event?: { preventDefault?: () => void }): Promise<void> {
@@ -7399,7 +7461,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     await (this.actor as any).setFlag?.('mastery-system', STONE_REDISTRIBUTE_FLAG, true);
     await this.actor.update(stoneOrderActorUpdate(sys, order));
     ui.notifications?.info('Steine sind frei und können neu verteilt werden.');
-    this.render();
+    // Foundry re-renders the sheet after this update (queued if a render is running).
   }
 
   /**
@@ -7592,7 +7654,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     
     await this.actor.update(updateData);
     ui.notifications?.info(`Removed ${removed.name}`);
-    this.render();
+    // Foundry re-renders the sheet after this update (queued if a render is running).
   }
 
   /**
@@ -7825,7 +7887,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
             
             await this.actor.update(updateData);
             ui.notifications?.info(`${editIndex !== undefined ? 'Updated' : 'Added'} ${def.name} (${points} points)`);
-            this.render();
+            // Foundry re-renders the sheet after this update (queued if a render is running).
             return true;
           }
         },
@@ -9108,7 +9170,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     await item.update({
       'flags.mastery-system.equipment': { ...flags, rotated: !wasRotated },
     });
-    await this.render(true, { focus: false });
+    // Foundry re-renders the sheet after this update (queued if a render is running).
   }
 
   #resolveDraggedActorOrWorldItem(): any | null {
