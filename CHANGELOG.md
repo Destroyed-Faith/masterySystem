@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.936] - 2026-12-21
+
+### Changed
+
+- **Add Power – Effect filter:** "Control" now also lists every Root Active (Melee/Ranged Single Target and AoE) next to Push / Pull and Mental Control; Root stays under "Special" too. "Cleanse" is merged into one umbrella "Healing & Cleanse" (Restoration, Cleanse, Damage Transfer). UI filter only, no rule change.
+
 ## [0.9.935] - 2026-12-21
 
 ### Added

@@ -12,7 +12,6 @@ export const ACTIVE_UI_EFFECTS = [
   'special',
   'control',
   'healing',
-  'cleanse',
   'protection',
   'illusion',
   'utility',
@@ -34,8 +33,8 @@ export const ACTIVE_UI_EFFECT_LABELS: Record<ActiveUiEffect, string> = {
   damage: 'Damage',
   special: 'Special',
   control: 'Control',
-  healing: 'Healing',
-  cleanse: 'Cleanse',
+  // One umbrella for Restoration, Cleanse and Damage Transfer self-heal.
+  healing: 'Healing & Cleanse',
   protection: 'Protection',
   illusion: 'Illusion',
   utility: 'Utility',
@@ -166,11 +165,11 @@ export const ACTIVE_UI_FILTER_BY_TEMPLATE_ID: Readonly<Record<string, ActiveUiFi
   'active-melee-control-push-pull': { effects: ['control'], deliveries: ['single-target'] },
   'active-ranged-control-push-pull': { effects: ['control'], deliveries: ['single-target'] },
 
-  // Cleanse
-  'active-melee-single-cleanse': { effects: ['cleanse'], deliveries: ['single-target'] },
-  'active-ranged-single-cleanse': { effects: ['cleanse'], deliveries: ['single-target'] },
-  'active-melee-aoe-cleanse': { effects: ['cleanse'], deliveries: ['area', 'self'] },
-  'active-ranged-aoe-cleanse': { effects: ['cleanse'], deliveries: ['area'] },
+  // Cleanse (listed under Healing & Cleanse)
+  'active-melee-single-cleanse': { effects: ['healing'], deliveries: ['single-target'] },
+  'active-ranged-single-cleanse': { effects: ['healing'], deliveries: ['single-target'] },
+  'active-melee-aoe-cleanse': { effects: ['healing'], deliveries: ['area', 'self'] },
+  'active-ranged-aoe-cleanse': { effects: ['healing'], deliveries: ['area'] },
 
   // Scarred Bar Restoration
   'active-melee-health-level-heal': { effects: ['healing'], deliveries: ['single-target'] },
@@ -200,17 +199,37 @@ export const ACTIVE_UI_FILTER_BY_TEMPLATE_ID: Readonly<Record<string, ActiveUiFi
   'active-mind-probe': { effects: ['utility'], deliveries: ['single-target'] },
 };
 
+/**
+ * Specials that also make a Special-slot Active discoverable under another
+ * Effect (UI only). Root stops movement → Control, next to Push / Pull.
+ */
+export const ACTIVE_UI_EFFECTS_BY_SPECIAL: Readonly<Record<string, readonly ActiveUiEffect[]>> = {
+  root: ['control'],
+};
+
+/** Retired Effect keys still accepted from old filter state. */
+const ACTIVE_UI_EFFECT_ALIASES: Readonly<Record<string, ActiveUiEffect>> = {
+  cleanse: 'healing',
+};
+
 export function getActiveUiFilterMeta(templateId: string): ActiveUiFilterMeta | null {
   const id = String(templateId || '').trim();
   return ACTIVE_UI_FILTER_BY_TEMPLATE_ID[id] ?? null;
 }
 
-export function activeMatchesUiEffect(templateId: string, effect: string | null | undefined): boolean {
-  const key = String(effect || '').trim();
-  if (!key) return true;
+export function activeMatchesUiEffect(
+  templateId: string,
+  effect: string | null | undefined,
+  specialKey?: string | null,
+): boolean {
+  const raw = String(effect || '').trim();
+  if (!raw) return true;
+  const key = ACTIVE_UI_EFFECT_ALIASES[raw] ?? raw;
   const meta = getActiveUiFilterMeta(templateId);
   if (!meta) return true; // unmapped templates stay visible under Any / still discoverable
-  return meta.effects.includes(key as ActiveUiEffect);
+  if (meta.effects.includes(key as ActiveUiEffect)) return true;
+  const bySpecial = ACTIVE_UI_EFFECTS_BY_SPECIAL[String(specialKey || '').trim().toLowerCase()];
+  return !!bySpecial?.includes(key as ActiveUiEffect);
 }
 
 export function activeMatchesUiDelivery(templateId: string, delivery: string | null | undefined): boolean {

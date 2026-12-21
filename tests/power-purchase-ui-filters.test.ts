@@ -113,7 +113,6 @@ describe('Power Purchase UI filters — Actives Effect/Delivery', () => {
       'special',
       'control',
       'healing',
-      'cleanse',
       'protection',
       'illusion',
       'utility',

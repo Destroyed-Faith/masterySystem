@@ -685,7 +685,7 @@ export function filterCatalog(filter: CatalogFilter): CatalogEntry[] {
         if (filter.templateId && e.templateId !== filter.templateId) return false;
         if (filter.tier && e.tier !== filter.tier) return false;
         if (filter.special && !(e.specialKeys.includes(filter.special))) return false;
-        if (filter.uiEffect && !activeMatchesUiEffect(e.templateId, filter.uiEffect)) return false;
+        if (filter.uiEffect && !activeMatchesUiEffect(e.templateId, filter.uiEffect, e.chosenSpecial?.key)) return false;
         if (filter.uiDelivery && !activeMatchesUiDelivery(e.templateId, filter.uiDelivery)) return false;
         if (
             e.category === 'activeBuff' &&

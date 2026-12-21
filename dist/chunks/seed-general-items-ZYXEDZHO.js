@@ -1,2 +1,0 @@
-import{STORAGE_FOLDER_NAME,getDefaultInventorySizeForItemData,getOrCreateGeneralItemsStorageFolder,seedGeneralItemsStorage}from"./chunk-WIK2NPRY.js";import"./chunk-BHKRVFK5.js";import"./chunk-OGXXQKVR.js";import"./chunk-J5LSSTXO.js";import"./chunk-Y67PYZA4.js";import"./chunk-S2A33RBA.js";import"./chunk-IKRHDPD7.js";export{STORAGE_FOLDER_NAME,getDefaultInventorySizeForItemData,getOrCreateGeneralItemsStorageFolder,seedGeneralItemsStorage};
-//# sourceMappingURL=seed-general-items-ZYXEDZHO.js.map
