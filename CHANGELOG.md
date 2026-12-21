@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.934] - 2026-12-21
+
+### Changed
+
+- **Weapon Specials reviewed:** Instant Weapon Specials stay as they are (one Raise turns them on at printed rank + MR; Penetration ×3 Armor). Reference prices in the Special list corrected to the Compendium cost models: Penetration 18 PP per point, Push / Pull 15 PP per metre (documentation only).
+
 ## [0.9.933] - 2026-12-21
 
 ### Changed

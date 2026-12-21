@@ -435,7 +435,7 @@ export const INSTANT_EFFECTS: SpecialEffect[] = [
     removal: 'Resolves with the attack.',
     hasValue: true,
     dispellable: false,
-    pricing: '7.5 × X'
+    pricing: '18 × X (3 Armor per point; 1 Armor ≈ 6 PP, 1d8 = 15 PP)'
   },
   {
     id: 'precision',
@@ -459,7 +459,7 @@ export const INSTANT_EFFECTS: SpecialEffect[] = [
     removal: 'Resolves immediately.',
     hasValue: true,
     dispellable: false,
-    pricing: '2 × X'
+    pricing: '15 × X (Compendium Push/Pull: 30 PP per 2 m)'
   },
   {
     id: 'push',
@@ -471,7 +471,7 @@ export const INSTANT_EFFECTS: SpecialEffect[] = [
     removal: 'Resolves immediately.',
     hasValue: true,
     dispellable: false,
-    pricing: '2 × X'
+    pricing: '15 × X (Compendium Push/Pull: 30 PP per 2 m)'
   },
   {
     id: 'disarm',
