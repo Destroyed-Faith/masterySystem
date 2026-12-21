@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **Performance – turn change:** Turn start state (action counters, slip / safe movement flags, turn stone usage) is saved in one write instead of up to five. Only one client writes it: the active GM, or without a GM the first connected owner (GM and owner no longer write the same flags at the same time).
+- **Performance – round start:** Players no longer repeat the Round reset that the active GM's pipeline already ran.
+- **Performance – Stone Powers:** Opening or clicking in the dialog no longer rewrites the Colorless Stone ledger or the Round-1 passive lock when nothing changed.
+- **Performance – load:** World migrations and the ready-time consumable / weapon-set sync run only on the active GM, not on every player client.
+- **Fonts:** Cinzel Decorative, Cormorant Garamond and MedievalSharp are self-hosted (`styles/fonts.css`, SIL OFL) instead of a Google Fonts `@import`.
+- **Item icons:** 21 oversized item icons were scaled to at most 512 px (same file names; about 15 MB → 4 MB).
+
 ## [0.9.918] - 2026-12-20
 
 ### Fixed

@@ -17,6 +17,11 @@ export async function persistCombatantSetupStep(combatant, combat, patch) {
     if (!combatant || !combat?.id || !canCurrentUserUpdateDocument(combatant))
         return false;
     const prev = readCombatantSetupStep(combatant, combat) ?? { combatId: String(combat.id) };
+    // Re-opening a dialog re-sends the same step: skip the no-op write.
+    const unchanged = readCombatantSetupStep(combatant, combat) != null &&
+        Object.entries(patch).every(([k, v]) => prev[k] === v);
+    if (unchanged)
+        return true;
     try {
         await combatant.setFlag('mastery-system', COMBATANT_SETUP_FLAG, {
             ...prev,

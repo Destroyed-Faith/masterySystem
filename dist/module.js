@@ -3025,6 +3025,14 @@ Hooks.on('preCreateActor', async (actor, data, _options, _userId) => {
  * Migration hook - set creationComplete=true for existing characters without the flag
  * Also migrate old stone system to new per-attribute stone pools
  */
+/** Load-time world sync runs on one client: the active GM (any GM if Foundry has not picked one). */
+function isLoadMigrationClient() {
+    const user = game.user;
+    if (!user?.isGM)
+        return false;
+    const active = game.users?.activeGM;
+    return active?.id ? String(active.id) === String(user.id) : true;
+}
 Hooks.once('ready', async function () {
     installTooltipPassthrough();
     installFadedUiUnlock();
@@ -3034,6 +3042,11 @@ Hooks.once('ready', async function () {
         installTooltipPassthrough();
         installFadedUiUnlock();
     });
+    // World migrations below write documents: only the active GM runs them.
+    // Every player client used to walk all actors/items on load and race the GM
+    // with duplicate writes (each one re-rendering sheets on every client).
+    if (!isLoadMigrationClient())
+        return;
     // Get all character actors
     const characters = game.actors?.filter((a) => a.type === 'character') || [];
     let migratedCreation = 0;
@@ -3272,6 +3285,8 @@ Hooks.once('ready', async function () {
     }
 });
 Hooks.once('ready', async function () {
+    if (!isLoadMigrationClient())
+        return;
     try {
         const { syncConsumableSlotsToMasteryRank } = await import('./utils/consumable-slots.js');
         const characters = game.actors?.filter((a) => a.type === 'character') || [];
@@ -3284,6 +3299,8 @@ Hooks.once('ready', async function () {
     }
 });
 Hooks.once('ready', async function () {
+    if (!isLoadMigrationClient())
+        return;
     try {
         const { ensureWeaponSets } = await import('./utils/weapon-sets.js');
         const characters = game.actors?.filter((a) => a.type === 'character') || [];

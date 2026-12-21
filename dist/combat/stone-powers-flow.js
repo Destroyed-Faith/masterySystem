@@ -8,7 +8,7 @@
 import { StonePowersDialog } from '../stones/stone-powers-dialog.js';
 import { executeInitiativePhase, syncCombatTurnToHighestInitiativeFirst, } from './initiative-roll.js';
 import { clearStonePowersConfigurationLocksInCombat, regenStonesEndOfRound, refillStonePoolsFromAttributes, resetRoundState, syncStonePoolCapsFromAttributes } from './action-economy.js';
-import { ENCOUNTER_SOCKET, canCurrentUserUpdateDocument, emitEncounterSocketToPlayerOwners, resolveLiveCombat, shouldShowEncounterDialogLocally, } from './combat-permissions.js';
+import { ENCOUNTER_SOCKET, canCurrentUserUpdateDocument, isDesignatedActorWriter, emitEncounterSocketToPlayerOwners, resolveLiveCombat, shouldShowEncounterDialogLocally, } from './combat-permissions.js';
 import { isStonePowersDone } from './stone-round-gate.js';
 export { arePlayerStonesReadyForRound, isStonePowersDone, warnIfPlayerStonesPending } from './stone-round-gate.js';
 function getStonePowersState(combat) {
@@ -99,7 +99,9 @@ export async function runPlayerOwnedRoundAdvance(combat, newRound) {
     }
     for (const combatant of combat.combatants) {
         const actor = combatant.actor;
-        if (!actor || !canCurrentUserUpdateDocument(actor))
+        // The active GM's pipeline already resets every combatant; a player only
+        // writes when no GM is connected (first connected owner wins).
+        if (!actor || !isDesignatedActorWriter(actor))
             continue;
         try {
             await resetRoundState(actor, combatant, combat);

@@ -371,7 +371,10 @@ export declare function getStoneAreaBonusMeters(actor: Actor | null | undefined,
  * (common in unit-test doubles). Never treat an optimistic local mirror as proof
  * of persistence — verify the document flag first.
  */
-export declare function setRoundState(actor: Actor, state: RoundState): Promise<void>;
+export declare function setRoundState(actor: Actor, state: RoundState, extra?: {
+    update: Record<string, unknown>;
+    fallback: () => Promise<void>;
+}): Promise<void>;
 /** Free Raises left this Round (Intellect Stone Ability). */
 export declare function freeRaisePool(actor: Actor | null | undefined): number;
 /** Spend declared Free Raises. They leave the pool whether the roll hits or misses. */

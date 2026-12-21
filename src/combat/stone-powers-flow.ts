@@ -21,6 +21,7 @@ import {
 import {
   ENCOUNTER_SOCKET,
   canCurrentUserUpdateDocument,
+  isDesignatedActorWriter,
   emitEncounterSocketToPlayerOwners,
   resolveLiveCombat,
   shouldShowEncounterDialogLocally,
@@ -134,7 +135,9 @@ export async function runPlayerOwnedRoundAdvance(combat: Combat, newRound: numbe
   }
   for (const combatant of combat.combatants) {
     const actor = combatant.actor;
-    if (!actor || !canCurrentUserUpdateDocument(actor)) continue;
+    // The active GM's pipeline already resets every combatant; a player only
+    // writes when no GM is connected (first connected owner wins).
+    if (!actor || !isDesignatedActorWriter(actor)) continue;
     try {
       await resetRoundState(actor, combatant, combat);
     } catch (err) {

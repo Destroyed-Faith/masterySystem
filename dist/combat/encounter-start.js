@@ -48,6 +48,11 @@ export async function handlePassiveSelectionComplete(combat, actorId, data) {
         return;
     const combatant = findCombatantByActorId(live, actorId);
     await persistCombatantSetupStep(combatant, live, { passivesLocked: true, passivesGmOpen: false });
+    // Stone Powers calls this on every open in Round 1: nothing to send when the
+    // passives are already locked with the same data.
+    const prevEntry = getEncounterSetup(live).passives?.[actorId];
+    if (prevEntry?.locked && JSON.stringify(prevEntry.data ?? {}) === JSON.stringify(data || {}))
+        return;
     if (!canCurrentUserUpdateCombat(live)) {
         game.socket?.emit(ENCOUNTER_SOCKET, {
             type: 'passiveSelectionComplete',

@@ -462,6 +462,17 @@ function buildRoundStateReplaceUpdate(payload) {
     }
     return { 'flags.mastery-system.==roundState': payload };
 }
+/** Update fragment that removes one `mastery-system` flag (V14 operator, legacy `-=` fallback). */
+function flagDeleteUpdate(key) {
+    const g = globalThis;
+    const del = g._del ??
+        (typeof g.foundry?.data?.operators?.ForcedDeletion?.create === 'function'
+            ? g.foundry.data.operators.ForcedDeletion.create()
+            : null);
+    if (del != null)
+        return { [`flags.mastery-system.${key}`]: del };
+    return { [`flags.mastery-system.-=${key}`]: null };
+}
 function buildRoundStateDeleteUpdate() {
     const g = globalThis;
     const del = g._del ??
@@ -487,7 +498,7 @@ function buildRoundStateDeleteUpdate() {
  * (common in unit-test doubles). Never treat an optimistic local mirror as proof
  * of persistence — verify the document flag first.
  */
-export async function setRoundState(actor, state) {
+export async function setRoundState(actor, state, extra) {
     const owner = getActionEconomyActor(actor) ?? actor;
     const o = owner;
     const toSave = { ...state };
@@ -505,7 +516,9 @@ export async function setRoundState(actor, state) {
     let wrote = false;
     if (typeof o.update === 'function') {
         try {
-            await o.update(buildRoundStateReplaceUpdate(payload));
+            // Other turn-scoped flag changes ride along in the same write, so a turn
+            // change costs one server round trip and one re-render instead of several.
+            await o.update({ ...(extra?.update ?? {}), ...buildRoundStateReplaceUpdate(payload) });
             // Verify persisted flag state BEFORE any local mirror (ActorDelta / world).
             if (roundStateReplaceLooksApplied(readRoundStateFlag(o), payload)) {
                 wrote = true;
@@ -516,6 +529,14 @@ export async function setRoundState(actor, state) {
         }
     }
     if (!wrote) {
+        if (extra) {
+            try {
+                await extra.fallback();
+            }
+            catch (err) {
+                console.warn('Mastery System | round-state companion writes failed', err);
+            }
+        }
         const hadPrev = !!readRoundStateFlag(o);
         if (hadPrev && typeof o.unsetFlag === 'function') {
             try {
@@ -2144,26 +2165,38 @@ export async function resetTurnState(actor, combat) {
     roundState.movementPowerUsedThisRound = false;
     roundState.fleeLock = false;
     roundState.fleeCommitted = false;
-    try {
-        await owner.unsetFlag?.('mastery-system', 'pendingSlip');
-        await owner.unsetFlag?.('mastery-system', 'slipMovementActive');
-        await owner.unsetFlag?.('mastery-system', 'pendingSafeMovement');
-    }
-    catch {
-        /* slip / safe movement are turn-scoped */
-    }
     roundState.quickLoadReloadThisTurn = 0;
     // Clear stone usage for this turn (keep round-level usage)
     const stoneUsage = o.getFlag('mastery-system', 'stoneUsage') || {};
     const round = combat?.round || 1;
     const turn = combat?.turn || 0;
-    // Remove all keys for this turn
-    const keysToRemove = Object.keys(stoneUsage).filter(key => key.endsWith(`:${round}:${turn}`));
+    const keysToRemove = Object.keys(stoneUsage).filter((key) => key.endsWith(`:${round}:${turn}`));
     for (const key of keysToRemove) {
         delete stoneUsage[key];
     }
-    await o.setFlag('mastery-system', 'stoneUsage', stoneUsage);
-    await setRoundState(actor, roundState);
+    // Slip / safe movement are turn-scoped. Only touch flags that are actually set:
+    // each write is a server round trip plus a re-render on every client.
+    const turnFlags = ['pendingSlip', 'slipMovementActive', 'pendingSafeMovement'].filter((key) => o.getFlag?.('mastery-system', key) !== undefined);
+    const update = {};
+    for (const key of turnFlags)
+        Object.assign(update, flagDeleteUpdate(key));
+    if (keysToRemove.length)
+        update['flags.mastery-system.stoneUsage'] = stoneUsage;
+    await setRoundState(actor, roundState, {
+        update,
+        fallback: async () => {
+            for (const key of turnFlags) {
+                try {
+                    await o.unsetFlag?.('mastery-system', key);
+                }
+                catch {
+                    /* slip / safe movement are turn-scoped */
+                }
+            }
+            if (keysToRemove.length)
+                await o.setFlag('mastery-system', 'stoneUsage', stoneUsage);
+        },
+    });
 }
 /**
  * Clear offensive / casting "this turn" stone bonuses when the spotlight ends.

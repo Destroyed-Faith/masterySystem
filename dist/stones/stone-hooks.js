@@ -9,7 +9,7 @@
 import { resetTurnState, restoreStonesAfterCombat, initializeCombatRoundState, clearStonePowersConfigurationLocksInCombat, clearCombatStoneTurnBonusesForActor, } from '../combat/action-economy.js';
 import { runMasteryCombatRoundAdvancePipeline, runPlayerOwnedRoundAdvance, } from '../combat/stone-powers-flow.js';
 import { endMinorMagicRestForCombat } from '../utils/minor-magic-items.js';
-import { canCurrentUserUpdateDocument } from '../combat/combat-permissions.js';
+import { isDesignatedActorWriter } from '../combat/combat-permissions.js';
 import { isCombatUndoUpdate, MASTERY_SKIP_TURN_BONUS_CLEAR, shouldClearTurnStoneBonuses, } from '../combat/combat-update-options.js';
 /**
  * Last combatant who actually held the spotlight, per combat id.
@@ -56,7 +56,9 @@ export function initializeStoneHooks() {
                 const prevCombatant = combat.combatants?.get?.(prevSpotlightId) ??
                     Array.from(combat.combatants ?? []).find((c) => String(c?.id ?? '') === prevSpotlightId);
                 const prevActor = prevCombatant?.actor;
-                if (prevActor && canCurrentUserUpdateDocument(prevActor)) {
+                // One client writes (active GM, else first connected owner) — GM and owner
+                // writing the same flags at once doubled every update and re-render.
+                if (prevActor && isDesignatedActorWriter(prevActor)) {
                     try {
                         await clearCombatStoneTurnBonusesForActor(prevActor, combat);
                     }
@@ -71,7 +73,7 @@ export function initializeStoneHooks() {
         }
         if (changes.turn !== undefined) {
             const currentCombatant = combat.combatant;
-            if (currentCombatant && currentCombatant.actor && canCurrentUserUpdateDocument(currentCombatant.actor)) {
+            if (currentCombatant && currentCombatant.actor && isDesignatedActorWriter(currentCombatant.actor)) {
                 await resetTurnState(currentCombatant.actor, combat);
                 // Z03: after Attack Actions refresh — pay 1 AA per Persistent Zone to maintain.
                 try {

@@ -28,13 +28,18 @@ Credits currently documented in project materials:
 
 These works may remain subject to commission agreements and copyrights retained by their creators. Repository presence does not by itself prove copyright assignment. See [`ASSET-LICENSE.md`](ASSET-LICENSE.md).
 
+## Vendored fonts
+
+| Family | Files | License |
+|---|---|---|
+| Cinzel Decorative, Cormorant Garamond, MedievalSharp | `assets/fonts/*.woff2`, declared in `styles/fonts.css` (unmodified, from Fontsource v5.3.1) | SIL Open Font License 1.1 — [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt) |
+
 ## Runtime fonts loaded by styles (not vendored in-repo)
 
 The following fonts are referenced by CSS but are **not** shipped as license-documented binary files inside this repository:
 
 | Family / file | How referenced | In-repo license file |
 |---|---|---|
-| Cinzel Decorative, Cormorant Garamond, MedievalSharp | Google Fonts `@import` in `styles/df-rulebook-ui.css` | Not present — verify upstream Google Fonts / OFL terms externally |
 | Laviossa | `@font-face` URL on Forge CDN in `styles/mastery-themes.css` | Not present — verify with rightsholder / host terms |
 | Signika, Modesto Condensed, Font Awesome 6 | Foundry UI fallback names in styles | Foundry / upstream terms; not bundled here |
 

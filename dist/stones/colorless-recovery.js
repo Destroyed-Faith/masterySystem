@@ -33,6 +33,23 @@ export function colorlessRecoveryPreparationOpen(actor, combat) {
     }
     return readPreparationPhase(raw, String(combat.id), Number(combat.round) || 0).assignment !== 'confirmed';
 }
+/** Deep equality for plain flag data (key order does not matter). */
+function sameLedgerData(a, b) {
+    if (a === b)
+        return true;
+    if (Array.isArray(a) || Array.isArray(b)) {
+        if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length)
+            return false;
+        return a.every((v, i) => sameLedgerData(v, b[i]));
+    }
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object')
+        return false;
+    const ka = Object.keys(a);
+    const kb = Object.keys(b);
+    if (ka.length !== kb.length)
+        return false;
+    return ka.every((k) => sameLedgerData(a[k], b[k]));
+}
 function readLedger(actor) {
     const raw = actor?.getFlag?.('mastery-system', LEDGER_FLAG);
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.stones)) {
@@ -123,7 +140,12 @@ export async function syncColorlessStoneLedger(actor) {
         ...fitRows(ledger.stones, 'absorption', absorption, absorption, 0, () => `absorption:${mint()}`),
         ...fitRows(ledger.stones, 'granted', granted, granted, 0, () => `granted:${mint()}`),
     ];
-    await actor?.setFlag?.('mastery-system', LEDGER_FLAG, { next: seq, stones });
+    const next = { next: seq, stones };
+    // Called from every Stone Powers render: skip the write (server round trip and
+    // a re-render on every client) when the stored ledger already matches.
+    if (!sameLedgerData(actor?.getFlag?.('mastery-system', LEDGER_FLAG), next)) {
+        await actor?.setFlag?.('mastery-system', LEDGER_FLAG, next);
+    }
     return stones;
 }
 /** Sources that can return through Round-End Recovery (2 points each). */

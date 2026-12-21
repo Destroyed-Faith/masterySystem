@@ -41,6 +41,7 @@
     "modules/df-particle-effects/scripts/main.mjs"
   ],
   "styles": [
+    "styles/fonts.css",
     "styles/mastery.css",
     "styles/mastery-themes.css",
     "styles/character-sheet.css",
