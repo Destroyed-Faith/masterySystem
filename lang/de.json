@@ -186,11 +186,14 @@
       "editInitiativeCancel": "Abbrechen",
       "editInitiativeDone": "Initiative aktualisiert — Karussell neu geordnet.",
       "editInitiativeFailed": "Initiative konnte nicht aktualisiert werden — siehe Konsole.",
-      "delayInitiativeHint": "Initiative verzögern — vor deinem Zug, vor Attack/Movement",
-      "delayInitiativeTitle": "Initiative verzögern",
-      "delayInitiativeLead": "Nur Spieler-Initiativen. Senke deine Ini, um später in dieser Runde zu handeln — nur vor deinem Zug und bevor du Attack oder Movement genutzt hast.",
-      "delayInitiativeDone": "Initiative verzögert — Karussell neu geordnet.",
-      "delayInitiativeBlocked": "Initiative verzögern nur vor deinem Zug und nur bevor du Attack oder Movement genutzt hast."
+      "delayInitiativeHint": "Initiative senken — vor Attack/Movement in dieser Runde",
+      "delayInitiativeTitle": "Initiative senken",
+      "delayInitiativeLead": "Nur senken (keine Steine). Sieh, wer schon dran war. Gesperrt nach Attack oder Movement in dieser Runde. Order gilt sofort.",
+      "delayInitiativeDone": "Initiative gesenkt — Karussell neu geordnet.",
+      "delayInitiativeBlocked": "Initiative senken nur bevor du Attack oder Movement in dieser Runde genutzt hast.",
+      "iniStatusDone": "fertig",
+      "iniStatusCurrent": "jetzt",
+      "iniStatusUpcoming": "später"
     },
     "startEncounter": {
       "start": "Prepare Combat",

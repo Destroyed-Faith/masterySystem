@@ -1166,8 +1166,11 @@ const WITS_POWERS_RAW: StonePowerDraft[] = [
 
       if (c && c.initiative !== null && c.initiative !== undefined) {
         const cur = Number(c.initiative) || 0;
-        await c.update({ initiative: cur + bonus });
-        await c.setFlag('mastery-system', 'msInitiativeValue', cur + bonus);
+        const next = cur + bonus;
+        await c.update({ initiative: next });
+        await c.setFlag('mastery-system', 'msInitiativeValue', next);
+        // Boost raises the combat-max Initiative used for each Round's restore.
+        await c.setFlag('mastery-system', 'msInitialInitiativeScore', next);
       }
       await markInitiativeBoostUsedThisCombat(c, actor);
       ui.notifications?.info(

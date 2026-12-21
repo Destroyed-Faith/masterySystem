@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../src/combat/spell-zone-entry.ts"],
-  "sourcesContent": ["/**\n * Persistent Zone entry on token movement (Z06 B).\n * Applies printed Specials with no Casting / Spell Resistance rolls.\n */\n\nimport { applyPersistentZonesOnCreatureEnter } from './persistent-zone-runtime.js';\n\n/**\n * When a creature moves into one or more Persistent Zones, apply each zone's\n * Special at most once per combat Round (zone source \u00D7 creature \u00D7 round).\n */\nexport async function applyStoredSpellZonesOnEnter(\n  creature: any,\n  tokenDoc: any,\n  combat: any,\n): Promise<void> {\n  await applyPersistentZonesOnCreatureEnter(creature, tokenDoc, combat);\n}\n"],
-  "mappings": "wrCAWA,eAAsB,6BACpB,SACA,SACA,OACe,CACf,MAAM,oCAAoC,SAAU,SAAU,MAAM,CACtE,CAjBA,oEAKA,+BAMsB",
-  "names": []
-}

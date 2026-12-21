@@ -68,7 +68,10 @@ import {
   forceEncounterDialog,
   forceEncounterDialogForAll,
 } from '../combat/encounter-setup-status.js';
-import { canPlayerDelayOwnInitiative } from '../combat/initiative-delay.js';
+import {
+  canPlayerLowerOwnInitiative,
+  previewInitiativeLanding,
+} from '../combat/initiative-delay.js';
 import { peekCombatUndo } from '../combat/combat-undo.js';
 import { canCurrentUserUpdateDocument, hasActiveGm } from '../combat/combat-permissions.js';
 import { peekSelfFacingDefenseMechanics } from '../utils/power-mechanics.js';
@@ -583,7 +586,7 @@ export class CombatCarouselApp extends BaseCarousel {
           Math.max(1, Number(combat.round) || 1) === 1 &&
           isCombatantSurprised(combat, String(combatant.id)),
         canEditInitiative:
-          isGM || canPlayerDelayOwnInitiative(combat, combatant, game.user),
+          isGM || canPlayerLowerOwnInitiative(combat, combatant, game.user),
         stoneReady: isPc && stonesDoneForRound,
         stonePending,
         reactionRemaining: reactSum.remaining,
@@ -1962,8 +1965,9 @@ export class CombatCarouselApp extends BaseCarousel {
   }
 
   /**
-   * Player: delay own initiative before Turn — dialog lists PC initiatives only;
-   * only the caller's row is adjustable.
+   * Player: lower own Initiative mid-round (no Stones) — only −, never raise.
+   * Blocked after Attack or Movement this Round. Carousel resorts; spotlight
+   * moves to whoever should act among unfinished Turns.
    */
   private async openPlayerInitiativeDelayDialog(combatantId: string): Promise<void> {
     const combat = game.combats?.active;
@@ -1971,10 +1975,10 @@ export class CombatCarouselApp extends BaseCarousel {
     if (!combat || !user || user.isGM) return;
 
     const combatant = (combat as any).combatants?.get?.(combatantId);
-    if (!canPlayerDelayOwnInitiative(combat, combatant, user)) {
+    if (!canPlayerLowerOwnInitiative(combat, combatant, user)) {
       (ui as any).notifications?.warn?.(
         game.i18n?.localize('MASTERY.carousel.delayInitiativeBlocked') ||
-          'Initiative delay only before your Turn, and only before any Attack or Movement Action.',
+          'Initiative can only be lowered before any Attack or Movement Action this Round.',
       );
       return;
     }
@@ -1995,33 +1999,53 @@ export class CombatCarouselApp extends BaseCarousel {
     const turns: any[] = Array.isArray((combat as any).turns)
       ? [...(combat as any).turns]
       : Array.from((combat as any).combatants?.values?.() ?? []);
+    const currentIdx = Math.max(0, Math.floor(Number((combat as any).turn) || 0));
+    const currentId = String(turns[currentIdx]?.id || (combat as any).combatant?.id || '');
 
-    const rows = turns
-      .filter((c) => c?.actor && String(c.actor.type || '') === 'character')
-      .map((c) => {
+    const allRows = turns
+      .filter((c) => c && !c.defeated)
+      .map((c, idx) => {
         const id = String(c.id || '');
         const name = String(c.name || c.actor?.name || 'Combatant');
         const ini = Math.floor(Number(c.initiative ?? 0) || 0);
         const editable = id === String(combatantId);
-        return { id, name, ini, editable };
+        const status =
+          idx < currentIdx ? 'done' : id === currentId ? 'current' : 'upcoming';
+        return { id, name, ini, editable, status };
       });
 
-    if (!rows.length) return;
+    const pcRows = allRows.filter((r) => {
+      const c = turns.find((t) => String(t?.id) === r.id);
+      return c?.actor && String(c.actor.type || '') === 'character';
+    });
+    if (!pcRows.length) return;
 
-    const rowHtml = rows
+    const openIni = Math.floor(
+      Number(pcRows.find((r) => r.editable)?.ini ?? combatant?.initiative) || 0,
+    );
+
+    const statusLabel = (status: string) => {
+      if (status === 'done') return loc('iniStatusDone', 'acted');
+      if (status === 'current') return loc('iniStatusCurrent', 'now');
+      return loc('iniStatusUpcoming', 'later');
+    };
+
+    const rowHtml = pcRows
       .map((r) => {
+        const statusBit = `<span class="ms-carousel-ini-status is-${escapeHtml(r.status)}">${escapeHtml(
+          statusLabel(r.status),
+        )}</span>`;
         if (r.editable) {
           return `<div class="ms-carousel-ini-row is-own" data-combatant-id="${escapeHtml(r.id)}">
-          <span class="ms-carousel-ini-name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span>
+          <span class="ms-carousel-ini-name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)} ${statusBit}</span>
           <div class="ms-carousel-ini-controls">
             <button type="button" class="js-ini-minus" title="−1" aria-label="−1">−</button>
-            <span class="ms-carousel-ini-value" data-value="${r.ini}">${r.ini}</span>
-            <button type="button" class="js-ini-plus" title="+1" aria-label="+1">+</button>
+            <span class="ms-carousel-ini-value" data-value="${r.ini}" data-max="${openIni}">${r.ini}</span>
           </div>
         </div>`;
         }
         return `<div class="ms-carousel-ini-row is-readonly" data-combatant-id="${escapeHtml(r.id)}">
-          <span class="ms-carousel-ini-name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span>
+          <span class="ms-carousel-ini-name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)} ${statusBit}</span>
           <div class="ms-carousel-ini-controls">
             <span class="ms-carousel-ini-value is-readonly">${r.ini}</span>
           </div>
@@ -2029,15 +2053,22 @@ export class CombatCarouselApp extends BaseCarousel {
       })
       .join('');
 
+    const previewSeed = previewInitiativeLanding({
+      combatants: allRows.map((r) => ({ id: r.id, name: r.name, initiative: r.ini })),
+      moverId: combatantId,
+      proposedIni: openIni,
+    });
+
     const content = `<p class="notes" style="margin:0 0 0.4rem;">${loc(
       'delayInitiativeLead',
-      'Player initiatives only. Lower yours to act later this Round — only before your Turn, and before any Attack or Movement.',
+      'Lower your Initiative only (no Stones). Blocked after Attack or Movement this Round. Order updates for this Round.',
     )}</p>
-      <div class="ms-carousel-ini-edit">${rowHtml}</div>`;
+      <div class="ms-carousel-ini-edit">${rowHtml}</div>
+      <p class="ms-carousel-ini-preview notes" style="margin:0.5rem 0 0;">${escapeHtml(previewSeed.summary)}</p>`;
 
     await new Promise<void>((resolve) => {
       new Dialog({
-        title: loc('delayInitiativeTitle', 'Delay Initiative'),
+        title: loc('delayInitiativeTitle', 'Lower Initiative'),
         content,
         buttons: {
           ok: {
@@ -2047,13 +2078,12 @@ export class CombatCarouselApp extends BaseCarousel {
               const rootEl: HTMLElement | null =
                 html?.[0] ?? (html instanceof HTMLElement ? html : null);
               if (!rootEl) return;
-              // Re-check eligibility at confirm time.
               const live = (combat as any).combatants?.get?.(combatantId);
-              if (!canPlayerDelayOwnInitiative(combat, live, user)) {
+              if (!canPlayerLowerOwnInitiative(combat, live, user)) {
                 (ui as any).notifications?.warn?.(
                   loc(
                     'delayInitiativeBlocked',
-                    'Initiative delay only before your Turn, and only before any Attack or Movement Action.',
+                    'Initiative can only be lowered before any Attack or Movement Action this Round.',
                   ),
                 );
                 return;
@@ -2061,8 +2091,9 @@ export class CombatCarouselApp extends BaseCarousel {
               const ownRow = rootEl.querySelector(
                 `.ms-carousel-ini-row[data-combatant-id="${CSS.escape(combatantId)}"] .ms-carousel-ini-value`,
               ) as HTMLElement | null;
-              const initiative = Math.floor(
-                Number(ownRow?.dataset.value ?? ownRow?.textContent) || 0,
+              const initiative = Math.min(
+                openIni,
+                Math.max(0, Math.floor(Number(ownRow?.dataset.value ?? ownRow?.textContent) || 0)),
               );
               try {
                 const { requestSetCombatantInitiative } = await import('../combat/gm-relay.js');
@@ -2077,10 +2108,10 @@ export class CombatCarouselApp extends BaseCarousel {
                 }
                 CombatCarouselApp.refresh();
                 (ui as any).notifications?.info?.(
-                  loc('delayInitiativeDone', 'Initiative delayed — carousel reordered.'),
+                  loc('delayInitiativeDone', 'Initiative lowered — carousel reordered.'),
                 );
               } catch (err) {
-                console.error('Mastery System | player initiative delay failed', err);
+                console.error('Mastery System | player initiative lower failed', err);
                 (ui as any).notifications?.error?.(
                   loc('editInitiativeFailed', 'Could not update initiative — see the console.'),
                 );
@@ -2096,25 +2127,36 @@ export class CombatCarouselApp extends BaseCarousel {
           const rootEl: HTMLElement | null =
             html?.[0] ?? (html instanceof HTMLElement ? html : null);
           if (!rootEl) return;
-          const adjust = (btn: HTMLElement, delta: number) => {
-            const row = btn.closest('.ms-carousel-ini-row') as HTMLElement | null;
-            if (!row?.classList.contains('is-own')) return;
-            const valEl = row.querySelector('.ms-carousel-ini-value') as HTMLElement | null;
-            if (!valEl) return;
-            const next = Math.floor(Number(valEl.dataset.value ?? valEl.textContent) || 0) + delta;
-            valEl.dataset.value = String(next);
-            valEl.textContent = String(next);
+          const previewEl = rootEl.querySelector('.ms-carousel-ini-preview') as HTMLElement | null;
+          const refreshPreview = () => {
+            const valEl = rootEl.querySelector(
+              `.ms-carousel-ini-row[data-combatant-id="${CSS.escape(combatantId)}"] .ms-carousel-ini-value`,
+            ) as HTMLElement | null;
+            const proposed = Math.min(
+              openIni,
+              Math.max(0, Math.floor(Number(valEl?.dataset.value ?? valEl?.textContent) || 0)),
+            );
+            const landing = previewInitiativeLanding({
+              combatants: allRows.map((r) => ({ id: r.id, name: r.name, initiative: r.ini })),
+              moverId: combatantId,
+              proposedIni: proposed,
+            });
+            if (previewEl) previewEl.textContent = landing.summary;
           };
-          rootEl.querySelectorAll('.js-ini-plus').forEach((btn) => {
-            (btn as HTMLElement).onclick = (ev) => {
-              ev.preventDefault();
-              adjust(btn as HTMLElement, 1);
-            };
-          });
           rootEl.querySelectorAll('.js-ini-minus').forEach((btn) => {
             (btn as HTMLElement).onclick = (ev) => {
               ev.preventDefault();
-              adjust(btn as HTMLElement, -1);
+              const row = (btn as HTMLElement).closest('.ms-carousel-ini-row') as HTMLElement | null;
+              if (!row?.classList.contains('is-own')) return;
+              const valEl = row.querySelector('.ms-carousel-ini-value') as HTMLElement | null;
+              if (!valEl) return;
+              const next = Math.max(
+                0,
+                Math.floor(Number(valEl.dataset.value ?? valEl.textContent) || 0) - 1,
+              );
+              valEl.dataset.value = String(next);
+              valEl.textContent = String(next);
+              refreshPreview();
             };
           });
         },

@@ -1,0 +1,2 @@
+import{DEATH_STATE_FLAG,clearDeathState,deathCheckPool,emergencyMedicineTnForPatient,emptyDeathState,init_death_check,isIncapacitated,markStabilized,maybeRollDeathCheck,readDeathState}from"./chunk-2CD2KV7W.js";import"./chunk-IRLGPRIB.js";import"./chunk-TBDHNOES.js";import"./chunk-2Y5Q6VKI.js";import"./chunk-IKRHDPD7.js";init_death_check();export{DEATH_STATE_FLAG,clearDeathState,deathCheckPool,emergencyMedicineTnForPatient,emptyDeathState,isIncapacitated,markStabilized,maybeRollDeathCheck,readDeathState};
+//# sourceMappingURL=death-check-WICZ6CP3.js.map

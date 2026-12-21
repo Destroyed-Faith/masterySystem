@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.920] - 2026-12-21
+
+### Added
+
+- **Mid-round Initiative fine-tune:** Players can lower their own Initiative on the combat carousel (minus only, no Stones) while they have not spent Attack or Movement this Round. The order rebuilds for unfinished Turns and the spotlight moves if someone else should act. Each new Round restores combat-max Initiative before Exchange.
+
+### Changed
+
+- **Initiative Order (rules):** Mid-round lowering and per-Round restore to combat-max are written into the Regelwerk; Exchange each Round starts from that max again.
+
 ## [0.9.919] - 2026-12-21
 
 ### Fixed

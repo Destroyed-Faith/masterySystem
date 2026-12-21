@@ -237,7 +237,10 @@ export async function rollInitiativeForCombatant(
   if (initiativeRollAlreadyRecorded(prior, combatId, round)) {
     const kept = Number(prior?.total);
     if ((combatant.initiative == null || combatant.initiative === undefined) && Number.isFinite(kept)) {
-      await writeCombatantInitiative(combatant, kept, { msInitiativeValue: kept });
+      await writeCombatantInitiative(combatant, kept, {
+        msInitiativeValue: kept,
+        msInitialInitiativeScore: kept,
+      });
     }
     return {
       diceTotal: Number(prior?.diceTotal) || 0,
@@ -366,6 +369,8 @@ export async function rollInitiativeForCombatant(
   );
   const initiativeFlags: Record<string, unknown> = {
     msInitiativeValue: totalInitiative,
+    // Combat-max score for round restore (Exchange / fine-tune never raise this).
+    msInitialInitiativeScore: totalInitiative,
     msInitiativeBoostThisRound: stoneInitiativeBonus,
     msInitiativeMethod: method,
     pendingInitiativeShop: isPc

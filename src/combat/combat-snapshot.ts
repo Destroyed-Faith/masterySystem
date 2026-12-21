@@ -64,6 +64,7 @@ export const COMBAT_ACTOR_FLAG_KEYS = [
 export const COMBATANT_FLAG_KEYS = [
   'encounterSetupStep',
   'msInitiativeValue',
+  'msInitialInitiativeScore',
   'msInitiativeBoostThisRound',
   'pendingInitiativeShop',
   'npcInitiativeRolled',

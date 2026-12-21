@@ -311,34 +311,53 @@ async function handleEncounterSocket(payload: any): Promise<void> {
               actor.testUserPermission(requester, 'OWNER')));
         if (combat && combatant && owns && Number.isFinite(Number(payload.initiative))) {
           const { withCombatUndo } = await import('./combat-undo.js');
+          const {
+            canPlayerLowerOwnInitiative,
+            clampPlayerInitiativeLower,
+            collectFinishedCombatantIds,
+            firstUnfinishedTurnIndex,
+          } = await import('./initiative-delay.js');
           const name = String(combatant.name || actor?.name || 'Initiative');
           const live = !!(combat as any).started;
-          const apply = async () => {
-            await combatant.update({ initiative: Number(payload.initiative) });
-            const flags = payload.flags;
-            if (flags && typeof flags === 'object') {
-              for (const [key, value] of Object.entries(flags as Record<string, unknown>)) {
-                if (value == null) await combatant.unsetFlag?.('mastery-system', key);
-                else await combatant.setFlag?.('mastery-system', key, value);
-              }
-            }
-            if (!live) return;
-            const currentId = String(combat.combatant?.id ?? '');
-            if (typeof combat.setupTurns === 'function') await combat.setupTurns();
-            if (currentId && typeof combat.update === 'function') {
-              const newTurns: any[] = Array.isArray(combat.turns) ? combat.turns : [];
-              const idx = newTurns.findIndex((c) => String(c?.id) === currentId);
-              if (idx >= 0 && Number(combat.turn) !== idx) {
-                await combat.update({ turn: idx });
-              }
-            }
-          };
-          if (live) {
-            await withCombatUndo(combat, `Delay Ini (${name})`, String(payload.replyTo || ''), apply);
+          const requested = Math.floor(Number(payload.initiative));
+          const currentIni = Math.max(0, Math.floor(Number(combatant.initiative) || 0));
+          const isGmRequester = !!requester?.isGM;
+          if (!isGmRequester && !canPlayerLowerOwnInitiative(combat, combatant, requester)) {
+            reason = 'Initiative lower blocked (Attack/Movement already spent).';
           } else {
-            await apply();
+            const nextIni = isGmRequester
+              ? Math.max(0, requested)
+              : clampPlayerInitiativeLower(currentIni, requested);
+            const apply = async () => {
+              const turnsBefore: any[] = Array.isArray(combat.turns) ? [...combat.turns] : [];
+              const currentTurnIdx = Math.max(0, Math.floor(Number(combat.turn) || 0));
+              const finishedIds = collectFinishedCombatantIds(turnsBefore, currentTurnIdx);
+              await combatant.update({ initiative: nextIni });
+              const flags = payload.flags;
+              if (flags && typeof flags === 'object') {
+                for (const [key, value] of Object.entries(flags as Record<string, unknown>)) {
+                  if (value == null) await combatant.unsetFlag?.('mastery-system', key);
+                  else await combatant.setFlag?.('mastery-system', key, value);
+                }
+              }
+              await combatant.setFlag?.('mastery-system', 'msInitiativeValue', nextIni);
+              if (!live) return;
+              if (typeof combat.setupTurns === 'function') await combat.setupTurns();
+              if (typeof combat.update === 'function') {
+                const newTurns: any[] = Array.isArray(combat.turns) ? combat.turns : [];
+                const idx = firstUnfinishedTurnIndex(newTurns, finishedIds);
+                if (Number(combat.turn) !== idx) {
+                  await combat.update({ turn: idx });
+                }
+              }
+            };
+            if (live) {
+              await withCombatUndo(combat, `Lower Ini (${name})`, String(payload.replyTo || ''), apply);
+            } else {
+              await apply();
+            }
+            ok = true;
           }
-          ok = true;
         }
       }
     } catch (err) {

@@ -298,6 +298,7 @@ export async function runMasteryCombatRoundAdvancePipeline(
   // Retired extra-attack piles are stripped on read, so only rounds 2+ get a fresh round state.
   if (newRound <= 1) return;
 
+  const { readInitialInitiativeScore } = await import('./initiative-delay.js');
   for (const combatant of combat.combatants) {
     const actor = combatant.actor;
     if (!actor) continue;
@@ -306,6 +307,17 @@ export async function runMasteryCombatRoundAdvancePipeline(
       await releaseAbsorptionStonesForPreparation(actor, combat);
     } catch (err) {
       console.warn('Mastery System | Absorption stone release failed', err);
+    }
+    try {
+      // Each Round starts again at the combat-max Initiative (initial roll / Boost).
+      // Initiative Exchange then lowers from that max; mid-round fine-tune does not carry over.
+      const maxIni = readInitialInitiativeScore(combatant);
+      if (maxIni != null) {
+        await combatant.update?.({ initiative: maxIni });
+        await combatant.setFlag?.('mastery-system', 'msInitiativeValue', maxIni);
+      }
+    } catch (err) {
+      console.warn('Mastery System | Initiative restore to max failed', actor.name, err);
     }
     try {
       await resetRoundState(actor, combatant, combat);

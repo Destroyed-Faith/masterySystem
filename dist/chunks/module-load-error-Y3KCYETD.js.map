@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/utils/module-load-error.ts"],
+  "sourcesContent": ["/**\r\n * Distinguish dynamic-import / module-load failures from gameplay mechanic errors.\r\n * Used so combat try/catch blocks can keep loading soft-fails while surfacing\r\n * real mechanic failures during gameplay testing.\r\n */\r\n\r\nexport function isModuleLoadError(err: unknown): boolean {\r\n  const msg = err instanceof Error ? err.message : String(err ?? '');\r\n  const name = err instanceof Error ? err.name : '';\r\n  return (\r\n    (name === 'TypeError' &&\r\n      /Failed to fetch|dynamically imported module|Importing a module script failed/i.test(msg)) ||\r\n    /Cannot find module|Cannot find package|Failed to resolve module|ERR_MODULE_NOT_FOUND/i.test(msg)\r\n  );\r\n}\r\n"],
+  "mappings": "8CAMO,SAAS,kBAAkB,IAAuB,CACvD,IAAM,IAAM,eAAe,MAAQ,IAAI,QAAU,OAAO,KAAO,EAAE,EAEjE,OADa,eAAe,MAAQ,IAAI,KAAO,MAEnC,aACR,gFAAgF,KAAK,GAAG,GAC1F,wFAAwF,KAAK,GAAG,CAEpG,CAdA,qEAMgB",
+  "names": []
+}

@@ -192,11 +192,14 @@
       "editInitiativeCancel": "Cancel",
       "editInitiativeDone": "Initiative updated — carousel reordered.",
       "editInitiativeFailed": "Could not update initiative — see the console.",
-      "delayInitiativeHint": "Delay your initiative — before your Turn, before Attack/Movement",
-      "delayInitiativeTitle": "Delay Initiative",
-      "delayInitiativeLead": "Player initiatives only. Lower yours to act later this Round — only before your Turn, and before any Attack or Movement.",
-      "delayInitiativeDone": "Initiative delayed — carousel reordered.",
-      "delayInitiativeBlocked": "Initiative delay only before your Turn, and only before any Attack or Movement Action."
+      "delayInitiativeHint": "Lower your Initiative — before Attack/Movement this Round",
+      "delayInitiativeTitle": "Lower Initiative",
+      "delayInitiativeLead": "Lower your Initiative only (no Stones). See who already acted. Blocked after Attack or Movement this Round. Order updates now.",
+      "delayInitiativeDone": "Initiative lowered — carousel reordered.",
+      "delayInitiativeBlocked": "Initiative can only be lowered before any Attack or Movement Action this Round.",
+      "iniStatusDone": "acted",
+      "iniStatusCurrent": "now",
+      "iniStatusUpcoming": "later"
     },
     "startEncounter": {
       "start": "Prepare Combat",

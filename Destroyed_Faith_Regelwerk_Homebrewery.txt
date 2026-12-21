@@ -7274,8 +7274,8 @@ The Initial Initiative Score can never be lower than **0**. The resulting Initia
 
 At the start of every Round, before any creature has moved, acted, or begun its Turn, resolve Initiative Exchange in this order:
 
-1. On the first Round only, determine each creature's initial Initiative using its selected Risky or Controlled method.
-2. Any creature that has not used **Initiative Boost** this combat may activate it now.
+1. On the first Round only, determine each creature's initial Initiative using its selected Risky or Controlled method (this becomes the combat-max Score). On later Rounds, restore each creature to that combat-max Score first (including Initiative Boost if it was used).
+2. Any creature that has not used **Initiative Boost** this combat may activate it now (first eligible Round only; it raises the combat-max Score).
 3. Each creature may convert any amount of its Initiative into **Initiative Colorless Stones**.
 4. After all conversions are complete, determine Initiative Order from the remaining Initiative Scores.
 
@@ -7303,9 +7303,11 @@ An **Initiative Colorless Stone** is gained Ready and joins your Colorless Pool 
 
 ### Initiative Order
 
-After Initiative Exchange, higher Initiative acts first. **On equal Initiative Scores, higher Mastery Rank acts first; if still tied, compare Agility Pool (higher first). If all three are tied, tied creatures each roll 1d8; highest acts first, repeating only between creatures still tied until order is unique.** When multiple eligible Reactions to the same simultaneous event need an order, process their declarations and resolutions in this Initiative order (using the same tie breakers). Once the first Turn begins, Initiative Order is locked for the rest of that Round. Changes to Initiative do not reorder the current Round unless a rule explicitly says they do.
+After Initiative Exchange, higher Initiative acts first. **On equal Initiative Scores, higher Mastery Rank acts first; if still tied, compare Agility Pool (higher first). If all three are tied, tied creatures each roll 1d8; highest acts first, repeating only between creatures still tied until order is unique.** When multiple eligible Reactions to the same simultaneous event need an order, process their declarations and resolutions in this Initiative order (using the same tie breakers).
 
-At the start of the next Round, before anyone moves or acts, resolve Initiative Exchange again and determine a new Initiative Order from the remaining Initiative Scores. Every creature still receives only one Turn per Round.
+**Mid-round fine-tune (player characters):** After Exchange, a character may **lower** their remaining Initiative further during the Round (carousel) to change when they act. This grants **no** Initiative Colorless Stones. They may not raise it. Fine-tune is blocked for the rest of the Round once that character has spent an **Attack Action** or **Movement Action** this Round (Reactions do not block it). Starting their Turn alone does not block it. When a score changes this way, rebuild Initiative Order for combatants who have not yet finished a Turn this Round; combatants who already finished stay done. If the active Turn should move, the new highest unfinished combatant becomes active.
+
+At the start of each new Round, every creature's Initiative Score returns to its **combat-max** value (the Initial Initiative Score after first determination, including Initiative Boost if used). Then resolve Initiative Exchange again from that max and determine a new Initiative Order. Every creature still receives only one Turn per Round.
 \page
 {{pageNumber,auto}}
 ## Combat Senses
