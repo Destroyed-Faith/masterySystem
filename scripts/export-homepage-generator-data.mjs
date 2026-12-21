@@ -3,7 +3,7 @@
  * Dump the character-creation data catalogs as JSON for the homepage
  * character generator (exports/homepage-character-generator/data/*.json).
  *
- * Reads the compiled dist/ modules so the exported data is exactly what the
+ * Reads the compiled .tsc-out/ modules (npm run build:modules) so the exported data is exactly what the
  * Foundry system uses. Run `npm run build` first.
  *
  * Usage: node scripts/export-homepage-generator-data.mjs
@@ -25,12 +25,12 @@ function write(name, data) {
 }
 
 // --- Creation rules (DF 2026) -----------------------------------------------
-const constants = await import('../dist/utils/constants.js');
-const skillRaises = await import('../dist/rules/skill-raises.js');
-const skillCheck = await import('../dist/rules/skill-check.js');
-const rulesIndex = await import('../dist/rules/index.js');
-const v099 = await import('../dist/progression/v099-rules.js');
-const towerValidation = await import('../dist/creation/tower-wizard/tower-wizard-validation.js');
+const constants = await import('../.tsc-out/utils/constants.js');
+const skillRaises = await import('../.tsc-out/rules/skill-raises.js');
+const skillCheck = await import('../.tsc-out/rules/skill-check.js');
+const rulesIndex = await import('../.tsc-out/rules/index.js');
+const v099 = await import('../.tsc-out/progression/v099-rules.js');
+const towerValidation = await import('../.tsc-out/creation/tower-wizard/tower-wizard-validation.js');
 
 const startingSpecializationCount =
   constants.CREATION.STARTING_SPECIALIZATION_COUNT ?? skillRaises.STARTING_SPECIALIZATION_COUNT;
@@ -63,14 +63,14 @@ write('creation-rules.json', {
 });
 
 // --- Profession catalogue (suggestions only) -------------------------------
-const professions = await import('../dist/rules/profession-catalogue.js');
+const professions = await import('../.tsc-out/rules/profession-catalogue.js');
 write('profession-catalogue.json', {
   notClosedList: professions.PROFESSION_CATALOGUE_NOT_CLOSED_LIST,
   entries: professions.PROFESSION_CATALOGUE,
 });
 
 // --- Legacy field labels (no longer a creation whitelist) ------------------
-const specializations = await import('../dist/rules/specializations.js');
+const specializations = await import('../.tsc-out/rules/specializations.js');
 write('specialization-fields.json', {
   fields: specializations.SKILL_FIELDS,
   labels: specializations.SKILL_FIELD_LABELS,
@@ -78,7 +78,7 @@ write('specialization-fields.json', {
 });
 
 // --- Echo Imprints ----------------------------------------------------------
-const echoImprints = await import('../dist/rules/echo-imprints.js');
+const echoImprints = await import('../.tsc-out/rules/echo-imprints.js');
 write('echo-imprints.json', {
   minAttribute: echoImprints.ECHO_IMPRINT_MIN_ATTRIBUTE,
   tiers: echoImprints.ECHO_IMPRINT_TIERS,
@@ -86,7 +86,7 @@ write('echo-imprints.json', {
 });
 
 // --- Skills (archive / print only — not Creation UI) ------------------------
-const skills = await import('../dist/utils/skills.js');
+const skills = await import('../.tsc-out/utils/skills.js');
 write('skills.json', {
   _note: 'Archive / print reference only. DF 2026 Creation uses Specializations, not this skill ladder.',
   categories: skills.SKILL_CATEGORIES,
@@ -94,14 +94,14 @@ write('skills.json', {
 });
 
 // --- Echoes -----------------------------------------------------------------
-const echos = await import('../dist/utils/echos/index.js');
+const echos = await import('../.tsc-out/utils/echos/index.js');
 write('echoes.json', {
   order: echos.ECHO_KEY_ORDER,
   cardSlotUnlockRanks: echos.ECHO_CARD_SLOT_UNLOCK_RANKS,
   echoes: echos.ALL_ECHOS,
 });
 
-const unbound = await import('../dist/utils/echos/unbound-identities.js');
+const unbound = await import('../.tsc-out/utils/echos/unbound-identities.js');
 write('unbound-identities.json', {
   identities: unbound.UNBOUND_IDENTITIES,
   predatorShapes: unbound.UNBOUND_PREDATOR_SHAPES,
@@ -109,7 +109,7 @@ write('unbound-identities.json', {
 });
 
 // --- Languages --------------------------------------------------------------
-const languages = await import('../dist/utils/languages.js');
+const languages = await import('../.tsc-out/utils/languages.js');
 write('languages.json', {
   languages: languages.LANGUAGES,
   echoLockedLanguages: languages.ECHO_LOCKED_LANGUAGES,
@@ -118,13 +118,13 @@ write('languages.json', {
 });
 
 // --- Disadvantages -----------------------------------------------------------
-const disadvantages = await import('../dist/system/disadvantages.js');
+const disadvantages = await import('../.tsc-out/system/disadvantages.js');
 write('disadvantages.json', {
   disadvantages: disadvantages.DISADVANTAGES,
 });
 
 // --- Echo Artifacts (echo dialog shows these per echo) -----------------------
-const artifacts = await import('../dist/utils/echo-artifacts.js');
+const artifacts = await import('../.tsc-out/utils/echo-artifacts.js');
 write('echo-artifacts.json', {
   rules: artifacts.ECHO_ARTIFACT_RULES,
   artifacts: artifacts.ECHO_ARTIFACTS,
@@ -133,10 +133,10 @@ write('echo-artifacts.json', {
 // --- Combat Package Wizard ---------------------------------------------------
 // May pull in Foundry-flavored modules; tolerate failure and report it.
 try {
-  const copy = await import('../dist/creation/tower-wizard/tower-wizard-copy.js');
+  const copy = await import('../.tsc-out/creation/tower-wizard/tower-wizard-copy.js');
   write('tower-wizard-copy.json', copy.TOWER_WIZARD_COPY);
 
-  const packages = await import('../dist/creation/tower-wizard/tower-wizard-packages.js');
+  const packages = await import('../.tsc-out/creation/tower-wizard/tower-wizard-packages.js');
   write('tower-wizard-packages.json', {
     stepOrder: packages.WIZARD_STEP_ORDER,
     hiddenOffenseIds: packages.WIZARD_HIDDEN_OFFENSE_IDS,

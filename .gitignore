@@ -3,6 +3,8 @@ node_modules/
 
 # TypeScript
 *.tsbuildinfo
+# Per-file tsc output for Node tooling scripts (npm run build:modules)
+.tsc-out/
 
 # Editor directories
 .vscode/

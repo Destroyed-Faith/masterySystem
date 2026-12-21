@@ -78,8 +78,9 @@ npm test
 
 | Command | Purpose |
 |---|---|
-| `npm run build` | Compile TypeScript → `dist/` |
-| `npm run watch` | Rebuild on change |
+| `npm run build` | Type-check (`tsc --noEmit`) and bundle with esbuild → `dist/module.js` + `dist/chunks/` |
+| `npm run build:modules` | Per-file compile → `.tsc-out/` for Node tooling scripts |
+| `npm run watch` | Type-check on change |
 | `npm test` | Unit tests (Vitest) |
 | `npm run audit:catalog` | Rules ↔ catalog audit |
 | `npm run release:validate` | Version / changelog consistency |

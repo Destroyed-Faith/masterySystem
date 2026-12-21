@@ -124,12 +124,13 @@ function walkDir(dir) {
 }
 
 // Fix all .js files in dist directory
-const distDir = path.join(__dirname, '..', 'dist');
+// Optional argument: output folder relative to the repo root (default: dist).
+const distDir = path.join(__dirname, '..', process.argv[2] || 'dist');
 if (fs.existsSync(distDir)) {
   walkDir(distDir);
   console.log('Finished fixing imports');
 } else {
-  console.error('dist directory not found');
+  console.error(`${distDir} not found`);
   process.exit(1);
 }
 

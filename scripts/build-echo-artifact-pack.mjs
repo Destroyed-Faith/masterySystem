@@ -2,8 +2,8 @@
  * Build the "Echo Artifacts" compendium pack from the pure tree generator.
  *
  * Pipeline:
- *   1. Import the compiled generator (`dist/artifacts/echo-artifact-tree-builder.js`)
- *      — run `npm run build` first so `dist/` is up to date.
+ *   1. Import the compiled generator (`.tsc-out/artifacts/echo-artifact-tree-builder.js`)
+ *      — run `npm run build:modules` first so `.tsc-out/` is up to date.
  *   2. Emit one source JSON document per Folder / Item into
  *      `src/packs/echo-artifacts/` (human-readable, diff-friendly, the format
  *      consumed by @foundryvtt/foundryvtt-cli `compilePack`).
@@ -50,7 +50,7 @@ function itemDoc(id, data, folderId) {
 }
 
 async function main() {
-  const generatorUrl = new URL('../dist/artifacts/echo-artifact-tree-builder.js', import.meta.url);
+  const generatorUrl = new URL('../.tsc-out/artifacts/echo-artifact-tree-builder.js', import.meta.url);
   if (!existsSync(fileURLToPath(generatorUrl))) {
     console.error('[echo-pack] dist generator not found — run `npm run build` first.');
     process.exit(1);

@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
 - **Performance – Stone Powers:** Opening or clicking in the dialog no longer rewrites the Colorless Stone ledger or the Round-1 passive lock when nothing changed.
 - **Performance – load:** World migrations and the ready-time consumable / weapon-set sync run only on the active GM, not on every player client.
 - **Fonts:** Cinzel Decorative, Cormorant Garamond and MedievalSharp are self-hosted (`styles/fonts.css`, SIL OFL) instead of a Google Fonts `@import`.
+- **Performance – loading:** `dist/` is now an esbuild bundle (`dist/module.js` plus lazy chunks in `dist/chunks/`). Startup loads 68 files (≈1.7 MB) in parallel instead of ≈470 files (≈6.8 MB) along import chains up to 34 levels deep. `npm run build` type-checks with `tsc --noEmit`; `npm run build:unbundled` restores the old per-file output if needed. Node tooling (catalog audit, Echo pack build, homepage export) reads per-file modules from `.tsc-out/` (`npm run build:modules`).
+- **Performance – Profession Checks:** A player's answer no longer redraws open character sheets on every client (the card still updates). The always-on `[profession-check]` console trace is off by default (`CONFIG.debug.masteryProfessionCheck = true` turns it on).
+- **Performance – Important NPCs bar:** Redraws only when an actor shown in the bar changes, not on every actor update.
 - **Item icons:** 21 oversized item icons were scaled to at most 512 px (same file names; about 15 MB → 4 MB).
 
 ## [0.9.918] - 2026-12-20

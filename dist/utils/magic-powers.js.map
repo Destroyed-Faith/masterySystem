@@ -1,1 +1,0 @@
-{"version":3,"file":"magic-powers.js","sourceRoot":"","sources":["../../src/utils/magic-powers.ts"],"names":[],"mappings":"AAAA;;;;;;;;;;;GAWG;AAIH,sEAAsE;AACtE,MAAM,CAAC,MAAM,gBAAgB,GAAsB,EAAE,CAAC;AAEtD,6EAA6E;AAC7E,MAAM,UAAU,sBAAsB,CAAC,WAAmB;IACtD,OAAO,EAAE,CAAC;AACd,CAAC;AAED,2EAA2E;AAC3E,MAAM,UAAU,aAAa,CAAC,WAAmB,EAAE,UAAkB;IACjE,OAAO,SAAS,CAAC;AACrB,CAAC"}

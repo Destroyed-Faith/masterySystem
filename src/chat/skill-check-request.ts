@@ -468,8 +468,13 @@ function renderRequestCardHtml(payload: SkillCheckRequestPayload): string {
     </div>`;
 }
 
-/** Always-on trace of the chat Profession Check flow; filter the console by "profession-check". */
+/**
+ * Trace of the chat Profession Check flow; filter the console by "profession-check".
+ * Off by default (it fired on every card render); turn on in the console with
+ * `CONFIG.debug.masteryProfessionCheck = true`.
+ */
 function scrDebug(step: string, data: Record<string, unknown> = {}): void {
+  if ((globalThis as any).CONFIG?.debug?.masteryProfessionCheck !== true) return;
   const user = (globalThis as any).game?.user;
   console.info(`[mastery-system][profession-check] ${step}`, {
     user: user?.name,
@@ -677,7 +682,12 @@ async function writePlayerResponse(
     requestId: full.requestId,
   });
   try {
-    await actor.update({ [`flags.${FLAG_SCOPE}.${RESPONSES_FLAG}.${full.requestId}`]: full });
+    // `render: false`: the card refreshes from the updateActor hook below; open
+    // character sheets on every client do not need a full redraw for this flag.
+    await actor.update(
+      { [`flags.${FLAG_SCOPE}.${RESPONSES_FLAG}.${full.requestId}`]: full },
+      { render: false },
+    );
     scrDebug('player: response saved', { actorId: actor?.id, at: full.at });
     return true;
   } catch (err) {

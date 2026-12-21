@@ -2,7 +2,7 @@
 /**
  * Run Rules ↔ Foundry catalog audit and write reports/catalog-audit.json.
  *
- * Prefers compiled dist/; falls back to tsx for TypeScript sources.
+ * Prefers compiled .tsc-out/ (npm run build:modules); falls back to tsx for TypeScript sources.
  *
  * Usage: node scripts/run-catalog-audit.mjs
  *    or: npm run audit:catalog
@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
-const distModule = join(root, 'dist', 'utils', 'catalog-rules-audit.js');
+const distModule = join(root, '.tsc-out', 'utils', 'catalog-rules-audit.js');
 const srcModule = join(root, 'src', 'utils', 'catalog-rules-audit.ts');
 const outPath = join(root, 'reports', 'catalog-audit.json');
 

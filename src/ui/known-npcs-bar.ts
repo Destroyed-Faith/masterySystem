@@ -217,7 +217,13 @@ export function initializeKnownNpcsBar(): void {
   Hooks.on('updateActor', (actor: any) => {
     const type = String(actor?.type || '');
     if (type !== 'npc' && type !== 'character') return;
-    refresh();
+    // Every HP change or flag write used to force-redraw the bar on every client.
+    // Only actors shown in the bar matter, plus anything while the GM list is open.
+    if (readKnownNpcIds().includes(String(actor?.id ?? ''))) {
+      refresh();
+    } else {
+      KnownNpcsGmDialog.refreshIfOpen();
+    }
   });
 
   Hooks.on('createActor', (actor: any) => {
