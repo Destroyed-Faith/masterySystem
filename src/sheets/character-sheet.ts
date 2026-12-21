@@ -721,11 +721,11 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     const item = this.actor.items.get(itemId);
     if (!item) return;
     if (!(item as any).isOwner && !(game as any).user?.isGM) {
-      ui.notifications?.warn('Keine Berechtigung, diese AoE-Form zu ändern.');
+      ui.notifications?.warn('You may not change this AoE shape.');
       return;
     }
     if (el.dataset.locked === '1') {
-      ui.notifications?.info('Diese AoE-Form hat der Spielleiter festgelegt.');
+      ui.notifications?.info('The GM has set this AoE shape.');
       return;
     }
     try {
@@ -740,7 +740,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
           shape: opts.parseAoEShape as any,
         });
         if (!info) {
-          ui.notifications?.warn('Diese Power hat auf ihrem Level keine Radius-AoE.');
+          ui.notifications?.warn('This Power has no Radius AoE at its current Level.');
           return;
         }
         radiusM = info.radiusM;

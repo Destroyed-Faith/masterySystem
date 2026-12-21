@@ -13,8 +13,8 @@
 import type { RadialCombatOption } from '../radial-menu/types.js';
 import {
   AOE_SHAPE_KINDS,
-  AOE_SHAPE_LABEL_DE,
-  AOE_SHAPE_PROBLEM_TEXT_DE,
+  AOE_SHAPE_LABEL,
+  AOE_SHAPE_PROBLEM_TEXT,
   aoeShapeBudget,
   aoeShapeMaxSteps,
   axialHexLattice,
@@ -117,10 +117,10 @@ export function powerItemRadiusAoeInfo(
 
 export function describeStoredAoeShape(stored: StoredAoeShape | null): string {
   const s = stored ?? { kind: 'circle' as AoeShapeKind };
-  if (s.kind === 'line' || s.kind === 'block') return `${AOE_SHAPE_LABEL_DE[s.kind]}${s.width ? ` ${s.width} breit` : ''}`;
-  if (s.kind === 'ring') return `Ring${s.innerSteps ? ` ab ${s.innerSteps}` : ''}`;
-  if (s.kind === 'free') return `Frei (${(s.freeAxial ?? []).length} Felder)`;
-  return 'Kreis';
+  if (s.kind === 'line' || s.kind === 'block') return `${AOE_SHAPE_LABEL[s.kind]}${s.width ? ` (width ${s.width})` : ''}`;
+  if (s.kind === 'ring') return `Ring${s.innerSteps ? ` (from ${s.innerSteps})` : ''}`;
+  if (s.kind === 'free') return `Free (${(s.freeAxial ?? []).length} hexes)`;
+  return 'Circle';
 }
 
 /** Sheet context: AoE badge per Power item + Artifact AoE rows. */
@@ -148,8 +148,8 @@ export async function buildPowerAoeShapeContext(actor: any): Promise<{
       const budget = 1 + 3 * info.radiusM * (info.radiusM + 1);
       powerAoeShapeById[String(item.id)] = {
         label: describeStoredAoeShape(stored),
-        title: `AoE-Form festlegen (Radius ${info.radiusM} m = ${budget} Felder, ${
-          info.selfAnchored ? 'um dich' : 'am Zielpunkt'
+        title: `Define AoE (Radius ${info.radiusM} m = ${budget} hexes, ${
+          info.selfAnchored ? 'around you' : 'at the target point'
         })`,
       };
     }
@@ -169,9 +169,9 @@ export async function buildPowerAoeShapeContext(actor: any): Promise<{
       artifactAoeShapes.push({
         itemId: String(opt.item.id),
         optionKey,
-        name: String(opt.name || opt.item.name || 'Artefakt-AoE'),
+        name: String(opt.name || opt.item.name || 'Artifact AoE'),
         label: describeStoredAoeShape(stored),
-        title: stored?.setBy === 'gm' ? 'Vom Spielleiter festgelegt' : 'AoE-Form festlegen',
+        title: stored?.setBy === 'gm' ? 'Set by the GM' : 'Define AoE',
         radiusM: Number(opt.aoeRadiusMeters) || 0,
         selfAnchored: !(Number(opt.rangeMeters ?? opt.range) > 0) || opt.burstMeleeAoE === true,
         canEdit,
@@ -267,7 +267,7 @@ export function openAoeShapeEditor(params: AoeShapeEditorParams): Promise<Stored
         }" stroke-width="${isAnchor ? 2 : 0.6}"/>`,
       );
     }
-    const anchorLabel = selfAnchored ? 'Du' : '◎';
+    const anchorLabel = selfAnchored ? 'You' : '◎';
     parts.push(
       `<text x="0" y="${(size * 0.18).toFixed(1)}" text-anchor="middle" font-size="${Math.max(7, size * 0.45).toFixed(
         1,
@@ -293,27 +293,27 @@ export function openAoeShapeEditor(params: AoeShapeEditorParams): Promise<Stored
       (k) =>
         `<button type="button" data-kind="${k}" style="flex:1;padding:2px 4px;${
           stored.kind === k ? 'background:#c9a35a;color:#111;font-weight:600;' : ''
-        }">${AOE_SHAPE_LABEL_DE[k]}</button>`,
+        }">${AOE_SHAPE_LABEL[k]}</button>`,
     ).join('');
     let extra = '';
     if (stored.kind === 'line' || stored.kind === 'block') {
       const w = stored.width ?? (stored.kind === 'block' ? defaultBlockWidth(budget) : 1);
-      extra = `Breite: <button type="button" data-act="w-">−</button> <strong>${w}</strong> <button type="button" data-act="w+">+</button> Felder`;
+      extra = `Width: <button type="button" data-act="w-">−</button> <strong>${w}</strong> <button type="button" data-act="w+">+</button> hexes`;
     } else if (stored.kind === 'ring') {
       const inner = stored.innerSteps ?? defaultRingInnerSteps(radiusSteps);
-      extra = `Innerer Abstand: <button type="button" data-act="r-">−</button> <strong>${inner}</strong> <button type="button" data-act="r+">+</button> Felder`;
+      extra = `Inner distance: <button type="button" data-act="r-">−</button> <strong>${inner}</strong> <button type="button" data-act="r+">+</button> hexes`;
     } else if (stored.kind === 'free') {
-      extra = `<button type="button" data-act="free-circle">Kreis übernehmen</button> <button type="button" data-act="free-clear">Leeren</button> <span style="opacity:.8">Klicken/Ziehen setzt oder entfernt Felder.</span>`;
+      extra = `<button type="button" data-act="free-circle">Start from Circle</button> <button type="button" data-act="free-clear">Clear</button> <span style="opacity:.8">Click or drag to add or remove hexes.</span>`;
     }
-    const problems = v.ok ? '' : v.problems.map((p) => AOE_SHAPE_PROBLEM_TEXT_DE[p]).join(' ');
+    const problems = v.ok ? '' : v.problems.map((p) => AOE_SHAPE_PROBLEM_TEXT[p]).join(' ');
     return `
       <div style="display:flex;gap:3px">${kindButtons}</div>
       ${extra ? `<div style="margin-top:6px">${extra}</div>` : ''}
-      <div style="margin-top:6px">Felder: <strong>${v.count} / ${budget}</strong> · Radius ${radiusSteps} m · max. ${maxSteps} Felder vom ${
-        selfAnchored ? 'Anwender' : 'Zielpunkt'
-      } · Pfeil = Blickrichtung beim Einsatz</div>
+      <div style="margin-top:6px">Hexes: <strong>${v.count} / ${budget}</strong> · Radius ${radiusSteps} m · max. ${maxSteps} hexes from ${
+        selfAnchored ? 'you' : 'the target point'
+      } · Arrow = aim direction when used</div>
       ${problems ? `<div style="color:#ff8080;margin-top:4px">${problems}</div>` : ''}
-      <div style="margin-top:6px">Ansicht: <button type="button" data-act="zoom-">−</button> <button type="button" data-act="zoom+">+</button></div>`;
+      <div style="margin-top:6px">Zoom: <button type="button" data-act="zoom-">−</button> <button type="button" data-act="zoom+">+</button></div>`;
   }
 
   function render(): void {
@@ -323,8 +323,8 @@ export function openAoeShapeEditor(params: AoeShapeEditorParams): Promise<Stored
       <div class="ms-aoe-shape-controls">${controlsHtml()}</div>
       <div class="ms-aoe-shape-map" style="margin-top:6px;max-height:480px;max-width:100%;overflow:auto;background:rgba(0,0,0,0.35);border-radius:4px">${svgHtml()}</div>
       <div style="display:flex;gap:6px;margin-top:8px">
-        <button type="button" data-act="save" ${v.ok ? '' : 'disabled'} style="flex:1"><i class="fas fa-save"></i> Speichern</button>
-        <button type="button" data-act="cancel" style="flex:1">Abbrechen</button>
+        <button type="button" data-act="save" ${v.ok ? '' : 'disabled'} style="flex:1"><i class="fas fa-save"></i> Save</button>
+        <button type="button" data-act="cancel" style="flex:1">Cancel</button>
       </div>`;
   }
 
@@ -414,7 +414,7 @@ export function openAoeShapeEditor(params: AoeShapeEditorParams): Promise<Stored
           .then(() => finish(out))
           .catch((err) => {
             console.error('Mastery System | AoE shape save failed', err);
-            (globalThis as any).ui?.notifications?.error?.('AoE-Form konnte nicht gespeichert werden.');
+            (globalThis as any).ui?.notifications?.error?.('Could not save the AoE shape.');
           });
         return;
       } else if (act === 'cancel') {
@@ -451,7 +451,7 @@ export function openAoeShapeEditor(params: AoeShapeEditorParams): Promise<Stored
     }
 
     recompute();
-    const title = `AoE-Form: ${params.name}`;
+    const title = `Define AoE: ${params.name}`;
     const api = (globalThis as any).foundry?.applications?.api;
     if (api?.ApplicationV2) {
       class AoeShapeEditorWindow extends api.ApplicationV2 {

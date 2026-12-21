@@ -414,18 +414,18 @@ export function validateAoeShape(
   return { ok: problems.length === 0, count: unique.length, budget, problems };
 }
 
-export const AOE_SHAPE_PROBLEM_TEXT_DE: Record<AoeShapeProblem, string> = {
-  empty: 'Keine Felder gewählt.',
-  'over-budget': 'Mehr Felder als der Kreis der Power hat.',
-  'too-far': 'Ein Feld liegt weiter als 4 × Radius vom Ausgangspunkt entfernt.',
-  disconnected: 'Die Felder müssen zusammenhängen.',
-  'not-anchored': 'Die Fläche muss am Ausgangspunkt beginnen.',
+export const AOE_SHAPE_PROBLEM_TEXT: Record<AoeShapeProblem, string> = {
+  empty: 'No hexes selected.',
+  'over-budget': "More hexes than the Power's circle has.",
+  'too-far': 'A hex is farther than 4 × Radius from the starting point.',
+  disconnected: 'All hexes must be connected.',
+  'not-anchored': 'The area must start at the starting point.',
 };
 
-export const AOE_SHAPE_LABEL_DE: Record<AoeShapeKind, string> = {
-  circle: 'Kreis',
-  line: 'Linie',
+export const AOE_SHAPE_LABEL: Record<AoeShapeKind, string> = {
+  circle: 'Circle',
+  line: 'Line',
   block: 'Block',
   ring: 'Ring',
-  free: 'Frei',
+  free: 'Free',
 };

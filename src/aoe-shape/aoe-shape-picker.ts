@@ -9,8 +9,8 @@
 import type { RadialCombatOption } from '../radial-menu/types.js';
 import {
   AOE_SHAPE_KINDS,
-  AOE_SHAPE_LABEL_DE,
-  AOE_SHAPE_PROBLEM_TEXT_DE,
+  AOE_SHAPE_LABEL,
+  AOE_SHAPE_PROBLEM_TEXT,
   aoeShapeMaxSteps,
   axialHexLattice,
   buildAoeShapeKeys,
@@ -75,9 +75,9 @@ export function registerAoeShapeSettings(): void {
   if (!g.game?.settings?.register) return;
   try {
     g.game.settings.register(SCOPE, SETTING_ENABLED, {
-      name: 'AoE-Formen',
+      name: 'AoE Shapes',
       hint:
-        'Radius-AoEs nutzen die im Charakterbogen bei der Power gespeicherte Form (Kreis, Linie, Block, Ring, Frei). Aus: immer Kreis wie bisher.',
+        'Radius AoEs use the shape defined with the Power on the character sheet (Circle, Line, Block, Ring, Free). Off: always Circle as before.',
       scope: 'client',
       config: true,
       type: Boolean,
@@ -310,9 +310,9 @@ export function runAoeShapePicker(params: AoeShapePickParams): Promise<AoeShapeP
     const v = validateStoredAoeShape(stored, radiusSteps, selfAnchored);
     if (!v.ok) {
       notify?.warn?.(
-        `${String(option.name || 'AoE')}: gespeicherte Form passt nicht (${v.problems
-          .map((p) => AOE_SHAPE_PROBLEM_TEXT_DE[p])
-          .join(' ')}) – Kreis wird verwendet.`,
+        `${String(option.name || 'AoE')}: stored shape does not fit (${v.problems
+          .map((p) => AOE_SHAPE_PROBLEM_TEXT[p])
+          .join(' ')}) – using the Circle.`,
       );
       stored = null;
     }
@@ -360,8 +360,8 @@ export function runAoeShapePicker(params: AoeShapePickParams): Promise<AoeShapeP
 
   notify?.info?.(
     selfAnchored
-      ? `${String(option.name || 'AoE')} (${AOE_SHAPE_LABEL_DE[spec.kind]}): mit der Maus ausrichten, Klick bestätigt, Rechtsklick/Esc bricht ab.`
-      : `${String(option.name || 'AoE')} (${AOE_SHAPE_LABEL_DE[spec.kind]}): Punkt in Reichweite anklicken, Rechtsklick/Esc bricht ab.`,
+      ? `${String(option.name || 'AoE')} (${AOE_SHAPE_LABEL[spec.kind]}): aim with the mouse, click to confirm, right-click/Esc to cancel.`
+      : `${String(option.name || 'AoE')} (${AOE_SHAPE_LABEL[spec.kind]}): click a point in range, right-click/Esc to cancel.`,
   );
 
   return new Promise<AoeShapePickResult | null>((resolve) => {
@@ -418,7 +418,7 @@ export function runAoeShapePicker(params: AoeShapePickParams): Promise<AoeShapeP
       if (button !== 0) return;
       if (!lattice || !keys.length) return;
       if (!inRange) {
-        notify?.warn?.('Ausgangspunkt liegt außerhalb der Reichweite.');
+        notify?.warn?.('That point is out of range.');
         return;
       }
       finish(result());

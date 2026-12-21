@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.938] - 2026-12-21
+
+### Changed
+
+- **AoE shape UI in English:** sheet button "Define AoE (Circle)", "Artifact AoEs" list, the editor (Circle / Line / Block / Ring / Free, Width, Inner distance, Start from Circle, Clear, Hexes x / budget, Zoom, Save, Cancel), placement hints and the "AoE Shapes" client setting.
+
 ## [0.9.937] - 2026-12-21
 
 ### Changed

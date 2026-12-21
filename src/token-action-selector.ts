@@ -1609,7 +1609,7 @@ export async function handleChosenCombatOption(token: any, option: RadialCombatO
           color: 0xff8833,
         });
         if (!pick) {
-          ui.notifications?.info?.('Melee AoE abgebrochen');
+          ui.notifications?.info?.('Melee AoE cancelled');
           return;
         }
         collectedBurstIds = pick.tokenIds.filter((id) => {

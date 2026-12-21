@@ -29,8 +29,8 @@ describe('Which Powers get the AoE button', () => {
   });
 
   it('labels', () => {
-    expect(describeStoredAoeShape(null)).toBe('Kreis');
-    expect(describeStoredAoeShape({ kind: 'line', width: 3 })).toBe('Linie 3 breit');
+    expect(describeStoredAoeShape(null)).toBe('Circle');
+    expect(describeStoredAoeShape({ kind: 'line', width: 3 })).toBe('Line (width 3)');
   });
 });
 
@@ -77,7 +77,7 @@ describe('AoE shape editor', () => {
     paint('1,0');
     paint('3,0');
     expect((body().querySelector('[data-act="save"]') as HTMLButtonElement).disabled).toBe(true);
-    expect(body().textContent).toContain('zusammenhängen');
+    expect(body().textContent).toContain('must be connected');
     paint('2,0');
     click('[data-act="save"]');
     const out = await p;
