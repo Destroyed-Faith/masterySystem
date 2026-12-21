@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.929] - 2026-12-21
+
+### Changed
+
+- **Maximization — rule change:** Passive: Maximization and Active Buff: Maximization are removed. Maximization is now only the **Vitality Stone Ability**, a **Premium Stone Ability** (2 / 6 / 12 / 20 Stones), still activated once per combat in any Preparation Phase; its 1 / 2 / 3 / 4 uses last for the whole combat. Hunter's Scourge Maximization Support pays the Premium lower Tiers (2 / 6 / 12 Stones). The damage and healing cards only offer the Vitality pool.
+- **Rulebook / Compendium:** Regelwerk (Premium lists, Vitality table text, Damage Roll, Stone Power Support, Hunter's Scourge, 27-Passive catalogue) and Power Compendium (both entries and their index rows removed) updated; Canonical copies and rules journals regenerated.
+- **Existing characters:** owned Powers of the removed templates are not changed or deleted. They grant nothing, an old Maximization Buff can no longer be activated (radial and Preparation hide it), and the GM gets one whispered list of who still owns them. Deleting them on the sheet refunds the XP as usual.
+
 ## [0.9.928] - 2026-12-21
 
 ### Changed

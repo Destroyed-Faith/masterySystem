@@ -93,7 +93,6 @@ Version: v0.9.9.6 (2026-11-23)
 - #### [{{ Active Buff: Armor Reduction}}{{ 20}}](#p20)
 - #### [{{ Active Buff: Enemy Evade Reduction}}{{ 21}}](#p21)
 - #### [{{ Active Buff: Spell Resistance Piercing}}{{ 22}}](#p22)
-- #### [{{ Active Buff: Maximization}}{{ 23}}](#p23)
 - #### [{{ Active Buff: Area Expansion}}{{ 24}}](#p24)
 - #### [{{ Protective Auras (Active Buffs)}}{{ 25}}](#p25)
 - #### [{{ Active Buff: Armor Aura}}{{ 26}}](#p26)
@@ -143,7 +142,7 @@ Each Active Buff strengthens **one feature** of your character, such as Armor, E
 
 ### Offensive Buffs
 
-**Damage** improves eligible damaging attacks. **Critical** and **Maximization** provide limited uses for eligible rolls. **Thorns** reflects damage after you take final HP damage. **Armor Reduction, Enemy Evade Reduction, and Spell Resistance Piercing** improve your own eligible attacks against the relevant defense. **Area Expansion** increases the radius of eligible instantaneous circular AoE attacks.
+**Damage** improves eligible damaging attacks. **Critical** provides limited uses for eligible rolls. **Thorns** reflects damage after you take final HP damage. **Armor Reduction, Enemy Evade Reduction, and Spell Resistance Piercing** improve your own eligible attacks against the relevant defense. **Area Expansion** increases the radius of eligible instantaneous circular AoE attacks.
 
 ### Protective Auras
 
@@ -155,7 +154,7 @@ The **fourteen named Special Auras** are Active Buffs that move with their caste
 
 ### Combining Effects
 
-Resolve eligible bonuses from Passives, Stone Abilities, equipment and other sources according to their own rules. For **Critical** or **Maximization**, declare **one source per eligible roll**. For **Area Expansion** and **Intellect: Range & AoE Boost**, use the larger applicable radius bonus. The single maintained Active Buff slot and each source's printed limits always apply.
+Resolve eligible bonuses from Passives, Stone Abilities, equipment and other sources according to their own rules. For **Critical**, declare **one source per eligible roll**. For **Area Expansion** and **Intellect: Range & AoE Boost**, use the larger applicable radius bonus. The single maintained Active Buff slot and each source's printed limits always apply.
 
 }}
 \page
@@ -656,40 +655,6 @@ This reduction applies only when you deliver the Spell.
 | **14** | Active Buff | Self | — | Mastery Rank Rounds | Ignore up to **14 Spell Resistance** against your own eligible Spells. |
 | **15** | Active Buff | Self | — | Mastery Rank Rounds | Ignore up to **15 Spell Resistance** against your own eligible Spells. |
 | **16** | Active Buff | Self | — | Mastery Rank Rounds | Ignore up to **16 Spell Resistance** against your own eligible Spells. |
-
-}}
-
-\page
-{{pageNumber,auto}}
-{{wide
-<h3 id="active-buff-maximization">Active Buff: Maximization</h3>
-
-While maintained, spend one listed **Maximization use** immediately before an eligible **Damage or Healing Roll**, after Damage Negation. Treat every remaining d8 as an **artificial 8** (without natural-8 explosions or triggers). A shared AoE or Autofire Damage Roll uses one charge; separately rolled pools use their own charges.
-
-Track spent Maximization charges **throughout the Combat**, including Buff replacements or reactivation. Remaining charges can be used while this Buff is maintained and expire at Combat End.
-
-You may also gain Maximization from a **Passive** or **Vitality Stone Ability**. Choose **one eligible source per roll**.
-
-**Available from Power Level 4.**
-
-| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
-|:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Unavailable | Self | — | Mastery Rank Rounds | — |
-| **2** | Unavailable | Self | — | Mastery Rank Rounds | — |
-| **3** | Unavailable | Self | — | Mastery Rank Rounds | — |
-| **4** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **1 Maximization use per combat** while this Buff is maintained. |
-| **5** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **1 Maximization use per combat** while this Buff is maintained. |
-| **6** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **1 Maximization use per combat** while this Buff is maintained. |
-| **7** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **1 Maximization use per combat** while this Buff is maintained. |
-| **8** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **2 Maximization uses per combat** while this Buff is maintained. |
-| **9** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **2 Maximization uses per combat** while this Buff is maintained. |
-| **10** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **2 Maximization uses per combat** while this Buff is maintained. |
-| **11** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **2 Maximization uses per combat** while this Buff is maintained. |
-| **12** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **3 Maximization uses per combat** while this Buff is maintained. |
-| **13** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **3 Maximization uses per combat** while this Buff is maintained. |
-| **14** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **3 Maximization uses per combat** while this Buff is maintained. |
-| **15** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **3 Maximization uses per combat** while this Buff is maintained. |
-| **16** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **4 Maximization uses per combat** while this Buff is maintained. |
 
 }}
 

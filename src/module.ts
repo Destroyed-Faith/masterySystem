@@ -168,6 +168,10 @@ import {
   runRulesV2AlignmentMigration,
 } from './migrations/rules-v2-alignment-migration.js';
 import {
+  registerRetiredMaximizationNoticeSetting,
+  reportRetiredMaximizationPowers,
+} from './utils/retired-maximization-powers.js';
+import {
   registerSpeed8mMigrationSetting,
   runSpeed8mMigration,
 } from './migrations/speed-8m-migration.js';
@@ -229,6 +233,7 @@ function registerAllMasteryInitSettings(): void {
   registerPowerTemplateResyncMigrationSetting();
   registerV0996WorldMigrationSetting();
   registerRulesV2AlignmentMigrationSetting();
+  registerRetiredMaximizationNoticeSetting();
   registerSpeed8mMigrationSetting();
   registerSummonV2MigrationSetting();
   registerStressBreakdownSettings();
@@ -3895,6 +3900,12 @@ Hooks.once('ready', async function() {
   const migrationActors = (game as any).actors?.filter((a: any) =>
     a.type === 'character' || a.type === 'npc',
   ) || [];
+
+  // Rule change 2026-12-21: tell the GM once which characters still own the removed
+  // Passive / Active Buff Maximization Powers. Changes no actor or item.
+  if (game.user?.isGM) {
+    void reportRetiredMaximizationPowers(migrationActors);
+  }
 
   // Migration: remove legacy auto-seeded "Unarmed" weapon items (virtual unarmed replaces them).
   if (game.user?.isGM) {

@@ -1316,25 +1316,8 @@ const RAW_PASSIVE_TEMPLATES: PowerTemplate[] = [
                 };
         },
     }),
-    basePassive({
-        id: 'passive-maximization', name: 'Maximization', subfamily: 'maximization',
-        passiveType: 'Passive, Maximization',
-        fluff: 'Free Maximization uses each Combat for Damage or Healing Rolls — separate from Vitality Stone Maximization. The same use also doubles the attack\'s numeric Specials.',
-        perLevel: (lvl) => {
-            const charges = phasingStyleCombatCharges(lvl);
-            return charges === 0
-                ? { text: 'Unavailable.', mechanics: {} }
-                : {
-                    text:
-                        `At the start of combat, gain **${charges} free Maximization use${charges === 1 ? '' : 's'}** shared between complete Damage Rolls and Healing Rolls this Combat. ` +
-                        `Declare immediately before an eligible Damage or Healing Roll (after Damage Negation for damage). Remaining d8s become artificial 8s — not natural 8s. ` +
-                        `The same use also doubles the attack's numeric Specials (everything before Vulnerability). Special-only attacks may spend a use for Specials alone. ` +
-                        `A miss with no Damage Roll does not spend a use. One shared AoE Damage Roll costs one use. ` +
-                        `Does not require Vitality Stone Maximization. Choose exactly one Maximization source per roll.`,
-                    mechanics: { passiveMaximization: { combatStart: { charges } } },
-                };
-        },
-    }),
+    // Passive: Maximization removed (rule change 2026-12-21): Maximization comes only
+    // from the Vitality Stone Ability (Premium).
 
     // ─── Expanded Playtest 2026-10-20 — five new catalogue Passives ───────
     basePassive({

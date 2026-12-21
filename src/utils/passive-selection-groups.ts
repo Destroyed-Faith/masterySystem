@@ -19,7 +19,7 @@ export const PASSIVE_SELECTION_GROUP_LABELS: Readonly<Record<PassiveSelectionGro
 };
 
 /**
- * Canonical Expanded Playtest catalogue (28 Passives).
+ * Canonical Expanded Playtest catalogue (27 Passives; Maximization removed 2026-12-21).
  * Order within each group matches the approved overview.
  */
 export const PASSIVE_SELECTION_GROUPS: Readonly<
@@ -29,7 +29,6 @@ export const PASSIVE_SELECTION_GROUPS: Readonly<
     'passive-killing-intent', // Damage
     'passive-armor-reduction',
     'passive-critical',
-    'passive-maximization',
     'passive-special-aura',
     'passive-enemy-evade-reduction',
     'passive-spell-resistance-piercing',

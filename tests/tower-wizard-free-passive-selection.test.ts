@@ -1,5 +1,5 @@
 /**
- * Combat Package Wizard — free first/second Passive selection from the 28 catalogue.
+ * Combat Package Wizard — free first/second Passive selection from the 27 catalogue.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -50,11 +50,11 @@ describe('Wizard free Passive selection', () => {
   });
 
   it('Step 1 offers the full catalogue minus character-specific Echo gates', () => {
-    expect(FINAL_PASSIVE_TEMPLATE_IDS).toHaveLength(28);
+    expect(FINAL_PASSIVE_TEMPLATE_IDS).toHaveLength(27);
     const groups = getFirstPassiveIntentGroups();
     const ids = groups.flatMap((g) => g.passives.map((p) => p.id));
     // Thorns requires Green Warden — hidden without that sub-choice.
-    expect(new Set(ids).size).toBe(27);
+    expect(new Set(ids).size).toBe(26);
     expect(ids).not.toContain('passive-thornhide');
     for (const id of FINAL_PASSIVE_TEMPLATE_IDS) {
       if (id === 'passive-thornhide') continue;
@@ -65,7 +65,7 @@ describe('Wizard free Passive selection', () => {
     expect(ids).toContain('passive-special-amplification');
 
     const withGw = getFirstPassiveIntentGroups('unbound', 'bane-greenwarden');
-    expect(withGw.flatMap((g) => g.passives.map((p) => p.id))).toHaveLength(28);
+    expect(withGw.flatMap((g) => g.passives.map((p) => p.id))).toHaveLength(27);
   });
 
   it('Step 1 permits non-defensive first Passives', () => {

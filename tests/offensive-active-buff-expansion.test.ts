@@ -10,7 +10,6 @@ import {
   getActiveBuffAreaExpansionMeters,
   getActiveBuffArmorReduction,
   getActiveBuffEnemyEvadeReduction,
-  getActiveBuffMaximizationUses,
   getActiveBuffSpellResistancePiercing,
   getEffectiveCircularAoeRadiusBonusMeters,
 } from '../src/combat/offensive-active-buff-effects.js';
@@ -26,7 +25,7 @@ const NEW_IDS = [
   'ab-armor-reduction',
   'ab-enemy-evade-reduction',
   'ab-spell-resistance-piercing',
-  'ab-maximization',
+  // 'ab-maximization' removed 2026-12-21 (Vitality Stone Maximization only).
   'ab-armor-reduction-aura',
   'ab-allied-damage-aura',
   'ab-area-expansion',
@@ -54,7 +53,6 @@ const OFFENSIVE_STILL_SELECTABLE = [
   'ab-armor-reduction',
   'ab-enemy-evade-reduction',
   'ab-spell-resistance-piercing',
-  'ab-maximization',
   'ab-area-expansion',
 ] as const;
 
@@ -75,7 +73,7 @@ function mockBuffActor(mechanics: Record<string, unknown>) {
 
 describe('Offensive Active Buff expansion 2026-10-24', () => {
   it('keeps core Buffs + selectable offensive expansion; legacy auras retired from FINAL list', () => {
-    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toHaveLength(36);
+    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toHaveLength(35);
     for (const id of ORIGINAL_CORE) expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain(id);
     for (const id of OFFENSIVE_STILL_SELECTABLE) expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain(id);
     // Batch 8.1: legacy auras no longer selectable; 14 Special Auras are in the pick list.
@@ -84,7 +82,9 @@ describe('Offensive Active Buff expansion 2026-10-24', () => {
     expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).not.toContain('ab-damage-aura');
     expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain('ab-ruin-aura');
     expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain('ab-hex-aura');
-    expect(new Set(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).size).toBe(36);
+    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).not.toContain('ab-maximization');
+    expect(ACTIVE_BUFF_TEMPLATES.some((t) => t.templateId === 'ab-maximization')).toBe(false);
+    expect(new Set(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).size).toBe(35);
     void NEW_IDS;
   });
 
@@ -95,7 +95,7 @@ describe('Offensive Active Buff expansion 2026-10-24', () => {
     expect(armor.levels['16']!.mechanics?.armor).toBe(32);
   });
 
-  it('matches canonical JSON progressions for all seven new powers', () => {
+  it('matches canonical JSON progressions for the six remaining new powers', () => {
     const ref = JSON.parse(readFileSync(JSON_PATH, 'utf8')) as {
       powers: Record<string, Array<{ PL: number; available: boolean; value: number | null; radius: number | null }>>;
     };
@@ -103,7 +103,6 @@ describe('Offensive Active Buff expansion 2026-10-24', () => {
       'ab-armor-reduction': 'Armor Reduction',
       'ab-enemy-evade-reduction': 'Enemy Evade Reduction',
       'ab-spell-resistance-piercing': 'Spell Resistance Piercing',
-      'ab-maximization': 'Maximization',
       'ab-armor-reduction-aura': 'Armor Reduction Aura',
       'ab-allied-damage-aura': 'Allied Damage Aura',
       'ab-area-expansion': 'Area Expansion',
@@ -118,7 +117,6 @@ describe('Offensive Active Buff expansion 2026-10-24', () => {
         const lvl = tpl.levels[String(row.PL) as keyof typeof tpl.levels]!;
         const mech = lvl.mechanics ?? {};
         if (!row.available) {
-          if (id === 'ab-maximization') expect(mech.maximization).toBeUndefined();
           if (id === 'ab-area-expansion') expect(mech.areaExpansionM).toBeUndefined();
           if (id === 'ab-allied-damage-aura') expect(mech.alliedDamageAura).toBeUndefined();
           if (id === 'ab-armor-reduction-aura') expect(mech.armorReductionAura).toBeUndefined();
@@ -127,7 +125,6 @@ describe('Offensive Active Buff expansion 2026-10-24', () => {
         if (id === 'ab-armor-reduction') expect(mech.armorReduction).toBe(row.value);
         if (id === 'ab-enemy-evade-reduction') expect(mech.enemyEvadeReduction).toBe(row.value);
         if (id === 'ab-spell-resistance-piercing') expect(mech.spellResistancePiercing).toBe(row.value);
-        if (id === 'ab-maximization') expect(mech.maximization).toBe(row.value);
         if (id === 'ab-area-expansion') expect(mech.areaExpansionM).toBe(row.value);
         if (id === 'ab-armor-reduction-aura') {
           expect(mech.armorReductionAura).toEqual({ reduction: row.value, radiusM: row.radius });
@@ -147,7 +144,6 @@ describe('Offensive Active Buff expansion 2026-10-24', () => {
       'Active Buff: Armor Reduction',
       'Active Buff: Enemy Evade Reduction',
       'Active Buff: Spell Resistance Piercing',
-      'Active Buff: Maximization',
       'Active Buff: Armor Reduction Aura',
       'Active Buff: Allied Damage Aura',
       'Active Buff: Area Expansion',
@@ -155,12 +151,12 @@ describe('Offensive Active Buff expansion 2026-10-24', () => {
   });
 
   it('Focus Offensive / Defensive / All after Batch 8.1 Special Auras', () => {
-    expect(filterCatalog({ category: 'activeBuff' })).toHaveLength(36);
-    expect(filterCatalog({ category: 'activeBuff', uiActiveBuffFocus: 'offensive' })).toHaveLength(22);
+    expect(filterCatalog({ category: 'activeBuff' })).toHaveLength(35);
+    expect(filterCatalog({ category: 'activeBuff', uiActiveBuffFocus: 'offensive' })).toHaveLength(21);
     expect(filterCatalog({ category: 'activeBuff', uiActiveBuffFocus: 'defensive' })).toHaveLength(15);
   });
 
-  it('runtime: personal Armor Reduction / Evade / SR piercing / Maximization / Area Expansion', () => {
+  it('runtime: personal Armor Reduction / Evade / SR piercing / Area Expansion', () => {
     const ar = mockBuffActor({ armorReduction: 17 });
     expect(getActiveBuffArmorReduction(ar)).toBe(17);
 
@@ -174,9 +170,6 @@ describe('Offensive Active Buff expansion 2026-10-24', () => {
     const pierce = mockBuffActor({ spellResistancePiercing: 5 });
     expect(getActiveBuffSpellResistancePiercing(pierce)).toBe(5);
     expect(getCasterSpellPenetration(pierce)).toBe(5);
-
-    const max = mockBuffActor({ maximization: 2 });
-    expect(getActiveBuffMaximizationUses(max)).toBe(2);
 
     const area = mockBuffActor({ areaExpansionM: 2 });
     expect(getActiveBuffAreaExpansionMeters(area)).toBe(2);

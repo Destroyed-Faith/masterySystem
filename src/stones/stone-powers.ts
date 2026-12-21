@@ -135,6 +135,8 @@ export const PREMIUM_STONE_POWER_IDS = [
   'might.parry',
   'agility.crit',
   'vitality.damageNegation',
+  // Premium since rule change 2026-12-21 (Passive / Active Buff Maximization removed).
+  'vitality.damageMaximization',
   'intellect.specialBoost',
   'resolve.damageReduction',
   'influence.notATarget',

@@ -66,7 +66,7 @@ describe('Protective Aura catalogue', () => {
       }
       expect(isSelectableActiveBuffTemplateId(id)).toBe(true);
     }
-    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toHaveLength(36);
+    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toHaveLength(35);
   });
 
   it('Artifact Armor Aura effects without a mechanics snapshot resolve from template id + PL', () => {

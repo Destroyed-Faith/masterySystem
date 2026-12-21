@@ -7,6 +7,7 @@
  */
 
 import { getRoundState, setRoundState } from './action-economy.js';
+import { isRetiredMaximizationPower } from '../utils/retired-maximization-powers.js';
 import { refreshBuffDamageNegationPools } from './damage-negation.js';
 import {
   activeBuffPrepResourceKey,
@@ -430,6 +431,7 @@ export async function listActivatableActiveBuffPowers(actor: any): Promise<any[]
         : [];
   const powers = items.filter((it: any) => {
     if (it?.type !== 'power') return false;
+    if (isRetiredMaximizationPower(it)) return false;
     try {
       return isTrueActiveBuff(it);
     } catch {

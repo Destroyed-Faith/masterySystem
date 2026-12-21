@@ -3,7 +3,6 @@
  * Reaction Denial, Movement Reduction, Not a Target, Maximization.
  */
 
-import { getActiveBuffMaximizationUses } from '../combat/offensive-active-buff-effects.js';
 import { isPlayerCombatantToken, tokenIsHostileTo } from '../combat/threatened-ranged.js';
 import { halfMovementMetersCeil } from '../utils/artifact-rules.js';
 
@@ -279,7 +278,7 @@ function readStoneMaximizationFlag(actor: any): { raw: any; remaining: number; u
   return { raw, remaining, uses };
 }
 
-export type MaximizationSource = 'stone' | 'passive' | 'activeBuff';
+export type MaximizationSource = 'stone';
 
 /**
  * Shared stone Maximization pool for this combat.
@@ -327,87 +326,12 @@ async function syncStoneMaximizationRemaining(actor: any, nextRemaining: number)
   return true;
 }
 
-function readPassiveMaximizationRemainingSync(actor: any): number {
-  const combat = liveCombat();
-  const raw = readActorFlag(actor, 'passiveMaximizationCharges') as
-    | { combatId?: string; remaining?: number }
-    | undefined;
-  if (!raw) return 0;
-  if (combat && raw.combatId && String(raw.combatId) !== String(combat.id)) return 0;
-  return Math.max(0, Math.floor(Number(raw.remaining) || 0));
-}
-
 /**
- * Active Buff Maximization combat quota (Z01).
- * `spent` survives Buff end / swap / reactivate so switching cannot farm uses.
- * When no Maximization Buff is maintained (`granted === 0`), returns null for
- * spend/UI but callers that only need persistence should read roundState.
+ * Maximization comes only from the Vitality Stone Ability (rule change 2026-12-21:
+ * Passive: Maximization and Active Buff: Maximization were removed).
  */
-export function syncActiveBuffMaximizationQuotaState(
-  existing:
-    | { roundKey?: string; granted?: number; remaining?: number; spent?: number }
-    | null
-    | undefined,
-  combatId: string,
-  granted: number,
-): { roundKey: string; granted: number; remaining: number; spent: number } {
-  const roundKey = String(combatId);
-  const x = Math.max(0, Math.floor(Number(granted) || 0));
-  if (!existing || String(existing.roundKey || '') !== roundKey) {
-    return { roundKey, granted: x, remaining: x, spent: 0 };
-  }
-  const spent = Math.max(
-    0,
-    Math.floor(
-      Number(existing.spent) ||
-        Math.max(0, Math.floor(Number(existing.granted) || 0) - Math.floor(Number(existing.remaining) || 0)),
-    ),
-  );
-  // Higher X mid-combat (e.g. empower) adds unused capacity only; spent stays.
-  return {
-    roundKey,
-    granted: x,
-    remaining: Math.max(0, x - spent),
-    spent,
-  };
-}
-
-function syncActiveBuffMaximizationQuota(actor: any): {
-  roundKey: string;
-  granted: number;
-  remaining: number;
-  spent: number;
-} | null {
-  const combat = liveCombat();
-  if (!combat?.id || !actor) return null;
-  const granted = getActiveBuffMaximizationUses(actor);
-  let rs: any = null;
-  try {
-    rs = actor.getFlag?.('mastery-system', 'roundState');
-  } catch {
-    rs = null;
-  }
-  const existing = rs?.maximizationQuota as
-    | { roundKey?: string; granted?: number; remaining?: number; spent?: number }
-    | undefined;
-  if (granted <= 0) {
-    // Buff off — preserve spent on roundState when present; no spendable uses.
-    return null;
-  }
-  return syncActiveBuffMaximizationQuotaState(existing, String(combat.id), granted);
-}
-
-export function remainingActiveBuffMaximizations(actor: any): number {
-  return syncActiveBuffMaximizationQuota(actor)?.remaining ?? 0;
-}
-
-/** Total Maximizations (stone + Passive + Active Buff) available for UI enablement. */
 export function remainingMaximizations(actor: any): number {
-  return (
-    remainingStoneMaximizations(actor) +
-    readPassiveMaximizationRemainingSync(actor) +
-    remainingActiveBuffMaximizations(actor)
-  );
+  return remainingStoneMaximizations(actor);
 }
 
 export function listAvailableMaximizationSources(actor: any): Array<{
@@ -415,14 +339,8 @@ export function listAvailableMaximizationSources(actor: any): Array<{
   remaining: number;
   label: string;
 }> {
-  const out: Array<{ source: MaximizationSource; remaining: number; label: string }> = [];
   const stone = remainingStoneMaximizations(actor);
-  const passive = readPassiveMaximizationRemainingSync(actor);
-  const buff = remainingActiveBuffMaximizations(actor);
-  if (stone > 0) out.push({ source: 'stone', remaining: stone, label: `Vitality Stone Maximization (${stone})` });
-  if (passive > 0) out.push({ source: 'passive', remaining: passive, label: `Passive: Maximization (${passive})` });
-  if (buff > 0) out.push({ source: 'activeBuff', remaining: buff, label: `Active Buff: Maximization (${buff})` });
-  return out;
+  return stone > 0 ? [{ source: 'stone', remaining: stone, label: `Vitality Stone Maximization (${stone})` }] : [];
 }
 
 /**
@@ -439,64 +357,17 @@ export function maximizationSourcePickerMode(
 }
 
 /**
- * Spend one Maximization charge from exactly one source.
- * Prefer `preferred` when that source still has charges; else stone then Passive.
- * Stone charges are a shared combat pool across token/world actor copies.
+ * Spend one Maximization charge. Stone charges are a shared combat pool across
+ * token/world actor copies. `_preferred` is accepted for older callers and
+ * chat cards that still name a source; only the Vitality Stone pool exists.
  */
 export async function spendMaximization(
   actor: any,
-  preferred?: MaximizationSource | null,
+  _preferred?: MaximizationSource | string | null,
 ): Promise<boolean> {
   const stoneLeft = remainingStoneMaximizations(actor);
-  let passiveLeft = 0;
-  try {
-    const { getPassiveMaximizationRemaining, grantPassiveCombatCharges } = await import(
-      '../combat/passive-combat-charges.js'
-    );
-    const combat = liveCombat();
-    if (combat?.id) await grantPassiveCombatCharges(actor, combat);
-    passiveLeft = getPassiveMaximizationRemaining(actor, combat);
-  } catch {
-    passiveLeft = 0;
-  }
-  const buffQuota = syncActiveBuffMaximizationQuota(actor);
-  const buffLeft = buffQuota?.remaining ?? 0;
-
-  let pick: MaximizationSource | null = null;
-  if (preferred === 'stone' && stoneLeft > 0) pick = 'stone';
-  else if (preferred === 'passive' && passiveLeft > 0) pick = 'passive';
-  else if (preferred === 'activeBuff' && buffLeft > 0) pick = 'activeBuff';
-  else if (stoneLeft > 0) pick = 'stone';
-  else if (passiveLeft > 0) pick = 'passive';
-  else if (buffLeft > 0) pick = 'activeBuff';
-  if (!pick) return false;
-
-  if (pick === 'stone') {
-    return syncStoneMaximizationRemaining(actor, stoneLeft - 1);
-  }
-  if (pick === 'passive') {
-    const { spendPassiveMaximizationCharge } = await import('../combat/passive-combat-charges.js');
-    return spendPassiveMaximizationCharge(actor, liveCombat());
-  }
-  if (pick === 'activeBuff' && buffQuota) {
-    try {
-      const { getRoundState, setRoundState } = await import('../combat/action-economy.js');
-      const combat = liveCombat();
-      const rs = getRoundState(actor, combat);
-      const nextSpent = Math.max(0, Number(buffQuota.spent) || 0) + 1;
-      rs.maximizationQuota = {
-        roundKey: buffQuota.roundKey,
-        granted: buffQuota.granted,
-        spent: nextSpent,
-        remaining: Math.max(0, buffQuota.granted - nextSpent),
-      };
-      await setRoundState(actor, rs);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-  return false;
+  if (stoneLeft <= 0) return false;
+  return syncStoneMaximizationRemaining(actor, stoneLeft - 1);
 }
 
 /**

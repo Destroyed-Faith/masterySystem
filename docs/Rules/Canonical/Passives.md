@@ -162,7 +162,6 @@ The current Passive Categories are:
 | **Self Cleanse** | Additional personal Cleanse after Natural Special Recovery |
 | **Speed** | Increases your normal Speed in meters |
 | **Critical**         | Limited free Critical-designated Attack/Casting rolls per Combat |
-| **Maximization**     | Limited free Maximization uses on Damage/Healing rolls per Combat |
 | **Health**           | Additional Health Bars or structural durability            |
 | **Temporary HP**     | Frontloaded protective HP                                  |
 | **Regeneration**     | Limited self-only full Scarred Bar restoration per Tyhran Day |
@@ -198,11 +197,11 @@ For easier browsing, each Passive appears in one **Selection Group**. The Passiv
 | Passive: Damage | Passive: Armor | Passive: Telepathy |
 | Passive: Armor Reduction | Passive: Evade | Passive: Initiative |
 | Passive: Critical | Passive: Damage Reduction | Passive: Summon Tokens |
-| Passive: Maximization | Passive: Health | Passive: Absorption |
-| Passive: Special Aura | Passive: Fortitude | Passive: Speed |
-| Passive: Enemy Evade Reduction | Passive: Regeneration |  |
-| Passive: Spell Resistance Piercing | Passive: Phasing |  |
-| Passive: Special Amplification | Passive: Spell Resistance |  |
+| Passive: Special Aura | Passive: Health | Passive: Absorption |
+| Passive: Enemy Evade Reduction | Passive: Fortitude | Passive: Speed |
+| Passive: Spell Resistance Piercing | Passive: Regeneration |  |
+| Passive: Special Amplification | Passive: Phasing |  |
+|  | Passive: Spell Resistance |  |
 |  | Passive: Special Negation |  |
 |  | Passive: Invisibility |  |
 |  | Passive: Parry |  |
@@ -237,7 +236,7 @@ Powers that deliver attacks, create new Movement modes, or apply hostile Special
 {{wide
 ### Dedicated Passive Effects
 
-Some Passives have specific timing and limited resources. For **Phasing**, **Critical**, **Maximization**, **Regeneration**, **Absorption**, **Parry**, and **Damage Negation**, use the trigger, reserve, and recovery rules in their entries.
+Some Passives have specific timing and limited resources. For **Phasing**, **Critical**, **Regeneration**, **Absorption**, **Parry**, and **Damage Negation**, use the trigger, reserve, and recovery rules in their entries.
 
 ---
 ::
@@ -1331,7 +1330,7 @@ All remaining Damage Negation is lost when the Combat ends.
 
 ## Offensive Passive Extensions
 
-These offensive Passives occupy their own Categories. For example, you may combine **Passive: Damage** with **Passive: Armor Reduction** when you have sufficient Passive Slots. **Passive: Critical** and **Passive: Maximization** provide their own uses.
+These offensive Passives occupy their own Categories. For example, you may combine **Passive: Damage** with **Passive: Armor Reduction** when you have sufficient Passive Slots. **Passive: Critical** provides its own uses.
 
 ---
 
@@ -1399,42 +1398,6 @@ Passive Critical charges form a separate allowance from **Agility Stone Ability:
 
 ---
 }}
-\page
-{{pageNumber,auto}}
-{{wide
-
-<h3 id="passive-maximization">Passive: Maximization</h3>
-
-Your finishing blows and restorative surges never waste their potential.
-
-At the beginning of each Combat, while this Passive is slotted, gain the listed number of **free Maximization uses**. Immediately before an eligible **Damage Roll or Healing Roll**, declare one use from this shared Passive allowance. Apply the normal Maximization rule to the entire eligible roll: every remaining d8 has an **artificial result of 8**. Do not generate exploding dice or other effects requiring **natural 8s**.
-
-Build the legal Damage Pool and allow **Damage Negation before Maximization**. Maximization sets the results of the existing eligible d8s to artificial 8s; all other parts of the roll follow their normal rules. Eligible Rolls are precisely those eligible for the existing **Vitality Stone Ability: Maximization**, including qualifying Damage and Healing Rolls. A shared AoE Damage Roll spends one use; independently rolled Damage Pools require separate uses. If a failed attack never creates an eligible Damage Roll, no use is spent.
-
-Passive Maximization charges are separate from **Vitality Stone Ability: Maximization** charges. They do **not** grant a Vitality Stone Ability Rank and do not require paying Stones. If both sources are available, designate one source per roll; spending two uses on the same roll provides no extra benefit and is not permitted. Unused Passive uses expire when Combat ends and never refresh during the Combat.
-
-| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
-|:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Unavailable | Self | -- | Permanent | No effect at this PL; unavailable for selection. |
-| **2** | Unavailable | Self | -- | Permanent | No effect at this PL; unavailable for selection. |
-| **3** | Unavailable | Self | -- | Permanent | No effect at this PL; unavailable for selection. |
-| **4** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **1 free Maximization use** for this Combat. |
-| **5** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **1 free Maximization use** for this Combat. |
-| **6** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **1 free Maximization use** for this Combat. |
-| **7** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **1 free Maximization use** for this Combat. |
-| **8** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **9** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **10** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **11** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **12** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **13** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **14** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **15** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **3 free Maximization uses** for this Combat. |
-| **16** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **3 free Maximization uses** for this Combat. |
-
----
-}}
-
 \page
 {{pageNumber,auto}}
 {{wide

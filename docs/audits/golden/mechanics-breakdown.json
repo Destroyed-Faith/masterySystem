@@ -1,6 +1,6 @@
 {
   "description": "Legacy-approved mechanics by templateId×rank (sampled 1/4/10/16). Source: catalog fixtures.",
-  "count": 680,
+  "count": 672,
   "rows": [
     {
       "templateId": "movement-ground-dash",
@@ -3259,49 +3259,6 @@
       "legacyAgrees": true
     },
     {
-      "templateId": "ab-maximization",
-      "rank": 1,
-      "category": "activeBuff",
-      "mechanics": {
-        "applyWhen": "activeBuff-active",
-        "duration": "masteryRankRounds"
-      },
-      "legacyAgrees": true
-    },
-    {
-      "templateId": "ab-maximization",
-      "rank": 4,
-      "category": "activeBuff",
-      "mechanics": {
-        "applyWhen": "activeBuff-active",
-        "duration": "masteryRankRounds",
-        "maximization": 1
-      },
-      "legacyAgrees": true
-    },
-    {
-      "templateId": "ab-maximization",
-      "rank": 10,
-      "category": "activeBuff",
-      "mechanics": {
-        "applyWhen": "activeBuff-active",
-        "duration": "masteryRankRounds",
-        "maximization": 2
-      },
-      "legacyAgrees": true
-    },
-    {
-      "templateId": "ab-maximization",
-      "rank": 16,
-      "category": "activeBuff",
-      "mechanics": {
-        "applyWhen": "activeBuff-active",
-        "duration": "masteryRankRounds",
-        "maximization": 4
-      },
-      "legacyAgrees": true
-    },
-    {
       "templateId": "ab-armor-reduction-aura",
       "rank": 1,
       "category": "activeBuff",
@@ -5197,57 +5154,6 @@
       "mechanics": {
         "applyWhen": "passive-slotted-active",
         "passiveCritical": {
-          "combatStart": {
-            "charges": 3
-          }
-        }
-      },
-      "legacyAgrees": true
-    },
-    {
-      "templateId": "passive-maximization",
-      "rank": 1,
-      "category": "passive",
-      "mechanics": {
-        "applyWhen": "passive-slotted-active"
-      },
-      "legacyAgrees": true
-    },
-    {
-      "templateId": "passive-maximization",
-      "rank": 4,
-      "category": "passive",
-      "mechanics": {
-        "applyWhen": "passive-slotted-active",
-        "passiveMaximization": {
-          "combatStart": {
-            "charges": 1
-          }
-        }
-      },
-      "legacyAgrees": true
-    },
-    {
-      "templateId": "passive-maximization",
-      "rank": 10,
-      "category": "passive",
-      "mechanics": {
-        "applyWhen": "passive-slotted-active",
-        "passiveMaximization": {
-          "combatStart": {
-            "charges": 2
-          }
-        }
-      },
-      "legacyAgrees": true
-    },
-    {
-      "templateId": "passive-maximization",
-      "rank": 16,
-      "category": "passive",
-      "mechanics": {
-        "applyWhen": "passive-slotted-active",
-        "passiveMaximization": {
           "combatStart": {
             "charges": 3
           }

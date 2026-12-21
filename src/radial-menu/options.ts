@@ -3,6 +3,7 @@
  */
 
 import type { CombatSlot } from '../system/combat-maneuvers';
+import { isRetiredMaximizationPower } from '../utils/retired-maximization-powers.js';
 import { getAvailableManeuvers } from '../system/combat-maneuvers';
 import { isManeuverHiddenFromActorRadial } from '../utils/radial-maneuver-prefs.js';
 import type { RadialCombatOption, TargetGroup, AoEShape, InnerSegment } from './types';
@@ -833,6 +834,7 @@ export async function getAllCombatOptionsForActor(actor: any): Promise<RadialCom
     }
     if ((item as any).flags?.['mastery-system']?.v0996Retired === true) continue;
     if ((item as any).flags?.['mastery-system']?.legacyCleanupRetired === true) continue;
+    if (isRetiredMaximizationPower(item)) continue;
 
     const powerType = (item.system as any)?.powerType;
     if (!powerType) continue;

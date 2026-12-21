@@ -172,7 +172,7 @@ Choose an effect to open its Power table. Full rules are in the Player's Guide.
 | Use mind-affecting magic | [Telepathy, p. 90](#passive-telepathy)<br>[Mental Actives, p. 39](#mind-illusion) |
 | Parry, riposte or reflect | [Passive, p. 93](#passive-parry)<br>[Counter Reactions, p. 74](#reaction-parry-weapon-damage) |
 | Ignore damage dice or entire hits | [Negation, p. 94](#passive-damage-negation)<br>[Phasing, p. 85](#passive-phasing) |
-| Use Critical or Maximization | [Critical, p. 95](#passive-critical)<br>[Maximization, p. 96](#passive-maximization) |
+| Use Critical | [Critical, p. 95](#passive-critical) |
 | Move unseen | [Passive, p. 92](#passive-invisibility)<br>[Buff, p. 51](#active-buff-invisibility) |
 | Improve an existing Summon Bond | [Summon Tokens, p. 91](#passive-summon-tokens) |
 
@@ -3904,54 +3904,6 @@ Ignore part of each target's Spell Resistance against your own Spells.
 \page
 {{pageNumber,auto}}
 {{wide
-<h3 id="active-buff-maximization">Active Buff: Maximization <span class="tooltip">🛈
-    <span class="tooltiptext">
-      Budget: 30 PP × PL + 10 PP.<br>
-      Cost model: Dedicated Active Buff milestone; no per-effect PP price published for this closed subsystem.<br>
-      L1: Unavailable; no level effect (budget 40 PP).<br>
-      L2: Unavailable; no level effect (budget 70 PP).<br>
-      L3: Unavailable; no level effect (budget 100 PP).<br>
-      L4: Range: Self; Area: —; Effect: Gain up to 1 Maximization use per combat while this Buff is maintained.; fixed milestone (budget 130 PP).<br>
-      L5: Range: Self; Area: —; Effect: Gain up to 1 Maximization use per combat while this Buff is maintained.; fixed milestone (budget 160 PP).<br>
-      L6: Range: Self; Area: —; Effect: Gain up to 1 Maximization use per combat while this Buff is maintained.; fixed milestone (budget 190 PP).<br>
-      L7: Range: Self; Area: —; Effect: Gain up to 1 Maximization use per combat while this Buff is maintained.; fixed milestone (budget 220 PP).<br>
-      L8: Range: Self; Area: —; Effect: Gain up to 2 Maximization uses per combat while this Buff is maintained.; fixed milestone (budget 250 PP).<br>
-      L9: Range: Self; Area: —; Effect: Gain up to 2 Maximization uses per combat while this Buff is maintained.; fixed milestone (budget 280 PP).<br>
-      L10: Range: Self; Area: —; Effect: Gain up to 2 Maximization uses per combat while this Buff is maintained.; fixed milestone (budget 310 PP).<br>
-      L11: Range: Self; Area: —; Effect: Gain up to 2 Maximization uses per combat while this Buff is maintained.; fixed milestone (budget 340 PP).<br>
-      L12: Range: Self; Area: —; Effect: Gain up to 3 Maximization uses per combat while this Buff is maintained.; fixed milestone (budget 370 PP).<br>
-      L13: Range: Self; Area: —; Effect: Gain up to 3 Maximization uses per combat while this Buff is maintained.; fixed milestone (budget 400 PP).<br>
-      L14: Range: Self; Area: —; Effect: Gain up to 3 Maximization uses per combat while this Buff is maintained.; fixed milestone (budget 430 PP).<br>
-      L15: Range: Self; Area: —; Effect: Gain up to 3 Maximization uses per combat while this Buff is maintained.; fixed milestone (budget 460 PP).<br>
-      L16: Range: Self; Area: —; Effect: Gain up to 4 Maximization uses per combat while this Buff is maintained.; fixed milestone (budget 490 PP).<br>
-    </span>
-  </span></h3>
-
-Maximize eligible damage or healing dice and double numeric Specials of the same attack.
-
-**Available from PL 4.**
-
-| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
-|:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Unavailable | Self | — | Mastery Rank Rounds | — |
-| **2** | Unavailable | Self | — | Mastery Rank Rounds | — |
-| **3** | Unavailable | Self | — | Mastery Rank Rounds | — |
-| **4** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **1 Maximization use per combat** while this Buff is maintained. |
-| **5** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **1 Maximization use per combat** while this Buff is maintained. |
-| **6** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **1 Maximization use per combat** while this Buff is maintained. |
-| **7** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **1 Maximization use per combat** while this Buff is maintained. |
-| **8** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **2 Maximization uses per combat** while this Buff is maintained. |
-| **9** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **2 Maximization uses per combat** while this Buff is maintained. |
-| **10** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **2 Maximization uses per combat** while this Buff is maintained. |
-| **11** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **2 Maximization uses per combat** while this Buff is maintained. |
-| **12** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **3 Maximization uses per combat** while this Buff is maintained. |
-| **13** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **3 Maximization uses per combat** while this Buff is maintained. |
-| **14** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **3 Maximization uses per combat** while this Buff is maintained. |
-| **15** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **3 Maximization uses per combat** while this Buff is maintained. |
-| **16** | Active Buff | Self | — | Mastery Rank Rounds | Gain up to **4 Maximization uses per combat** while this Buff is maintained. |
-
-
-::
 <h3 id="active-buff-area-expansion">Active Buff: Area Expansion <span class="tooltip">🛈
     <span class="tooltiptext">
       Budget: 30 PP × PL + 10 PP.<br>
@@ -7322,56 +7274,6 @@ Gain free Critical uses each Combat for eligible Martial Attack and damaging Spe
 \page
 {{pageNumber,auto}}
 {{wide
-<h3 id="passive-maximization">Passive: Maximization <span class="tooltip">🛈
-    <span class="tooltiptext">
-      Budget: 20 PP × PL.<br>
-      Cost model: Dedicated Passive milestone; no per-effect PP price published for this subsystem.<br>
-      L1: Unavailable; no level effect (budget 20 PP).<br>
-      L2: Unavailable; no level effect (budget 40 PP).<br>
-      L3: Unavailable; no level effect (budget 60 PP).<br>
-      L4: Effect: At Combat start, gain 1 free Maximization use for this Combat.; fixed milestone (budget 80 PP).<br>
-      L5: Effect: At Combat start, gain 1 free Maximization use for this Combat.; fixed milestone (budget 100 PP).<br>
-      L6: Effect: At Combat start, gain 1 free Maximization use for this Combat.; fixed milestone (budget 120 PP).<br>
-      L7: Effect: At Combat start, gain 1 free Maximization use for this Combat.; fixed milestone (budget 140 PP).<br>
-      L8: Effect: At Combat start, gain 2 free Maximization uses for this Combat.; fixed milestone (budget 160 PP).<br>
-      L9: Effect: At Combat start, gain 2 free Maximization uses for this Combat.; fixed milestone (budget 180 PP).<br>
-      L10: Effect: At Combat start, gain 2 free Maximization uses for this Combat.; fixed milestone (budget 200 PP).<br>
-      L11: Effect: At Combat start, gain 2 free Maximization uses for this Combat.; fixed milestone (budget 220 PP).<br>
-      L12: Effect: At Combat start, gain 2 free Maximization uses for this Combat.; fixed milestone (budget 240 PP).<br>
-      L13: Effect: At Combat start, gain 2 free Maximization uses for this Combat.; fixed milestone (budget 260 PP).<br>
-      L14: Effect: At Combat start, gain 2 free Maximization uses for this Combat.; fixed milestone (budget 280 PP).<br>
-      L15: Effect: At Combat start, gain 3 free Maximization uses for this Combat.; fixed milestone (budget 300 PP).<br>
-      L16: Effect: At Combat start, gain 3 free Maximization uses for this Combat.; fixed milestone (budget 320 PP).<br>
-    </span>
-  </span></h3>
-
-Gain free uses to maximize eligible dice and double numeric Specials of the same attack.
-
-**Category:** Maximization.
-
-**Available from PL 4.**
-
-| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
-|:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Unavailable | Self | -- | Permanent | No effect at this PL; unavailable for selection. |
-| **2** | Unavailable | Self | -- | Permanent | No effect at this PL; unavailable for selection. |
-| **3** | Unavailable | Self | -- | Permanent | No effect at this PL; unavailable for selection. |
-| **4** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **1 free Maximization use** for this Combat. |
-| **5** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **1 free Maximization use** for this Combat. |
-| **6** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **1 free Maximization use** for this Combat. |
-| **7** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **1 free Maximization use** for this Combat. |
-| **8** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **9** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **10** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **11** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **12** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **13** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **14** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **2 free Maximization uses** for this Combat. |
-| **15** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **3 free Maximization uses** for this Combat. |
-| **16** | Passive, Maximization | Self | -- | Permanent | At Combat start, gain **3 free Maximization uses** for this Combat. |
-
-
-::
 <h3 id="passive-temporary-hp">Passive: Temporary HP <span class="tooltip">🛈
     <span class="tooltiptext">
       Budget: 20 PP × PL.<br>
@@ -7713,7 +7615,6 @@ All catalogue entries are alphabetized by their technical names. Each link opens
 | [Active Buff: Invisibility](#active-buff-invisibility) | Active Buffs | 51 |
 | [Active Buff: Lacerate Aura](#active-buff-lacerate-aura) | Active Buffs | 61 |
 | [Active Buff: Mark Aura](#active-buff-mark-aura) | Active Buffs | 62 |
-| [Active Buff: Maximization](#active-buff-maximization) | Active Buffs | 56 |
 | [Active Buff: Parry Recovery](#active-buff-parry-recovery) | Active Buffs | 51 |
 | [Active Buff: Phasing](#active-buff-phasing) | Active Buffs | 49 |
 | [Active Buff: Root Aura](#active-buff-root-aura) | Active Buffs | 62 |
@@ -7837,7 +7738,6 @@ All catalogue entries are alphabetized by their technical names. Each link opens
 | [Passive: Health](#passive-health) | Passives | 86 |
 | [Passive: Initiative](#passive-initiative) | Passives | 93 |
 | [Passive: Invisibility](#passive-invisibility) | Passives | 92 |
-| [Passive: Maximization](#passive-maximization) | Passives | 96 |
 
 [Return to the purpose finder, p. 4](#compendium-purpose-finder)
 

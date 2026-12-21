@@ -50,11 +50,6 @@ export function getActiveBuffSpellResistancePiercing(caster: any): number {
   return maxNum(activeBuffMechanics(caster).map((m) => Number(m?.spellResistancePiercing) || 0));
 }
 
-/** Active Buff: Maximization uses granted while maintained (0 if none / unavailable PL). */
-export function getActiveBuffMaximizationUses(actor: any): number {
-  return maxNum(activeBuffMechanics(actor).map((m) => Number(m?.maximization) || 0));
-}
-
 /** Active Buff: Area Expansion meters (instant circular AoE only). */
 export function getActiveBuffAreaExpansionMeters(actor: any): number {
   return maxNum(activeBuffMechanics(actor).map((m) => Number(m?.areaExpansionM) || 0));

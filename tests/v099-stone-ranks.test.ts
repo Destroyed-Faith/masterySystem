@@ -51,8 +51,8 @@ describe('Premium Stone Ability costs', () => {
     }
   });
 
-  it('all eight Premium Abilities expose Rank 1–4 and no Rank 5', () => {
-    expect(PREMIUM_STONE_POWER_IDS).toHaveLength(8);
+  it('all ten Premium Abilities expose Rank 1–4 and no Rank 5', () => {
+    expect(PREMIUM_STONE_POWER_IDS).toHaveLength(10);
     for (const id of PREMIUM_STONE_POWER_IDS) {
       const power = STONE_POWERS[id];
       expect(power.premium).toBe(true);

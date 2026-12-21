@@ -23,7 +23,6 @@ import {
   syncCriticalRoundQuota,
 } from '../src/combat/critical-resolution.js';
 import { remainingActiveBuffActions } from '../src/combat/action-economy.js';
-import { syncActiveBuffMaximizationQuotaState } from '../src/stones/stone-combat-effects.js';
 import { ACTIVE_BUFF_TEMPLATES } from '../src/utils/powers/templates/activeBuffs.js';
 import { getArtifactActiveBuffs } from '../src/utils/artifact-active-buffs.js';
 import {
@@ -345,25 +344,6 @@ describe('Z01 — Active Buff lifecycle', () => {
     // Same combat third switch still does not refill.
     quota = syncCriticalRoundQuota(quota, 'c-z01', 2);
     expect(quota.remaining).toBe(1);
-  });
-
-  it('Maximization uses are not restored by Buff swap / reactivation', () => {
-    let quota = syncActiveBuffMaximizationQuotaState(null, 'c-z01', 2);
-    expect(quota.remaining).toBe(2);
-    quota = syncActiveBuffMaximizationQuotaState(
-      { ...quota, spent: 1, remaining: 1 },
-      'c-z01',
-      2,
-    );
-    expect(quota.spent).toBe(1);
-    expect(quota.remaining).toBe(1);
-
-    // Buff off then Maximization back on — spent persists (no farm).
-    quota = syncActiveBuffMaximizationQuotaState(quota, 'c-z01', 0);
-    expect(quota.spent).toBe(1);
-    quota = syncActiveBuffMaximizationQuotaState(quota, 'c-z01', 2);
-    expect(quota.remaining).toBe(1);
-    expect(quota.spent).toBe(1);
   });
 
   it('artifact Active Buff and power Active Buff share the one-slot limit', async () => {

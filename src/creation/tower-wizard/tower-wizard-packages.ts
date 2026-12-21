@@ -798,11 +798,6 @@ const OFFENSIVE_ACTIVE_BUFF_META: Record<
         label: 'Active Buff: Critical',
         explanation: 'Your maintained offensive buff grants Critical(1-4) at milestone ranks. No bonus damage, penetration, or other filler: Critical only.',
     },
-    'ab-maximization': {
-        groupLabel: 'Critical hits',
-        label: 'Active Buff: Maximization',
-        explanation: 'Spend combat-wide uses to maximize one Damage or Healing Roll (artificial 8s). Independent of Passive/Stone Maximization.',
-    },
     'ab-damage-aura': {
         groupLabel: 'Auras',
         label: 'Active Buff: Damage Aura',
@@ -853,7 +848,6 @@ const OFFENSIVE_ACTIVE_BUFF_META: Record<
 const OFFENSIVE_ACTIVE_BUFF_ORDER = [
     'ab-damage',
     'ab-critical',
-    'ab-maximization',
     'ab-damage-aura',
     'ab-summon-damage-aura',
     'ab-allied-damage-aura',

@@ -1,8 +1,12 @@
 /**
- * Per-combat Passive charge pools for Critical and Maximization.
+ * Per-combat Passive charge pool for Critical.
  *
- * Separate from Active Buff Critical (per Round) and Vitality Stone Maximization.
- * Granted at combat start from the slotted Passive Power Level; expire at combat end.
+ * Separate from Active Buff Critical (per Round). Granted at combat start from
+ * the slotted Passive Power Level; expires at combat end.
+ *
+ * Passive: Maximization was removed (rule change 2026-12-21: Maximization comes
+ * only from the Vitality Stone Ability). The old flag key stays known so that
+ * leftover flags from earlier combats are still cleared.
  */
 
 import { getPassiveSlots, findPassivePowerItem } from '../powers/passives.js';
@@ -10,10 +14,10 @@ import { phasingStyleCombatCharges } from '../utils/powers/templates/passives.js
 
 const FLAG_SCOPE = 'mastery-system';
 export const PASSIVE_CRIT_FLAG = 'passiveCriticalCharges';
+/** Legacy flag of the removed Passive: Maximization; only cleared, never granted. */
 export const PASSIVE_MAX_FLAG = 'passiveMaximizationCharges';
 
 export const PASSIVE_CRITICAL_TEMPLATE_ID = 'passive-critical';
-export const PASSIVE_MAXIMIZATION_TEMPLATE_ID = 'passive-maximization';
 export const PASSIVE_ARMOR_REDUCTION_TEMPLATE_ID = 'passive-armor-reduction';
 
 interface CombatChargeFlag {
@@ -73,10 +77,6 @@ export function passiveCriticalChargesForLevel(level: number): number {
   return phasingStyleCombatCharges(level);
 }
 
-export function passiveMaximizationChargesForLevel(level: number): number {
-  return phasingStyleCombatCharges(level);
-}
-
 function readChargeFlag(actor: any, key: string, combatId: string): CombatChargeFlag | null {
   const raw = actor?.getFlag?.(FLAG_SCOPE, key) as CombatChargeFlag | undefined;
   if (!raw || String(raw.combatId || '') !== String(combatId || '')) return null;
@@ -96,24 +96,11 @@ export function getPassiveCriticalRemaining(actor: any, combat?: any): number {
   return passiveCriticalChargesForLevel(slottedPassiveLevel(actor, PASSIVE_CRITICAL_TEMPLATE_ID));
 }
 
-export function getPassiveMaximizationRemaining(actor: any, combat?: any): number {
-  const c = combat ?? (globalThis as any).game?.combat;
-  if (!actor || !c?.id) return 0;
-  const flag = readChargeFlag(actor, PASSIVE_MAX_FLAG, String(c.id));
-  if (flag) return flag.remaining;
-  return passiveMaximizationChargesForLevel(
-    slottedPassiveLevel(actor, PASSIVE_MAXIMIZATION_TEMPLATE_ID),
-  );
-}
-
 export async function grantPassiveCombatCharges(actor: any, combat: any): Promise<void> {
   if (!actor || !combat?.id) return;
   const combatId = String(combat.id);
   const critGranted = passiveCriticalChargesForLevel(
     slottedPassiveLevel(actor, PASSIVE_CRITICAL_TEMPLATE_ID),
-  );
-  const maxGranted = passiveMaximizationChargesForLevel(
-    slottedPassiveLevel(actor, PASSIVE_MAXIMIZATION_TEMPLATE_ID),
   );
 
   const priorCrit = readChargeFlag(actor, PASSIVE_CRIT_FLAG, combatId);
@@ -122,15 +109,6 @@ export async function grantPassiveCombatCharges(actor: any, combat: any): Promis
       combatId,
       granted: critGranted,
       remaining: critGranted,
-    } satisfies CombatChargeFlag);
-  }
-
-  const priorMax = readChargeFlag(actor, PASSIVE_MAX_FLAG, combatId);
-  if (!priorMax && maxGranted > 0) {
-    await actor.setFlag?.(FLAG_SCOPE, PASSIVE_MAX_FLAG, {
-      combatId,
-      granted: maxGranted,
-      remaining: maxGranted,
     } satisfies CombatChargeFlag);
   }
 }
@@ -146,23 +124,6 @@ export async function spendPassiveCriticalCharge(actor: any, combat?: any): Prom
   }
   if (!flag || flag.remaining <= 0) return false;
   await actor.setFlag?.(FLAG_SCOPE, PASSIVE_CRIT_FLAG, {
-    ...flag,
-    remaining: flag.remaining - 1,
-  } satisfies CombatChargeFlag);
-  return true;
-}
-
-export async function spendPassiveMaximizationCharge(actor: any, combat?: any): Promise<boolean> {
-  const c = combat ?? (globalThis as any).game?.combat;
-  if (!actor || !c?.id) return false;
-  const combatId = String(c.id);
-  let flag = readChargeFlag(actor, PASSIVE_MAX_FLAG, combatId);
-  if (!flag) {
-    await grantPassiveCombatCharges(actor, c);
-    flag = readChargeFlag(actor, PASSIVE_MAX_FLAG, combatId);
-  }
-  if (!flag || flag.remaining <= 0) return false;
-  await actor.setFlag?.(FLAG_SCOPE, PASSIVE_MAX_FLAG, {
     ...flag,
     remaining: flag.remaining - 1,
   } satisfies CombatChargeFlag);

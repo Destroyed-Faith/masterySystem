@@ -31,7 +31,6 @@ import {
 } from '../src/combat/critical-resolution';
 import {
   passiveCriticalChargesForLevel,
-  passiveMaximizationChargesForLevel,
 } from '../src/combat/passive-combat-charges';
 import { maximizeDamageFormula } from '../src/stones/stone-combat-effects';
 import { STONE_POWERS, stonePowerRankCost, isPremiumStonePower } from '../src/stones/stone-powers';
@@ -347,13 +346,7 @@ describe('7. Critical sources are independent; one nominated per roll', () => {
   });
 });
 
-describe('8. Maximization sources + Stone DN interaction', () => {
-  it('Passive Max 1/2/3 at PL4/8/15', () => {
-    expect(passiveMaximizationChargesForLevel(4)).toBe(1);
-    expect(passiveMaximizationChargesForLevel(8)).toBe(2);
-    expect(passiveMaximizationChargesForLevel(15)).toBe(3);
-  });
-
+describe('8. Maximization (Vitality Stone only since 2026-12-21) + Stone DN interaction', () => {
   it('10d8 − 2 Stone DN maximized = 64; forced 8s are not natural 8s', () => {
     const afterDn = maximizeDamageFormula('8d8');
     expect(afterDn).toBe('64');

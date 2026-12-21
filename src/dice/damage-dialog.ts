@@ -1899,12 +1899,8 @@ export function attachDamageCardHandlers(messageId: string): void {
             const { spendMaximization, resolveMaximizationActor: resolveMaxActor } = await import(
               '../stones/stone-combat-effects.js'
             );
-            const src: MaximizationSource | null =
-              maxSourceRawForRoll === 'stone' ||
-              maxSourceRawForRoll === 'passive' ||
-              maxSourceRawForRoll === 'activeBuff'
-                ? (maxSourceRawForRoll as MaximizationSource)
-                : null;
+            // Only the Vitality Stone pool exists; older cards may still name another source.
+            const src: MaximizationSource | null = maxSourceRawForRoll === 'stone' ? 'stone' : null;
             const maxActorId = String($btn.attr('data-max-actor-id') || '');
             const flagged =
               (maxActorId &&

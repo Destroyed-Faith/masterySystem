@@ -104,8 +104,6 @@ const AB_ARMOR_REDUCTION = [5, 9, 13, 17, 21, 25, 29, 33, 37, 41, 45, 49, 53, 57
 const AB_ENEMY_EVADE_REDUCTION = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 /** Spell Resistance Piercing — PL1..16 = 1..16. */
 const AB_SR_PIERCING = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
-/** Maximization combat uses — L1–3 unavailable; L4–7:1; L8–11:2; L12–15:3; L16:4. */
-const AB_MAXIMIZATION_USES = [0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4];
 /** Armor Reduction Aura — value / radius; L1 unavailable. */
 const AB_AR_AURA_VALUE = [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15];
 const AB_AR_AURA_RADIUS = [0, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5];
@@ -882,32 +880,8 @@ export const ACTIVE_BUFF_TEMPLATES: PowerTemplate[] = [
             });
         }),
     },
-    {
-        templateId: 'ab-maximization',
-        templateName: 'Maximization',
-        name: 'Active Buff: Maximization',
-        subfamily: 'offensive',
-        category: 'activeBuff',
-        tags: [],
-        fluff:
-            'While maintained, spend combat-wide Maximization uses to set every die of one eligible Damage or Healing Roll to artificial 8s (never explode); the same use doubles that attack\'s numeric Specials. Independent of Passive and Vitality Stone Maximization; reactivation does not refill spent uses.',
-        cost: { action: 'attack' },
-        roll: { kind: 'none' },
-        levels: buildLevels((lvl) => {
-            const uses = AB_MAXIMIZATION_USES[lvl - 1]!;
-            return activeBuffRow({
-                duration: DURATION_MR_ROUNDS,
-                effectText:
-                    uses === 0
-                        ? 'No effect at this PL; unavailable for selection.'
-                        : `While maintained, you may Maximization **${uses}** eligible Damage or Healing Roll${uses === 1 ? '' : 's'} per combat (entire shared roll becomes artificial 8s; no explosions). The same use doubles that attack's numeric Specials.`,
-                mechanics:
-                    uses === 0
-                        ? { duration: 'masteryRankRounds' }
-                        : { maximization: uses, duration: 'masteryRankRounds' },
-            });
-        }),
-    },
+    // Active Buff: Maximization removed (rule change 2026-12-21): Maximization comes only
+    // from the Vitality Stone Ability (Premium).
     {
         templateId: 'ab-armor-reduction-aura',
         templateName: 'Armor Reduction Aura',

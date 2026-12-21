@@ -260,8 +260,6 @@ export interface PowerMechanics {
   armorReductionAura?: { reduction: number; radiusM: number };
   /** Active Buff: Allied Damage Aura — other allied non-Summons in radius. */
   alliedDamageAura?: { dice: number; radiusM: number };
-  /** Active Buff: Maximization uses per combat while maintained. */
-  maximization?: number;
   /** Active Buff: Area Expansion — extra meters on instant circular AoE. */
   areaExpansionM?: number;
   /** Flat Evade bonus/malus. */
@@ -420,11 +418,6 @@ export interface PowerMechanics {
 
   /** Passive: Critical — free Critical(1) designations per Combat. */
   passiveCritical?: {
-    combatStart?: { charges: number };
-  };
-
-  /** Passive: Maximization — free Damage/Healing maximizations per Combat. */
-  passiveMaximization?: {
     combatStart?: { charges: number };
   };
 

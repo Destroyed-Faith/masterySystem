@@ -1,2 +1,0 @@
-import{addTokensToCombat,createAndBeginEncounter,init_start_encounter,listSceneEncounterTokens,listTokensNotInCombat,requestStartEncounter}from"./chunk-HCZ25BH6.js";import"./chunk-F7DJ4RDI.js";import"./chunk-IKRHDPD7.js";init_start_encounter();export{addTokensToCombat,createAndBeginEncounter,listSceneEncounterTokens,listTokensNotInCombat,requestStartEncounter};
-//# sourceMappingURL=start-encounter-DMDQVB4X.js.map

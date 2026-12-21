@@ -18,7 +18,6 @@ import {
   snapshotPrepDamageNegationOnEnd,
 } from '../src/combat/active-buff-prep-resources.js';
 import { syncCriticalRoundQuota, consumeCriticalQuota } from '../src/combat/critical-resolution.js';
-import { syncActiveBuffMaximizationQuotaState } from '../src/stones/stone-combat-effects.js';
 import { ACTIVE_BUFF_TEMPLATES } from '../src/utils/powers/templates/activeBuffs.js';
 
 function makeItemCollection(list: any[]) {
@@ -265,15 +264,7 @@ describe('Batch 6.1 — Active Buff prep UI & confirmation independence', () => 
     crit = syncCriticalRoundQuota(crit, 'c-b61', 2);
     expect(crit.remaining).toBe(1);
 
-    let maxq = syncActiveBuffMaximizationQuotaState(null, 'c-b61', 2);
-    maxq = syncActiveBuffMaximizationQuotaState(
-      { ...maxq, spent: 1, remaining: 1 },
-      'c-b61',
-      2,
-    );
-    maxq = syncActiveBuffMaximizationQuotaState(maxq, 'c-b61', 0);
-    maxq = syncActiveBuffMaximizationQuotaState(maxq, 'c-b61', 2);
-    expect(maxq.remaining).toBe(1);
+    // Active Buff: Maximization was removed 2026-12-21 (no Buff Maximization quota).
 
     // Temp HP / DN A→B→A ledger
     const key = activeBuffPrepResourceKey('c-b61', 1, 'ab-temp-hp');

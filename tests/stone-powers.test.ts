@@ -339,7 +339,7 @@ describe('Stone Powers — Rank table shape', () => {
     }
   });
 
-  it('exactly the nine Homebrewery Premium Abilities are premium', () => {
+  it('exactly the ten Homebrewery Premium Abilities are premium (Maximization since 2026-12-21)', () => {
     expect([...PREMIUM_STONE_POWER_IDS].sort()).toEqual(
       [
         'generic.extraAttack',
@@ -347,6 +347,7 @@ describe('Stone Powers — Rank table shape', () => {
         'might.parry',
         'agility.crit',
         'vitality.damageNegation',
+        'vitality.damageMaximization',
         'intellect.specialBoost',
         'resolve.damageReduction',
         'influence.notATarget',
@@ -854,6 +855,7 @@ describe('isPremiumStonePower', () => {
     expect(isPremiumStonePower('agility.crit')).toBe(true);
     expect(isPremiumStonePower('might.parry')).toBe(true);
     expect(isPremiumStonePower('vitality.damageNegation')).toBe(true);
+    expect(isPremiumStonePower('vitality.damageMaximization')).toBe(true);
     expect(isPremiumStonePower('influence.notATarget')).toBe(true);
     expect(isPremiumStonePower('wits.initiativeBoost')).toBe(false);
     expect(isPremiumStonePower('wits.reactionRange')).toBe(false);

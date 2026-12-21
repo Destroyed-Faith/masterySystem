@@ -15,7 +15,6 @@ import {
 } from '../src/combat/damage-negation.js';
 import {
   passiveCriticalChargesForLevel,
-  passiveMaximizationChargesForLevel,
   applyPassiveCriticalSpend,
 } from '../src/combat/passive-combat-charges.js';
 import {
@@ -162,14 +161,9 @@ describe('Passive: Critical', () => {
   });
 });
 
-describe('Passive: Maximization', () => {
-  it('matches Phasing milestones and is unavailable at PL 1–3', () => {
-    expect(passiveMaximizationChargesForLevel(1)).toBe(0);
-    expect(passiveMaximizationChargesForLevel(4)).toBe(1);
-    expect(passiveMaximizationChargesForLevel(8)).toBe(2);
-    expect(passiveMaximizationChargesForLevel(15)).toBe(3);
-    expect(levelText('passive-maximization', 2)).toMatch(/Unavailable/i);
-    expect(getPassiveMechanicalCategories('passive-maximization')).toEqual(['maximization']);
+describe('Maximization (Vitality Stone only since 2026-12-21)', () => {
+  it('Passive: Maximization no longer exists in the catalogue', () => {
+    expect(template('passive-maximization')).toBeFalsy();
   });
 
   it('maximizes remaining dice after negation (artificial 8s)', () => {
@@ -180,9 +174,8 @@ describe('Passive: Maximization', () => {
 });
 
 describe('catalogue registration', () => {
-  it('includes the three new technical Power identities', () => {
+  it('includes the remaining new technical Power identities', () => {
     expect(template('passive-armor-reduction')?.name).toBe('Passive: Armor Reduction');
     expect(template('passive-critical')?.name).toBe('Passive: Critical');
-    expect(template('passive-maximization')?.name).toBe('Passive: Maximization');
   });
 });

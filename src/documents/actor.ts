@@ -946,20 +946,13 @@ export class MasteryActor extends Actor {
           phasingCharges = charges;
           phasingSource = label;
         }
-        // Surface Passive Critical / Maximization / Armor Reduction on combat specials.
+        // Surface Passive Critical / Armor Reduction on combat specials.
         const critCh = Math.max(0, Math.floor(Number(mech?.passiveCritical?.combatStart?.charges) || 0));
-        const maxCh = Math.max(0, Math.floor(Number(mech?.passiveMaximization?.combatStart?.charges) || 0));
         const ar = Math.max(0, Math.floor(Number(mech?.armorReduction) || 0));
         if (tid === 'passive-critical' && critCh > 0) {
           (system.combat as any).passiveCriticalCharges = Math.max(
             Number((system.combat as any).passiveCriticalCharges) || 0,
             critCh,
-          );
-        }
-        if (tid === 'passive-maximization' && maxCh > 0) {
-          (system.combat as any).passiveMaximizationCharges = Math.max(
-            Number((system.combat as any).passiveMaximizationCharges) || 0,
-            maxCh,
           );
         }
         if (tid === 'passive-armor-reduction' && ar > 0) {
@@ -1019,16 +1012,6 @@ export class MasteryActor extends Actor {
               detail: 'Passive · free rolls / combat (not Stone Crit)',
               value: Number((system.combat as any).passiveCriticalCharges),
               display: String((system.combat as any).passiveCriticalCharges),
-            },
-          ]
-        : []),
-      ...(Number((system.combat as any).passiveMaximizationCharges) > 0
-        ? [
-            {
-              label: 'Maximization',
-              detail: 'Passive · free uses / combat (not Stone Maximization)',
-              value: Number((system.combat as any).passiveMaximizationCharges),
-              display: String((system.combat as any).passiveMaximizationCharges),
             },
           ]
         : []),

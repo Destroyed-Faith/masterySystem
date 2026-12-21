@@ -581,8 +581,8 @@ async function applyHpHealPass(args: {
   appendToMessage?: any;
   /** True when the player clicked Roll Maximum on the heal card. */
   maximize?: boolean;
-  /** Which Maximization pool to spend when both stone and Passive are available. */
-  maxSource?: 'stone' | 'passive' | null;
+  /** Maximization pool to spend (only the Vitality Stone pool exists). */
+  maxSource?: 'stone' | null;
 }): Promise<HealTargetResult[]> {
   const g = globalThis as any;
   const caster = args.casterToken?.actor;

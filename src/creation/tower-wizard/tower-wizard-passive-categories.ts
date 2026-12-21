@@ -60,7 +60,6 @@ const PASSIVE_TEMPLATE_CATEGORIES: Readonly<Record<string, readonly string[]>> =
     'passive-damage-negation': ['damage-negation'],
     'passive-armor-reduction': ['armor-reduction'],
     'passive-critical': ['critical'],
-    'passive-maximization': ['maximization'],
     'passive-invisibility': ['invisibility'],
     'passive-killing-intent': ['damage'],
     'passive-deep-vitality': ['health'],

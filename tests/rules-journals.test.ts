@@ -20,7 +20,8 @@ describe('Rules Journals — source corrections', () => {
     expect(md).toMatch(/Passive:\s*Self Cleanse/i);
     expect(md).toMatch(/Special Amplification/i);
     expect(md).toMatch(/Passive:\s*Critical/i);
-    expect(md).toMatch(/Passive:\s*Maximization/i);
+    // Passive: Maximization was removed 2026-12-21 (Vitality Stone Maximization only).
+    expect(md).not.toMatch(/Passive:\s*Maximization/i);
   });
 });
 

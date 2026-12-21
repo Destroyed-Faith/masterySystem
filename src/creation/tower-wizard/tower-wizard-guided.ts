@@ -180,12 +180,6 @@ const GUIDED_PASSIVE2_WRAPPERS: Record<string, GuidedPassiveWrapper> = {
         explanation:
             'Each combat you get free Critical(1) charges. Spend one before an eligible Martial Attack or damaging Spell Casting Roll so 4s and 8s explode in that roll pool. Misses still spend the charge. Separate from Active Buff Critical and Agility Stone Crit.',
     },
-    'passive-maximization': {
-        playerTitle: 'Maximization',
-        powerName: 'Maximization',
-        explanation:
-            'Each combat you get free Maximization uses for Damage or Healing Rolls. Spend one to treat dice as maximum before rolling. Separate from Vitality Stone Maximization.',
-    },
     'passive-special-aura': {
         playerTitle: 'Special Aura',
         powerName: 'Special Aura',

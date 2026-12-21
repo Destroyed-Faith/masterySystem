@@ -4,6 +4,7 @@
  */
 
 import { powerCostPaysAction, textSuggestsActiveBuff } from '../radial-menu/options.js';
+import { isRetiredMaximizationPower, RETIRED_MAXIMIZATION_MESSAGE } from './retired-maximization-powers.js';
 import { resolvePowerMechanics } from './power-mechanics.js';
 import { ALL_POWER_TEMPLATES } from './powers/index.js';
 import { getRoundState, setRoundState } from '../combat/action-economy.js';
@@ -281,6 +282,12 @@ export async function activateActiveBuff(
 ): Promise<boolean> {
   if (!isActiveBuff(power)) {
     console.warn('Mastery System | activateActiveBuff called with non-buff power', power.name);
+    return false;
+  }
+
+  // Rule change 2026-12-21: Active Buff: Maximization is removed; old items cannot activate.
+  if (isRetiredMaximizationPower(power)) {
+    ui.notifications?.warn(`${power.name}: ${RETIRED_MAXIMIZATION_MESSAGE}`);
     return false;
   }
 

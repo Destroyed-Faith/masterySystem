@@ -341,16 +341,6 @@ export interface RoundState {
     granted: number;
     remaining: number;
   };
-  /**
-   * Active Buff Maximization per-combat uses.
-   * Same anti-refresh rules as Critical quota (`spent` survives Buff swap).
-   */
-  maximizationQuota?: {
-    roundKey: string;
-    granted: number;
-    remaining: number;
-    spent?: number;
-  };
   /** Parry + Attack Reflection uses spent this combat (persists across rounds). */
   attackReflectionCombat?: {
     combatKey: string;

@@ -4505,13 +4505,13 @@ Hunter's Scourge is the Relic Hunter's Echo-bound chain-whip, iron lash, or segm
 | Level | Granted Feature / Technical Reference | Effect |
 |:---:|:---|:---|
 | **1** | **Scourge Strike I** <span class="artifactTechnicalReference">Limited Melee Single Target Attack (PL 4; Hunter's Scourge source only)</span> | **32d8 Power Damage** + one Scourge Damage contribution on hit. |
-| **2** | **Maximization Support I** <span class="artifactTechnicalReference">Vitality Ability: Maximization (Stone Power Support, Tier 2)</span> | Pre-fill **Tier 2**; pay **1 Stone** for Tier 1; **2 shared uses per Combat**. |
+| **2** | **Maximization Support I** <span class="artifactTechnicalReference">Vitality Ability: Maximization (Stone Power Support, Tier 2)</span> | Pre-fill **Tier 2**; pay **2 Stones** for Tier 1 (Premium); **2 shared uses per Combat**. |
 | **3** | **Unmask the Prey I** <span class="artifactTechnicalReference">Melee Single Target Special: Expose (PL 4)</span> | Apply **Expose(5)** on hit; **no direct Attack Damage**. |
 | **4** | **Scourge Strike II** <span class="artifactTechnicalReference">Limited Melee Single Target Attack (PL 10; Hunter's Scourge source only)</span> | **80d8 Power Damage** + one Scourge Damage contribution; replaces I. |
-| **5** | **Maximization Support II** <span class="artifactTechnicalReference">Vitality Ability: Maximization (Stone Power Support, Tier 3)</span> | Pre-fill **Tier 3**; pay **3 Stones** for Tiers 1–2; **3 shared uses per Combat**. |
+| **5** | **Maximization Support II** <span class="artifactTechnicalReference">Vitality Ability: Maximization (Stone Power Support, Tier 3)</span> | Pre-fill **Tier 3**; pay **6 Stones** for Tiers 1–2 (Premium); **3 shared uses per Combat**. |
 | **6** | **Unmask the Prey II** <span class="artifactTechnicalReference">Melee Single Target Special: Expose (PL 10)</span> | Apply **Expose(8)** on hit; **no direct Attack Damage**; replaces I. |
 | **7** | **Scourge Strike III** <span class="artifactTechnicalReference">Limited Melee Single Target Attack (PL 16; Hunter's Scourge source only)</span> | **128d8 Power Damage** + one Scourge Damage contribution; replaces II. |
-| **8** | **Maximization Support III** <span class="artifactTechnicalReference">Vitality Ability: Maximization (Stone Power Support, Tier 4)</span> | Pre-fill **Tier 4**; pay **7 Stones** for Tiers 1–3; **4 shared uses per Combat**. |
+| **8** | **Maximization Support III** <span class="artifactTechnicalReference">Vitality Ability: Maximization (Stone Power Support, Tier 4)</span> | Pre-fill **Tier 4**; pay **12 Stones** for Tiers 1–3 (Premium); **4 shared uses per Combat**. |
 | **9** | **Unmask the Prey III** <span class="artifactTechnicalReference">Melee Single Target Special: Expose (PL 16)</span> | Apply **Expose(10)** on hit; **no direct Attack Damage**; replaces II. |
 | **10** | **Artifact Awakening** <span class="artifactTechnicalReference">Artifact Level 10: Awakening (Hunter's Scourge)</span> | Apply the universal Artifact Awakening rules. |
 
@@ -4826,7 +4826,6 @@ Passives are the backbone of every character. They are always active, cost nothi
 | **Damage** | Damage | +2d8 on all your damage rolls | Every damage dealer |
 | **Armor Reduction** | Armor Reduction | Ignore 5 Armor with your attacks | Fighting armored enemies |
 | **Critical** | Critical | 1 free Critical roll per Combat | One decisive attack |
-| **Maximization** | Maximization | 1 free Maximization per Combat | Burst damage, healing or Specials |
 | **Enemy Evade Reduction** | Enemy Evade Reduction | Enemies count −2 Evade against your Martial Attacks | Hitting evasive foes |
 | **Spell Resistance Piercing** | Spell Resistance Piercing | Ignore 2 Spell Resistance | Casters |
 | **Special Amplification** | Special Amplification | Your attack-delivered Specials +1 | Special specialists |
@@ -6644,7 +6643,7 @@ All Stone Abilities have **4 Tiers**. They use one of two cost progressions.
 | **Tier 3** | 6 Stones | 12 Stones |
 | **Tier 4** | 8 Stones | 20 Stones |
 
-The following are **Premium Stone Abilities**: **Extra Attack, Power Weaving, Parry, Crit, Damage Negation, Special Boost, Damage Reduction, Not a Target, and Phasing**. All other Stone Abilities use the Normal cost progression. **Tier 4 is the absolute maximum.** There are no higher Stone Ability Tiers. A Premium Tier 4 may exceed the normal Stone capacity of one Attribute and can therefore require **Colorless Stones, Stone Power Support, or another rule that explicitly provides usable Stones**.
+The following are **Premium Stone Abilities**: **Extra Attack, Power Weaving, Parry, Crit, Damage Negation, Maximization, Special Boost, Damage Reduction, Not a Target, and Phasing**. All other Stone Abilities use the Normal cost progression. **Tier 4 is the absolute maximum.** There are no higher Stone Ability Tiers. A Premium Tier 4 may exceed the normal Stone capacity of one Attribute and can therefore require **Colorless Stones, Stone Power Support, or another rule that explicitly provides usable Stones**.
 
 #### Stone Power Support
 
@@ -6654,7 +6653,7 @@ Stone Power Support pre-fills one named Tier of a Stone Ability. The supported T
 - Support for **Tier 3** requires Tiers 1 and 2 to be paid normally.
 - Support for **Tier 4** requires Tiers 1, 2, and 3 to be paid normally.
 
-**Vitality: Maximization Support** follows this rule without adding charges of its own. Tier 2 / 3 / 4 Support pre-fills the corresponding **2 / 4 / 8 Stone** incremental cost. The character still pays lower required Tiers (**1 / 3 / 7 Stones** for supported Tier 2 / 3 / 4) in the **Preparation Phase in which Maximization is activated** (any Preparation Phase of the combat, once per combat). The resulting allowance remains **2 / 3 / 4 shared Maximization uses for Damage or Healing Rolls during that combat**, not a second or recurring activation. Support can be used with a Limited Power, including the Hunter's Scourge Limited Strike, if its other requirements are met.
+**Vitality: Maximization Support** follows this rule without adding charges of its own. Maximization is a **Premium** Stone Ability: Tier 2 / 3 / 4 Support pre-fills the corresponding **4 / 6 / 8 Stone** incremental cost. The character still pays lower required Tiers (**2 / 6 / 12 Stones** for supported Tier 2 / 3 / 4) in the **Preparation Phase in which Maximization is activated** (any Preparation Phase of the combat, once per combat). The resulting allowance remains **2 / 3 / 4 shared Maximization uses for Damage or Healing Rolls during that combat**, not a second or recurring activation. Support can be used with a Limited Power, including the Hunter's Scourge Limited Strike, if its other requirements are met.
 
 Stone Ability costs reset each **Preparation Phase** unless an Ability explicitly states that its cost is cumulative per combat.
 
@@ -6732,7 +6731,7 @@ Stone Ability costs reset each **Preparation Phase** unless an Ability explicitl
 
 **Damage Negation:** **Premium** costs: **2 / 6 / 12 / 20 Stones**. Gain one expendable pool for the current Round. Each point removes **1 Damage Die** before rolling; divide it among incoming attacks as needed. Unused points expire at Round End. **Temporary HP.** Activate **once per combat**. The HP remain until depleted or combat ends, including across multiple hits. Spent Stones become Exhausted and may recover, but recovery does not permit a second activation. This differs from Reaction-granted Temporary HP, which protects one damage instance only.
 
-**Maximization:** Activate **once per combat**, in **any Preparation Phase** of that combat (you may decide in a later Round). Pay **1 / 3 / 7 / 15 Stones** (eligible Colorless Stones allowed); the Stones become Exhausted. Gain **1 / 2 / 3 / 4 shared uses** for the rest of that combat. The Tier cannot change and unused uses expire at combat end.
+**Maximization:** A **Premium Stone Ability** and the only source of Maximization for characters. Activate **once per combat**, in **any Preparation Phase** of that combat (you may decide in a later Round). Pay **2 / 6 / 12 / 20 Stones** (eligible Colorless Stones allowed); the Stones become Exhausted. Gain **1 / 2 / 3 / 4 shared uses** for the rest of that combat. The Tier cannot change and unused uses expire at combat end.
 
 Spend one use **before an eligible complete Damage or Healing Roll**: each d8 counts as **8**, without triggering any **natural-8** effect. The same use doubles the attack's numeric Specials. An attack without Damage Dice may spend one use to double its numeric Specials. For damage, apply **Damage Negation first** and maximize only the remaining dice, then resolve Armor and other mitigation. A complete roll includes eligible Weapon, Power, and Limited dice. Martial, Spell, Reaction, and Artifact damage qualify. **One shared AoE roll uses one charge; separate rolls each use one.** No targets, Range, AoE, or Action costs change.
 
@@ -6957,7 +6956,7 @@ Every successful slot is a **separate hit**, even against the same creature. Rol
 
 ### Passives
 
-A slotted **Passive** provides its printed benefit without spending an Action; event-based benefits follow their own triggers. Each Passive has one mechanical **Passive Category** rather than a Combined template. The authoritative **28-Passive catalogue** includes defenses such as Armor, Evade, Health/Fortitude, Temporary HP, Parry and Damage Negation; offensive choices such as Damage, Armor Reduction, Critical, Maximization, Enemy Evade Reduction, Spell Resistance Piercing and Special Amplification; plus Self Cleanse, Regeneration, Speed and other support Powers. **Passive: Regeneration**, not a generic "Healing" Passive, handles its printed Scarred-Bar recovery.
+A slotted **Passive** provides its printed benefit without spending an Action; event-based benefits follow their own triggers. Each Passive has one mechanical **Passive Category** rather than a Combined template. The authoritative **27-Passive catalogue** includes defenses such as Armor, Evade, Health/Fortitude, Temporary HP, Parry and Damage Negation; offensive choices such as Damage, Armor Reduction, Critical, Enemy Evade Reduction, Spell Resistance Piercing and Special Amplification; plus Self Cleanse, Regeneration, Speed and other support Powers. **Passive: Regeneration**, not a generic "Healing" Passive, handles its printed Scarred-Bar recovery.
 
 Offensive, Defensive and Utility & Mobility are browsing groups; **Passive Categories** determine slot compatibility. Each Passive grants only its printed effect. Active effects, additional Actions, Movement Powers, Reactions, Spells, Persistent Zones and hard control require their appropriate rules.
 See: **Power Compendium — Passives, p. 82**
@@ -7127,7 +7126,7 @@ The Preparation Phase takes place before the Round begins. Prepare Stone Abiliti
    - After Initiative Exchange, creatures commit and spend their remaining Ready Stones and any Initiative Colorless Stones on their other Stone Abilities for the Round.
    - Defensive and passive Stone values that apply during the Round become active immediately.
    - Stone Abilities with a Turn timing or trigger are prepared now but resolve at their specified time.
-   - During this Phase, activate a Buff whose **one activation per Combat** remains available, for **no Attack Action or Stone cost**, including after Stone Confirmation. To switch, end the current Buff before the new one starts; the confirmed Stone plan remains unchanged. **Active Buff Empowerment** retains its separate once-per-Combat use. Spent Critical/Maximization charges remain spent.
+   - During this Phase, activate a Buff whose **one activation per Combat** remains available, for **no Attack Action or Stone cost**, including after Stone Confirmation. To switch, end the current Buff before the new one starts; the confirmed Stone plan remains unchanged. **Active Buff Empowerment** retains its separate once-per-Combat use. Spent Critical charges remain spent.
    - Resolve the optional **All-Out Attack** declaration and any voluntary **Regular Attack Action Transfer** for this Round before Initiative Order is locked. These choices grant no extra Actions or Stones. See *Tactical Choices*.
    - Once Preparation choices are complete, determine Initiative Order and lock it for this Round.
 
@@ -7651,11 +7650,11 @@ For a shared **AoE or Autofire** Damage Roll, each defender declares Negation be
 
 #### 12. Roll Damage
 
-Normally roll the remaining Damage Dice; they do not explode unless stated. For a damaging **AoE or Autofire**, roll the common eligible Damage Pool **once**; reuse those recorded die results for every successful AoE target or Autofire hit. For Autofire **and instant Damage AoEs**, that common Pool includes the eligible mundane Weapon or Spell Focus Damage **or one selected Artifact Damage contribution**, never multiple equipment Damage sources. Each hit applies its declared Damage Negation and other defenses separately; target-specific dice are resolved only for that hit. **After Damage Negation, before rolling**, you may spend one eligible use of **Passive: Maximization** or **Vitality Stone Ability: Maximization** to make every remaining die in the complete roll an **artificial 8**, with no natural-8 effects. Choose **one source per roll**, never both.
+Normally roll the remaining Damage Dice; they do not explode unless stated. For a damaging **AoE or Autofire**, roll the common eligible Damage Pool **once**; reuse those recorded die results for every successful AoE target or Autofire hit. For Autofire **and instant Damage AoEs**, that common Pool includes the eligible mundane Weapon or Spell Focus Damage **or one selected Artifact Damage contribution**, never multiple equipment Damage sources. Each hit applies its declared Damage Negation and other defenses separately; target-specific dice are resolved only for that hit. **After Damage Negation, before rolling**, you may spend one use of **Vitality Stone Ability: Maximization** to make every remaining die in the complete roll an **artificial 8**, with no natural-8 effects.
 
 **Fixed Damage:** Instead of rolling, any creature may count each remaining Damage Die as **5**, after Damage Negation (10 dice = 50 damage). Decide before rolling. Maximization still counts each die as 8. A damage floor above 5 (such as Mark) counts each die at that floor value instead.
 
-The slotted Passive grants **1 / 2 / 3 free uses per Combat** at PL 4-7 / 8-14 / 15-16. Vitality Maximization grants **1 / 2 / 3 / 4 shared Combat uses** once paid for in a Preparation Phase (once per combat). Track them separately. One shared AoE roll costs one use; separate rolls cost separate uses. Either source may maximize a legal **Limited Power** or eligible **Healing Roll**, but adds no attack or dice. Resolve Armor, DR and other mitigation normally. **Damage Transfer** has no separate Healing Roll.
+Vitality Maximization (Premium: **2 / 6 / 12 / 20 Stones**) grants **1 / 2 / 3 / 4 shared Combat uses** once paid for in a Preparation Phase (once per combat). There is no Passive or Active Buff Maximization. One shared AoE roll costs one use; separate rolls cost separate uses. A use may maximize a legal **Limited Power** or eligible **Healing Roll**, but adds no attack or dice. Resolve Armor, DR and other mitigation normally. **Damage Transfer** has no separate Healing Roll.
 \page
 {{pageNumber,auto}}
 
@@ -8565,7 +8564,7 @@ A completed Safe Haven Rest refreshes everything that is limited **per Safe Have
 #### Not Refreshed by a Safe Haven Rest
 - **Bound Stones** in Artifacts, Summon Bonds or similar permanent bonds remain bound until released or destroyed.
 - **Passive: Regeneration** follows its own Tyhran Day cycle.
-- Per-Combat resources (Active Buff activations, Passive Critical and Maximization charges, Damage Negation Reserves) already reset when a new Combat begins.
+- Per-Combat resources (Active Buff activations, Passive Critical charges, Vitality Maximization uses, Damage Negation Reserves) already reset when a new Combat begins.
 \page
 {{pageNumber,auto}}
 
@@ -10840,7 +10839,7 @@ Apply any **additional use limit explicitly printed** on the individual Artifact
 | Tier 3 | 4 | 7 | 6 | 12 |
 | Tier 4 | 8 | 15 | 8 | 20 |
 
-Premium Abilities are exactly: Extra Attack, Parry, Crit, Damage Negation, Special Boost, Damage Reduction, Not a Target, and Phasing. Normal applies to all others.
+Premium Abilities are exactly: Extra Attack, Parry, Crit, Damage Negation, Maximization, Special Boost, Damage Reduction, Not a Target, and Phasing. Normal applies to all others.
 
 ---
 
