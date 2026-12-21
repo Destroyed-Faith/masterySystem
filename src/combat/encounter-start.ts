@@ -202,6 +202,26 @@ export async function ensureEncounterSetupStarted(combat: Combat): Promise<void>
   await updateEncounterSetup(live, { started: true });
 }
 
+/** Every Load weapon of every combatant starts the combat loaded (GM writes). */
+export async function reloadLoadWeaponsForCombat(combat: Combat | null | undefined): Promise<void> {
+  if (!combat) return;
+  const { reloadAllLoadWeapons } = await import('../utils/weapon-properties.js');
+  const actors = new Set<any>(
+    Array.from((combat as any).combatants ?? [])
+      .map((c: any) => c?.actor)
+      .filter(Boolean),
+  );
+  await Promise.all(
+    Array.from(actors).map(async (actor: any) => {
+      try {
+        await reloadAllLoadWeapons(actor);
+      } catch (err) {
+        console.warn('Mastery System | Load weapon reload failed', actor?.name, err);
+      }
+    }),
+  );
+}
+
 /**
  * Begin encounter: mark started, show carousel, tell player owners to set up.
  * Passives / Stones auto-open only on the owning player. The GM opens them
@@ -246,6 +266,11 @@ export async function beginEncounter(combat: Combat): Promise<void> {
       await resetPerceptionForCombatEnd(combat);
     } catch (err) {
       console.warn('Mastery System | Could not clear stale perception state before encounter', err);
+    }
+    try {
+      await reloadLoadWeaponsForCombat(combat);
+    } catch (err) {
+      console.warn('Mastery System | Load weapon reload before encounter failed', err);
     }
     try {
       const { refillStonePoolsFromAttributes } = await import('./action-economy.js');
@@ -352,6 +377,15 @@ function scheduleBeginEncounterFromFoundry(combat: Combat | null | undefined): v
  * Initialize encounter start system
  */
 export function initializeEncounterStart(): void {
+  // Safety net for combats that skip Mastery preparation: Round 1 starts loaded.
+  Hooks.on('combatStart', (combat: Combat) => {
+    void (async () => {
+      const { isResponsibleGm } = await import('./gm-relay.js');
+      if (!isResponsibleGm()) return;
+      await reloadLoadWeaponsForCombat(combat);
+    })().catch((err) => console.warn('Mastery System | Load weapon reload at combat start failed', err));
+  });
+
   Hooks.on('createCombatant', (combatant: Combatant) => {
     const parent = (combatant as { parent?: Combat; combat?: Combat }).parent
       ?? (combatant as { combat?: Combat }).combat

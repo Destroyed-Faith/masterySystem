@@ -81,6 +81,8 @@ function actorItemList(actor: any): any[] {
   if (!items) return [];
   if (Array.isArray(items)) return items;
   if (Array.isArray(items.contents)) return items.contents;
+  // Foundry Collection and plain Map both expose values(); a Map's own iterator yields [key, value].
+  if (typeof items.values === 'function') return Array.from(items.values());
   return typeof items[Symbol.iterator] === 'function' ? Array.from(items) : [];
 }
 
@@ -118,6 +120,20 @@ export function isWeaponUnloaded(item: any): boolean {
 export async function markWeaponUnloaded(item: any): Promise<void> {
   if (!hasLoadProperty(item)) return;
   await item?.setFlag?.(FLAG_SCOPE, FLAG_UNLOADED, true);
+}
+
+/**
+ * Combat start: every Load weapon the actor carries is loaded, whatever its state
+ * before (house rule — nobody reloads in Round 1). Returns the reloaded names.
+ */
+export async function reloadAllLoadWeapons(actor: any): Promise<string[]> {
+  const reloaded: string[] = [];
+  for (const it of actorItemList(actor)) {
+    if (!isWeaponUnloaded(it)) continue;
+    await markWeaponLoaded(it);
+    reloaded.push(String(it?.name ?? ''));
+  }
+  return reloaded;
 }
 
 /** Reload a Load weapon (Attack-Action reload or Quick Load). */

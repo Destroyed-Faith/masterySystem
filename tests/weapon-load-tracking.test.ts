@@ -7,6 +7,7 @@ import {
   isWeaponUnloaded,
   markWeaponLoaded,
   markWeaponUnloaded,
+  reloadAllLoadWeapons,
 } from '../src/utils/weapon-properties.js';
 
 function item(opts: { id: string; type?: string; innates?: string[]; artifactInnates?: string[]; slot?: string; name?: string }) {
@@ -59,5 +60,21 @@ describe('Load weapons (Light / Heavy Crossbow)', () => {
     expect(isWeaponUnloaded(xbow)).toBe(true);
     await markWeaponLoaded(xbow);
     expect(isWeaponUnloaded(xbow)).toBe(false);
+  });
+});
+
+describe('combat start: every Load weapon is loaded', () => {
+  it('reloads all unloaded Load weapons, equipped or not, and leaves others alone', async () => {
+    const xbow = item({ id: 'x', innates: ['Load'], slot: 'mainhand', name: 'Crossbow' });
+    const spare = item({ id: 's', type: 'artifact', artifactInnates: ['Load'], name: 'Divine Crossbow' });
+    const bow = item({ id: 'b', innates: ['Ranged (48 m)'], name: 'Bow' });
+    await markWeaponUnloaded(xbow);
+    await markWeaponUnloaded(spare);
+    const a = actor([xbow, spare, bow]);
+    const names = await reloadAllLoadWeapons(a);
+    expect(names.sort()).toEqual(['Crossbow', 'Divine Crossbow']);
+    expect(isWeaponUnloaded(xbow)).toBe(false);
+    expect(isWeaponUnloaded(spare)).toBe(false);
+    expect(await reloadAllLoadWeapons(a)).toEqual([]);
   });
 });

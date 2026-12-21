@@ -5767,7 +5767,7 @@ Examples:
 | **Ranged (X m)** | You may make a ranged weapon attack up to **X m**. |
 | **Set** | If you **did not move** this round: gain **+1d8 weapon damage**. |
 | **Thrown (X m)** | You may make a ranged attack by throwing the weapon up to **X m** (you must retrieve it afterward unless a rule says otherwise). |
-| **Load** | After you fire, the weapon is **Unloaded**. To fire again, spend **1 Attack Action** to reload it. You need **one free hand** to do so. **Quick Load** may instead use Movement as described in the Movement rules. |
+| **Load** | After you fire, the weapon is **Unloaded**. To fire again, spend **1 Attack Action** to reload it. You need **one free hand** to do so. **Quick Load** may instead use Movement as described in the Movement rules. Every Load weapon is **loaded at the start of each combat**, whatever its state before. |
 | **Defensive** | While wielding this weapon **two-handed**, add your **Mastery (max +6)** to your **Evade**. |
 | **Spell Focus (+Xd8)** | Supplies Xd8 Damage for a **Standard Spell Attack**, or adds Xd8 to an eligible **Spell Power Damage Attack**, including Single Target, Autofire and instant Damage AoE (one shared roll). **Never adds Spell Focus Damage to Special-only Attacks (Single Target or AoE), pure forced movement, Support, persistent zones or placement Spells.** |
 \page

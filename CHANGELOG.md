@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.925] - 2026-12-21
+
+### Changed
+
+- **Rule — Load weapons start every combat loaded:** At encounter preparation (and, as a safety net, at combat start) every Load weapon of every combatant is set to Loaded, whatever its state before. Nobody has to reload in Round 1. Rulebook Load property and rules journal updated.
+
 ## [0.9.924] - 2026-12-21
 
 ### Changed
