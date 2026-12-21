@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.933] - 2026-12-21
+
+### Changed
+
+- **Penetration(X) ignores 3 Armor per point** (rule change 2026-12-21). A Weapon Special Raise still turns it on at printed rank + MR before it is multiplied: Penetration(4) at MR 2 → Penetration(6) → 18 Armor. Derived from the system's own price list (Passive: Damage +2d8 costs as much as Armor Reduction 5, so 1d8 ≈ 2.5 Armor). Damage card shows "Penetration(6) ignores 18 Armor"; Encounter Forge estimates use the same value. Regelwerk (Special reference, Raises example, Armor step formula, Special table, Glossary, Appendix) updated.
+
 ## [0.9.932] - 2026-12-21
 
 ### Changed

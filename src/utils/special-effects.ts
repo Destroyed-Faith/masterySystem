@@ -429,7 +429,7 @@ export const INSTANT_EFFECTS: SpecialEffect[] = [
     id: 'penetration',
     name: 'Penetration(X)',
     category: 'instant',
-    description: 'The attack ignores X Armor.',
+    description: 'The attack ignores 3 Armor per point (3 × X Armor). As a Weapon Special, one Raise turns it on at printed rank + MR.',
     duration: 'Instant',
     stacking: 'No',
     removal: 'Resolves with the attack.',

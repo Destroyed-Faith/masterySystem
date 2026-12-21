@@ -149,7 +149,7 @@ function escapeHtmlAttr(raw: string): string {
 import { computeMarkFloorBonus, clampMarkSpend, listUsefulMarkSpends } from './mark-floor.js';
 import { resolveLiveActor, tokenIdOfActor } from '../system/status-target.js';
 import { formatEffectReference, getEffectById } from '../utils/special-effects.js';
-import { selectOnHitSpecialEffects } from '../utils/weapon-specials.js';
+import { penetrationArmorIgnored, selectOnHitSpecialEffects } from '../utils/weapon-specials.js';
 
 /**
  * Weapon specials come in two shapes: plain strings ("Penetration(4)") on
@@ -4173,10 +4173,15 @@ export async function calculateDamageResult(
   // Penetration(X) is an INSTANT Special: it modifies this hit's Armor step
   // and must not persist as a status on the target. Collect its total here
   // and feed it into the mitigation pipeline via the attack context.
+  // Penetration ignores 3 Armor per point (Regelwerk 2026-12-21).
   let hitArmorPenetration = 0;
   for (const s of specialsUsed) {
     const m = /^penetration\s*\(\s*(\d+)\s*\)/i.exec(String(s).trim());
-    if (m) hitArmorPenetration += Math.max(0, parseInt(m[1], 10) || 0);
+    if (m) {
+      const ignored = penetrationArmorIgnored(parseInt(m[1], 10) || 0);
+      hitArmorPenetration += ignored;
+      if (ignored > 0) rollDetails.push(`${String(s).trim()} ignores ${ignored} Armor (3 per point)`);
+    }
   }
   // Armor Reduction ignores Armor on every damaging attack this round
   // (Might Stone Ability) plus Passive: Armor Reduction while slotted.

@@ -197,3 +197,16 @@ export function selectOnHitSpecialEffects(
   }
   return used;
 }
+
+/**
+ * Penetration(X) ignores 3 Armor per point (Regelwerk 2026-12-21). The system's own
+ * price list values 1d8 at about 2.5 Armor (Passive: Damage +2d8 = Armor Reduction 5).
+ * A Weapon Special Raise turns Penetration on at printed rank + MR; that total is
+ * then multiplied here. Example: Penetration(4) at MR 2 → 6 points → 18 Armor.
+ */
+export const PENETRATION_ARMOR_PER_POINT = 3;
+
+/** Armor ignored by a Penetration(X) total for one hit. */
+export function penetrationArmorIgnored(points: number): number {
+  return Math.max(0, Math.floor(Number(points) || 0)) * PENETRATION_ARMOR_PER_POINT;
+}

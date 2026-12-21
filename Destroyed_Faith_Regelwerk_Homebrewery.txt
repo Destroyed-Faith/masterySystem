@@ -1913,7 +1913,7 @@ Godless temples and ruins from ages past stand as silent witnesses to the great 
 
 > **Combat Raises:** **Before rolling**, declare the **number** of Paid Raises (+4 TN each) and commit the **number** of eligible Free Raises from Intellect or Memories (+0 TN). **After the Attack/Casting Roll and hit checks**, choose how to allocate those declared Raises between Damage and an existing numeric Special; the number of Raises cannot be changed. **Special-only Attacks (Single Target or AoE)** may allocate Raises only to their printed Special and cannot gain Damage Raises. On a successful hit, each Damage Raise adds +MR d8 (AoE: +ceil(MR/2) d8), or each Special Raise adds +MR to that Special. An AoE, Split Attack or Autofire Power use makes **one shared after-roll allocation** for all its successful targets or hits.
 
-> **Penetration(X):** Ignores X points of the target’s Armor.
+> **Penetration(X):** Ignores **3 Armor per point** (3 × X) of the target’s Armor.
 
 >**Armor (AR):** Reduces the rolled damage of a successful hit. Armor does not reduce Specials, conditions, ongoing damage, or other effect damage unless a rule explicitly says so.
 
@@ -2013,7 +2013,7 @@ Example: MR 3, Agility 8. Fear, armor and load would reduce the Pool to 1 die: t
 | **1** | Add **+MR d8 Damage** to the attack's existing Damage Roll. For an **AoE**, add **+ceil(MR / 2) d8** instead (round the number of bonus dice up). |
 | **1** | Add **+MR** to **one existing numeric Special(X)** applied by the attack or Power. |
 
-Multiple Raises may be assigned to Damage and to the Specials printed on the Power. **Weapon Specials**, the Specials a weapon or Artifact Weapon carries (such as Penetration, Precision, Corrode or Push), are **not automatic hit effects**: a Weapon Special stays off until a Special Raise is allocated to it, and that single Raise turns it on at **printed rank + MR**. Each Weapon Special accepts **at most one Raise** per attack or Power use. **Range, Melee Reach, AoE size, and Duration** use the attack's printed values and do not change through combat Raises. This keeps target declaration and Attack-Trigger Reactions in the normal pre-roll window.
+Multiple Raises may be assigned to Damage and to the Specials printed on the Power. **Weapon Specials**, the Specials a weapon or Artifact Weapon carries (such as Penetration, Precision, Corrode or Push), are **not automatic hit effects**: a Weapon Special stays off until a Special Raise is allocated to it, and that single Raise turns it on at **printed rank + MR**. Each Weapon Special accepts **at most one Raise** per attack or Power use. *Example (MR 2):* a Raise turns **Precision(4)** on as Precision(6) for **+6d8**, or **Penetration(4)** on as Penetration(6), which ignores **18 Armor**. **Range, Melee Reach, AoE size, and Duration** use the attack's printed values and do not change through combat Raises. This keeps target declaration and Attack-Trigger Reactions in the normal pre-roll window.
 
 **Split Attack:** One Power use makes up to its printed number of separate Attack or Casting Rolls using its divided Pool. **Before any roll**, declare one shared count of Paid Raises and commit one shared count of eligible Free Raises. Add the same Paid-Raise TN increase to every roll. **After all split rolls and hit checks**, choose **one shared Damage/Special Raise allocation**, applying it to every successful split before resolving its payload. A failed split gains no Raise effect; successful splits each deal their full eligible Damage and Special payload. The split rolls determine hits independently.
 
@@ -7256,7 +7256,7 @@ After determining the Damage Roll result, the attacker may spend any **Mark alre
 
 #### 13. Apply Corrode, Armor Reduction, Weapon Penetration, and Armor
 
-Start with the target's **current Armor** for this hit. Apply **Corrode(X)** present at Step 13 (including Corrode just applied by this hit), then subtract eligible attacker-specific **Passive: Armor Reduction**, **Might Stone Ability: Armor Reduction** (Tier 1/2/3/4 = 4/8/16/32), and any applicable **Weapon Special: Penetration(X)**. These stack additively against this attack only; Effective Armor cannot go below zero. `Effective Armor = max(0, Current Armor - Corrode - Passive Armor Reduction - Might Stone Armor Reduction - Weapon Penetration)`
+Start with the target's **current Armor** for this hit. Apply **Corrode(X)** present at Step 13 (including Corrode just applied by this hit), then subtract eligible attacker-specific **Passive: Armor Reduction**, **Might Stone Ability: Armor Reduction** (Tier 1/2/3/4 = 4/8/16/32), and any applicable **Weapon Special: Penetration(X)**, which ignores **3 Armor per point**. These stack additively against this attack only; Effective Armor cannot go below zero. `Effective Armor = max(0, Current Armor - Corrode - Passive Armor Reduction - Might Stone Armor Reduction - 3 × Weapon Penetration)`
 
 **Corrode newly applied at Step 9 already reduces Armor for the current hit's Step 13**, because Specials resolve before Armor. Hex and Sundered keep their expressly separate prior-hit snapshot rule. For example, a target with Armor **20**, affected by **Corrode(3)**, is hit by a character with **Stone Armor Reduction 8**, **no Passive Armor Reduction**, and weapon **Penetration(4)**: `20 - 3 - 8 - 4 = 5 Effective Armor`. Only **5 Armor** is subtracted from this hit's rolled damage. Another character without Armor Reduction or weapon Penetration still encounters the target's remaining **17 Armor** after Corrode, assuming no other modifiers. Any excess reduction past zero provides no additional damage. Passive Armor Reduction applies to its owner's eligible damaging attacks while slotted; Stone Armor Reduction applies for its active Round; weapon Penetration applies only to eligible weapon hits.
 
@@ -7585,7 +7585,7 @@ Instant Specials resolve as part of the successful hit that delivered them. They
 
 | **Effect** | **What It Does** | **Stacking** | **Cleanse** |
 |:--|:--|:--:|:--:|
-| **Penetration(X)** | The attack ignores **X Armor**. | No | No |
+| **Penetration(X)** | The attack ignores **3 × X Armor**. | No | No |
 | **Precision(X)** | On hit, add **+Xd8** bonus damage. | No | No |
 | **Push(X)** | Push the target **X m** immediately. | No | No |
 | **Pull(X)** | Pull the target **X m** immediately. | No | No |
@@ -11540,7 +11540,7 @@ The normal Attribute range now ends at **40**. The table below highlights repres
 
 **Passive Slot**: How many Passives you can slot. It depends on your MR. *(p. 237)*
 
-**Penetration(X)**: Ignores X points of the target's Armor. *(p. 53)*
+**Penetration(X)**: Ignores 3 Armor per point (3 × X) of the target's Armor. *(p. 53)*
 
 **Persistent Zone**: A stationary area effect placed with an Attack Action and sustained with one Attack Action per Turn. *(p. 209)*
 
@@ -12023,7 +12023,7 @@ Recovering a disarmed item requires **1 Movement** or **1 Attack Action**. Recov
 **Cleanse:** No
 
 ---
-**Effect:** Penetration bypasses Armor for one hit. The attack ignores **X Armor**. Penetration does not reduce the target's Armor value. Penetration applies only to the attack that has Penetration.
+**Effect:** Penetration bypasses Armor for one hit. The attack ignores **3 Armor per point of Penetration (3 × X Armor)**. As a Weapon Special, a Raise turns it on at printed rank + MR before it is multiplied: Penetration(4) at MR 2 becomes Penetration(6) and ignores 18 Armor. Penetration does not reduce the target's Armor value. Penetration applies only to the attack that has Penetration.
 
 ---
 

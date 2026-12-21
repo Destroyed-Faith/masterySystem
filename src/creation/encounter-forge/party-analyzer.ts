@@ -16,6 +16,7 @@
  */
 
 import { isArtifactEquippedOnActor } from '../../utils/artifact-actor-rules.js';
+import { penetrationArmorIgnored } from '../../utils/weapon-specials.js';
 import { artifactToVirtualWeapon } from '../../utils/unarmed-fallback.js';
 import { canonicalSpecialId } from '../../utils/special-effects.js';
 import { getPowerDefinitionRank } from '../../utils/power-definition-rank.js';
@@ -453,9 +454,10 @@ export function analyzePc(actor: any): PcCombatProfile {
   }
 
   const meleeFlat = isRangedWeapon ? 0 : mightMeleeBonus(might);
-  const penetration = weaponSpecials
-    .filter((s) => s.id === 'penetration')
-    .reduce((a, s) => a + s.value, 0);
+  // Armor ignored: Penetration(X) ignores 3 Armor per point (Regelwerk 2026-12-21).
+  const penetration = penetrationArmorIgnored(
+    weaponSpecials.filter((s) => s.id === 'penetration').reduce((a, s) => a + s.value, 0),
+  );
   const pool = Math.max(mr, Math.floor(attackAttrValue)) + mechAttackDice;
   const weaponName = weapon?.name ? String(weapon.name) : 'Unbewaffnet';
 
