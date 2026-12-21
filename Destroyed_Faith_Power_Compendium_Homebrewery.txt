@@ -2676,7 +2676,7 @@ Create false sensory perceptions inside the affected creatures' minds.
       L6: Range: Telepathic Access; Area: 1 creature; Effect: Read one event memory from approximately the last hour.; fixed milestone (budget 180 PP).<br>
       L7: Range: Telepathic Access; Area: 1 creature; Effect: Read one named memory from approximately the last day.; fixed milestone (budget 210 PP).<br>
       L8: Range: Telepathic Access; Area: 1 creature; Effect: Read one named memory from approximately the last 7 Tyhran Days.; fixed milestone (budget 240 PP).<br>
-      L9: Range: Telepathic Access; Area: 1 creature; Effect: Read one named memory from approximately the last 44 Tyhran Days.; fixed milestone (budget 270 PP).<br>
+      L9: Range: Telepathic Access; Area: 1 creature; Effect: Read one named memory from approximately the last 32 Tyhran Days.; fixed milestone (budget 270 PP).<br>
       L10: Range: Telepathic Access; Area: 1 creature; Effect: Read one named memory from approximately the last year.; fixed milestone (budget 300 PP).<br>
       L11: Range: Telepathic Access; Area: 1 creature; Effect: Read one accessible named memory from any point in the target's life.; fixed milestone (budget 330 PP).<br>
       L12: Range: Telepathic Access; Area: 1 creature; Effect: Follow one connected memory chain and learn up to MR linked facts about one named person, place, object, or event.; fixed milestone (budget 360 PP).<br>
@@ -2699,7 +2699,7 @@ Search one creature's thoughts or memories for information permitted by this Pow
 | **6** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one event memory from approximately the last hour. |
 | **7** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one named memory from approximately the last day. |
 | **8** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one named memory from approximately the last 7 Tyhran Days. |
-| **9** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one named memory from approximately the last 44 Tyhran Days. |
+| **9** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one named memory from approximately the last 32 Tyhran Days. |
 | **10** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one named memory from approximately the last year. |
 | **11** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one accessible named memory from any point in the target's life. |
 | **12** | Active, Mental | Telepathic Access | 1 creature | Instant | Follow one connected memory chain and learn up to **MR linked facts** about one named person, place, object, or event. |
@@ -2757,7 +2757,7 @@ Give weaker creatures the same temporary noncombat instruction, attitude or beha
 | **13** | Active, Mental, Noncombat | MR + 1 creatures | 7 Tyhran Days | Impose one sustained false loyalty, relationship, social role, or long-form objective. |
 | **14** | Active, Mental, Noncombat | MR + 2 creatures | 7 Tyhran Days | Impose several linked instructions serving one defined noncombat purpose. |
 | **15** | Active, Mental, Noncombat | MR + 3 creatures | 14 Tyhran Days | Impose a broad behavioral program around one defined noncombat purpose. |
-| **16** | Active, Mental, Noncombat | MR + 4 creatures | 44 Tyhran Days | Impose complex noncombat control around one defined purpose, including linked instructions, attitudes, and conditional behavior. |
+| **16** | Active, Mental, Noncombat | MR + 4 creatures | 32 Tyhran Days | Impose complex noncombat control around one defined purpose, including linked instructions, attitudes, and conditional behavior. |
 
 
 

@@ -1021,7 +1021,7 @@ const MIND_PROBE_ACCESS: readonly string[] = [
     'Read one event memory from approximately the last hour.',
     'Read one named memory from approximately the last day.',
     'Read one named memory from approximately the last 7 Tyhran Days.',
-    'Read one named memory from approximately the last 44 Tyhran Days.',
+    'Read one named memory from approximately the last 32 Tyhran Days.',
     'Read one named memory from approximately the last year.',
     "Read one accessible named memory from any point in the target's life.",
     'Follow one connected memory chain and learn up to **MR linked facts** about one named person, place, object, or event.',
@@ -1076,7 +1076,7 @@ const MENTAL_CONTROL_ROWS: readonly { targets: string; duration: string; scope: 
     { targets: 'MR + 1 creatures', duration: '7 Tyhran Days', scope: 'Impose one sustained false loyalty, relationship, social role, or long-form objective.' },
     { targets: 'MR + 2 creatures', duration: '7 Tyhran Days', scope: 'Impose several linked instructions serving one defined noncombat purpose.' },
     { targets: 'MR + 3 creatures', duration: '14 Tyhran Days', scope: 'Impose a broad behavioral program around one defined noncombat purpose.' },
-    { targets: 'MR + 4 creatures', duration: '44 Tyhran Days', scope: 'Impose complex noncombat control around one defined purpose, including linked instructions, attitudes, and conditional behavior.' },
+    { targets: 'MR + 4 creatures', duration: '32 Tyhran Days', scope: 'Impose complex noncombat control around one defined purpose, including linked instructions, attitudes, and conditional behavior.' },
 ];
 
 /** Printed Melee Single Target Damage Transfer dice, PL 1–16 (Power Compendium 2026-12-13). */

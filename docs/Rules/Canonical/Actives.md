@@ -5255,7 +5255,7 @@ A direct mental search that extracts one thought, fact, intention, or memory fro
 | **6** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one event memory from approximately the last hour. |
 | **7** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one named memory from approximately the last day. |
 | **8** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one named memory from approximately the last 7 Tyhran Days. |
-| **9** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one named memory from approximately the last 44 Tyhran Days. |
+| **9** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one named memory from approximately the last 32 Tyhran Days. |
 | **10** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one named memory from approximately the last year. |
 | **11** | Active, Mental | Telepathic Access | 1 creature | Instant | Read one accessible named memory from any point in the target's life. |
 | **12** | Active, Mental | Telepathic Access | 1 creature | Instant | Follow one connected memory chain and learn up to **MR linked facts** about one named person, place, object, or event. |
@@ -5311,7 +5311,7 @@ Choose a believable noncombat instruction matching the Power's current Level; co
 | **13** | Active, Mental, Noncombat | MR + 1 creatures | 7 Tyhran Days | Impose one sustained false loyalty, relationship, social role, or long-form objective. |
 | **14** | Active, Mental, Noncombat | MR + 2 creatures | 7 Tyhran Days | Impose several linked instructions serving one defined noncombat purpose. |
 | **15** | Active, Mental, Noncombat | MR + 3 creatures | 14 Tyhran Days | Impose a broad behavioral program around one defined noncombat purpose. |
-| **16** | Active, Mental, Noncombat | MR + 4 creatures | 44 Tyhran Days | Impose complex noncombat control around one defined purpose, including linked instructions, attitudes, and conditional behavior. |
+| **16** | Active, Mental, Noncombat | MR + 4 creatures | 32 Tyhran Days | Impose complex noncombat control around one defined purpose, including linked instructions, attitudes, and conditional behavior. |
 
 ---
 }}

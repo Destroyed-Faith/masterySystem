@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.931] - 2026-12-21
+
+### Changed
+
+- **Month length in Powers:** Mind Probe (PL 9: memories from the last 32 Tyhran Days) and Mental Control (PL 16: 32 Tyhran Days) use the 32-day month instead of 44 days, in the Power Compendium and the runtime catalogue.
+
 ## [0.9.930] - 2026-12-21
 
 ### Changed
