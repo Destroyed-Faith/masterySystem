@@ -28,6 +28,7 @@ import {
   type SkillRollSource,
   type SpecAttributeKey,
 } from '../rules/index.js';
+import { participantSkillPreview } from '../epic-roll/rolls-skill-panel.js';
 import { masteryLocalize } from '../utils/mastery-localize.js';
 
 function isGmUser(): boolean {
@@ -492,10 +493,8 @@ export async function promptSkillCheckRollDialog(
         <div class="ms-sc-subtitle md-sublabel"></div>
       </div>`;
 
-  const freeRaiseHint = `<p class="md-sublabel ms-sc-free-after-hint">${masteryLocalize(
-    'MASTERY.df2026.skillCheck.freeRaisesAfterSuccess',
-    'Free Raises (Memories / GM) are chosen after a successful roll on the result card.',
-  )}</p>`;
+  // The "Free Raises after success" hint was removed on request (2026-12-21).
+  const freeRaiseHint = '';
 
   const content = `
     <form class="mastery-dialog-form ms-skill-check-form" data-lock-gm="${lockGmFields ? '1' : '0'}" data-comparative="${isComparative ? '1' : '0'}">
@@ -832,20 +831,41 @@ export async function promptSkillCheckRollDialog(
                 livePlan.skillAdvantageRerollMax > 0
                   ? ` · Adv 1–${livePlan.skillAdvantageRerollMax}`
                   : '';
+              // Show what will actually be rolled (armor penalty, Weaken, Fear,
+              // Health, Mastery Rank floor) — same finalization as the roll.
+              let poolText = `${livePlan.numDice}k${livePlan.keepDice}`;
+              let poolWhy = '';
+              if (livePlan.ok && !npcSit) {
+                try {
+                  const pv = participantSkillPreview(
+                    actor,
+                    {
+                      actorId: String(actor?.id ?? ''),
+                      skillRef: liveDraft.skill,
+                      attributeKey: livePlan.attributeKey,
+                      baseTn: livePlan.baseTn,
+                    },
+                    { physicalAttempt: !!liveDraft.physicalAttempt },
+                  );
+                  poolText = pv.poolLabel;
+                  poolWhy = pv.poolDetail;
+                } catch {
+                  /* keep the plan's pool */
+                }
+              }
               poolEl.textContent = livePlan.ok
-                ? `Pool · ${livePlan.numDice}k${livePlan.keepDice}${
-                    livePlan.rollDisadvantage ? ' (Disadvantage)' : advBit
+                ? `Pool · ${poolText}${livePlan.rollDisadvantage ? ' (Disadvantage)' : advBit}${
+                    poolWhy ? ` — ${poolWhy}` : ''
                   }`
                 : 'Pool · —';
             }
             if (successEl) {
-              successEl.textContent = livePlan.ok
-                ? livePlan.paidRaises > 0
+              successEl.textContent =
+                livePlan.ok && livePlan.paidRaises > 0
                   ? `On success: ${livePlan.paidRaises} Paid Raise effect${
                       livePlan.paidRaises === 1 ? '' : 's'
-                    } · Free Raises after success`
-                  : 'Free Raises after success (Memories / GM)'
-                : '';
+                    }`
+                  : '';
             }
             if (subEl) {
               subEl.textContent = livePlan.ok

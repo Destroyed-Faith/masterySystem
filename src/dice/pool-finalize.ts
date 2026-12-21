@@ -11,7 +11,11 @@
  *       Weaken / Soulburn (by pool attribute), Challenge (attack targeting),
  *       Fear (1 die per accumulated Fear)
  *   (b) percentage-based Health / Encumbrance penalty (dice loss floored)
- *   (c) A pool of 0 dice fails. Keep cannot exceed the dice that remain.
+ *   (c) Pool floor (rule 2026-12-21): no Attack, Skill, Attribute or Contest
+ *       roll goes below min(max(Mastery Rank, 2), unmodified Attribute) dice —
+ *       e.g. Might 8 at MR 3 reduced to 1 die still rolls 3k3. Dice removed by
+ *       Parry (`floorExemptDice`) or a voluntary split stay removed; Damage
+ *       pools have no floor. Keep cannot exceed the dice that remain.
  */
 
 import { evaluateAutoFail, type CheckContext } from '../system/auto-fail.js';
@@ -23,6 +27,7 @@ import {
 import { getFear } from '../combat/fear.js';
 import { diceAfterFear } from '../rules/fear-health.js';
 import { applyHealthAndEncumbrancePenalties } from '../utils/encumbrance.js';
+import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
 
 export interface FinalizePoolOptions {
   /** 'attack' enables the Challenge reduction and attack-intent auto-fail. */
@@ -38,6 +43,40 @@ export interface FinalizePoolOptions {
   applyPoolPenalties?: boolean;
   /** When omitted, Fear applies to attribute / attack / skill pools (see `shouldApplyFearToPool`). */
   applyFear?: boolean;
+  /**
+   * Dice the floor must not give back (Parry strip). The floor is capped at the
+   * unmodified Attribute minus these dice.
+   */
+  floorExemptDice?: number;
+  /** Disable the Mastery Rank pool floor (default: on for every non-damage roll). */
+  applyPoolFloor?: boolean;
+}
+
+/**
+ * Lowest Pool a non-damage roll may be reduced to:
+ * min(max(Mastery Rank, 2), unmodified Attribute − exempt dice).
+ * Without a pool Attribute the constructed `basePool` is the cap.
+ */
+export function rollPoolFloor(
+  actor: any,
+  basePool: number,
+  options: FinalizePoolOptions = {},
+): number {
+  if (!actor || options.rollKind === 'damage' || options.applyPoolFloor === false) return 0;
+  const attrKey = String(options.poolAttribute ?? '').trim();
+  const attrValue = attrKey
+    ? Math.floor(Number(actor?.system?.attributes?.[attrKey]?.value))
+    : NaN;
+  const exempt = Math.max(0, Math.floor(Number(options.floorExemptDice) || 0));
+  const capSource = Number.isFinite(attrValue) && attrValue > 0 ? attrValue : Math.floor(basePool);
+  const cap = Math.max(0, capSource - exempt);
+  let mr = 2;
+  try {
+    mr = getRulesMasteryRank(actor);
+  } catch {
+    /* fall back to the 2k2 minimum */
+  }
+  return Math.min(Math.max(mr, 2), cap);
 }
 
 /** Whether Fear dice come off this pool (after flat specials, before Health %). */
@@ -131,6 +170,13 @@ export function finalizeRolledPool(
       notes.push(`Health penalty: −${penalties.healthPenaltyDice} dice`);
     }
     numDice = penalties.numDice;
+  }
+
+  // (c) Pool floor: reductions never take a roll below the Mastery Rank floor.
+  const floor = rollPoolFloor(actor, basePool, options);
+  if (floor > 0 && numDice < floor) {
+    notes.push(`Pool floor: ${floor}d8 (Mastery Rank minimum)`);
+    numDice = floor;
   }
 
   if (numDice <= 0) {

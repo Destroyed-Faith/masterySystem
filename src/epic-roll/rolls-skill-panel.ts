@@ -16,6 +16,7 @@ import { getSkillCritUsesRemaining } from '../rules/skill-advantage.js';
 import { planGroupAmbushStealthPool } from '../combat/group-ambush.js';
 import { getEquippedPhysicalSkillPenaltyDice } from '../utils/equipment-modifiers.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
+import { finalizeRolledPool } from '../dice/pool-finalize.js';
 
 export type RollsSkillMode = 'standard' | 'comparative';
 
@@ -162,10 +163,23 @@ export function resolveSkillRank(actor: any, ref: SkillCheckSkillRef): number {
   return s ? s.rank : 0;
 }
 
-export function attributePoolPreview(actor: any, attributeKey: string): {
+/**
+ * What the Skill / Attribute roll will actually roll: the Attribute, minus the
+ * physical armor / shield penalty when it applies, through the same pool
+ * finalization as the roll (Weaken, Fear, Health, Mastery Rank floor …).
+ */
+export function attributePoolPreview(
+  actor: any,
+  attributeKey: string,
+  opts: { physicalPenaltyDice?: number } = {},
+): {
   attributeValue: number;
   masteryRank: number;
   poolLabel: string;
+  /** Final dice rolled. */
+  poolDice: number;
+  /** Why the pool differs from the Attribute ('' when it does not). */
+  poolDetail: string;
 } {
   const attr = String(attributeKey || 'wits').toLowerCase();
   const attributeValue = Math.max(
@@ -173,25 +187,61 @@ export function attributePoolPreview(actor: any, attributeKey: string): {
     Math.floor(Number(actor?.system?.attributes?.[attr]?.value) || 0),
   );
   const masteryRank = Math.max(1, Math.floor(Number(getRulesMasteryRank(actor)) || 1));
+  const penalty = Math.max(0, Math.floor(Number(opts.physicalPenaltyDice) || 0));
+  let poolDice = Math.max(0, attributeValue - penalty);
+  const notes: string[] = [];
+  if (penalty > 0) notes.push(`Armor/shield −${penalty}`);
+  try {
+    const finalized = finalizeRolledPool(actor, poolDice, masteryRank, {
+      rollKind: 'skill',
+      poolAttribute: attr,
+      applyPoolPenalties: true,
+      checkContext: {},
+      autoFailIntent: 'skill',
+    });
+    poolDice = finalized.numDice;
+    notes.push(...finalized.notes);
+  } catch {
+    /* preview only */
+  }
+  const keep = Math.max(0, Math.min(poolDice, masteryRank));
   return {
     attributeValue,
     masteryRank,
-    poolLabel: `${attributeValue}k${Math.min(attributeValue || 1, masteryRank)}`,
+    poolDice,
+    poolLabel: `${poolDice}k${keep}`,
+    poolDetail: poolDice !== attributeValue || notes.length ? notes.join(' · ') : '',
   };
 }
 
-export function participantSkillPreview(actor: any, row: RollsParticipantSkillRow): {
+export function participantSkillPreview(
+  actor: any,
+  row: RollsParticipantSkillRow,
+  opts: { physicalAttempt?: boolean } = {},
+): {
   skillLabel: string;
   rank: number;
   advantageLabel: string;
   critRemaining: number;
   critAllowance: number;
   poolLabel: string;
+  poolDetail: string;
   attributeValue: number;
   masteryRank: number;
 } {
   const rank = resolveSkillRank(actor, row.skillRef);
-  const pool = attributePoolPreview(actor, row.attributeKey);
+  // Same rule as executeSkillCheck: physical / finesse Specializations and
+  // physical attempts take the equipped armor / shield penalty.
+  let physicalPenaltyDice = 0;
+  const spec =
+    row.skillRef.kind === 'specialization'
+      ? findSpecializationById(readSpecializations(actor?.system), row.skillRef.id)
+      : null;
+  const legacyPhysical = spec?.field === 'physical' || spec?.field === 'finesse';
+  if (legacyPhysical || opts.physicalAttempt) {
+    physicalPenaltyDice = Math.max(0, Math.floor(Number(getEquippedPhysicalSkillPenaltyDice(actor)) || 0));
+  }
+  const pool = attributePoolPreview(actor, row.attributeKey, { physicalPenaltyDice });
   const critAllowance = skillCritDailyAllowance(rank);
   const trackId =
     row.skillRef.kind === 'specialization'
@@ -212,6 +262,7 @@ export function participantSkillPreview(actor: any, row: RollsParticipantSkillRo
     critRemaining: trackId ? getSkillCritUsesRemaining(actor, trackId, rank) : 0,
     critAllowance,
     poolLabel: pool.poolLabel,
+    poolDetail: pool.poolDetail,
     attributeValue: pool.attributeValue,
     masteryRank: pool.masteryRank,
   };

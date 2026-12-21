@@ -626,6 +626,8 @@ export async function executeAttackRollFromCard(
       let spellFullyCountered = false;
       let defenderForParry: any = null;
       let parryFlavorNote = '';
+      // Dice Parry stripped stay gone: the Mastery Rank pool floor must not refund them.
+      let parryStrippedDice = 0;
       try {
         const combatForParry = (game as any).combat ?? null;
         if (flags.targetTokenId) {
@@ -648,6 +650,7 @@ export async function executeAttackRollFromCard(
             attacker: freshAttacker,
           });
           if (strip.spent > 0) {
+            parryStrippedDice = Math.max(0, numDice - strip.remainingDice);
             numDice = strip.remainingDice;
             spellFullyCountered = strip.fullyParried && strip.countered;
             hasParryThisHit = strip.fullyParried && !strip.countered;
@@ -915,6 +918,7 @@ export async function executeAttackRollFromCard(
         targetRefs: challengeTargetRefs,
         applyPoolPenalties: true,
         actorRef: attackerForRoll,
+        ...(parryStrippedDice > 0 ? { floorExemptDice: parryStrippedDice } : {}),
         normalTn,
         raiseTn,
         declaredRaiseSlots,

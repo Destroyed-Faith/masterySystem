@@ -225,7 +225,7 @@ function renderInlineRollControls(
     skillRef: p.skill,
     attributeKey: p.attributeKey,
     baseTn: p.baseTn ?? payload.baseTn,
-  });
+  }, { physicalAttempt: !!payload.physicalAttempt });
   const baseTn = p.baseTn ?? payload.baseTn;
   const isComparative = payload.mode === 'comparative';
   const showCrit = preview.critAllowance > 0;
@@ -251,12 +251,12 @@ function renderInlineRollControls(
     <div class="ms-scr-roll-summary">
       <strong>${escapeHtml(actor?.name ?? p.actorId)}</strong>
       · ${escapeHtml(preview.skillLabel)} ${preview.rank}
-      · ${escapeHtml(cap(p.attributeKey))} ${escapeHtml(preview.poolLabel)}
+      · ${escapeHtml(cap(p.attributeKey))} <strong>${escapeHtml(preview.poolLabel)}</strong>
       · ${escapeHtml(preview.advantageLabel)}
     </div>
+    ${preview.poolDetail ? `<p class="md-sublabel ms-scr-pool-detail">${escapeHtml(cap(p.attributeKey))} ${preview.attributeValue} → ${escapeHtml(preview.poolLabel)}: ${escapeHtml(preview.poolDetail)}</p>` : ''}
     ${paidBlock}
     ${critBlock}
-    <p class="ms-scr-free-hint md-sublabel">Free Raises (Memories / GM) after a successful roll.</p>
     <button type="button" class="ms-scr-btn ms-scr-btn-primary ms-scr-roll"
       data-actor-id="${escapeHtml(p.actorId)}"
       data-pool="${escapeHtml(preview.poolLabel)}"
@@ -1174,12 +1174,16 @@ export async function openSkillCheckForRequest(
   }
 
   const isComparative = assigned.mode === 'comparative';
-  const preview = participantSkillPreview(actor, {
-    actorId,
-    skillRef: assigned.skill,
-    attributeKey: assigned.attributeKey,
-    baseTn: assigned.baseTn,
-  });
+  const preview = participantSkillPreview(
+    actor,
+    {
+      actorId,
+      skillRef: assigned.skill,
+      attributeKey: assigned.attributeKey,
+      baseTn: assigned.baseTn,
+    },
+    { physicalAttempt: !!payload.physicalAttempt },
+  );
   const showCrit = preview.critAllowance > 0;
   const DialogCls = (globalThis as any).Dialog;
   if (!DialogCls) {
@@ -1220,11 +1224,11 @@ export async function openSkillCheckForRequest(
           content: `<form class="mastery-dialog-form ms-scr-propose-form">
             <p class="md-sublabel">${escapeHtml(payload.taskDescription)}</p>
             <p><strong>${escapeHtml(actor.name)}</strong> · ${escapeHtml(preview.skillLabel)} ${preview.rank}
-              · ${escapeHtml(cap(assigned.attributeKey))} ${escapeHtml(preview.poolLabel)}</p>
+              · ${escapeHtml(cap(assigned.attributeKey))} <strong>${escapeHtml(preview.poolLabel)}</strong></p>
+            ${preview.poolDetail ? `<p class="md-sublabel">${escapeHtml(cap(assigned.attributeKey))} ${preview.attributeValue} → ${escapeHtml(preview.poolLabel)}: ${escapeHtml(preview.poolDetail)}</p>` : ''}
             ${paidBlock}
             ${critBlock}
             ${physicalNote}
-            <p class="md-sublabel">Free Raises (Memories / GM) after a successful roll.</p>
           </form>`,
           buttons: {
             roll: {

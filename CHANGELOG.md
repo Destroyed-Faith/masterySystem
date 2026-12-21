@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.926] - 2026-12-21
+
+### Changed
+
+- **Rule — Mastery Rank pool floor:** No Attack, Skill, Attribute or Contest roll goes below **min(max(Mastery Rank, 2), unmodified Attribute)** dice, whatever reduces it (Specials, Fear, Health, Encumbrance, equipment, range, skill rules). Might 8 at MR 3 reduced to 1 die still rolls 3k3; an unraised Attribute 2 stays 2k2. Dice removed by Parry or a voluntary split stay removed; Damage Pools have no floor. Rulebook "Pool and Keep" and rules journals updated (replaces the old two-dice floor).
+- **Skill roll preview:** The Profession Check card, its Roll dialog and the sheet Skill Check dialog show the pool that will actually be rolled (armor / shield penalty, Weaken, Fear, Health, pool floor) plus the reason when it differs from the Attribute.
+- **Removed** the "Free Raises (Memories / GM) after a successful roll" hint from those three places.
+
 ## [0.9.925] - 2026-12-21
 
 ### Changed

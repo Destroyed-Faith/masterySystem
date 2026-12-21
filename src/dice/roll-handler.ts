@@ -62,12 +62,15 @@ export interface RollOptions {
   targetRefs?: string[];
   /**
    * When true, `masteryRoll` applies the percentage-based Health /
-   * Encumbrance penalty after flat reductions. A pool may stay below
-   * Mastery Rank. Zero dice fails. Keep cannot exceed the dice that remain.
+   * Encumbrance penalty after flat reductions. The Mastery Rank pool floor
+   * (min(max(MR, 2), unmodified Attribute)) then applies to every non-damage
+   * roll. Keep cannot exceed the dice that remain.
    */
   applyPoolPenalties?: boolean;
   /** Override Fear pool reduction in `finalizeRolledPool` (default: inferred). */
   applyFear?: boolean;
+  /** Dice removed by Parry: the Mastery Rank pool floor does not give them back. */
+  floorExemptDice?: number;
   /**
    * Resolved actor instance for the pool-finalize stage. Needed for
    * unlinked-token (synthetic) actors whose id is not in `game.actors`.
@@ -590,7 +593,7 @@ export async function masteryRoll(options: RollOptions): Promise<MasteryRollResu
   // modifiers) + mechanics/manual flat modifiers. `finalizeRolledPool` then
   // applies, in canonical order: flat Special reductions (Disoriented /
   // Weaken / Soulburn / Challenge) → percentage Health & Encumbrance penalty
-  // (only when `applyPoolPenalties` is set). There is no Mastery Rank floor.
+  // (only when `applyPoolPenalties` is set) → Mastery Rank pool floor.
   let autoFailReason: string | undefined;
   if (options.actorId || options.actorRef) {
     try {
@@ -607,6 +610,7 @@ export async function masteryRoll(options: RollOptions): Promise<MasteryRollResu
           autoFailIntent: options.autoFailIntent,
           applyPoolPenalties: !!options.applyPoolPenalties,
           ...(options.applyFear !== undefined ? { applyFear: options.applyFear } : {}),
+          ...(options.floorExemptDice ? { floorExemptDice: options.floorExemptDice } : {}),
         });
         numDice = finalized.numDice;
         if (numDice <= 0) {

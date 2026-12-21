@@ -6250,9 +6250,11 @@ They roll 8 dice and keep the best 3.
 
 ### Pool and Keep
 
-Roll the final dice Pool after all reductions. Mastery Rank defines the maximum number of dice kept; it does not raise the number of dice rolled. **Effective Keep = min(Mastery Rank, final Pool).** For a legal standard roll, penalties cannot remove the last **two rolled dice** of a Pool constructed with at least two dice. Keep is **not** raised to two: a Fear Check still keeps one. An original Pool of one remains one; the floor never supplies unpurchased dice or refunds voluntarily spent, exchanged, or split dice (including **Guaranteed Eights**). **Full Parry/Counterspell** still cancels a roll as expressly written; the floor does not prevent negation or create a missing action.
+Roll the final dice Pool after all reductions. **Effective Keep = min(Mastery Rank, final Pool).**
 
-Example: Resolve 2, MR 4 normally rolls **2k2**. Even if Fear would remove both dice, the character retains **2k2**. Resolve **k1 Fear Checks** retain two *rolled* dice but keep **one**.
+**Pool floor:** Reductions of any kind (Specials, Fear, Health, Encumbrance, equipment, range, skill rules or anything else) can never lower an Attack, Skill, Attribute or Contest roll below **min(max(Mastery Rank, 2), the unmodified Attribute)** rolled dice. **2k2** is the lowest standard roll. The floor is capped by the unmodified Attribute: it never supplies dice the character does not have. Keep is **not** raised: a Fear Check still keeps one. The floor never refunds voluntarily spent, exchanged or split dice (including **Guaranteed Eights** and Split Attacks), and dice removed by **Parry** stay removed. **Full Parry/Counterspell** still cancels a roll as expressly written; the floor does not prevent negation or create a missing action. Damage Pools have no floor.
+
+Example: Might 8, MR 3, reduced to 1 die by penalties still rolls **3k3**. An unraised Attribute 2 at MR 3 stays at **2k2**. Resolve 2, MR 4 rolls **2k2** even if Fear would remove both dice. Resolve **k1 Fear Checks** keep their floor of *rolled* dice but keep **one**.
 \page
 {{pageNumber,auto}}
 
