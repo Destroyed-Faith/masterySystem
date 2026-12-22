@@ -4,6 +4,56 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.941] - 2026-12-22
+
+### Changed
+
+- **Natural Special Recovery:** at the start of a Turn, after Ticks, the creature spends 2 × MR points on negative Diminishing Specials. Each point removes 1, or 2 Ruin, or 5 Lacerate. Players choose the split. NPCs auto-distribute highest damage threat first, and the plan stays editable. Unused points are lost. Diminishing Decay is removed. Root keeps its own MR reduction.
+- **Hex and Sundered:** +1d8 per point on the matching hit. Stored values are halved, rounded up. Power Point cost still uses the old rank. Artifact Weapon Hex and Sundered baselines are 1 / 2 / 2 / 3.
+- **Mark:** before a later Damage Roll, the attacker may spend any amount of Mark present before that hit. Each spent point adds +1d8. The old Damage Floor is removed.
+- **Restoration Limit:** the character sheet shows a checkbox track of MR × 4 boxes, plus Mending Stones and Mending Reserve. Safe Haven Rest clears it.
+
+### Added
+
+- One-time world migration that halves stored Hex and Sundered values, rounded up.
+
+## [0.9.940] - 2026-12-22
+
+### Changed
+
+- **Heavy Specials:** Ruin and Lacerate store the printed book values (Ruin ×2, Lacerate ×5). They deal that stored value directly. Raises, Special Amplification, Special Boost and Artifact Special Investment add their printed bonus unchanged. Recovery, Cleanse, Special Negation and Vulnerability points remove or add 2 Ruin or 5 Lacerate. Decay removes 2 Ruin or 5 Lacerate. Power Point cost still uses the pre-heavy rank.
+- **Damage:** each newly added Ruin point deals 1 damage immediately; each start-of-Turn Tick deals the current Ruin. Both ignore Armor. Each Movement Event deals the current Lacerate once. Slow is unchanged.
+- Sheets, chat cards and token tooltips show the stored value and a small Heavy tag on Ruin and Lacerate.
+
+### Added
+
+- One-time world migration that multiplies old stored Ruin and Lacerate values once.
+
+## [0.9.939] - 2026-12-22
+
+### Changed
+
+- **Mastery floor:** Attack, Casting, Profession, Attribute, Ritual, NPC and Summon rolls never drop below min(MR, unmodified Attribute) k the same, and never below 2k2. The floor applies after Fear, Weaken, armor, load and Health Penalties, and raises Keep with the dice. Fear Checks and Disadvantage control rolls keep Resolve k1; their dice still cannot fall under the floor (Resolve 2 still rolls 2k1).
+- **Initiative:** Controlled Initiative from MR 3. Initiative Exchange and Initiative Boost only in Round 1; later Rounds reset to the combat maximum. A player may lower Initiative until they spend an Attack Action or Movement. Defer Turn stays removed.
+- **Weapon Specials** stay off until one Raise turns them on at printed value + MR. Penetration ignores 3 Armor per point.
+- **Profession Checks:** Memory and Architect Free Raises apply only after a successful roll. The sheet hint about this is gone.
+- **Maximization** is only the Vitality Stone Ability (Premium 2 / 6 / 12 / 20). Passive and Active Buff Maximization stay removed; owners are warned to pick a replacement.
+- **Stone Abilities:** Special Boost +2×MR / +4×MR / +8×MR / +12×MR. Healing 2×MR d8 on 1 / 2 / 4 / 8 creatures. Cleanse(2×MR) on up to 1 / 2 / 4 / 8 creatures; one creature receives double.
+- **Converting Stones** replaces permanent Colorless Stones. From MR 3, at a Safe Haven Rest, two Attribute Stones become one Colorless, Recovery or Mending Stone until the next rest. Stone Recovery per Round is MR + Recovery Stones.
+- **Restoration** has no per-Power pool. Each use restores the listed Bars and spends the daily Restoration Limit (MR × 4, plus Mending Stones and Passive: Mending Reserve). The limit is shown on the character sheet.
+- **Crossbow:** Light and Heavy Crossbow are one Crossbow (4d8, two-handed, Ranged 32 m, Load, Penetration(4), Precision(4)). Heartseeker uses that profile. Load weapons start combat loaded.
+- **Bosses:** Special Negation 2 × MR, or a Negation Pool of 8 × MR per Round that the GM spends. Chat notes a fully negated Special.
+
+### Added
+
+- Active Buff: Special Amplification, Passive: Mending Reserve, Active Buff: Mending Surge.
+- Safe Haven and sheet conversion for Colorless, Recovery and Mending Stones.
+- Actor and item migration for permanent Colorless Stones, Restoration pools and Crossbows.
+
+### Known open point
+
+- **Reaction: Initiative** and the **Falcon Momentum** hat still change Initiative under the old rules. They are unchanged; a rules decision is pending.
+
 ## [0.9.938] - 2026-12-21
 
 ### Changed

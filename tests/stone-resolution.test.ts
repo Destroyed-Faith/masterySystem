@@ -164,8 +164,9 @@ describe('Stone resolution — confirm locks and fires automatic powers once', (
 
 describe('Stone resolution — Healing and Stress Healing', () => {
   it('uses each power’s own dice and the same published ranges', () => {
-    expect(healingRankProfile(1)).toEqual({ dice: 4, rangeM: 2 });
-    expect(healingRankProfile(4)).toEqual({ dice: 16, rangeM: 16 });
+    expect(healingRankProfile(1)).toEqual({ dice: 4, rangeM: 2, maxTargets: 1 });
+    expect(healingRankProfile(4)).toEqual({ dice: 4, rangeM: 16, maxTargets: 8 });
+    expect(healingRankProfile(1, 3)).toEqual({ dice: 6, rangeM: 2, maxTargets: 1 });
     expect(stressHealingRankProfile(1)).toEqual({ dice: 1, rangeM: 2 });
     expect(stressHealingRankProfile(4)).toEqual({ dice: 4, rangeM: 16 });
     expect(splitCommitEffects([
@@ -205,7 +206,7 @@ describe('Stone resolution — Healing and Stress Healing', () => {
         return 'near';
       },
       roll: async (formula) => {
-        expect(formula).toBe('8d8');
+        expect(formula).toBe('4d8');
         return 21;
       },
       healthOf: (id) => health[id as 'near'],
@@ -224,7 +225,7 @@ describe('Stone resolution — Healing and Stress Healing', () => {
     expect(chats[0]).toContain('Caster');
     expect(chats[0]).toContain('Healing');
     expect(chats[0]).toContain('Near Ally');
-    expect(chats[0]).toContain('8d8');
+    expect(chats[0]).toContain('4d8');
     expect(chats[0]).toContain('12 HP restored');
     expect(hpRestoredFromRoll(8, 20, 21)).toBe(12);
   });

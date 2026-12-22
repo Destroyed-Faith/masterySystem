@@ -93,10 +93,10 @@ function rowDiffs(table: CatalogueTable, tpl: any): string[] {
 }
 
 describe.each([
-  ['ActiveBuffs.md', 35],
+  ['ActiveBuffs.md', 37],
   ['Reactions.md', 16],
   ['Movement.md', 10],
-  ['Passives.md', 27],
+  ['Passives.md', 28],
 ])('Catalogue v0.9.9.6 parity — %s', (file, count) => {
   const tables = parseCatalogue(file);
 

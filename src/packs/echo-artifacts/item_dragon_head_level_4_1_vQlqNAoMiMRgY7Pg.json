@@ -46,7 +46,7 @@
         "range": "Self",
         "aoe": "Radius 6 m",
         "duration": "Instant",
-        "effect": "Choose **Damage Breath** (Melee AoE Attack PL 10: **7d8** Power Damage (plus matching Bite Weapon Damage), radius 6 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 10: **Ruin(7)**, radius 6 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon I.",
+        "effect": "Choose **Damage Breath** (Melee AoE Attack PL 10: **7d8** Power Damage (plus matching Bite Weapon Damage), radius 6 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 10: **Ruin(14)**, radius 6 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon I.",
         "special": "",
         "powerTemplateId": "active-melee-weapon-aoe",
         "rank": 10,
@@ -92,9 +92,9 @@
           "16"
         ],
         "stageEffectTexts": [
-          "Choose **Damage Breath** (Melee AoE Attack PL 4: **5d8** Power Damage (plus matching Bite Weapon Damage), radius 3 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 4: **Ruin(5)**, radius 3 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter.",
-          "Choose **Damage Breath** (Melee AoE Attack PL 10: **7d8** Power Damage (plus matching Bite Weapon Damage), radius 6 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 10: **Ruin(7)**, radius 6 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon I.",
-          "Choose **Damage Breath** (Melee AoE Attack PL 16: **13d8** Power Damage (plus matching Bite Weapon Damage), radius 8 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 16: **Ruin(9)**, radius 8 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon II."
+          "Choose **Damage Breath** (Melee AoE Attack PL 4: **5d8** Power Damage (plus matching Bite Weapon Damage), radius 3 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 4: **Ruin(10)**, radius 3 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter.",
+          "Choose **Damage Breath** (Melee AoE Attack PL 10: **7d8** Power Damage (plus matching Bite Weapon Damage), radius 6 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 10: **Ruin(14)**, radius 6 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon I.",
+          "Choose **Damage Breath** (Melee AoE Attack PL 16: **13d8** Power Damage (plus matching Bite Weapon Damage), radius 8 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 16: **Ruin(18)**, radius 8 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon II."
         ],
         "rowType": "Artifact Active",
         "artifactFunctionId": "dragon-breath"
@@ -277,7 +277,7 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Choose **Damage Breath** (Melee AoE Attack PL 10: **7d8** Power Damage (plus matching Bite Weapon Damage), radius 6 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 10: **Ruin(7)**, radius 6 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon I."
+              "text": "Choose **Damage Breath** (Melee AoE Attack PL 10: **7d8** Power Damage (plus matching Bite Weapon Damage), radius 6 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 10: **Ruin(14)**, radius 6 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon I."
             },
             "specials": [],
             "lvl": 4
@@ -806,7 +806,7 @@
       ],
       "echoBound": "dragonborn",
       "echoArtifactKey": "dragonHead",
-      "seedVersion": 64
+      "seedVersion": 66
     }
   },
   "_id": "vQlqNAoMiMRgY7Pg",

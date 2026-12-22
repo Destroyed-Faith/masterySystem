@@ -36,7 +36,7 @@ function actor(items: any[]) {
   return { items: new Map(items.map((i) => [i.id, i])) };
 }
 
-describe('Load weapons (Light / Heavy Crossbow)', () => {
+describe('Load weapons (Crossbow)', () => {
   it('detects Load on Artifact crossbows (artifactWeapon innates)', () => {
     const heartseeker = item({ id: 'hs', type: 'artifact', artifactInnates: ['Ranged (32 m)', 'Load'] });
     expect(hasLoadProperty(heartseeker)).toBe(true);

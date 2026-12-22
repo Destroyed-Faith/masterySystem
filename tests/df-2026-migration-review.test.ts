@@ -124,15 +124,10 @@ describe('DF 2026 migration review plan', () => {
       ].sort(),
     );
     const specs = update['system.specializations'] as any[];
-    // Five paid Specs + free universal Perception.
-    expect(specs).toHaveLength(5);
-    expect(specs.filter((s) => s.name !== 'Perception')).toHaveLength(4);
-    expect(specs.find((s) => s.name === 'Perception')).toMatchObject({
-      field: 'perception',
-      rank: 2,
-    });
-    expect(specs.every((s) => s.rank === 2 || s.name === 'Perception')).toBe(true);
-    expect(specs.filter((s) => s.name !== 'Perception').every((s) => s.rank === 2)).toBe(true);
+    // Four Professions at Rank 2. Detection is not a separate Profession.
+    expect(specs).toHaveLength(4);
+    expect(specs.every((s) => s.rank === 2)).toBe(true);
+    expect(specs.some((s) => s.name === 'Perception')).toBe(false);
     // XP / Stones / Powers / Artifacts keys are never part of the review update.
     for (const key of Object.keys(update)) {
       expect(key).not.toMatch(/xp|stone|power|artifact|items/i);
@@ -216,19 +211,12 @@ describe('DF 2026 import shape', () => {
     } as any) as any;
     expect(system.specializations).toEqual([
       { id: 'finesse:lockpicking', name: 'Lockpicking', field: 'finesse', scope: 'Locks', rank: 2 },
-      {
-        id: 'perception:perception',
-        name: 'Perception',
-        field: 'perception',
-        scope: 'Notice, search, and read the scene',
-        rank: 2,
-      },
     ]);
     expect(system.echoImprints).toEqual(['mage-hand']);
     expect(system.progression.rulesSchemaVersion).toBe(DF_2026_RULES_SCHEMA_VERSION);
     // Legacy Skills go to the actor flag archive and never become Specializations.
     expect(system.skills).toBeUndefined();
-    expect(system.specializations).toHaveLength(2);
+    expect(system.specializations).toHaveLength(1);
   });
 
   it('legacy-only payload is not stamped as DF 2026 (migration will handle it)', () => {

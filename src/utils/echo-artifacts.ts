@@ -90,6 +90,8 @@ export interface EchoArtifactStoneFunctionHint {
   rowType?: string;
   /** Printed per-stage effect texts (length 3). */
   stageEffectTexts?: [string, string, string];
+  /** Artifact levels at which Support prefills Rank 2 / 3 / 4. Default 1 / 4 / 7. */
+  supportStages?: [number, number, number];
 }
 
 /**
@@ -121,6 +123,8 @@ export interface EchoArtifactProgressionPickSpec {
     kind: ArtifactStoneFunctionKind;
     attribute: string;
     stonePowerId?: string;
+    level?: 1 | 2 | 3;
+    name?: string;
     /** Artifact levels at which Support prefills Rank 2 / 3 / 4. Default 1 / 4 / 7. */
     supportStages?: [number, number, number];
     /** Artifact levels at which Pool stores 2 / 4 / 8. Default 1 / 4 / 7. */
@@ -918,9 +922,9 @@ const DRAGON_CLAWS: EchoArtifactDefinition = {
       templateId: 'active-melee-aoe-damage-t4',
       special: 'lacerate',
       stageEffectTexts: [
-        'Apply **Lacerate(5)** to each hit creature; **no damage**.',
-        'Apply **Lacerate(7)** to each hit creature; **no damage**. This replaces Rending Spiral I.',
-        'Apply **Lacerate(9)** to each hit creature; **no damage**. This replaces Rending Spiral II.',
+        'Apply **Lacerate(25)** to each hit creature; **no damage**.',
+        'Apply **Lacerate(35)** to each hit creature; **no damage**. This replaces Rending Spiral I.',
+        'Apply **Lacerate(45)** to each hit creature; **no damage**. This replaces Rending Spiral II.',
       ],
     },
     3: {
@@ -969,8 +973,8 @@ const DRAGON_CLAWS: EchoArtifactDefinition = {
       range: 'Self',
       aoe: 'Radius 3 m',
       duration: 'Instant',
-      effect: 'Apply **Lacerate(5)** to each hit creature; **no damage**.',
-      special: 'Lacerate(5)',
+      effect: 'Apply **Lacerate(25)** to each hit creature; **no damage**.',
+      special: 'Lacerate(25)',
       powerTemplateId: 'active-melee-aoe-damage-t4',
     },
     {
@@ -1001,8 +1005,8 @@ const DRAGON_CLAWS: EchoArtifactDefinition = {
       range: 'Self',
       aoe: 'Radius 6 m',
       duration: 'Instant',
-      effect: 'Apply **Lacerate(7)** to each hit creature; **no damage**. This replaces Rending Spiral I.',
-      special: 'Lacerate(7)',
+      effect: 'Apply **Lacerate(35)** to each hit creature; **no damage**. This replaces Rending Spiral I.',
+      special: 'Lacerate(35)',
       powerTemplateId: 'active-melee-aoe-damage-t4',
     },
     {
@@ -1033,8 +1037,8 @@ const DRAGON_CLAWS: EchoArtifactDefinition = {
       range: 'Self',
       aoe: 'Radius 8 m',
       duration: 'Instant',
-      effect: 'Apply **Lacerate(9)** to each hit creature; **no damage**. This replaces Rending Spiral II.',
-      special: 'Lacerate(9)',
+      effect: 'Apply **Lacerate(45)** to each hit creature; **no damage**. This replaces Rending Spiral II.',
+      special: 'Lacerate(45)',
       powerTemplateId: 'active-melee-aoe-damage-t4',
     },
     {
@@ -1081,9 +1085,9 @@ const DRAGON_HEAD: EchoArtifactDefinition = {
       stagePowerLevels: ['4', '10', '16'],
       rowType: 'Artifact Active',
       stageEffectTexts: [
-        'Choose **Damage Breath** (Melee AoE Attack PL 4: **5d8** Power Damage (plus matching Bite Weapon Damage), radius 3 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 4: **Ruin(5)**, radius 3 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter.',
-        'Choose **Damage Breath** (Melee AoE Attack PL 10: **7d8** Power Damage (plus matching Bite Weapon Damage), radius 6 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 10: **Ruin(7)**, radius 6 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon I.',
-        'Choose **Damage Breath** (Melee AoE Attack PL 16: **13d8** Power Damage (plus matching Bite Weapon Damage), radius 8 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 16: **Ruin(9)**, radius 8 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon II.',
+        'Choose **Damage Breath** (Melee AoE Attack PL 4: **5d8** Power Damage (plus matching Bite Weapon Damage), radius 3 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 4: **Ruin(10)**, radius 3 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter.',
+        'Choose **Damage Breath** (Melee AoE Attack PL 10: **7d8** Power Damage (plus matching Bite Weapon Damage), radius 6 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 10: **Ruin(14)**, radius 6 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon I.',
+        'Choose **Damage Breath** (Melee AoE Attack PL 16: **13d8** Power Damage (plus matching Bite Weapon Damage), radius 8 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 16: **Ruin(18)**, radius 8 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon II.',
       ],
     },
     2: {
@@ -1137,7 +1141,7 @@ const DRAGON_HEAD: EchoArtifactDefinition = {
       aoe: 'Damage: radius 3 m / Ruin: radius 3 m',
       duration: 'Instant',
       effect:
-        'Choose **Damage Breath** (Melee AoE Attack PL 4: **5d8** Power Damage (plus matching Bite Weapon Damage), radius 3 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 4: **Ruin(5)**, radius 3 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter.',
+        'Choose **Damage Breath** (Melee AoE Attack PL 4: **5d8** Power Damage (plus matching Bite Weapon Damage), radius 3 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 4: **Ruin(10)**, radius 3 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter.',
       special: 'Melee AoE Attack (PL 4) OR Melee AoE Special: Ruin (PL 4)',
       powerTemplateId: 'active-melee-weapon-aoe',
       artifactFunctionId: 'dragon-breath',
@@ -1170,7 +1174,7 @@ const DRAGON_HEAD: EchoArtifactDefinition = {
       aoe: 'Radius 6 m',
       duration: 'Instant',
       effect:
-        'Choose **Damage Breath** (Melee AoE Attack PL 10: **7d8** Power Damage (plus matching Bite Weapon Damage), radius 6 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 10: **Ruin(7)**, radius 6 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon I.',
+        'Choose **Damage Breath** (Melee AoE Attack PL 10: **7d8** Power Damage (plus matching Bite Weapon Damage), radius 6 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 10: **Ruin(14)**, radius 6 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon I.',
       special: 'Melee AoE Attack (PL 10) OR Melee AoE Special: Ruin (PL 10)',
       powerTemplateId: 'active-melee-weapon-aoe',
       artifactFunctionId: 'dragon-breath',
@@ -1203,7 +1207,7 @@ const DRAGON_HEAD: EchoArtifactDefinition = {
       aoe: 'Radius 8 m',
       duration: 'Instant',
       effect:
-        'Choose **Damage Breath** (Melee AoE Attack PL 16: **13d8** Power Damage (plus matching Bite Weapon Damage), radius 8 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 16: **Ruin(9)**, radius 8 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon II.',
+        'Choose **Damage Breath** (Melee AoE Attack PL 16: **13d8** Power Damage (plus matching Bite Weapon Damage), radius 8 m) **or Ruin Breath** (Melee AoE Special: Ruin PL 16: **Ruin(18)**, radius 8 m, no direct Attack Damage). Use one AoE attack and the shared Breath Weapon counter. This replaces Breath Weapon II.',
       special: 'Melee AoE Attack (PL 16) OR Melee AoE Special: Ruin (PL 16)',
       powerTemplateId: 'active-melee-weapon-aoe',
       artifactFunctionId: 'dragon-breath',
@@ -1255,9 +1259,9 @@ const SENTINEL_FRAME: EchoArtifactDefinition = {
       templateId: 'active-ranged-health-level-heal',
       name: 'Single Restoration',
       stageEffectTexts: [
-        'Restore up to **2 full Scarred Health Bars** on one legal creature from this Power\'s shared pool per Safe Haven Rest. Artifact Range remains 8 m.',
-        'Restore up to **6 full Scarred Health Bars** on one legal creature from this Power\'s shared pool per Safe Haven Rest. Replaces Single Restoration I without a second pool.',
-        'Restore up to **10 full Scarred Health Bars** on one legal creature from this Power\'s shared pool per Safe Haven Rest. Replaces Single Restoration II without a second pool.',
+        'Restore up to **2 full Scarred Health Bars** on one legal creature **per use**. Artifact Range remains 8 m.',
+        'Restore up to **6 full Scarred Health Bars** on one legal creature **per use**. Replaces Single Restoration I.',
+        'Restore up to **10 full Scarred Health Bars** on one legal creature **per use**. Replaces Single Restoration II.',
       ],
     },
     2: {
@@ -1307,7 +1311,7 @@ const SENTINEL_FRAME: EchoArtifactDefinition = {
       aoe: 'None',
       duration: 'Instant',
       effect:
-        'Restore up to **2 full Scarred Health Bars** on one legal creature from this Power\'s shared pool per Safe Haven Rest. Artifact Range remains 8 m.',
+        'Restore up to **2 full Scarred Health Bars** on one legal creature per use. Every Bar restored counts against your daily Restoration Limit. Artifact Range remains 8 m.',
       special: 'Ranged Single Target Restoration (PL 4; Artifact Range 8 m)',
       powerTemplateId: 'active-ranged-health-level-heal',
       // K9: persist the printed PL as structured rank (stage I default 4).
@@ -1340,7 +1344,7 @@ const SENTINEL_FRAME: EchoArtifactDefinition = {
       aoe: 'None',
       duration: 'Instant',
       effect:
-        'Restore up to **6 full Scarred Health Bars** on one legal creature from this Power\'s shared pool per Safe Haven Rest. Replaces Single Restoration I without a second pool.',
+        'Restore up to **6 full Scarred Health Bars** on one legal creature per use. Every Bar restored counts against your daily Restoration Limit. This replaces Single Restoration I.',
       special: 'Ranged Single Target Restoration (PL 10; Artifact Range 8 m)',
       powerTemplateId: 'active-ranged-health-level-heal',
       rank: 10,
@@ -1371,7 +1375,7 @@ const SENTINEL_FRAME: EchoArtifactDefinition = {
       aoe: 'None',
       duration: 'Instant',
       effect:
-        'Restore up to **10 full Scarred Health Bars** on one legal creature from this Power\'s shared pool per Safe Haven Rest. Replaces Single Restoration II without a second pool.',
+        'Restore up to **10 full Scarred Health Bars** on one legal creature per use. Every Bar restored counts against your daily Restoration Limit. This replaces Single Restoration II.',
       special: 'Ranged Single Target Restoration (PL 16; Artifact Range 8 m)',
       powerTemplateId: 'active-ranged-health-level-heal',
       rank: 16,
@@ -1729,7 +1733,7 @@ const RINGCHAIN_OF_KEPT_NAMES: EchoArtifactDefinition = {
       range: 'Melee Reach',
       aoe: 'Radius 2 m',
       duration: 'Instant',
-      effect: 'Restore up to 2 Scarred Health Bars per Safe Haven Rest among allies within 2 m (full HP each). The pool is shared across the AoE; allocate bars among eligible allies. Does not heal HP.',
+      effect: 'Restore up to 2 Scarred Health Bars per use among allies within 2 m (full HP each). Allocate bars among eligible allies. Every Bar restored counts against your daily Restoration Limit. Does not heal HP.',
       special: 'Melee AoE Restoration (PL 4)',
       powerTemplateId: 'active-melee-aoe-restoration',
       rank: 4,
@@ -1740,7 +1744,7 @@ const RINGCHAIN_OF_KEPT_NAMES: EchoArtifactDefinition = {
       type: 'Active, Support',
       range: '44 m',
       duration: 'Instant',
-      effect: 'Restore up to 6 Scarred Health Bars per Safe Haven Rest on one creature at a time (full HP each). Does not heal HP.',
+      effect: 'Restore up to 6 Scarred Health Bars per use on one creature (full HP each). Every Bar restored counts against your daily Restoration Limit. Does not heal HP.',
       special: 'Ranged Single Target Restoration (PL 10)',
       powerTemplateId: 'active-ranged-health-level-heal',
       rank: 10,
@@ -1771,7 +1775,7 @@ const RINGCHAIN_OF_KEPT_NAMES: EchoArtifactDefinition = {
       type: 'Active, Support',
       range: '68 m',
       duration: 'Instant',
-      effect: 'Restore up to 10 Scarred Health Bars per Safe Haven Rest on one creature at a time (full HP each). Does not heal HP. Replaces Remembered Hands I.',
+      effect: 'Restore up to 10 Scarred Health Bars per use on one creature (full HP each). Every Bar restored counts against your daily Restoration Limit. Does not heal HP. Replaces Remembered Hands I.',
       special: 'Ranged Single Target Restoration (PL 16)',
       powerTemplateId: 'active-ranged-health-level-heal',
       rank: 16,
@@ -1783,7 +1787,7 @@ const RINGCHAIN_OF_KEPT_NAMES: EchoArtifactDefinition = {
       range: 'Melee Reach',
       aoe: 'Radius 4 m',
       duration: 'Instant',
-      effect: 'Restore up to 10 Scarred Health Bars per Safe Haven Rest among allies within 4 m (full HP each). The pool is shared across the AoE; allocate bars among eligible allies. Does not heal HP. This replaces Hearth Circle I.',
+      effect: 'Restore up to 10 Scarred Health Bars per use among allies within 4 m (full HP each). Allocate bars among eligible allies. Every Bar restored counts against your daily Restoration Limit. Does not heal HP. This replaces Hearth Circle I.',
       special: 'Melee AoE Restoration (PL 16)',
       powerTemplateId: 'active-melee-aoe-restoration',
       rank: 16,

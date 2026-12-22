@@ -155,13 +155,13 @@ describe('Dragon Head Breath Weapon — Core Melee AoE', () => {
     expect(String(b1?.effect)).toMatch(/Ruin Breath/);
     expect(b1?.type).toBe('Artifact Active');
     expect(String(b1?.effect)).toMatch(/\*\*5d8\*\* Power Damage \(plus matching Bite Weapon Damage\)/);
-    expect(String(b1?.effect)).toMatch(/Ruin\(5\)/);
+    expect(String(b1?.effect)).toMatch(/Ruin\(10\)/);
     expect(String(b1?.effect)).not.toMatch(/Might or Agility|Cone/);
     expect(String(b1?.effect)).not.toMatch(/no Bite damage/i);
     expect(String(b2?.effect)).toMatch(/\*\*7d8\*\* Power Damage \(plus matching Bite Weapon Damage\)/);
-    expect(String(b2?.effect)).toMatch(/Ruin\(7\)/);
+    expect(String(b2?.effect)).toMatch(/Ruin\(14\)/);
     expect(String(b3?.effect)).toMatch(/\*\*13d8\*\* Power Damage \(plus matching Bite Weapon Damage\)/);
-    expect(String(b3?.effect)).toMatch(/Ruin\(9\)/);
+    expect(String(b3?.effect)).toMatch(/Ruin\(18\)/);
     expect(breathWeaponRowDisplay(1).aoe).toBe('Radius 3 m');
     expect(breathWeaponRowDisplay(4).aoe).toBe('Radius 6 m');
     expect(breathWeaponRowDisplay(7).aoe).toBe('Radius 8 m');

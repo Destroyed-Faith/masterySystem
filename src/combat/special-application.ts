@@ -17,6 +17,7 @@
 import { getEffect, getEffectBaseName, getEffectById } from '../utils/special-effects.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
 import { readActiveSpecials, statusEntryId } from '../system/active-specials.js';
+import { heavyPointsToClear, heavySpecialPointsUsed, heavyStoredDelta, naturalRecoveryPoints } from './heavy-specials.js';
 
 /** @deprecated Legacy actor flag; no longer written by application. Kept for read/sync compatibility. */
 export const SPECIAL_ROUND_APPS_FLAG = 'specialRoundApps';
@@ -255,18 +256,18 @@ function eligibleRecoveryValues(entries: Array<{ id: string; value: number }>): 
   return rows;
 }
 
-/** Spend the full MR on one Special (highest stack). Leftover is lost. */
+/** Spend the full 2 × MR recovery points on one Special (highest stack). Leftover is lost. */
 export function greedyNaturalRecoveryPlan(
   entries: Array<{ id: string; value: number }>,
   masteryRank: number,
 ): NaturalRecoveryStep[] {
-  const budget = Math.max(0, Math.floor(Number(masteryRank) || 0));
+  const budget = naturalRecoveryPoints(masteryRank);
   if (budget <= 0) return [];
   const pick = pickNaturalRecoveryTarget(
     [...eligibleRecoveryValues(entries).entries()].map(([id, value]) => ({ id, value })),
   );
   if (!pick) return [];
-  const { after, reduced } = applyNaturalRecoveryToValue(pick.value, budget);
+  const { after, reduced } = applyNaturalRecoveryToValue(pick.value, heavyStoredDelta(pick.id, budget));
   if (reduced <= 0) return [];
   return [{ id: pick.id, before: pick.value, after, reduced }];
 }
@@ -277,12 +278,12 @@ export function clampNaturalRecoveryAllocations(
   masteryRank: number,
 ): Record<string, number> {
   const values = eligibleRecoveryValues(entries);
-  let budget = Math.max(0, Math.floor(Number(masteryRank) || 0));
+  let budget = naturalRecoveryPoints(masteryRank);
   const out: Record<string, number> = {};
   for (const id of Object.keys(allocations ?? {}).sort()) {
     if (!values.has(id)) continue;
     const want = Math.max(0, Math.floor(Number(allocations?.[id]) || 0));
-    const spend = Math.min(want, values.get(id) ?? 0, budget);
+    const spend = Math.min(want, heavyPointsToClear(id, values.get(id) ?? 0), budget);
     if (spend > 0) {
       out[id] = spend;
       budget -= spend;
@@ -301,7 +302,8 @@ export function planFromAllocations(
   const steps: NaturalRecoveryStep[] = [];
   for (const id of Object.keys(clamped).sort()) {
     const before = values.get(id) ?? 0;
-    const reduced = clamped[id] ?? 0;
+    const points = clamped[id] ?? 0;
+    const reduced = Math.min(before, heavyStoredDelta(id, points));
     if (reduced <= 0 || before <= 0) continue;
     steps.push({ id, before, after: before - reduced, reduced });
   }
@@ -421,9 +423,9 @@ export function listNaturalRecoveryOptions(
 ): NaturalRecoveryOption[] {
   const choice = matchingNaturalRecoveryChoice(actor, combat);
   const entries = actorRecoveryEntries(actor);
-  const rank = actorMasteryRank(actor);
+  const rank = naturalRecoveryPoints(actorMasteryRank(actor));
   const skipped = choice?.chosen === true && naturalRecoveryAllocatedTotal(choice.allocations) <= 0;
-  const allocated = skipped ? {} : clampNaturalRecoveryAllocations(entries, choice?.allocations, rank);
+  const allocated = skipped ? {} : clampNaturalRecoveryAllocations(entries, choice?.allocations, actorMasteryRank(actor));
   const spent = naturalRecoveryAllocatedTotal(allocated);
   return entries
     .map((row) => {
@@ -433,7 +435,7 @@ export function listNaturalRecoveryOptions(
         value: row.value,
         label: `${specialDisplayName(row.id)}(${row.value})`,
         allocated: n,
-        canAdd: n < row.value && spent < rank,
+        canAdd: n < heavyPointsToClear(row.id, row.value) && spent < rank,
         canRemove: n > 0,
       };
     })
@@ -502,8 +504,8 @@ export async function ensureAutoNaturalRecoveryForSingleEffect(
     }
     return empty;
   }
-  const rank = actorMasteryRank(actor);
-  const amount = Math.min(rank, Math.max(0, only.value));
+  const rank = naturalRecoveryPoints(actorMasteryRank(actor));
+  const amount = Math.min(rank, heavyPointsToClear(only.id, only.value));
   if (amount <= 0) return empty;
   const next: NaturalRecoveryChoice = {
     ...emptyNaturalRecoveryChoice(combat),
@@ -616,7 +618,53 @@ export function resolveNaturalRecoveryPlan(
     if (naturalRecoveryAllocatedTotal(choice.allocations) <= 0) return [];
     return planFromAllocations(entries, choice.allocations, rank);
   }
+  if (String(actor?.type || '') === 'npc') {
+    return npcNaturalRecoveryPlan(entries, rank);
+  }
   return [];
+}
+
+const NPC_RECOVERY_THREAT = [
+  'ruin',
+  'lacerate',
+  'hex',
+  'sundered',
+  'mark',
+  'slow',
+  'challenge',
+  'corrode',
+  'expose',
+  'disoriented',
+  'weaken',
+  'soulburn',
+  'blight',
+];
+
+/** NPC auto-distribution: highest damage threat first. The GM can edit the plan before it applies. */
+export function npcNaturalRecoveryPlan(
+  entries: Array<{ id: string; value: number }>,
+  masteryRank: number,
+): NaturalRecoveryStep[] {
+  const values = eligibleRecoveryValues(entries);
+  let budget = naturalRecoveryPoints(masteryRank);
+  const allocations: Record<string, number> = {};
+  const ids = [...values.keys()].sort((a, b) => {
+    const ta = NPC_RECOVERY_THREAT.indexOf(a);
+    const tb = NPC_RECOVERY_THREAT.indexOf(b);
+    const ra = ta < 0 ? 99 : ta;
+    const rb = tb < 0 ? 99 : tb;
+    if (ra !== rb) return ra - rb;
+    return (values.get(b) ?? 0) - (values.get(a) ?? 0) || a.localeCompare(b);
+  });
+  for (const id of ids) {
+    if (budget <= 0) break;
+    const spend = Math.min(budget, heavyPointsToClear(id, values.get(id) ?? 0));
+    if (spend > 0) {
+      allocations[id] = spend;
+      budget -= spend;
+    }
+  }
+  return planFromAllocations(entries, allocations, masteryRank);
 }
 
 function isSameActor(actor: any, other: any): boolean {
@@ -709,17 +757,18 @@ export async function applyNaturalSpecialRecovery(
   if (!isNaturalRecoveryAvailable(actor, combat)) return { ok: false, reason: 'unavailable' };
   if (!isNegativeDiminishingSpecialId(specialId)) return { ok: false, reason: 'not-eligible' };
 
-  const rank = actorMasteryRank(actor);
+  const points = naturalRecoveryPoints(actorMasteryRank(actor));
+  const stored = heavyStoredDelta(specialId, points);
   const { readActorStatusEffects } = await import('../system/active-specials.js');
   const { writeActorStatusList } = await import('../system/assign-status.js');
   const list = readActorStatusEffects(actor);
-  const { next, before, after, reduced } = reduceSpecialEntries(list, specialId, rank);
+  const { next, before, after, reduced } = reduceSpecialEntries(list, specialId, stored);
   if (reduced <= 0) return { ok: false, reason: 'empty' };
 
   const choice: NaturalRecoveryChoice = {
     ...emptyNaturalRecoveryChoice(combat),
     chosen: true,
-    allocations: { [specialId]: reduced },
+    allocations: { [specialId]: heavySpecialPointsUsed(specialId, reduced) },
   };
   if (typeof actor.update === 'function') {
     await writeActorStatusList(actor, next, {

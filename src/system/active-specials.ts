@@ -232,7 +232,7 @@ export function reduceStatusEffectAt(
 }
 
 /** Highest stack the sheet stepper will write. Matches the add-status dialog. */
-export const STATUS_STACK_MAX = 30;
+export const STATUS_STACK_MAX = 200;
 
 /** Raise one numeric status stack by `steps`, capped at STATUS_STACK_MAX. */
 export function raiseStatusEffectAt(

@@ -93,6 +93,8 @@ export const FINAL_ACTIVE_BUFF_TEMPLATE_IDS = [
     'ab-armor-reduction',
     'ab-enemy-evade-reduction',
     'ab-spell-resistance-piercing',
+    'ab-special-amplification',
+    'ab-mending-surge',
     'ab-area-expansion',
     'ab-armor-aura',
     'ab-evade-aura',

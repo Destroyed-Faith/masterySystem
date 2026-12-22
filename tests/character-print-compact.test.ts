@@ -344,7 +344,7 @@ describe('Quick Play character print', () => {
     for (const key of ['skills', 'hasSkills', 'perceptionSkill', 'skillCategories', 'showSpecializations']) {
       expect(ctx[key]).toBeUndefined();
     }
-    expect(ctx.hasSpecializations).toBe(true);
+    expect(ctx.hasSpecializations).toBe(false);
   });
 
   it('counts Phasing boxes from Passive + Reaction + Buff sources', () => {

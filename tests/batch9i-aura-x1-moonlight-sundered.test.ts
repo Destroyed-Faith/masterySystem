@@ -74,30 +74,30 @@ describe('Batch 9I — Special Aura ×1.0 tables', () => {
 
   it('Sundered Aura cross-checks Moonlight PL 4/10/16', () => {
     expect(row('ab-sundered-aura', 4).mechanics.activeSpecialAura).toMatchObject({
-      rank: 4,
+      rank: 2,
       radiusM: 2,
     });
     expect(row('ab-sundered-aura', 10).mechanics.activeSpecialAura).toMatchObject({
-      rank: 7,
+      rank: 4,
       radiusM: 3,
     });
     expect(row('ab-sundered-aura', 16).mechanics.activeSpecialAura).toMatchObject({
-      rank: 10,
+      rank: 5,
       radiusM: 3,
     });
   });
 
   it('Ruin Aura stays 2 m at PL 4/10/16 with printed ranks', () => {
     expect(row('ab-ruin-aura', 4).mechanics.activeSpecialAura).toMatchObject({
-      rank: 5,
-      radiusM: 2,
-    });
-    expect(row('ab-ruin-aura', 10).mechanics.activeSpecialAura).toMatchObject({
       rank: 10,
       radiusM: 2,
     });
+    expect(row('ab-ruin-aura', 10).mechanics.activeSpecialAura).toMatchObject({
+      rank: 20,
+      radiusM: 2,
+    });
     expect(row('ab-ruin-aura', 16).mechanics.activeSpecialAura).toMatchObject({
-      rank: 13,
+      rank: 26,
       radiusM: 2,
     });
   });
@@ -110,9 +110,9 @@ describe('Batch 9I — Moonlight Shadow → Sundered Aura', () => {
     expect(picks[2].powerTemplateId).toBe('ab-sundered-aura');
     expect(picks[2].displayName).toMatch(/Moonlight Shadow/);
     const texts = picks[2].stageEffectTexts as string[];
-    expect(texts[0]).toMatch(/Sundered\(4\)/);
-    expect(texts[1]).toMatch(/Sundered\(7\)/);
-    expect(texts[2]).toMatch(/Sundered\(10\)/);
+    expect(texts[0]).toMatch(/Sundered\(2\)/);
+    expect(texts[1]).toMatch(/Sundered\(4\)/);
+    expect(texts[2]).toMatch(/Sundered\(5\)/);
     expect(texts.join(' ')).toMatch(/No separate Safe Haven Rest use limit/i);
     expect(texts.join(' ')).not.toMatch(/\d+d8 damage/i);
   });

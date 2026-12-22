@@ -134,7 +134,7 @@ export function markResolveHealingSpent(pending: ResolveHealingPending): Resolve
 /** `4d8 within 2 m` style label for chat / prompts. */
 export function describePendingHealing(rank: number): string {
   const profile = healingRankProfile(clampRank(rank));
-  return `${profile.dice}d8 within ${profile.rangeM} m`;
+  return `${profile.dice}d8 to up to ${profile.maxTargets} within ${profile.rangeM} m`;
 }
 
 export function pendingHealingChatContent(args: {
@@ -163,6 +163,8 @@ export interface TriggerResolveHealingArgs {
   /** When set (damage hook), heal this target without asking. Illegal targets resolve nothing. */
   preselectedTargetId?: string | null;
   choose: (legal: readonly StoneTargetCandidate[]) => Promise<string | null>;
+  chooseMany?: (legal: readonly StoneTargetCandidate[], maxTargets: number) => Promise<string[]>;
+  masteryRank?: number;
   /**
    * Roll at trigger time. The UI layer asks for Maximization here
    * (`offerMaximization(actor, 'healing')`) so the decision belongs to the roll that happens.
@@ -199,8 +201,10 @@ export async function triggerResolveHealing(
   const result = await resolveHealingSelection({
     sourceName: args.sourceName,
     tier: pending.rank,
+    masteryRank: args.masteryRank,
     candidates: args.candidates,
     choose: forced ? async () => forced : args.choose,
+    chooseMany: forced ? undefined : args.chooseMany,
     roll: args.roll,
     healthOf: args.healthOf,
     writeHealth: args.writeHealth,

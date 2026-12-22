@@ -2,22 +2,20 @@
  * Ruin immediate damage (Actives v0.9.9.6, adopted 2026-11-18).
  *
  * Whenever Ruin stacks are newly applied, the creature immediately loses
- * 4 HP per newly applied stack. Only stacks actually added after Ward /
- * Special Negation count. The damage ignores Armor and is not Attack Damage;
- * Damage Reduction and Temporary HP apply. Damage Negation removes Damage
- * Dice before a roll, so it has nothing to remove from this fixed amount.
- * Balance Review: open — printed Ruin values are unchanged.
+ * 1 HP per newly applied stored Ruin point. Only stacks actually added after
+ * Vulnerability, Ward / Special Negation count. The damage ignores Armor and
+ * is not Attack Damage; Damage Reduction and Temporary HP apply.
  */
 
 import { applyDamage } from '../utils/calculations.js';
+import { ruinDamageFromStored } from './heavy-specials.js';
 import { mitigateArmorIgnoringTickDamage } from './status-tick.js';
 
-export const RUIN_IMMEDIATE_DAMAGE_PER_STACK = 4;
+export const RUIN_IMMEDIATE_DAMAGE_PER_STACK = 1;
 
-/** Raw immediate damage for `stacks` newly applied Ruin stacks. */
+/** Raw immediate damage for `stacks` newly applied stored Ruin points. */
 export function ruinImmediateDamage(stacks: number): number {
-  const n = Math.max(0, Math.floor(Number(stacks) || 0));
-  return n * RUIN_IMMEDIATE_DAMAGE_PER_STACK;
+  return ruinDamageFromStored(stacks);
 }
 
 export interface RuinImmediateResult {
@@ -74,7 +72,7 @@ export async function buildRuinImmediateDamage(
     patch['system.health.currentBar'] = currentBar;
   }
 
-  const steps = [`Ruin +${n} → ${rawDamage} damage (4 × ${n}, ignores Armor)`];
+  const steps = [`Ruin +${n} → ${rawDamage} damage (ignores Armor)`];
   if (mitigated.drPercent > 0 && mitigated.damage !== rawDamage) {
     steps.push(`DR ${mitigated.drPercent}% → ${mitigated.damage}`);
   }

@@ -104,7 +104,7 @@ describe('Per-slot Stones', () => {
     expect(Object.values(tallied.assignments).reduce((a, b) => a + b, 0)).toBe(6);
     const open = ['might', null, null, null, null, null, null, null];
     expect(stonePlacementOptions(open, 2, null, 0).colorless).toBe(false);
-    expect(stonePlacementOptions(open, 2, null, 2).colorless).toBe(true);
+    expect(stonePlacementOptions(open, 2, null, 2).colorless).toBe(false);
   });
 
   it('accepts the slot order in the migration plan', () => {

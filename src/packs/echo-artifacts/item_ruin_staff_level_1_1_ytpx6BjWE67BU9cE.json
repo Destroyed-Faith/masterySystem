@@ -84,9 +84,9 @@
         "powerTemplateId": "active-ranged-instant-special-t4",
         "displayName": "Main Spell",
         "stageEffectTexts": [
-          "Use the Main Spell of this Staff's tradition at PL 4: **Ruin(6)**. One creature; **no Power damage**.",
-          "Use the Main Spell of this Staff's tradition at PL 10: **Ruin(10)**. One creature; **no Power damage**. This replaces Main Spell I.",
-          "Use the Main Spell of this Staff's tradition at PL 16: **Ruin(13)**. One creature; **no Power damage**. This replaces Main Spell II."
+          "Use the Main Spell of this Staff's tradition at PL 4: **Ruin(12)**. One creature; **no Power damage**.",
+          "Use the Main Spell of this Staff's tradition at PL 10: **Ruin(20)**. One creature; **no Power damage**. This replaces Main Spell I.",
+          "Use the Main Spell of this Staff's tradition at PL 16: **Ruin(26)**. One creature; **no Power damage**. This replaces Main Spell II."
         ],
         "isSpell": true,
         "castingAttribute": "intellect",
@@ -345,7 +345,7 @@
       "isRoot": true,
       "echoBound": "unbound",
       "echoArtifactKey": "witchStaffRuin",
-      "seedVersion": 64
+      "seedVersion": 66
     }
   },
   "_id": "ytpx6BjWE67BU9cE",

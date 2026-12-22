@@ -89,10 +89,10 @@ describe('Cleanse(X) — one Special, no split', () => {
     ];
     const result = applyCleanseToList(list, 6, 'ruin');
     expect(result.applied).toBe(true);
-    expect(result.reducedBy).toBe(6);
-    expect(result.remaining).toBe(2);
-    expect(result.fullValueSpent).toBe(true);
-    expect(result.statusEffects.find((e) => e.id === 'ruin')?.value).toBe(2);
+    expect(result.reducedBy).toBe(8);
+    expect(result.remaining).toBe(0);
+    expect(result.fullValueSpent).toBe(false);
+    expect(result.statusEffects.find((e) => e.id === 'ruin')).toBeUndefined();
     expect(result.statusEffects.find((e) => e.id === 'hex')?.value).toBe(3);
   });
 
@@ -100,7 +100,7 @@ describe('Cleanse(X) — one Special, no split', () => {
     const list = [{ id: 'ruin', name: 'Ruin', value: 3 }];
     const result = applyCleanseToList(list, 6, 'ruin');
     expect(result.remaining).toBe(0);
-    expect(result.fullValueSpent).toBe(false); // only 3 of 6 spent
+    expect(result.fullValueSpent).toBe(false); // only 2 of 6 Cleanse points spent
     expect(result.statusEffects).toHaveLength(0);
   });
 
@@ -123,8 +123,10 @@ describe('distributeCleanseAcrossList', () => {
   it('greedy when allocations omitted', () => {
     const result = distributeCleanseAcrossList(list, 5);
     expect(result.applied).toBe(true);
-    expect(result.totalReduced).toBe(5);
-    expect(result.statusEffects.find((e) => e.id === 'ruin')?.value).toBe(3);
+    expect(result.totalReduced).toBe(9);
+    expect(result.statusEffects.find((e) => e.id === 'ruin')).toBeUndefined();
+    expect(result.statusEffects.find((e) => e.id === 'hex')?.value).toBe(2);
+    expect(result.leftover).toBe(0);
   });
 
   it('empty allocations object spends nothing (chat Apply safety)', () => {
@@ -138,9 +140,9 @@ describe('distributeCleanseAcrossList', () => {
 
   it('honors an explicit split', () => {
     const result = distributeCleanseAcrossList(list, 5, { hex: 2, ruin: 3 });
-    expect(result.totalReduced).toBe(5);
+    expect(result.totalReduced).toBe(8);
     expect(result.statusEffects.find((e) => e.id === 'hex')?.value).toBe(1);
-    expect(result.statusEffects.find((e) => e.id === 'ruin')?.value).toBe(5);
+    expect(result.statusEffects.find((e) => e.id === 'ruin')?.value).toBe(2);
   });
 });
 

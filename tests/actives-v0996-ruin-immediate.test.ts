@@ -63,33 +63,33 @@ describe('Ruin immediate damage', () => {
     chat.length = 0;
   });
 
-  it('is 4 per newly applied stack; the printed Tick formula is unchanged', () => {
-    expect(ruinImmediateDamage(3)).toBe(12);
+  it('is 1 per newly applied stored point; the Tick deals the stored Ruin', () => {
+    expect(ruinImmediateDamage(3)).toBe(3);
     expect(ruinImmediateDamage(0)).toBe(0);
-    expect(ruinTickDamage(6)).toBe(24);
+    expect(ruinTickDamage(6)).toBe(6);
   });
 
-  it('applies 4 × X on application, ignoring Armor, in the same write as the stacks', async () => {
+  it('applies stored Ruin on application, ignoring Armor, in the same write as the stacks', async () => {
     const t = target({ hp: 60, armor: 10 });
     await applySpecialStringsToTarget(t, ['Ruin(5)'], null);
     expect(writes).toHaveLength(1);
     expect(writes[0].list.find((e: any) => e.id === 'ruin')?.value).toBe(5);
-    expect((writes[0].extra['system.health.bars'] as any[])[0].current).toBe(40);
-    expect(chat.some((c) => /Ruin immediate damage/.test(c) && /20 HP lost/.test(c))).toBe(true);
+    expect((writes[0].extra['system.health.bars'] as any[])[0].current).toBe(55);
+    expect(chat.some((c) => /Ruin immediate damage/.test(c) && /5 HP lost/.test(c))).toBe(true);
   });
 
   it('only counts newly added stacks when Ruin is already present', async () => {
     const t = target({ hp: 60, ruin: 4 });
     await applySpecialStringsToTarget(t, ['Ruin(2)'], null);
     expect(writes[0].list.find((e: any) => e.id === 'ruin')?.value).toBe(6);
-    expect((writes[0].extra['system.health.bars'] as any[])[0].current).toBe(52);
+    expect((writes[0].extra['system.health.bars'] as any[])[0].current).toBe(58);
   });
 
   it('counts only stacks left after Ward; a fully blocked Ruin deals nothing', async () => {
     const reduced = target({ hp: 60, ward: 2 });
     await applySpecialStringsToTarget(reduced, ['Ruin(5)'], null);
-    expect(writes[0].list.find((e: any) => e.id === 'ruin')?.value).toBe(3);
-    expect((writes[0].extra['system.health.bars'] as any[])[0].current).toBe(48);
+    expect(writes[0].list.find((e: any) => e.id === 'ruin')?.value).toBe(1);
+    expect((writes[0].extra['system.health.bars'] as any[])[0].current).toBe(59);
 
     writes.length = 0;
     chat.length = 0;
@@ -103,12 +103,12 @@ describe('Ruin immediate damage', () => {
   it('Damage Reduction and Temp HP apply', async () => {
     const t = target({ hp: 60, dr: 50 });
     t.system.health.tempHP = 3;
-    const r = await buildRuinImmediateDamage(t, 5);
-    expect(r.rawDamage).toBe(20);
+    const r = await buildRuinImmediateDamage(t, 4);
+    expect(r.rawDamage).toBe(4);
     expect(r.drPercent).toBe(50);
-    expect(r.tempHPAbsorbed).toBe(3);
-    expect(r.barDamage).toBe(7);
-    expect((r.patch['system.health.bars'] as any[])[0].current).toBe(53);
+    expect(r.tempHPAbsorbed).toBe(2);
+    expect(r.barDamage).toBe(0);
+    expect(r.patch['system.health.bars']).toBeUndefined();
   });
 
   it('can be skipped for state corrections and does not fire for other Specials', async () => {

@@ -157,13 +157,12 @@ import {
   buildStoneProgressionSlots,
   chunkLifetimeSlots,
   effectiveStoneAssignments,
-  permanentColorlessCap,
-  permanentColorlessCount,
   permanentStonesFromLifetimeXp,
   stoneConcentrationCap,
   usesV099Stones,
 } from '../progression/v099-rules.js';
 import { lifetimeXpForActor } from '../progression/build-value.js';
+import { readStoneConversion } from '../progression/stone-conversion.js';
 import { STONE_REDISTRIBUTE_FLAG, v099PrepareUpdate } from '../progression/v099-migration.js';
 import { openPartnerChoice, openStoneSlotChoice } from '../progression/v099-respec-dialog.js';
 import {
@@ -1895,7 +1894,10 @@ export class MasteryCharacterSheet extends BaseActorSheet {
           };
       const stones = lifetimeXp == null ? 0 : permanentStonesFromLifetimeXp(lifetimeXp);
       const assigned = Object.values(assignments).reduce((sum, n) => sum + n, 0);
-      const colorless = usesV099Stones(sys) ? permanentColorlessCount(sys) : 0;
+      const conversion = usesV099Stones(sys)
+        ? readStoneConversion(sys)
+        : { colorless: 0, recovery: 0, mending: 0, takenFrom: {} };
+      const colorless = conversion.colorless;
       // Hydrated track (map → empty boxes) so the sheet matches combat pools.
       const slotOrder =
         usesV099Stones(sys) && lifetimeXp != null
@@ -1932,15 +1934,22 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         lifetimeLabel: lifetimeXp == null ? '—' : String(lifetimeXp),
         lifetimeXp,
         permanentStones: stones,
-        unassigned: Math.max(0, stones - assigned - colorless * 2),
+        unassigned: Math.max(0, stones - assigned),
         permanentColorless: colorless,
-        permanentColorlessCap: permanentColorlessCap(stones),
+        permanentColorlessCap: 0,
+        conversion,
+        canConvertStones:
+          getRulesMasteryRank(sys) >= 3 &&
+          !((game as any).combat?.started &&
+            [...((game as any).combat?.combatants ?? [])].some(
+              (c: any) => String(c?.actorId || c?.actor?.id || '') === String(this.actor.id || ''),
+            )),
         concentrationCap,
         stoneSummary: lifetimeXp == null
           ? 'Lifetime XP not set yet.'
           : `${assigned}/${stones} Stones assigned` +
-            (colorless > 0
-              ? ` · ${colorless} Permanent Colorless (2:1, max ${permanentColorlessCap(stones)})`
+            (conversion.colorless || conversion.recovery || conversion.mending
+              ? ` · converted ${conversion.colorless} Colorless / ${conversion.recovery} Recovery / ${conversion.mending} Mending until next Safe Haven Rest`
               : '') +
             ` · max ${concentrationCap} per Attribute`,
         slots,
@@ -2002,8 +2011,24 @@ export class MasteryCharacterSheet extends BaseActorSheet {
         show: regen.level > 0 && regen.poolMax > 0,
         remaining: regen.remaining,
         poolMax: regen.poolMax,
-        title: `Passive: Restoration — ${regen.remaining}/${regen.poolMax} Scarred Bars left today (Tyhran Day)`,
+        title: `Passive: Regeneration — ${regen.remaining}/${regen.poolMax} Scarred Bars left today (Tyhran Day)`,
       };
+      try {
+        const { restorationLimitMax, restorationLimitRemaining, restorationLimitSpent } = await import('../combat/restoration-limit.js');
+        const max = restorationLimitMax(this.actor);
+        const left = restorationLimitRemaining(this.actor);
+        const spent = restorationLimitSpent(this.actor);
+        context.restorationLimit = {
+          show: this.actor.type === 'character',
+          remaining: left,
+          max,
+          spent,
+          boxes: Array.from({ length: max }, (_, i) => ({ index: i, checked: i < spent })),
+          title: `Restoration Limit — ${left}/${max} Scarred Bars left until the next Safe Haven Rest`,
+        };
+      } catch {
+        context.restorationLimit = { show: false, remaining: 0, max: 0, title: '' };
+      }
       const canAct = !!(this.actor as any).isOwner || !!(game as any).user?.isGM;
       const scarredNow = countScarredHealthBars(this.actor);
       const blocked = isIncapacitated(this.actor);
@@ -3036,6 +3061,13 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       e.stopPropagation();
       void this.#onGmToggleStoneRedistribute(e);
     });
+    html.find('.v099-convert-stones').off('click.v099-convert-stones').on('click.v099-convert-stones', (e: JQuery.ClickEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      void import('../progression/stone-conversion-ui.js').then(({ promptStoneConversion }) =>
+        promptStoneConversion(this.actor),
+      );
+    });
     html.find('.gm-release-all-stones').off('click.gm-release-stones').on('click.gm-release-stones', (e: JQuery.ClickEvent) => {
       e.preventDefault();
       e.stopPropagation();
@@ -3101,6 +3133,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
     bindReliableControlClick(html, '.spec-rank-up', this.#onSpecializationRankUp.bind(this));
     bindReliableControlClick(html, '.spec-map-professions', this.#onProfessionMapping.bind(this));
     bindReliableControlClick(html, '.safe-haven-rest', this.#onSafeHavenRest.bind(this));
+    bindReliableControlClick(html, '.restoration-limit-box', this.#onRestorationLimitBox.bind(this));
     bindReliableControlClick(html, '.js-memory-add-adventure', this.#onMemoryAddAdventure.bind(this));
     bindReliableControlClick(html, '.js-memory-flashback', this.#onMemoryFlashback.bind(this));
     bindReliableControlClick(html, '.js-memory-allow-recovery', this.#onMemoryAllowRecovery.bind(this));
@@ -5577,6 +5610,17 @@ export class MasteryCharacterSheet extends BaseActorSheet {
   /**
    * Handle Safe Haven Rest
    */
+  async #onRestorationLimitBox(event: JQuery.ClickEvent) {
+    event.preventDefault();
+    if (!this.actor.isOwner && !(game as any).user?.isGM) return;
+    const index = Math.max(0, Math.floor(Number((event.currentTarget as HTMLElement)?.dataset?.index) || 0));
+    const { restorationLimitSpent, setRestorationLimitSpent } = await import('../combat/restoration-limit.js');
+    const spent = restorationLimitSpent(this.actor);
+    const next = index < spent ? index : index + 1;
+    await setRestorationLimitSpent(this.actor, next);
+    this.render();
+  }
+
   async #onSafeHavenRest(event: JQuery.ClickEvent) {
     event.preventDefault();
 
@@ -7474,7 +7518,7 @@ export class MasteryCharacterSheet extends BaseActorSheet {
       label: migrationStoneSlotLabel(index),
       attributeChoices: options.attributes,
       counts: progress.assignments,
-      colorless: options.colorless || gmCombine,
+      colorless: false,
       colorlessHint: options.colorlessReason,
       allowClear: filled,
       partners: (gmCombine

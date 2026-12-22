@@ -94,9 +94,41 @@ export function registerRetiredMaximizationNoticeSetting(): void {
   }
 }
 
+/** Player-facing warning: pick a replacement for removed Maximization Powers. */
+export async function warnOwnersOfRetiredMaximization(actors: readonly any[]): Promise<void> {
+  const g = (globalThis as any).game;
+  if (!g?.user) return;
+  for (const actor of actors || []) {
+    const owned = listRetiredMaximizationPowers([actor]);
+    if (!owned.length) continue;
+    const isOwner = actor?.isOwner === true || g.user.isGM;
+    if (!isOwner) continue;
+    const names = owned.map((row) => row.itemName).join(', ');
+    try {
+      const DialogV2 = g.foundry?.applications?.api?.DialogV2 ?? (globalThis as any).foundry?.applications?.api?.DialogV2;
+      if (typeof DialogV2?.prompt === 'function') {
+        await DialogV2.prompt({
+          window: { title: `${actor.name}: replace Maximization` },
+          content:
+            `<p>Passive: Maximization and Active Buff: Maximization no longer exist.</p>` +
+            `<p><strong>${names}</strong> grant nothing. Delete them on the sheet (XP is refunded) and pick a replacement Power. Maximization is now only the Vitality Stone Ability.</p>`,
+          ok: { label: 'Understood' },
+        });
+      } else {
+        (globalThis as any).ui?.notifications?.warn?.(
+          `${actor.name}: ${names} no longer work. Delete them and pick a replacement.`,
+        );
+      }
+    } catch {
+      /* dialog optional */
+    }
+  }
+}
+
 /** GM world load: whisper the list once. Changes no actor or item. */
 export async function reportRetiredMaximizationPowers(actors: readonly any[]): Promise<void> {
   const g = (globalThis as any).game;
+  await warnOwnersOfRetiredMaximization(actors);
   if (!g?.user?.isGM) return;
   let shown = false;
   try {

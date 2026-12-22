@@ -888,7 +888,7 @@ function healthLevelHealTemplate(flavour: 'melee' | 'ranged'): PowerTemplate {
         tags: ['spell'],
         spellHints: { defaultResolution: 'spellAttack' },
         fluff:
-            'Restores Scarred Health Bars. Each restored bar returns at full HP. No Healing Dice; the pool refreshes on Safe Haven Rest.',
+            'Restores Scarred Health Bars. Each use restores up to the listed number of Bars at full HP. Every Bar restored counts against the healer\'s daily Restoration Limit.',
         cost: { action: 'attack' },
         roll: { kind: 'none', attribute: 'resolve' },
         levels: buildLevels((lvl) => {
@@ -914,8 +914,8 @@ function healthLevelHealTemplate(flavour: 'melee' | 'ranged'): PowerTemplate {
                 aoe: R_NONE,
                 effectText:
                     `Restores Scarred Health Bars. Each restored bar returns at **full HP**. No Healing Dice. ` +
-                    `Spend this Power's pool ${reach}. ` +
-                    `**Pool:** restore up to **${hl} ${noun}** per Safe Haven Rest.`,
+                    `Each use restores up to **${hl} ${noun}** ${reach}. ` +
+                    `You may use it with every Attack Action. Every Bar restored counts against your daily Restoration Limit.`,
                 specials: [],
                 mechanics: { healthLevelRecovery: hl },
             });
@@ -940,7 +940,7 @@ function aoeRestorationTemplate(flavour: 'melee' | 'ranged'): PowerTemplate {
         tags: ['spell'],
         spellHints: { defaultResolution: 'spellAttack' },
         fluff:
-            'Restores Scarred Health Bars of allies in an area. Each restored bar returns at full HP. No Healing Dice; the pool refreshes on Safe Haven Rest.',
+            'Restores Scarred Health Bars of allies in an area. Each use distributes up to the listed number of Bars. Every Bar restored counts against the healer\'s daily Restoration Limit.',
         cost: { action: 'attack' },
         roll: { kind: 'none', attribute: 'resolve' },
         levels: buildLevels((lvl) => {
@@ -972,7 +972,7 @@ function aoeRestorationTemplate(flavour: 'melee' | 'ranged'): PowerTemplate {
                 aoe,
                 effectText:
                     `Restores Scarred Health Bars of allies within **${radiusM} m**. Each restored bar returns at **full HP**. No Healing Dice. ` +
-                    `**Pool:** restore up to **${hl} ${noun}** per Safe Haven Rest.`,
+                    `Each use distributes up to **${hl} ${noun}** among allies in the area. Every Bar restored counts against your daily Restoration Limit.`,
                 specials: [],
                 mechanics: { healthLevelRecovery: hl },
             });

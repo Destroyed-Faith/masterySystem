@@ -26,7 +26,7 @@
         "slot": "b",
         "type": "weaponSpecial",
         "label": "Hex",
-        "value": 2,
+        "value": 1,
         "note": "Tradition Special (Hex) applies only on a legal Staff attack or Power.",
         "isBaseline": true
       },
@@ -73,8 +73,8 @@
         "range": "20m",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Use the Main Spell of this Staff's tradition at PL 4: **Ruin(6)**. One creature; **no Power damage**.",
-        "special": "Spell, Ruin(6)",
+        "effect": "Use the Main Spell of this Staff's tradition at PL 4: **Ruin(12)**. One creature; **no Power damage**.",
+        "special": "Spell, Ruin(12)",
         "powerTemplateId": "active-ranged-instant-special-t4",
         "chosenSpecialKey": "ruin",
         "rank": 4,
@@ -124,9 +124,9 @@
         "powerTemplateId": "active-ranged-instant-special-t4",
         "displayName": "Main Spell",
         "stageEffectTexts": [
-          "Use the Main Spell of this Staff's tradition at PL 4: **Ruin(6)**. One creature; **no Power damage**.",
-          "Use the Main Spell of this Staff's tradition at PL 10: **Ruin(10)**. One creature; **no Power damage**. This replaces Main Spell I.",
-          "Use the Main Spell of this Staff's tradition at PL 16: **Ruin(13)**. One creature; **no Power damage**. This replaces Main Spell II."
+          "Use the Main Spell of this Staff's tradition at PL 4: **Ruin(12)**. One creature; **no Power damage**.",
+          "Use the Main Spell of this Staff's tradition at PL 10: **Ruin(20)**. One creature; **no Power damage**. This replaces Main Spell I.",
+          "Use the Main Spell of this Staff's tradition at PL 16: **Ruin(26)**. One creature; **no Power damage**. This replaces Main Spell II."
         ],
         "isSpell": true,
         "castingAttribute": "intellect",
@@ -577,7 +577,7 @@
       {
         "id": "witchStaffRuin-pw-3",
         "name": "Main Spell I",
-        "fluff": "Special: Spell, Ruin(6)",
+        "fluff": "Special: Spell, Ruin(12)",
         "category": "active",
         "tags": [
           "spell"
@@ -633,7 +633,7 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Use the Main Spell of this Staff's tradition at PL 4: **Ruin(6)**. One creature; **no Power damage**."
+              "text": "Use the Main Spell of this Staff's tradition at PL 4: **Ruin(12)**. One creature; **no Power damage**."
             },
             "specials": [],
             "lvl": 3
@@ -795,7 +795,7 @@
       "specials": [
         {
           "specialId": "hex",
-          "value": 2
+          "value": 1
         }
       ]
     },
@@ -815,7 +815,7 @@
       ],
       "echoBound": "unbound",
       "echoArtifactKey": "witchStaffRuin",
-      "seedVersion": 64
+      "seedVersion": 66
     }
   },
   "_id": "et3JNDPWSSODA9qa",

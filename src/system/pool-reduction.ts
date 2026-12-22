@@ -19,6 +19,7 @@
  * challenger is included, the pool is not reduced.
  */
 
+import { heavyPointsToClear, heavySpecialPointsUsed, heavyStoredDelta } from '../combat/heavy-specials.js';
 import {
   getActiveSpecialValue,
   readActiveSpecials,
@@ -290,7 +291,8 @@ export function applyCleanseToList(
   if (!target) return empty;
 
   const before = Math.max(0, Math.floor(Number(target.value ?? 0)));
-  const reducedBy = Math.min(x, before);
+  const specialKey = String(target.id ?? target.name ?? '').toLowerCase();
+  const reducedBy = Math.min(before, heavyStoredDelta(specialKey, x));
   const remaining = before - reducedBy;
   target.value = remaining;
   if (remaining <= 0) {
@@ -303,7 +305,7 @@ export function applyCleanseToList(
     specialId: String(target.id ?? target.name ?? '').toLowerCase() || null,
     reducedBy,
     remaining,
-    fullValueSpent: reducedBy >= x && before >= x,
+    fullValueSpent: heavySpecialPointsUsed(specialKey, reducedBy) >= x && before >= heavyStoredDelta(specialKey, x),
     statusEffects: list,
   };
 }
@@ -364,7 +366,7 @@ export function distributeCleanseAcrossList(
     const result = applyCleanseToList(list, spend, id);
     if (!result.applied) return;
     list = result.statusEffects;
-    budget -= result.reducedBy;
+    budget -= heavySpecialPointsUsed(id, result.reducedBy);
     steps.push({
       specialId: id,
       before: result.remaining + result.reducedBy,
@@ -385,7 +387,7 @@ export function distributeCleanseAcrossList(
     while (budget > 0 && guard-- > 0) {
       const rows = eligibleRows().sort((a, b) => b.value - a.value || a.id.localeCompare(b.id));
       if (!rows.length) break;
-      spendOn(rows[0]!.id, rows[0]!.value);
+      spendOn(rows[0]!.id, heavyPointsToClear(rows[0]!.id, rows[0]!.value));
     }
   }
 

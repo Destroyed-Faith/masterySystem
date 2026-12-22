@@ -29,6 +29,12 @@ import {
   HL_HEAL_RANGED_POOL,
 } from '../utils/powers/templates/actives.js';
 import type { RadialCombatOption } from '../radial-menu/types.js';
+import {
+  mendingSurgeLevel,
+  restorationLimitRemaining,
+  restorationUseCap,
+  spendRestorationLimit,
+} from './restoration-limit.js';
 
 export const HEAL_CHAT_FLAG = 'healResolution';
 /** Caster flag: `{ [powerKey]: spentLevels }` since last Safe Haven Rest. */
@@ -101,34 +107,29 @@ export function getHlrSpentOnCaster(caster: any, powerKey: string): number {
 export function getHlrRemainingOnCaster(caster: any, powerItem: any): number {
   const poolMax = getPowerHlrPoolMax(powerItem);
   if (poolMax <= 0) return 0;
-  const spent = getHlrSpentOnCaster(caster, healPowerHlrKey(powerItem));
-  return Math.max(0, poolMax - spent);
+  return restorationUseCap({
+    barsPerUse: poolMax,
+    surgeLevel: mendingSurgeLevel(caster),
+    limitRemaining: restorationLimitRemaining(caster),
+  });
 }
 
 export async function spendHlrOnCaster(caster: any, powerKey: string, amount: number): Promise<number> {
   const n = Math.max(0, Math.floor(Number(amount) || 0));
   const owner = getActionEconomyActor(caster) ?? caster;
   if (n <= 0 || !owner?.setFlag) return 0;
-  const cur = getHlrSpentOnCaster(owner, powerKey);
-  let map: Record<string, number> = {};
-  try {
-    const raw = owner.getFlag?.('mastery-system', HLR_SPENT_FLAG);
-    if (raw && typeof raw === 'object') {
-      for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-        map[k] = Math.max(0, Math.floor(Number(v) || 0));
-      }
-    }
-  } catch {
-    map = {};
-  }
-  map[powerKey] = cur + n;
-  await owner.setFlag('mastery-system', HLR_SPENT_FLAG, map);
-  return n;
+  return spendRestorationLimit(owner, n);
 }
 
 export async function clearHlrSpentOnCaster(caster: any): Promise<void> {
   const owner = getActionEconomyActor(caster) ?? caster;
   if (!owner) return;
+  try {
+    const { clearRestorationLimit } = await import('./restoration-limit.js');
+    await clearRestorationLimit(owner);
+  } catch {
+    /* optional */
+  }
   try {
     if (owner.getFlag?.('mastery-system', HLR_SPENT_FLAG) == null) return;
     await owner.unsetFlag?.('mastery-system', HLR_SPENT_FLAG);
@@ -456,7 +457,7 @@ export function formatScarredPromptChat(args: {
   return `<div class="mastery-heal-scarred-prompt" data-target-actor-id="${escapeStoneChat(args.targetActorId)}" data-max-bars="${maxShown}">
   ${headline}
   <p><strong>${target}</strong> has <strong>${args.scarred}</strong> Scarred Health Bar(s).</p>
-  <p>This Power's pool: <strong>${remaining}</strong> / ${args.poolMax} Health Level(s) left this Safe Haven Rest.</p>
+  <p>This use: up to <strong>${remaining}</strong> Scarred Bar(s). Restoration Limit left: see the healer's sheet.</p>
   ${healPreview}
   <div class="mastery-heal-scarred-actions">${buttons.join('')}</div>
 </div>`;

@@ -206,7 +206,7 @@ describe('P1.9 Special Aura and Summon Auras', () => {
 
   it('keeps Special Recovery and Special Negation on the stored value', async () => {
     const owner = creature('owner', { system: { passives: specialAura(6, 'weaken') } });
-    const target = creature('target', { system: { statusEffects: [{ id: 'weaken', value: 2 }] } });
+    const target = creature('target', { type: 'npc', system: { statusEffects: [{ id: 'weaken', value: 2 }] } });
     installWorld([owner, target]);
     place(owner, 0);
     place(target, 1);
@@ -225,9 +225,9 @@ describe('P1.9 Special Aura and Summon Auras', () => {
     (globalThis as any).game.combat = { ...((globalThis as any).game.combat), ...combat };
     const recovered = await applyNaturalSpecialRecovery(target, 'weaken', combat);
     expect(recovered.ok).toBe(true);
-    expect(recovered.after).toBe(1);
-    expect(readActiveSpecials(target).find((row) => row.id === 'weaken')?.value).toBe(1);
-    expect(getActiveSpecialValue(target, 'weaken')).toBe(2);
+    expect(recovered.after).toBe(0);
+    expect(readActiveSpecials(target).find((row) => row.id === 'weaken')?.value ?? 0).toBe(0);
+    expect(getActiveSpecialValue(target, 'weaken')).toBe(0);
     target.system.statusEffects = [];
     delete target.flags['mastery-system']?.statusJson;
     expect(getActiveSpecialValue(target, 'weaken')).toBe(0);

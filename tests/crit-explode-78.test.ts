@@ -25,7 +25,7 @@ describe('Crit explode on 4 and 8', () => {
   });
 
   it('does not explode a natural 7 with Crit (7 is no longer eligible)', () => {
-    const seq = [7, 2, 4];
+    const seq = [7, 2, 5];
     let i = 0;
     vi.spyOn(Math, 'random').mockImplementation(() => {
       const face = seq[Math.min(i, seq.length - 1)]!;

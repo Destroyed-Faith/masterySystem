@@ -50,11 +50,11 @@ describe('Wizard free Passive selection', () => {
   });
 
   it('Step 1 offers the full catalogue minus character-specific Echo gates', () => {
-    expect(FINAL_PASSIVE_TEMPLATE_IDS).toHaveLength(27);
+    expect(FINAL_PASSIVE_TEMPLATE_IDS).toHaveLength(28);
     const groups = getFirstPassiveIntentGroups();
     const ids = groups.flatMap((g) => g.passives.map((p) => p.id));
     // Thorns requires Green Warden — hidden without that sub-choice.
-    expect(new Set(ids).size).toBe(26);
+    expect(new Set(ids).size).toBe(27);
     expect(ids).not.toContain('passive-thornhide');
     for (const id of FINAL_PASSIVE_TEMPLATE_IDS) {
       if (id === 'passive-thornhide') continue;
@@ -65,7 +65,7 @@ describe('Wizard free Passive selection', () => {
     expect(ids).toContain('passive-special-amplification');
 
     const withGw = getFirstPassiveIntentGroups('unbound', 'bane-greenwarden');
-    expect(withGw.flatMap((g) => g.passives.map((p) => p.id))).toHaveLength(27);
+    expect(withGw.flatMap((g) => g.passives.map((p) => p.id))).toHaveLength(28);
   });
 
   it('Step 1 permits non-defensive first Passives', () => {

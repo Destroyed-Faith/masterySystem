@@ -331,6 +331,16 @@ export interface PowerMechanics {
   spellResistancePiercing?: number;
   /** Passive: Special Amplification — +N to eligible delivered numeric Special(X). */
   specialAmplification?: number;
+  /** Active Buff: Special Amplification — stacks with the Passive. */
+  specialAmplificationBuff?: number;
+  /** Passive: Mending Reserve — daily Restoration Limit bonus. */
+  mendingReserveLimit?: number;
+  /** Passive: Mending Reserve — Cleanse bonus. */
+  mendingReserveCleanse?: number;
+  /** Active Buff: Mending Surge — extra Bars per Restoration use. */
+  mendingSurgeBars?: number;
+  /** Active Buff: Mending Surge — Cleanse bonus. */
+  mendingSurgeCleanse?: number;
   /** Passive: Speed — flat meters added once to the Speed statistic. */
   speedBonus?: number;
   /** Passive / Active Buff: Thorns — Nd8 retaliation on final HP damage. */

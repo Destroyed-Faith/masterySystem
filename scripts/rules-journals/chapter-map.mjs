@@ -24,7 +24,8 @@ export const CHAPTER_SPECS = [
   { pack: 'rules-core', journal: 'Start Here', page: 'Build Your Character', start: /^## Build Your Character\s*$/ },
   { pack: 'rules-core', journal: 'Start Here', page: 'Your First Fight', start: /^## Your First Fight/ },
   { pack: 'rules-core', journal: 'Start Here', page: 'What Comes Later', start: /^## What Comes Later/ },
-  { pack: 'rules-core', journal: 'Start Here', page: 'Character Concepts at a Glance', start: /^## Character Concepts at a Glance/ },
+  { pack: 'rules-core', journal: 'Start Here', page: 'Archetypes: Five Quick Builds', start: /^## Archetypes: Five Quick Builds/ },
+  { pack: 'rules-core', journal: 'Start Here', page: 'Archetypes in Action', start: /^## Archetypes in Action/ },
 
   // ── World & Echoes ──────────────────────────────────────────────
   { pack: 'rules-world', journal: 'World & Setting', page: 'Tyhra', start: /^## Tyhra\s*$/ },
@@ -117,8 +118,6 @@ export const CHAPTER_SPECS = [
   { pack: 'rules-core', journal: 'Running Enemies (GM)', page: 'Running Enemies', start: /^## Appendix: Running Enemies/, gmOnly: true },
   { pack: 'rules-core', journal: 'Running Enemies (GM)', page: 'Bestiary: The Red Priests of Myrial', start: /^## Bestiary: The Red Priests of Myrial/, gmOnly: true },
 
-  // ── Character Concepts (examples, not classes) — after Appendices ──
-  { pack: 'rules-core', journal: 'Character Concepts', page: 'Build Your Own Legend', start: /^## (?:Appendix: )?Character Concepts\s*(—.*)?$/ },
 
   // ── Quick Reference (cheat sheets live in the PG appendix) ──────
   { pack: 'rules-quickref', journal: 'Player Cheat Sheets', page: 'Core Flow', start: /^#### \*\*Player Cheat Sheet: Core Flow\*\*/ },

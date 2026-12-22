@@ -69,15 +69,14 @@ describe('Health Bar Calculations', () => {
     expect(isHealthBarScarred({ max: 0, current: 0 })).toBe(false);
   });
 
-  it('initializes 6 health bars with correct penalties', () => {
+  it('initializes 5 health bars with correct penalties', () => {
     const bars = initializeHealthBars(8);
-    expect(bars).toHaveLength(6);
+    expect(bars).toHaveLength(5);
     expect(bars[0]).toEqual({ name: 'Healthy', max: 32, current: 32, penalty: 0 });
     expect(bars[1]).toEqual({ name: 'Bruised', max: 32, current: 32, penalty: -1 });
     expect(bars[2]).toEqual({ name: 'Injured', max: 32, current: 32, penalty: -2 });
     expect(bars[3]).toEqual({ name: 'Wounded', max: 32, current: 32, penalty: -4 });
     expect(bars[4]).toEqual({ name: 'Broken', max: 32, current: 32, penalty: -5 });
-    expect(bars[5]).toEqual({ name: 'Incapacitated', max: 1, current: 1, penalty: -6 });
   });
 
   it('returns 0 penalty when no bars are broken', () => {
@@ -150,17 +149,17 @@ describe('Health Bar Calculations', () => {
     expect(bars[0].current).toBe(32); // Healthy unchanged
   });
 
-  it('GM restore from Bruised tops Bruised through Incapacitated, leaves Healthy', () => {
+  it('GM restore from Bruised tops Bruised through Broken, leaves Healthy', () => {
     const bars = initializeHealthBars(8);
     bars[0].current = 4;
     bars[1].current = 2;
     bars[2].current = 0;
-    bars[5].current = 0;
+    bars[4].current = 0;
     const currentBar = restoreHealthBarsFrom(bars, 1);
     expect(bars[0].current).toBe(4); // Healthy untouched
     expect(bars[1].current).toBe(32);
     expect(bars[2].current).toBe(32);
-    expect(bars[5].current).toBe(1); // Incapacitated max = 1
+    expect(bars[4].current).toBe(32);
     expect(currentBar).toBe(0); // Healthy still damaged → active bar
   });
 

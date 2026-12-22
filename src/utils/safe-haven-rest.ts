@@ -291,6 +291,12 @@ export async function applySafeHavenRest(
   } catch (err) {
     console.warn('Mastery System | Safe Haven status clear failed', err);
   }
+  try {
+    const { revertStoneConversion } = await import('../progression/stone-conversion-ui.js');
+    await revertStoneConversion(actor);
+  } catch (err) {
+    console.warn('Mastery System | Safe Haven stone conversion revert failed', err);
+  }
   await actor.update(updates);
   try {
     const { clearMemoryRestFlags } = await import('../rules/memories.js');
@@ -308,6 +314,14 @@ export async function applySafeHavenRest(
     await clearDeathState(actor);
   } catch {
     /* death-check module unavailable */
+  }
+  try {
+    const { promptStoneConversion } = await import('../progression/stone-conversion-ui.js');
+    if (actor.isOwner || (globalThis as any).game?.user?.isGM) {
+      await promptStoneConversion(actor);
+    }
+  } catch (err) {
+    console.warn('Mastery System | Safe Haven stone conversion prompt failed', err);
   }
   const sealedAfter = forced.vitalitySealed;
   const ready = forced.vitalityReady;

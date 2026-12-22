@@ -47,10 +47,12 @@ describe('HLR pool on caster', () => {
       'mastery-system:healthLevelRecoverySpent': { 'heal-1': 1 },
     };
     const caster = {
+      type: 'character',
+      system: { mastery: { rank: 2 } },
       getFlag: vi.fn((scope: string, key: string) => flags[`${scope}:${key}`]),
     };
     expect(healPowerHlrKey(power)).toBe('heal-1');
-    expect(getHlrRemainingOnCaster(caster, power)).toBe(4); // pool 5 − spent 1
+    expect(getHlrRemainingOnCaster(caster, power)).toBe(5); // per use; daily limit still full
   });
 
   it('Restoration remaining uses the full Scarred pool', () => {
@@ -67,9 +69,11 @@ describe('HLR pool on caster', () => {
       'mastery-system:healthLevelRecoverySpent': { 'rest-1': 2 },
     };
     const caster = {
+      type: 'character',
+      system: { mastery: { rank: 2 } },
       getFlag: vi.fn((scope: string, key: string) => flags[`${scope}:${key}`]),
     };
-    expect(getHlrRemainingOnCaster(caster, power)).toBe(5); // 7 − 2
+    expect(getHlrRemainingOnCaster(caster, power)).toBe(7); // per use, not a shared pool
   });
 });
 
@@ -241,7 +245,7 @@ describe('heal chat formatting', () => {
     expect(prompt).toMatch(/data-bars="1"/);
     expect(prompt).toMatch(/data-bars="2"/);
     expect(prompt).not.toMatch(/data-bars="3"/);
-    expect(prompt).toMatch(/2<\/strong> \/ 2/);
+    expect(prompt).toMatch(/up to <strong>2<\/strong> Scarred Bar/);
     expect(prompt).toMatch(/a1/);
     expect(prompt).toMatch(/roll 10d8/);
 

@@ -267,10 +267,9 @@ describe('Movement Power token movement', () => {
     }, [{ id: 'guard', x: 300, y: 0, width: 1, height: 1, disposition: -1, reachMeters: 1, reactionsRemaining: 1 }], GRID);
     expect(plan.windows.length).toBeGreaterThan(0);
     expect(plan.windows.every((w) => w.suppressed)).toBe(true);
-    const stage = hero.getFlag('mastery-system', 'lacerateStageThisTurn');
-    expect(stage).toBeGreaterThan(0);
+    expect(hero.system.health.bars[0].current).toBe(28);
     await handleTokenMovement(token, { x: 800, y: 0 });
-    expect(hero.getFlag('mastery-system', 'lacerateStageThisTurn')).toBe(stage);
+    expect(hero.system.health.bars[0].current).toBe(28);
   });
 
   it('teleports only to a visible free space and checks endpoints', async () => {

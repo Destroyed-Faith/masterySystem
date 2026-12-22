@@ -277,6 +277,8 @@
       "npcReactionSlots": 0,
       "npcReactions": [],
       "npcSpecialTraits": [],
+      "isBoss": false,
+      "bossNegationMode": "off",
       "conditions": [],
       "statusEffects": [],
       "notes": ""

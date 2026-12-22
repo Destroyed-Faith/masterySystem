@@ -169,7 +169,7 @@ describe('buildArtifactRadialOptions weapon buttons', () => {
     expect(damage?.artifactFunctionId).toBe('dragon-breath');
     expect(ruin?.aoeShape).toBe('radius');
     expect(ruin?.ignoreWeaponDamage).toBe(true);
-    expect(ruin?.artifactRowSpecial).toMatch(/Ruin\(5\)/);
+    expect(ruin?.artifactRowSpecial).toMatch(/Ruin\(10\)/);
     expect(ruin?.forcedWeaponItemId).toBeUndefined();
     // R-17: Ruin keeps K3 identity; ruin-only via mode flags, not by clearing templateId.
     expect(ruin?.artifactPowerTemplateId).toBe('active-melee-weapon-aoe');

@@ -371,6 +371,36 @@ You are not faster in one moment. You are harder to catch in every moment.
 {{pageNumber,auto}}
 {{wide
 
+<h3 id="passive-mending-reserve">Passive: Mending Reserve <span class="tooltip">🛈
+    <span class="tooltiptext">
+      Budget: 20 PP × PL.<br>
+      Cost model: Dedicated Passive milestone; +1 Restoration Limit per 2 PL and +1 Cleanse per 4 PL.<br>
+    </span>
+  </span></h3>
+
+The healer's Passive: restore more Scarred Bars per Safe Haven Rest (normally MR × 4) and cleanse harder. Every **Cleanse(X)** you apply to any creature gains the listed bonus.
+
+**Category:** Mending Reserve.
+
+| **Level** | **Type / Category** | **Range** | **Duration** | **Effect** |
+|:--:|:--|:--:|:--:|:--|
+| **1** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +1 Scarred Bars**; every Cleanse you apply **+1**. |
+| **2** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +1 Scarred Bars**; every Cleanse you apply **+1**. |
+| **3** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +2 Scarred Bars**; every Cleanse you apply **+1**. |
+| **4** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +2 Scarred Bars**; every Cleanse you apply **+1**. |
+| **5** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +3 Scarred Bars**; every Cleanse you apply **+2**. |
+| **6** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +3 Scarred Bars**; every Cleanse you apply **+2**. |
+| **7** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +4 Scarred Bars**; every Cleanse you apply **+2**. |
+| **8** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +4 Scarred Bars**; every Cleanse you apply **+2**. |
+| **9** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +5 Scarred Bars**; every Cleanse you apply **+3**. |
+| **10** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +5 Scarred Bars**; every Cleanse you apply **+3**. |
+| **11** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +6 Scarred Bars**; every Cleanse you apply **+3**. |
+| **12** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +6 Scarred Bars**; every Cleanse you apply **+3**. |
+| **13** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +7 Scarred Bars**; every Cleanse you apply **+4**. |
+| **14** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +7 Scarred Bars**; every Cleanse you apply **+4**. |
+| **15** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +8 Scarred Bars**; every Cleanse you apply **+4**. |
+| **16** | Passive, Mending Reserve | Self | Permanent | Daily **Restoration Limit +8 Scarred Bars**; every Cleanse you apply **+4**. |
+
 <h3 id="passive-phasing">Passive: Phasing</h3>
 
 Your body no longer fully agrees to be where the world says it is.
@@ -1471,7 +1501,7 @@ This Passive does not add Attack Dice, grant Raises, apply Expose(X), reduce Spe
 
 Hostile effects fade more quickly from you, even without a dedicated recovery action.
 
-At the start of your Turn, after resolving **existing Special Ticks**, your normal **MR-based Natural Special Recovery**, and **Diminishing Decay**, apply one free **Cleanse(ceil(PL / 2))** to **yourself**. This is **in addition to**, not a replacement for, Natural Special Recovery.
+At the start of your Turn, after resolving **existing Special Ticks**, and your normal **Natural Special Recovery** (2 × MR points), apply one free **Cleanse(ceil(PL / 2))** to **yourself**. This is **in addition to**, not a replacement for, Natural Special Recovery.
 
 Apply this Cleanse using the Core's normal eligible-negative-Special rules. You may distribute its X points among one or more negative Specials on yourself that explicitly allow Cleanse; special exclusions still apply. This separate Cleanse can affect a Cleanse-eligible effect such as Root even though Root receives no Natural Special Recovery. Expired effects cannot be restored, and the Cleanse does not undo already resolved Ticks or a failed roll. It never applies a Special to another creature, Heals HP, or grants an action.
 

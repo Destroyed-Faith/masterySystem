@@ -58,14 +58,14 @@ describe('P0.3 initiative ties', () => {
   });
 });
 
-describe('P0.4 no minimum dice pool', () => {
-  it('leaves MR 4 with two dice as 2, and fails a pool of 0', () => {
-    const actor = { system: { health: { bars: [{ current: 10, max: 10 }] } } };
+describe('P0.4 Mastery floor', () => {
+  it('raises a reduced pool to the 2k2 floor', () => {
+    const actor = { system: { mastery: { rank: 4 }, health: { bars: [{ current: 10, max: 10 }] } } };
     const two = finalizeRolledPool(actor, 2, 4, { rollKind: 'attack', applyPoolPenalties: false });
     expect(two.numDice).toBe(2);
     const zero = finalizeRolledPool(actor, 0, 4, { rollKind: 'skill', applyPoolPenalties: false });
-    expect(zero.numDice).toBe(0);
-    expect(zero.autoFailReason).toBeTruthy();
+    expect(zero.numDice).toBe(2);
+    expect(zero.keepDice).toBe(2);
   });
 });
 

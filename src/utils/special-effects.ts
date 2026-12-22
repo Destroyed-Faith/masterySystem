@@ -71,7 +71,7 @@ function generateId(name: string): string {
 }
 
 /**
- * Diminishing Effects — decay X by 1 per round at start of affected creature's turn.
+ * Diminishing Effects — Natural Special Recovery may reduce X. There is no Decay.
  * Pricing: PP = startPP × T(X), with T(X) = X*(X+1)/2.
  */
 export const DIMINISHING_EFFECTS: SpecialEffect[] = [
@@ -94,7 +94,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     id: 'corrode',
     name: 'Corrode(X)',
     category: 'diminishing',
-    description: 'Your Armor is reduced by X. At the start of your turn, Corrode decays by 1.',
+    description: 'Your Armor is reduced by X. Natural Special Recovery may reduce it.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Crafting Remove Action, or Cleanse.',
@@ -109,7 +109,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     name: 'Disoriented(X)',
     category: 'diminishing',
     description:
-      'Your Attack Dice are reduced by X, to a minimum of your Mastery Rank. All dice pools used to notice, locate, track, or identify something are also reduced by X, to a minimum of your Mastery Rank. At the start of your turn, Disoriented decays by 1.',
+      'Your Attack Dice are reduced by X, to a minimum of your Mastery Rank. All dice pools used to notice, locate, track, or identify something are also reduced by X, to a minimum of your Mastery Rank. Natural Special Recovery may reduce it.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Meditation Remove Action, or Cleanse.',
@@ -124,10 +124,10 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     name: 'Challenge(X)',
     category: 'diminishing',
     description:
-      'Challenge is bound to the creature that applied it (the challenger). Whenever you build an Attack Pool for an attack that does not include the challenger as a target, remove X dice from that pool, to a minimum of your Mastery Rank. If the attack includes the challenger, Challenge does not reduce the pool. Challenge never forces you to attack, move toward, or remain near the challenger. A creature can have only one challenger at a time: reapplying from the same challenger adds stacks; Challenge from a different source replaces the current value only if the new value is higher. At the start of your turn, Challenge decays by 1.',
+      'Challenge is bound to the creature that applied it (the challenger). Whenever you build an Attack Pool for an attack that does not include the challenger as a target, remove X dice from that pool, to a minimum of your Mastery Rank. If the attack includes the challenger, Challenge does not reduce the pool. Challenge never forces you to attack, move toward, or remain near the challenger. A creature can have only one challenger at a time: reapplying from the same challenger adds stacks; Challenge from a different source replaces the current value only if the new value is higher. Natural Special Recovery may reduce it.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
-    removal: 'Cleanse, or normal decay.',
+    removal: 'Cleanse, or Natural Special Recovery.',
     hasValue: true,
     dispellable: true,
     pricing: '6 × T(X)',
@@ -137,7 +137,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     id: 'expose',
     name: 'Expose(X)',
     category: 'diminishing',
-    description: 'Your Evade is reduced by X. At the start of your turn, Expose decays by 1.',
+    description: 'Your Evade is reduced by X. Natural Special Recovery may reduce it.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Athletics Remove Action, or Cleanse.',
@@ -152,7 +152,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     name: 'Hex(X)',
     category: 'diminishing',
     description:
-      'When you are hit by a Spell, take +1d8 bonus damage for every 2 Hex, rounded up. At the start of your turn, Hex decays by 1.',
+      'When you are hit by a Spell, take +1d8 bonus damage for every Hex already present before that hit. Natural Special Recovery may reduce Hex.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Meditation Remove Action, or Cleanse.',
@@ -167,7 +167,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     name: 'Lacerate(X)',
     category: 'diminishing',
     description:
-      'Lacerate punishes movement. The first time each turn you voluntarily move more than 0 m, take X damage. If you voluntarily move more than half your Speed that turn, take +X damage again. If you Dash / Sprint / otherwise voluntarily exceed your normal Speed, take +X damage again. Forced movement does not trigger Lacerate unless a Power explicitly says otherwise.',
+      'Heavy Special. Each Movement Event that changes position deals the stored Lacerate value once. Each Cleanse, Recovery, or Special Negation point removes 5 Lacerate.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Medicine Remove Action, or Cleanse.',
@@ -182,7 +182,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     name: 'Mark(X)',
     category: 'diminishing',
     description:
-      'When a creature hits a target affected by Mark, it may spend any amount of Mark from that target before final damage is applied. The amount spent becomes the Damage Floor for that damage roll: each damage die that rolled lower than the spent value is treated as if it had rolled that value. After the roll is adjusted, reduce Mark by the amount spent. At the start of your turn, Mark decays by 1.',
+      'When a creature hits a target affected by Mark, it may spend any amount of Mark present before that hit. Each spent point adds +1d8 to that hit Damage Roll. Then reduce Mark by the amount spent. Natural Special Recovery may reduce Mark.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Concealment Remove Action, or Cleanse.',
@@ -212,7 +212,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     name: 'Ruin(X)',
     category: 'diminishing',
     description:
-      'At Tick, take 4 × X damage. Ruin damage ignores Armor. Eligible Damage Reduction still applies. At the start of your turn, after the Tick, Natural Special Recovery may reduce Ruin, then Ruin decays by 1.',
+      'Heavy Special. Each newly added Ruin point deals 1 damage immediately. Each start-of-Turn Tick deals damage equal to the current Ruin. Both ignore Armor. At the start of the turn, after the Tick, Natural Special Recovery may reduce Ruin. Each Cleanse, Recovery, or Special Negation point removes 2 Ruin.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Medicine Remove Action, or Cleanse.',
@@ -227,7 +227,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     name: 'Slow(X)',
     category: 'diminishing',
     description:
-      'Your Speed is reduced by X m. If you do not voluntarily move at least 1 m during your turn, take X damage at the end of your turn. At the start of your turn, Slow decays by 1.',
+      'Your Speed is reduced by X m. If you do not voluntarily move at least 1 m during your turn, take X damage at the end of your turn. Natural Special Recovery may reduce it.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Athletics Remove Action, or Cleanse.',
@@ -242,7 +242,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     name: 'Soulburn(X)',
     category: 'diminishing',
     description:
-      'Whenever you build a dice pool based on Wits, Influence, or Resolve, remove X dice from that pool. Soulburn reduces rolled dice pools only — never the Attribute itself, Keep, Damage Pools, Health, derived values, or resource maximums. Apply it with other flat pool changes before the percentage-based Health Penalty; the final pool cannot drop below your Mastery Rank. At the start of your turn, Soulburn decays by 1.',
+      'Whenever you build a dice pool based on Wits, Influence, or Resolve, remove X dice from that pool. Soulburn reduces rolled dice pools only — never the Attribute itself, Keep, Damage Pools, Health, derived values, or resource maximums. Apply it with other flat pool changes before the percentage-based Health Penalty; the final pool cannot drop below your Mastery Rank. Natural Special Recovery may reduce it.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Occultism Remove Action, or Cleanse.',
@@ -257,7 +257,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     name: 'Sundered(X)',
     category: 'diminishing',
     description:
-      'When you are hit by a non-Spell attack, take +1d8 bonus damage for every 2 Sundered, rounded up. At the start of your turn, Sundered decays by 1.',
+      'When you are hit by a non-Spell attack, take +1d8 bonus damage for every Sundered already present before that hit. Natural Special Recovery may reduce Sundered.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Athletics Remove Action, or Cleanse.',
@@ -272,7 +272,7 @@ export const DIMINISHING_EFFECTS: SpecialEffect[] = [
     name: 'Weaken(X)',
     category: 'diminishing',
     description:
-      'Whenever you build a dice pool based on Might, Agility, or Intellect, remove X dice from that pool. Weaken reduces rolled dice pools only — never the Attribute itself, Keep, Damage Pools, Health, derived values, or resource maximums. Apply it with other flat pool changes before the percentage-based Health Penalty; the final pool cannot drop below your Mastery Rank. At the start of your turn, Weaken decays by 1.',
+      'Whenever you build a dice pool based on Might, Agility, or Intellect, remove X dice from that pool. Weaken reduces rolled dice pools only — never the Attribute itself, Keep, Damage Pools, Health, derived values, or resource maximums. Apply it with other flat pool changes before the percentage-based Health Penalty; the final pool cannot drop below your Mastery Rank. Natural Special Recovery may reduce it.',
     duration: 'Diminishing (X→0)',
     stacking: 'Yes',
     removal: 'Medicine Remove Action, or Cleanse.',

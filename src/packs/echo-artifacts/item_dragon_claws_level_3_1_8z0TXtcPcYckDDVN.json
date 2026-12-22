@@ -41,8 +41,8 @@
         "range": "Self",
         "aoe": "Radius 3m",
         "duration": "Instant",
-        "effect": "Apply **Lacerate(5)** to each hit creature; **no damage**.",
-        "special": "Lacerate(5)",
+        "effect": "Apply **Lacerate(25)** to each hit creature; **no damage**.",
+        "special": "Lacerate(25)",
         "powerTemplateId": "active-melee-aoe-damage-t4",
         "chosenSpecialKey": "lacerate",
         "rank": 4
@@ -84,9 +84,9 @@
         "powerTemplateId": "active-melee-aoe-damage-t4",
         "displayName": "Rending Spiral",
         "stageEffectTexts": [
-          "Apply **Lacerate(5)** to each hit creature; **no damage**.",
-          "Apply **Lacerate(7)** to each hit creature; **no damage**. This replaces Rending Spiral I.",
-          "Apply **Lacerate(9)** to each hit creature; **no damage**. This replaces Rending Spiral II."
+          "Apply **Lacerate(25)** to each hit creature; **no damage**.",
+          "Apply **Lacerate(35)** to each hit creature; **no damage**. This replaces Rending Spiral I.",
+          "Apply **Lacerate(45)** to each hit creature; **no damage**. This replaces Rending Spiral II."
         ],
         "chosenSpecial": {
           "key": "lacerate",
@@ -335,7 +335,7 @@
       {
         "id": "dragonClaws-pw-2",
         "name": "Rending Spiral I",
-        "fluff": "Special: Lacerate(5)",
+        "fluff": "Special: Lacerate(25)",
         "category": "active",
         "tags": [],
         "cost": {
@@ -392,7 +392,7 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Apply **Lacerate(5)** to each hit creature; **no damage**."
+              "text": "Apply **Lacerate(25)** to each hit creature; **no damage**."
             },
             "specials": [],
             "lvl": 2
@@ -774,7 +774,7 @@
       ],
       "echoBound": "dragonborn",
       "echoArtifactKey": "dragonClaws",
-      "seedVersion": 64
+      "seedVersion": 66
     }
   },
   "_id": "8z0TXtcPcYckDDVN",

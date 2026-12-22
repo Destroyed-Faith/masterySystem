@@ -71,6 +71,10 @@ export interface RollOptions {
   applyFear?: boolean;
   /** Dice removed by Parry: the Mastery Rank pool floor does not give them back. */
   floorExemptDice?: number;
+  /** Fear Checks and Disadvantage control rolls stay Resolve k1. Dice floor still applies. */
+  specialKeepOne?: boolean;
+  /** Disable the Mastery floor (default on for every non-damage roll). */
+  applyPoolFloor?: boolean;
   /**
    * Resolved actor instance for the pool-finalize stage. Needed for
    * unlinked-token (synthetic) actors whose id is not in `game.actors`.
@@ -611,13 +615,15 @@ export async function masteryRoll(options: RollOptions): Promise<MasteryRollResu
           applyPoolPenalties: !!options.applyPoolPenalties,
           ...(options.applyFear !== undefined ? { applyFear: options.applyFear } : {}),
           ...(options.floorExemptDice ? { floorExemptDice: options.floorExemptDice } : {}),
+          ...(options.specialKeepOne ? { specialKeepOne: true } : {}),
+          ...(options.applyPoolFloor === false ? { applyPoolFloor: false } : {}),
         });
         numDice = finalized.numDice;
         if (numDice <= 0) {
           keepDice = 0;
           autoFailReason = finalized.autoFailReason || 'Pool of 0 dice';
-        } else if (keepDice > numDice) {
-          keepDice = numDice;
+        } else {
+          keepDice = Math.max(1, Math.min(numDice, finalized.keepDice || keepDice));
         }
         autoFailReason = autoFailReason || finalized.autoFailReason;
         for (const note of finalized.notes) {
@@ -1071,7 +1077,7 @@ async function sendRollToChat(
                 )} Paid${
                       skillCheckMeta.trained === false
                         ? ' · Untrained (no Raises)'
-                        : ' · Free Raises after success (panel below)'
+                        : ''
                     }</span>
               </div>`
                   : ''

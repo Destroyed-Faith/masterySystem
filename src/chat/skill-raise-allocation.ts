@@ -137,7 +137,7 @@ function buildPanelHtml(snapshot: SkillCheckResolvedSnapshot, interactive: boole
   }
 
   if (!interactive) {
-    return `<div class="ms-sra-pending-ro">Raises: ${budget.paid} Paid · Free Raises after success — waiting for the player or GM.</div>`;
+    return `<div class="ms-sra-pending-ro">Raises: ${budget.paid} Paid — waiting for the player or GM.</div>`;
   }
 
   const memories = listUnusedMemoriesForSnapshot(snapshot);
@@ -192,7 +192,7 @@ function buildPanelHtml(snapshot: SkillCheckResolvedSnapshot, interactive: boole
     <div class="ms-sra-panel" data-ms-sra="1">
       <div class="ms-sra-free-block">
         <div class="ms-sra-balance">
-          <b>Free Raises (after success)</b>
+          <b>Free Raises</b>
           <strong class="ms-sra-free-live">0 Free</strong>
         </div>
         <p class="ms-sra-hint">Memories and/or GM Free Raises. Add Free first, then spend them on effects below.</p>

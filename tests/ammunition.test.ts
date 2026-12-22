@@ -141,7 +141,7 @@ function bow(id = 'longbow') {
 function crossbow(id = 'crossbow') {
   return makeItem(id, {
     type: 'weapon',
-    name: 'Light Crossbow',
+    name: 'Crossbow',
     weaponType: 'ranged',
     hands: 2,
     requiresAmmunition: true,

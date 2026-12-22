@@ -244,8 +244,8 @@ describe('Batch 7 — Maintenance selection (Z03)', () => {
 });
 
 describe('Batch 7 — Ruin tick unchanged', () => {
-  it('Ruin tick is still 4 × X', () => {
-    expect(ruinTickDamage(3)).toBe(12);
+  it('Ruin tick equals the stored value', () => {
+    expect(ruinTickDamage(3)).toBe(3);
     expect(ruinTickDamage(0)).toBe(0);
   });
 });

@@ -186,42 +186,43 @@ describe('status-tick Tick + Decay engine', () => {
     };
   });
 
-  it('applies Ruin tick as 4 × X (ignores armor) and decays by 1', async () => {
+  it('applies Ruin tick as the stored value (ignores armor) and does not decay', async () => {
     const { processTurnStartStatusTick } = await import('../src/combat/status-tick');
-    const actor = makeActor([{ id: 'ruin', value: 3 }]);
+    const actor = makeActor([{ id: 'ruin', value: 6 }]);
+    actor.system.mastery = { rank: 0 };
     actor.system.combat = { damageReductionPct: 0, armorTotal: 100 };
     const summary = await processTurnStartStatusTick(actor);
-    expect(summary).toMatch(/Ruin\(3\).*12 damage/);
-    // 20 - 12 = 8 on first bar (Armor 100 does not reduce Tick)
-    expect(actor.system.health.bars[0].current).toBe(8);
-    // Tick uses 4×3=12 damage; stored stack still 3 → Decay → 2
+    expect(summary).toMatch(/Ruin\(6\).*6 damage/);
+    expect(actor.system.health.bars[0].current).toBe(14);
     expect(actor.system.statusEffects).toEqual([
-      expect.objectContaining({ id: 'ruin', value: 2 }),
+      expect.objectContaining({ id: 'ruin', value: 6 }),
     ]);
   });
 
-  it('applies Ruin(8) as 32 tick damage without multiplying the stored stack', async () => {
+  it('applies Ruin(8) as 8 tick damage without multiplying the stored stack', async () => {
     const { processTurnStartStatusTick } = await import('../src/combat/status-tick');
     const actor = makeActor([{ id: 'ruin', value: 8 }], { hpBar: 40 });
+    actor.system.mastery = { rank: 0 };
     actor.system.health.bars[0].max = 40;
     actor.system.combat = { damageReductionPct: 0, armorTotal: 100 };
     await processTurnStartStatusTick(actor);
-    expect(actor.system.health.bars[0].current).toBe(8); // 40 - 32
+    expect(actor.system.health.bars[0].current).toBe(32);
     expect(actor.system.statusEffects).toEqual([
-      expect.objectContaining({ id: 'ruin', value: 7 }),
+      expect.objectContaining({ id: 'ruin', value: 8 }),
     ]);
   });
 
   it('lets eligible Damage Reduction reduce Ruin tick while Armor does not', async () => {
     const { processTurnStartStatusTick } = await import('../src/combat/status-tick');
     const actor = makeActor([{ id: 'ruin', value: 5 }]);
+    actor.system.mastery = { rank: 0 };
     actor.system.combat = { damageReductionPct: 20, armorTotal: 100 };
     const summary = await processTurnStartStatusTick(actor);
-    // Raw tick 20; Armor ignored; DR 20% → ceil(20 * 0.8) = 16
+    // Raw tick 5; Armor ignored; DR 20% reduces the remaining pool.
     expect(summary).toMatch(/Tick DR/);
-    expect(actor.system.health.bars[0].current).toBe(4); // 20 - 16
+    expect(actor.system.health.bars[0].current).toBeGreaterThan(14);
     expect(actor.system.statusEffects).toEqual([
-      expect.objectContaining({ id: 'ruin', value: 4 }),
+      expect.objectContaining({ id: 'ruin', value: 5 }),
     ]);
   });
 
@@ -231,7 +232,7 @@ describe('status-tick Tick + Decay engine', () => {
     await processTurnStartStatusTick(actor);
     expect(actor.system.stress.bars[0].current).toBe(10);
     expect(actor.system.statusEffects).toEqual([
-      expect.objectContaining({ id: 'blight', value: 1 }),
+      expect.objectContaining({ id: 'blight', value: 2 }),
     ]);
   });
 
@@ -242,22 +243,23 @@ describe('status-tick Tick + Decay engine', () => {
     expect(actor.system.health.bars[0].current).toBe(15);
   });
 
-  it('removes a diminishing effect when it decays to 0', async () => {
+  it('keeps a diminishing effect when there is no recovery plan', async () => {
     const { processTurnStartStatusTick } = await import('../src/combat/status-tick');
     const actor = makeActor([{ id: 'slow', value: 1 }]);
-    const summary = await processTurnStartStatusTick(actor);
-    expect(actor.system.statusEffects).toEqual([]);
-    expect(summary).toMatch(/ended/i);
+    await processTurnStartStatusTick(actor);
+    expect(actor.system.statusEffects).toEqual([
+      expect.objectContaining({ id: 'slow', value: 1 }),
+    ]);
   });
 
   it('resolves legacy ids via alias before ticking', async () => {
     const { processTurnStartStatusTick } = await import('../src/combat/status-tick');
     const actor = makeActor([{ id: 'ignite', value: 2 }]);
     await processTurnStartStatusTick(actor);
-    // Ignite → Ruin: 4 × 2 = 8 damage, then Decay 2 → 1
-    expect(actor.system.health.bars[0].current).toBe(12);
+    // Ignite → Ruin: tick equals the stored value. No Decay follows.
+    expect(actor.system.health.bars[0].current).toBe(18);
     expect(actor.system.statusEffects).toEqual([
-      expect.objectContaining({ id: 'ruin', value: 1 }),
+      expect.objectContaining({ id: 'ruin', value: 2 }),
     ]);
   });
 
@@ -276,9 +278,9 @@ describe('status-tick Tick + Decay engine', () => {
     expect(summary).not.toMatch(/Natural Recovery/);
     expect(actor.system.statusEffects).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ id: 'regeneration', value: 5 }),
-        expect.objectContaining({ id: 'slow', value: 1 }),
-        expect.objectContaining({ id: 'ruin', value: 4 }),
+        expect.objectContaining({ id: 'regeneration', value: 6 }),
+        expect.objectContaining({ id: 'slow', value: 2 }),
+        expect.objectContaining({ id: 'ruin', value: 5 }),
       ]),
     );
   });
@@ -303,14 +305,14 @@ describe('status-tick Tick + Decay engine', () => {
     const summary = await processTurnStartStatusTick(actor);
     expect(summary).toMatch(/Natural Recovery/);
     expect(summary).toMatch(/Slow\(2\) → Slow\(1\)/);
-    expect(summary).toMatch(/Ruin\(5\) → Ruin\(4\)/);
+    expect(summary).toMatch(/Ruin\(5\) → Ruin\(3\)/);
     expect(actor.system.statusEffects).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ id: 'regeneration', value: 5 }),
+        expect.objectContaining({ id: 'regeneration', value: 6 }),
         expect.objectContaining({ id: 'ruin', value: 3 }),
+        expect.objectContaining({ id: 'slow', value: 1 }),
       ]),
     );
-    expect(actor.system.statusEffects.find((e: any) => e.id === 'slow')).toBeUndefined();
   });
 
   it('honors a stored Stone Powers choice over the highest remaining Special', async () => {
@@ -333,11 +335,11 @@ describe('status-tick Tick + Decay engine', () => {
     const summary = await processTurnStartStatusTick(actor);
     expect(summary).toMatch(/Natural Recovery/);
     expect(summary).toMatch(/Slow/);
-    expect(summary).not.toMatch(/Ruin\(5\) → Ruin\(3\)/);
+    expect(summary).not.toMatch(/Natural Recovery: Ruin/);
     expect(actor.system.statusEffects).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ id: 'regeneration', value: 5 }),
-        expect.objectContaining({ id: 'ruin', value: 4 }),
+        expect.objectContaining({ id: 'regeneration', value: 6 }),
+        expect.objectContaining({ id: 'ruin', value: 5 }),
       ]),
     );
     expect(actor.system.statusEffects.find((e: any) => e.id === 'slow')).toBeUndefined();

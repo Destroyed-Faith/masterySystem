@@ -1391,6 +1391,22 @@ const RAW_PASSIVE_TEMPLATES: PowerTemplate[] = [
         },
     }),
     basePassive({
+        id: 'passive-mending-reserve',
+        name: 'Mending Reserve',
+        subfamily: 'mending-reserve',
+        passiveType: 'Passive, Mending Reserve',
+        fluff: 'Restore more Scarred Bars per Safe Haven Rest and cleanse harder.',
+        perLevel: (lvl) => {
+            const limit = Math.ceil(lvl / 2);
+            const cleanse = Math.ceil(lvl / 4);
+            return {
+                text:
+                    `Daily **Restoration Limit +${limit} Scarred Bars**; every Cleanse you apply **+${cleanse}**.`,
+                mechanics: { mendingReserveLimit: limit, mendingReserveCleanse: cleanse },
+            };
+        },
+    }),
+    basePassive({
         id: 'passive-special-amplification',
         name: 'Special Amplification',
         subfamily: 'special-amplification',

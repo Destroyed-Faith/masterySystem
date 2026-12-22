@@ -489,7 +489,7 @@ export async function openStatusAddDialog(actor: any): Promise<void> {
         </label>
         <label class="ms-status-add-dialog__field js-status-add-value-wrap">
           <span>Stufe</span>
-          <input type="number" class="js-status-add-value" min="1" max="30" step="1" value="1" title="Stufe" name="ms-js-status-add-value" form="ms-ui-only"/>
+          <input type="number" class="js-status-add-value" min="1" max="200" step="1" value="1" title="Stufe" name="ms-js-status-add-value" form="ms-ui-only"/>
         </label>
       </form>`,
       buttons: {

@@ -4,6 +4,7 @@
  */
 
 import { attributeScalingEnabled } from '../utils/calculations.js';
+import { formatHeavySpecialLabel } from '../combat/heavy-specials.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
 import { getPowerDefinitionRank } from '../utils/power-definition-rank.js';
 import {
@@ -146,7 +147,7 @@ function escapeHtmlAttr(raw: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 }
-import { computeMarkFloorBonus, clampMarkSpend, listUsefulMarkSpends } from './mark-floor.js';
+import { clampMarkSpend, listUsefulMarkSpends, markBonusDice } from './mark-floor.js';
 import { resolveLiveActor, tokenIdOfActor } from '../system/status-target.js';
 import { formatEffectReference, getEffectById } from '../utils/special-effects.js';
 import { penetrationArmorIgnored, selectOnHitSpecialEffects } from '../utils/weapon-specials.js';
@@ -161,7 +162,7 @@ function normalizeWeaponSpecial(s: any): string {
   return String(s ?? '').trim();
 }
 
-export { computeMarkFloorBonus, clampMarkSpend, listUsefulMarkSpends } from './mark-floor.js';
+export { clampMarkSpend, markBonusDice } from './mark-floor.js';
 
 /**
  * Add `bonusDice` d8 to a damage formula. Empty / "0" → "Nd8"; pure "Xd8" →
@@ -1333,7 +1334,7 @@ export function formatDamageSpecialsLabel(specialsUsed: readonly string[] | null
     const key = s.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push(s);
+    out.push(formatHeavySpecialLabel(s));
   }
   return out.join(', ');
 }
@@ -1449,10 +1450,11 @@ function createDamageCardContent(
   const markMax = Math.max(0, Math.floor(Number(targetMarkValue) || 0));
   let markSpendSection = '';
   if (markMax > 0) {
-    // Spend is chosen on the post-roll damage card — this only announces Mark.
     markSpendSection = `
       <div class="raises-section mark-spend-section">
-        <p class="raises-description">Mark(${markMax}) on target — after the roll, spend it on the damage card if it raises the total.</p>
+        <label class="raises-description" for="mark-spend-input">Spend Mark (0–${markMax})</label>
+        <input id="mark-spend-input" class="mark-spend-input" type="number" min="0" max="${markMax}" step="1" value="${markMax}" />
+        <p class="raises-description">Each spent point adds +1d8 before the Damage Roll. Mark applied by this hit is usable from the next hit.</p>
       </div>`;
   }
   const splitHeader = splitBanner
@@ -1919,8 +1921,11 @@ export function attachDamageCardHandlers(messageId: string): void {
     
     const raiseSelections: Map<number, { type: 'special' | 'damage'; value: string }> = new Map();
 
-    // Mark spend is chosen AFTER the roll via a post-roll prompt inside
-    // calculateDamageResult (exact "total → new total" options per spend).
+    const markOnTarget = Math.max(0, Number((await import('../system/active-specials.js')).getActiveSpecialValue(target, 'mark')) || 0);
+    const markRaw = messageElement.find('.mark-spend-input').val();
+    const markSpend = markOnTarget > 0
+      ? clampMarkSpend(markOnTarget, markRaw == null || markRaw === '' ? markOnTarget : Number(markRaw))
+      : 0;
     // Defer HP apply so the damage chat can post before the Reaction Window.
     const result = await calculateDamageResult(
       flags.baseDamage,
@@ -1953,6 +1958,7 @@ export function attachDamageCardHandlers(messageId: string): void {
         allOutDamageDice: Math.max(0, Math.floor(Number(flags.allOutDamageDice) || 0)),
         isSpell: flags.powerIsSpell === true || flags.npcIsSpell === true,
         weave: flags.weave === true,
+        markSpend,
       },
     );
     // Mechanical npcStressD8 / Stress on hit retired.
@@ -3477,6 +3483,10 @@ export async function calculateDamageResult(
      * already counts for vulnerability riders on this same hit.
      */
     weave?: boolean;
+    /** Mark points spent before the Damage Roll. Each point adds +1d8. */
+    markSpend?: number;
+    /** Reroll: Mark was already consumed on the first roll. */
+    markAlreadyConsumed?: boolean;
   },
 ): Promise<DamageResult> {
   // Rulebook attack sequence step 7: Phasing resolves after the hit is
@@ -3964,13 +3974,29 @@ export async function calculateDamageResult(
   }
 
   // Diminishing vulnerability riders on the defender:
-  //   Hex(X)      → +1d8 per 2 Hex (rounded up) when hit by a Spell.
-  //   Sundered(X) → +1d8 per 2 Sundered (rounded up) when hit by a non-Spell.
-  // Mark(X) Damage Floor is chosen AFTER the roll (post-roll prompt below).
+  //   Hex(X)      → +Xd8 when hit by a Spell.
+  //   Sundered(X) → +Xd8 when hit by a non-Spell.
+  // Mark spend adds +1d8 per spent point before the Damage Roll.
   let vulnerabilityBonusRolled = 0;
-  // Deferred until after the Faith-Fracture reroll gate — a reroll must not
-  // consume the target's Mark twice.
   let markSpendToConsume = 0;
+  try {
+    const markPresent = target
+      ? Math.max(0, (await import('../system/active-specials.js')).getActiveSpecialValue(target, 'mark'))
+      : 0;
+    const spend = damageRollOpts?.markAlreadyConsumed
+      ? markBonusDice(Number(damageRollOpts?.markSpend) || 0)
+      : clampMarkSpend(markPresent, Number(damageRollOpts?.markSpend) || 0);
+    if (spend > 0) {
+      const markRoll = await rollDiceWithDetail(`${spend}d8`, `Mark spend (+${spend}d8)`);
+      vulnerabilityBonusRolled += markRoll.total;
+      if (markRoll.line) rollDetails.push(markRoll.line);
+      if (markRoll.roll) damageChatRolls.push(markRoll.roll);
+      specialsUsed.push(`Mark spent ${spend} → +${spend}d8`);
+      if (!damageRollOpts?.markAlreadyConsumed) markSpendToConsume = spend;
+    }
+  } catch (e) {
+    console.warn('Mastery System | [CALCULATE DAMAGE] Mark spend failed', e);
+  }
   try {
     if (target) {
       const { getActiveSpecialValue } = await import('../system/active-specials.js');
@@ -4108,6 +4134,8 @@ export async function calculateDamageResult(
           raiseBonusLabel: damageRollOpts?.raiseBonusLabel,
           isSpell: damageRollOpts?.isSpell === true,
           weave: damageRollOpts?.weave === true,
+          markSpend: Math.max(0, Math.floor(Number(damageRollOpts?.markSpend) || 0)),
+          markAlreadyConsumed: true,
         },
       );
       rerolled.rollDetails = [
@@ -4119,49 +4147,7 @@ export async function calculateDamageResult(
     if (faithChoice.messageId) prePostedChatMessageId = faithChoice.messageId;
   }
 
-  // Mark(X) Damage Floor — chosen AFTER the roll on the damage chat card
-  // ("Mark 4: 30 → 45"). No extra Dialog. Runs after the reroll gate so the
-  // floor applies to the final dice; a reroll never consumes Mark twice.
-  try {
-    if (target) {
-      const { getActiveSpecialValue } = await import('../system/active-specials.js');
-      const mark = Math.max(0, getActiveSpecialValue(target, 'mark'));
-      if (mark > 0) {
-        const floorRolls = [...damageChatRolls, ...activeCountedFloorSources];
-        const useful = listUsefulMarkSpends(floorRolls, mark);
-        if (useful.length === 0) {
-          rollDetails.push(`Mark(${mark}) available — all damage dice already ≥ ${mark}, nothing to gain`);
-        } else {
-          const markChoice = await promptMarkSpend(
-            attacker,
-            target,
-            mark,
-            totalDamage,
-            rollDetails,
-            damageChatRolls,
-            0,
-            prePostedChatMessageId,
-            activeCountedFloorSources,
-          );
-          if (markChoice.messageId) prePostedChatMessageId = markChoice.messageId;
-          const spend = markChoice.spend;
-          if (spend > 0) {
-            const markFloorBonus = computeMarkFloorBonus(floorRolls, spend);
-            totalDamage += markFloorBonus;
-            rollDetails.push(`Mark(${mark}) spend ${spend} → floor ${spend} (+${markFloorBonus})`);
-            specialsUsed.push(`Mark spent ${spend} (floor ${spend})`);
-            markSpendToConsume = spend;
-          } else {
-            rollDetails.push(`Mark(${mark}) available — not spent`);
-          }
-        }
-      }
-    }
-  } catch (e) {
-    console.warn('Mastery System | [CALCULATE DAMAGE] Mark prompt failed', e);
-  }
-
-  // Mark spend deferred from the dice phase (see markSpendToConsume above).
+  // Mark spend deferred until after the reroll gate so a reroll does not consume Mark twice.
   if (markSpendToConsume > 0 && target) {
     try {
       await consumeTargetMark(target, markSpendToConsume);

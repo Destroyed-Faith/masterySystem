@@ -73,7 +73,7 @@ function mockBuffActor(mechanics: Record<string, unknown>) {
 
 describe('Offensive Active Buff expansion 2026-10-24', () => {
   it('keeps core Buffs + selectable offensive expansion; legacy auras retired from FINAL list', () => {
-    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toHaveLength(35);
+    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toHaveLength(37);
     for (const id of ORIGINAL_CORE) expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain(id);
     for (const id of OFFENSIVE_STILL_SELECTABLE) expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain(id);
     // Batch 8.1: legacy auras no longer selectable; 14 Special Auras are in the pick list.
@@ -84,7 +84,7 @@ describe('Offensive Active Buff expansion 2026-10-24', () => {
     expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain('ab-hex-aura');
     expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).not.toContain('ab-maximization');
     expect(ACTIVE_BUFF_TEMPLATES.some((t) => t.templateId === 'ab-maximization')).toBe(false);
-    expect(new Set(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).size).toBe(35);
+    expect(new Set(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).size).toBe(37);
     void NEW_IDS;
   });
 
@@ -151,9 +151,9 @@ describe('Offensive Active Buff expansion 2026-10-24', () => {
   });
 
   it('Focus Offensive / Defensive / All after Batch 8.1 Special Auras', () => {
-    expect(filterCatalog({ category: 'activeBuff' })).toHaveLength(35);
-    expect(filterCatalog({ category: 'activeBuff', uiActiveBuffFocus: 'offensive' })).toHaveLength(21);
-    expect(filterCatalog({ category: 'activeBuff', uiActiveBuffFocus: 'defensive' })).toHaveLength(15);
+    expect(filterCatalog({ category: 'activeBuff' })).toHaveLength(37);
+    expect(filterCatalog({ category: 'activeBuff', uiActiveBuffFocus: 'offensive' })).toHaveLength(22);
+    expect(filterCatalog({ category: 'activeBuff', uiActiveBuffFocus: 'defensive' })).toHaveLength(16);
   });
 
   it('runtime: personal Armor Reduction / Evade / SR piercing / Area Expansion', () => {

@@ -275,7 +275,14 @@ export async function usePendingResolveHealing(
   }
   resolveHealingInFlight.add(guardKey);
   try {
-    const profile = healingRankProfile(pending?.rank ?? 1);
+    let masteryRank = 2;
+    try {
+      const { getRulesMasteryRank } = await import('../utils/mastery-rank-sync.js');
+      masteryRank = getRulesMasteryRank(source);
+    } catch {
+      masteryRank = 2;
+    }
+    const profile = healingRankProfile(pending?.rank ?? 1, masteryRank);
     const candidates = stoneTargetCandidates(source, combatant);
     const forcedTarget = opts?.targetActor ?? null;
     const forcedId = forcedTarget ? String(forcedTarget.id || '') : '';
@@ -289,12 +296,24 @@ export async function usePendingResolveHealing(
       sourceName: String(source?.name || 'Someone'),
       candidates,
       preselectedTargetId: forcedId || null,
+      masteryRank,
       choose: (legal) =>
         promptStoneTarget({
           title: 'Healing',
           hint: `Choose yourself or one ally within ${profile.rangeM} m. Healing rolls ${profile.dice}d8 into the current Health Bar.`,
           legal,
         }),
+      chooseMany: async (legal, maxTargets) => {
+        const { promptSelectablePlayerTargets } = await import('./ally-stone-target.js');
+        const picked = await promptSelectablePlayerTargets({
+          caster: source,
+          title: 'Healing',
+          hint: `Choose up to ${maxTargets} creatures (yourself and/or allies) within ${profile.rangeM} m. Roll ${profile.dice}d8 once and apply to each.`,
+          maxTargets,
+        });
+        const legalIds = new Set(legal.map((row) => row.id));
+        return picked.map((actor: any) => String(actor?.id || '')).filter((id: string) => legalIds.has(id));
+      },
       // Maximization is decided by the roll that is about to happen (R-02 / R-05 §8).
       roll: async (formula) => {
         let useFormula = formula;

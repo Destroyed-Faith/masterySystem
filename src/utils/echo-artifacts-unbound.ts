@@ -284,7 +284,7 @@ function witchMainSpellPrinted(
     case 'weaken':
       return { label: 'Weaken', ranks: [2, 3, 4] };
     case 'ruin':
-      return { label: 'Ruin', ranks: [6, 10, 13] };
+      return { label: 'Ruin', ranks: [12, 20, 26] };
     case 'blight':
       return { label: 'Blight', ranks: [8, 12, 16] };
   }

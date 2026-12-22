@@ -167,10 +167,22 @@ export async function activatePassiveRegeneration(
   }
   const want = Math.max(0, Math.floor(Number(bars) || 0));
   if (want <= 0) return { ok: false, restored: 0, remaining: state.remaining, reason: 'zero' };
-  const spend = Math.min(want, state.remaining);
+  let spend = Math.min(want, state.remaining);
+  try {
+    const { restorationLimitRemaining } = await import('./restoration-limit.js');
+    spend = Math.min(spend, restorationLimitRemaining(actor));
+  } catch {
+    /* limit module optional in isolated tests */
+  }
   if (spend <= 0) return { ok: false, restored: 0, remaining: 0, reason: 'exhausted' };
 
   const { restored } = await restoreScarredHealthBars(actor, spend);
+  try {
+    const { spendRestorationLimit } = await import('./restoration-limit.js');
+    await spendRestorationLimit(actor, restored);
+  } catch {
+    /* optional */
+  }
   if (restored <= 0) {
     return { ok: false, restored: 0, remaining: state.remaining, reason: 'no-scarred' };
   }

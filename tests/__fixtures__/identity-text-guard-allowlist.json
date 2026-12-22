@@ -3,13 +3,13 @@
   "entries": [
     {
       "file": "src\\combat\\active-buff-lifecycle.ts",
-      "line": 270,
+      "line": 271,
       "match": "name.includes(",
       "reason": "K8.b/f — pre-K9 missing-ID name-class bridge"
     },
     {
       "file": "src\\combat\\active-buff-lifecycle.ts",
-      "line": 271,
+      "line": 272,
       "match": "name.includes(",
       "reason": "K8.b/f — pre-K9 missing-ID name-class bridge"
     },
@@ -39,7 +39,7 @@
     },
     {
       "file": "src\\combat\\heal-resolution.ts",
-      "line": 329,
+      "line": 330,
       "match": "toLowerCase().includes(",
       "reason": "K8.e — pre-K9 missing-ID bridge (heal/cleanse text)"
     },
@@ -105,13 +105,13 @@
     },
     {
       "file": "src\\combat\\persistent-zone-runtime.ts",
-      "line": 117,
+      "line": 127,
       "match": "tags.includes(",
       "reason": "C2 — spell/tag delivery (not power-name)"
     },
     {
       "file": "src\\combat\\raise-resolution.ts",
-      "line": 718,
+      "line": 752,
       "match": "tags.includes(",
       "reason": "C2 — spell/tag delivery (not power-name)"
     },
@@ -147,7 +147,7 @@
     },
     {
       "file": "src\\combat\\reaction-window-chat.ts",
-      "line": 1149,
+      "line": 1244,
       "match": "toLowerCase().includes(",
       "reason": "K8.b/f — pre-K9 missing-ID name-class bridge"
     },
@@ -237,19 +237,19 @@
     },
     {
       "file": "src\\combat\\action-economy.ts",
-      "line": 1222,
+      "line": 1237,
       "match": "isUltimateProgressionRow",
       "reason": "K8 instance display — resolve Artifact grant name via slot/ultimate row helpers"
     },
     {
       "file": "src\\combat\\action-economy.ts",
-      "line": 1225,
+      "line": 1240,
       "match": "isUltimateProgressionRow",
       "reason": "K8 instance display — resolve Artifact grant name via slot/ultimate row helpers"
     },
     {
       "file": "src\\combat\\action-economy.ts",
-      "line": 1226,
+      "line": 1241,
       "match": "isUltimateProgressionRow",
       "reason": "K8 instance display — resolve Artifact grant name via slot/ultimate row helpers"
     },
@@ -279,55 +279,55 @@
     },
     {
       "file": "src\\radial-menu\\artifact-options.ts",
-      "line": 555,
+      "line": 556,
       "match": "const stageSuffix",
       "reason": "display"
     },
     {
       "file": "src\\radial-menu\\options.ts",
-      "line": 142,
+      "line": 144,
       "match": "includes('artifact only')",
       "reason": "display"
     },
     {
       "file": "src\\radial-menu\\options.ts",
-      "line": 573,
+      "line": 575,
       "match": "name.includes('bless')",
       "reason": "K8.a/c — missing-ID segment/row text bridge"
     },
     {
       "file": "src\\radial-menu\\options.ts",
-      "line": 584,
+      "line": 586,
       "match": "name.includes('feather fall')",
       "reason": "K8.a/c — missing-ID segment/row text bridge"
     },
     {
       "file": "src\\radial-menu\\options.ts",
-      "line": 662,
+      "line": 664,
       "match": "tags.includes",
       "reason": "K8.a/c — missing-ID segment/row text bridge"
     },
     {
       "file": "src\\radial-menu\\options.ts",
-      "line": 680,
+      "line": 682,
       "match": "textSuggestsActiveBuff",
       "reason": "K8.a/c — missing-ID segment/row text bridge"
     },
     {
       "file": "src\\radial-menu\\options.ts",
-      "line": 689,
+      "line": 691,
       "match": "tags.includes",
       "reason": "K8.a/c — missing-ID segment/row text bridge"
     },
     {
       "file": "src\\radial-menu\\options.ts",
-      "line": 692,
+      "line": 694,
       "match": "textSuggestsActiveBuff",
       "reason": "K8.a/c — missing-ID segment/row text bridge"
     },
     {
       "file": "src\\radial-menu\\options.ts",
-      "line": 923,
+      "line": 926,
       "match": "tags.includes",
       "reason": "K8.a/c — missing-ID segment/row text bridge"
     },

@@ -264,7 +264,7 @@ describe('Movement Reduction on the token update', () => {
     (globalThis as any).ChatMessage = { create: async () => {}, getSpeaker: () => ({}) };
     token._source = { x: 500, y: 0 };
     await handleTokenMovement(token, { x: change.x, y: 0 });
-    expect(actor.getFlag('mastery-system', 'lacerateStageThisTurn')).toBe(1);
+    expect(actor.updated['system.health.bars'][0].current).toBe(18);
   });
 
   it('marks only as many enemies as the activated rank', async () => {

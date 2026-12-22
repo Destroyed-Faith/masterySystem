@@ -70,6 +70,7 @@ import {
   systemWithStoneProgression,
   usesV099Stones,
 } from '../progression/v099-rules.js';
+import { readStoneConversion } from '../progression/stone-conversion.js';
 
 /**
  * Token ActorDeltas often omit progression (Lifetime track lives on the world
@@ -221,10 +222,15 @@ export class MasteryActor extends Actor {
         }
         
         const attributeKeys = ['might', 'agility', 'vitality', 'intellect', 'resolve', 'influence', 'wits'] as const;
+        const conversion = readStoneConversion(stoneSystem);
         
         for (const attrKey of attributeKeys) {
           const attrValue = system.attributes[attrKey]?.value || 0;
-          const maxStones = resolvedStonePoolMax(stoneSystem, attrKey, attrValue);
+          // Converted Stones leave the Attribute until the next Safe Haven Rest.
+          const maxStones = Math.max(
+            0,
+            resolvedStonePoolMax(stoneSystem, attrKey, attrValue) - (conversion.takenFrom[attrKey] || 0),
+          );
           if (system.attributes[attrKey]) system.attributes[attrKey].stones = maxStones;
           
           // Initialize pool if missing
@@ -268,17 +274,10 @@ export class MasteryActor extends Actor {
           }
         }
 
-        // Permanent Colorless Stones (v0.9.9): their own pool, not assigned
-        // to an Attribute and not counted against any Attribute Stone limit.
-        // They use the normal Stone states and regenerate normally.
-        const permanentColorless = v099Stones
-          ? Math.max(
-              0,
-              Math.floor(
-                Number(stoneSystem?.progression?.permanentColorless ?? system.progression?.permanentColorless) || 0,
-              ),
-            )
-          : 0;
+        // Converted Colorless Stones (2026-12-22). Permanent Colorless Stones
+        // no longer exist; the pool is only the Stones converted at the last
+        // Safe Haven Rest. They recover for 2 Recovery points.
+        const permanentColorless = v099Stones ? conversion.colorless : 0;
         if (permanentColorless > 0 || system.stonePools.colorless) {
           if (!system.stonePools.colorless) {
             system.stonePools.colorless = {

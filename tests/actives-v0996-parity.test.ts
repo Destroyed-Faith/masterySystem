@@ -131,11 +131,11 @@ describe('Actives v0.9.9.6 — canonical source', () => {
     const rank = (tid: string, key: string, lvl: number) =>
       (runtimeRow(tid, key, lvl).specials as any[]).find((s) => s.key === key)?.rank;
     expect(rank('active-melee-instant-special-t3', 'blight', 4)).toBe(8);
-    expect(rank('active-melee-instant-special-t4', 'ruin', 4)).toBe(7);
-    expect(rank('active-ranged-instant-special-t4', 'ruin', 4)).toBe(6);
-    expect(rank('active-melee-instant-special-t5', 'sundered', 4)).toBe(5);
-    expect(rank('active-melee-instant-special-t5', 'sundered', 16)).toBe(12);
-    expect(rank('active-ranged-instant-special-t5', 'sundered', 16)).toBe(11);
+    expect(rank('active-melee-instant-special-t4', 'ruin', 4)).toBe(14);
+    expect(rank('active-ranged-instant-special-t4', 'ruin', 4)).toBe(12);
+    expect(rank('active-melee-instant-special-t5', 'sundered', 4)).toBe(3);
+    expect(rank('active-melee-instant-special-t5', 'sundered', 16)).toBe(6);
+    expect(rank('active-ranged-instant-special-t5', 'sundered', 16)).toBe(6);
   });
 });
 

@@ -34,7 +34,8 @@ import {
 } from './colorless-stones.js';
 import { augmentPhasingCharges } from '../combat/phasing.js';
 import { applyRemoveScarEffect } from './remove-scar.js';
-import { promptSelectablePlayerTarget } from './ally-stone-target.js';
+import { promptSelectablePlayerTarget, promptSelectablePlayerTargets } from './ally-stone-target.js';
+import { cleanseRankProfile, cleanseValueForTargetCount } from './stone-resolution.js';
 import {
   PENDING_SAFE_MOVEMENT_FLAG,
   safeMovementMeters,
@@ -849,17 +850,24 @@ const INTELLECT_POWERS_RAW: StonePowerDraft[] = [
     attribute: 'intellect',
     category: 'action',
     description:
-      'Premium. Every numeric Special(X) you successfully apply this round, Martial or Spell, increases by +2 / +4 / +8 / +12. ' +
-      'This is not Active Buff: Special Increase.',
+      'Premium. Every numeric Special(X) you successfully apply this round increases by +2×MR / +4×MR / +8×MR / +12×MR ' +
+      '(MR 2: +4 / +8 / +16 / +24). This is not Active Buff: Special Increase.',
     tiers: [
-      { label: '+2 Special(X)', description: 'Every numeric Special(X) you apply this round increases by +2.', value: 2 },
-      { label: '+4 Special(X)', description: 'Every numeric Special(X) you apply this round increases by +4.', value: 4 },
-      { label: '+8 Special(X)', description: 'Every numeric Special(X) you apply this round increases by +8.', value: 8 },
-      { label: '+12 Special(X)', description: 'Every numeric Special(X) you apply this round increases by +12.', value: 12 },
+      { label: '+2×MR Special(X)', description: 'Every numeric Special(X) you apply this round increases by +2 × Mastery Rank.', value: 2 },
+      { label: '+4×MR Special(X)', description: 'Every numeric Special(X) you apply this round increases by +4 × Mastery Rank.', value: 4 },
+      { label: '+8×MR Special(X)', description: 'Every numeric Special(X) you apply this round increases by +8 × Mastery Rank.', value: 8 },
+      { label: '+12×MR Special(X)', description: 'Every numeric Special(X) you apply this round increases by +12 × Mastery Rank.', value: 12 },
     ],
     apply: async ({ actor, tier }) => {
       const combat = (game as any).combat;
-      const bonus = scaleStoneTier([2, 4, 8, 12], tier);
+      let mr = 2;
+      try {
+        const { getRulesMasteryRank } = await import('../utils/mastery-rank-sync.js');
+        mr = getRulesMasteryRank(actor);
+      } catch {
+        mr = Math.max(1, Math.floor(Number((actor as any)?.system?.mastery?.rank) || 2));
+      }
+      const bonus = scaleStoneTier([2, 4, 8, 12], tier) * Math.max(1, mr);
       const roundState = getRoundState(actor, combat);
       const sb = ensureStoneBonuses(roundState);
       const next = Math.max(sb.specialBoost ?? 0, sb.spellSpecialBoost ?? 0, bonus);
@@ -881,14 +889,14 @@ const RESOLVE_POWERS_RAW: StonePowerDraft[] = [
     attribute: 'resolve',
     category: 'action',
     description:
-      'Pay in Preparation for one Healing application; trigger it later this Round (also before incoming HP damage) on yourself or one ally in Range — no extra Stones, Attack Action or Reaction. ' +
-      'Heals the current active Health Bar only; a fully Scarred Bar is not reopened. Unused Healing expires at Round End. ' +
-      'T1: 4d8@2 m, T2: 8d8@4 m, T3: 12d8@8 m, T4: 16d8@16 m.',
+      'Pay in Preparation for one Healing application; trigger it later this Round (also before incoming HP damage) on yourself and/or allies in Range — no extra Stones, Attack Action or Reaction. ' +
+      'Always heals 2 × MR d8 (MR 2: 4d8, MR 3: 6d8). Roll once and apply to each target, capped by each active Health Bar. A fully Scarred Bar is not reopened. Unused Healing expires at Round End. ' +
+      'T1: 1 creature @ 2 m, T2: 2 @ 4 m, T3: 4 @ 8 m, T4: 8 @ 16 m.',
     tiers: [
-      { label: 'Heal 4d8 (2 m)', description: 'You or one ally within 2 m heals 4d8 HP in their current Health Bar.', value: 4 },
-      { label: 'Heal 8d8 (4 m)', description: 'You or one ally within 4 m heals 8d8 HP in their current Health Bar.', value: 8 },
-      { label: 'Heal 12d8 (8 m)', description: 'You or one ally within 8 m heals 12d8 HP in their current Health Bar.', value: 12 },
-      { label: 'Heal 16d8 (16 m)', description: 'You or one ally within 16 m heals 16d8 HP in their current Health Bar.', value: 16 },
+      { label: '2×MR d8 (1, 2 m)', description: 'Yourself and/or one ally within 2 m. Roll 2 × MR d8 once and apply to the target.', value: 1 },
+      { label: '2×MR d8 (2, 4 m)', description: 'Up to 2 creatures within 4 m. Roll once and apply to each.', value: 2 },
+      { label: '2×MR d8 (4, 8 m)', description: 'Up to 4 creatures within 8 m. Roll once and apply to each.', value: 4 },
+      { label: '2×MR d8 (8, 16 m)', description: 'Up to 8 creatures within 16 m. Roll once and apply to each.', value: 8 },
     ],
     apply: async () => {
       // Target, roll, cap, and chat belong to the post-commit resolution queue.
@@ -1020,36 +1028,52 @@ const INFLUENCE_POWERS_RAW: StonePowerDraft[] = [
     name: 'Cleanse',
     attribute: 'influence',
     category: 'action',
-    description: 'Cleanse(2/4/8/16) on one creature within 20 m.',
+    description:
+      'Cleanse(2 × MR) on up to 1 / 2 / 4 / 8 creatures within 20 m. One creature only receives double: Cleanse(4 × MR).',
     tiers: [
-      { label: 'Cleanse(2)', description: 'Cleanse(2) on one creature within 20 m.', value: 2 },
-      { label: 'Cleanse(4)', description: 'Cleanse(4) on one creature within 20 m.', value: 4 },
-      { label: 'Cleanse(8)', description: 'Cleanse(8) on one creature within 20 m.', value: 8 },
-      { label: 'Cleanse(16)', description: 'Cleanse(16) on one creature within 20 m.', value: 16 },
+      { label: 'Cleanse(2×MR) · 1', description: 'Cleanse(2 × MR) on 1 creature within 20 m; one creature receives double.', value: 1 },
+      { label: 'Cleanse(2×MR) · 2', description: 'Cleanse(2 × MR) on up to 2 creatures within 20 m.', value: 2 },
+      { label: 'Cleanse(2×MR) · 4', description: 'Cleanse(2 × MR) on up to 4 creatures within 20 m.', value: 4 },
+      { label: 'Cleanse(2×MR) · 8', description: 'Cleanse(2 × MR) on up to 8 creatures within 20 m.', value: 8 },
     ],
     apply: async ({ actor, tier }) => {
-      const value = scaleStoneTier([2, 4, 8, 16], tier);
-      if (value <= 0) return;
-      await (actor as any).setFlag?.('mastery-system', 'pendingCleanse', { value, range: 20 });
-      const target = await promptSelectablePlayerTarget({
+      const mr = getRulesMasteryRank(actor);
+      const profile = cleanseRankProfile(tier, mr);
+      if (profile.value <= 0) return;
+      await (actor as any).setFlag?.('mastery-system', 'pendingCleanse', {
+        value: profile.value,
+        range: 20,
+        maxTargets: profile.maxTargets,
+      });
+      const targets = await promptSelectablePlayerTargets({
         caster: actor,
         title: 'Cleanse',
-        hint: `Cleanse(${value}) on one creature within 20 m.`,
+        hint: `Cleanse(${profile.value}) on up to ${profile.maxTargets} creature(s) within 20 m. One creature only receives Cleanse(${profile.value * 2}).`,
+        maxTargets: profile.maxTargets,
         anyCreature: true,
       });
-      if (!target) return;
+      if (!targets.length) return;
+      const legal: any[] = [];
       try {
         const { distanceBetweenActorsMeters } = await import('../combat/reaction-eligibility.js');
-        const meters = distanceBetweenActorsMeters(actor, target);
-        if (meters != null && meters > 20.05) {
-          ui.notifications?.warn(`${(actor as any).name}: Cleanse only reaches 20 m.`);
-          return;
+        for (const target of targets) {
+          const meters = distanceBetweenActorsMeters(actor, target);
+          if (meters != null && meters > 20.05) {
+            ui.notifications?.warn(`${(target as any).name}: Cleanse only reaches 20 m.`);
+            continue;
+          }
+          legal.push(target);
         }
       } catch {
-        /* distance unknown — still apply */
+        legal.push(...targets);
       }
+      if (!legal.length) return;
       const { applyCleanseToActor } = await import('../system/pool-reduction.js');
-      await applyCleanseToActor(target, value);
+      const { cleanseBonusFromMending } = await import('../combat/restoration-limit.js');
+      const applied = cleanseValueForTargetCount(profile.value, legal.length) + cleanseBonusFromMending(actor);
+      for (const target of legal) {
+        await applyCleanseToActor(target, applied);
+      }
       await (actor as any).unsetFlag?.('mastery-system', 'pendingCleanse');
     },
   },

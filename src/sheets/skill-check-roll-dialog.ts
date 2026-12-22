@@ -900,7 +900,7 @@ export async function promptSkillCheckRollDialog(
                 const toward = livePlan.paidRaises;
                 challengeExpect.textContent = masteryLocalize(
                   'MASTERY.df2026.skillCheck.challengeExpect',
-                  `On Final TN success: ${expect} Challenge Success${expect === 1 ? '' : 'es'} (Paid Raises toward progress: ${toward}; Memory Free Raises after success).`,
+                  `On Final TN success: ${expect} Challenge Success${expect === 1 ? '' : 'es'} (Paid Raises toward progress: ${toward}).`,
                 );
               } else {
                 challengeExpect.hidden = true;

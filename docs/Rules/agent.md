@@ -23,7 +23,7 @@
 | Repeatable Active Powers, Basic Attack removal, immediate Ruin damage, Mental Attack retirement | **Implemented in Core and Actives**; Foundry migration pending |
 | Changes of 2026-11-23 | Basic Reaction Evade removed; natural-8 minimum damage removed; Large Damage Pool averaging added; Protective Auras added; Split Attack target progression; unified AoE radius table for Support and Barrier; refilled AoE/Autofire/Cleanse/Restoration rows; see Section 24 |
 | Persistent Zones | Printed rules and values are authoritative; **no PP formula by design** |
-| Ruin pricing | Deliberately unchanged at 4 × T(X) while immediate damage is playtested (`RUIN_BALANCE_REVIEW_PENDING`) |
+| Heavy Specials | Ruin and Lacerate store the printed values. Cost uses printed Ruin / 2 and printed Lacerate / 5. |
 | Absorption | Rules complete; playtest pending |
 
 **Two distinct files:** `docs/Rules/agent.md` is this balance/audit framework. Repository-root `AGENTS.md` contains guidance for coding assistants and is not a substitute for the balance framework. A reviewed file must not silently replace the other.
@@ -510,11 +510,11 @@ Use **per-Special** printed PL1–16 ranks, not a common tier rank. Example cont
 | Power | PL | Printed payload |
 |---|---:|---|
 | Melee Single Target Special: Blight | 4 | Blight(8) |
-| Melee Single Target Special: Ruin | 4 | Ruin(7) |
-| Ranged Single Target Special: Ruin | 4 | Ruin(6) |
-| Melee Single Target Special: Sundered | 4 | Sundered(5) |
-| Melee Single Target Special: Sundered | 16 | Sundered(12) |
-| Ranged Single Target Special: Sundered | 16 | Sundered(11) |
+| Melee Single Target Special: Ruin | 4 | Ruin(14) |
+| Ranged Single Target Special: Ruin | 4 | Ruin(12) |
+| Melee Single Target Special: Sundered | 4 | Sundered(3) |
+| Melee Single Target Special: Sundered | 16 | Sundered(6) |
+| Ranged Single Target Special: Sundered | 16 | Sundered(6) |
 
 ### 9.3 Instant AoE attacks
 
@@ -532,7 +532,7 @@ Persistent Zones are **Ranged only**: no Melee Zone variant exists. They occupy 
 - No fixed four-Round duration. The old four-Round **×2 duration-cost formula is retired** and must not be used.
 - No Attack/Casting Roll, no Spell Resistance check on occupancy, no Damage Roll, and no Raises. Apply the printed Special automatically on creation, on first entry in a Round, or at a qualifying target Turn start.
 - **Once per distinct Zone / creature / combat Round**. Every creature inside is affected, **including creator, allies, neutrals, Summons and enemies**.
-- At a creature's Turn start: resolve ticks of existing Specials, Natural Special Recovery and decay first; only then apply any eligible Zone/Aura payload.
+- At a creature's Turn start: resolve ticks of existing Specials, then Natural Special Recovery; only then apply any eligible Zone/Aura payload.
 - **Root is not a legal Persistent Zone Special.**
 - **The printed Zone values are authoritative.** By design decision there is **no PP formula** for Zones; do not invent one, and do not present Zone rows as derived from the Active curve.
 
@@ -781,7 +781,7 @@ Specials are one of the primary tactical languages of Destroyed Faith. Their mat
 
 ### 14.1 Effect classes and the Blight exception
 
-- **Diminishing:** numerical points normally stack, tick if applicable, receive eligible Natural Special Recovery, then decay by 1.
+- **Diminishing:** numerical points normally stack, tick if applicable, then receive eligible Natural Special Recovery (2 × MR points). There is no Diminishing Decay.
 - **Timed:** repeated applications do **not** add their durations unless expressly stated. **Blight(X) is Timed** in Core v0.9.9.6; X is affected Turns remaining. Blight imposes Disadvantage on every Attribute-based pool, counts down at the **end** of the affected creature's Turn, uses no Natural Special Recovery, and on reapplication keeps the higher remaining duration.
 - **Until Broken / Until Used:** resolve the exact break/use conditions. **Root** has its own MR reduction and optional break check; it is not normal Diminishing decay.
 - **Instant:** effect resolves immediately without a maintained stack unless stated otherwise.
@@ -802,7 +802,7 @@ Apply the surviving value under that Special's own rule. Diminishing application
 
 For existing eligible negative Diminishing Specials:
 
-> **Existing Tick → Natural Special Recovery (target MR total) → Diminishing Decay (−1)**
+> **Existing Tick → Natural Special Recovery (2 × target MR points)**
 
 Then resolve qualifying new persistent Zone/Aura applications at the required start-of-Turn stage. **Blight is Timed** and counts down at Turn end; **Root** uses its own rule and is excluded from both Natural Special Recovery and ordinary Diminishing decay. A new Zone Ruin application does not receive a retroactive tick.
 
@@ -812,15 +812,13 @@ Cleanse affects only eligible negative Specials and follows its exact source sco
 
 ### 14.6 Special-generated damage
 
-**Ruin:** when new Ruin points are successfully applied (after increases, Vulnerability and Special Negation), deal **4 × the newly added points** immediately; at each start-of-Turn tick deal **4 × current Ruin(X)**. Both ignore Armor but use Damage Reduction, Temporary HP and normal Health processing. Existing stacks never count toward the immediate component.
+**Ruin** and **Lacerate** are Heavy Specials. Printed values are the stored values. Each newly added Ruin point deals 1 damage immediately; each start-of-Turn Tick deals damage equal to the current Ruin. Both ignore Armor but use Damage Reduction, Temporary HP and normal Health processing. Each Movement Event deals the current Lacerate once. Recovery, Cleanse, Special Negation and Vulnerability points remove or add 2 Ruin or 5 Lacerate. There is no Diminishing Decay. Cost still uses the pre-heavy rank: printed Ruin / 2, printed Lacerate / 5. Hex and Sundered cost uses the pre-halving rank (printed × 2).
 
-**Ruin pricing is deliberately kept at 4 × T(X)** (same group as Lacerate, Mark, Slow) while the immediate damage is playtested, because Special-only damage was previously too weak. `RUIN_BALANCE_REVIEW_PENDING` remains until playtest results exist. A later simplification of Ruin's printed values may replace the ×4 conversion.
-
-Slow and Lacerate use their own damage timing; Hex and Sundered modify later eligible damaging hits; Mark adjusts later damage dice floors. Do not infer direct Attack Damage from a Special-only Power.
+Slow and Lacerate use their own damage timing; Hex and Sundered add +1d8 per point on later eligible hits; Mark adds +1d8 per point spent before a later Damage Roll. Do not infer direct Attack Damage from a Special-only Power.
 
 ### 14.7 Intended tactical synergy
 
-Corrode can open Armor, Expose reduces Evade, Mark adjusts damage dice floors on later hits, Hex supports eligible Spell hits, Sundered supports later non-Spell hits, and control can buy time. This synergy is not a general hidden PP surcharge; the permitted checks are the **exact PP table**, action/Reaction economy, printed activation limits, current stacking/recovery, and defensive counters. The removed global `4 × MR` cap must not be listed as a balance constraint.
+Corrode can open Armor, Expose reduces Evade, Mark adds bonus dice on a later hit, Hex supports eligible Spell hits, Sundered supports later non-Spell hits, and control can buy time. This synergy is not a general hidden PP surcharge; the permitted checks are the **exact PP table**, action/Reaction economy, printed activation limits, current stacking/recovery, and defensive counters. The removed global `4 × MR` cap must not be listed as a balance constraint.
 
 ---
 
@@ -958,8 +956,8 @@ The Quick Encounter guide lets a Boss trade Damage Dice for numeric Special valu
 
 Current Boss conversion uses the Special PP groups only as a pressure category:
 
-- 3 PP and 4 PP groups: **+2 Special value per -1d8 Damage**;
-- 6 PP and 8 PP groups: **+1 Special value per -1d8 Damage**;
+- 3 PP and 4 PP groups: **+2 Special value per -1d8 Damage**. Ruin uses **+4** and Lacerate uses **+10** for that same trade; Blight, Mark, and Slow stay **+2**;
+- 6 PP and 8 PP groups: **+1 Special value per -1d8 Damage**. Hex and Sundered instead use **+1 Special value per -2d8 Damage**;
 - Root must still reach its minimum legal value before it can be added.
 
 Likewise, a Boss AoE pays additional **Boss Attack pressure** rather than the player instant-AoE PP table.

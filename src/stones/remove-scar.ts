@@ -288,7 +288,20 @@ export async function applyRemoveScarEffect(
   const payment = computeRemoveScarPayment(resolved, targetTier, 0);
   const target = healTarget ?? actor;
   if (payment.barsRecovered > 0) {
-    const restored = await recoverScarredBars(target, payment.barsRecovered);
+    let bars = payment.barsRecovered;
+    try {
+      const { restorationLimitRemaining } = await import('../combat/restoration-limit.js');
+      bars = Math.min(bars, restorationLimitRemaining(actor));
+    } catch {
+      /* optional */
+    }
+    const restored = await recoverScarredBars(target, bars);
+    try {
+      const { spendRestorationLimit } = await import('../combat/restoration-limit.js');
+      await spendRestorationLimit(actor, restored);
+    } catch {
+      /* optional */
+    }
     if (restored <= 0 && target !== actor) {
       ui.notifications?.warn(`${target?.name ?? 'Target'} has no Scarred Health Bar to recover.`);
     } else if (restored <= 0) {

@@ -19,8 +19,8 @@ import {
   ATTRIBUTE_KEYS,
   effectiveStoneAssignments,
   isLifetimeStoneMode,
-  permanentColorlessCount,
 } from '../progression/v099-rules.js';
+import { readStoneConversion } from '../progression/stone-conversion.js';
 import { familiarStoneAssignments, getFamiliarsFromActor } from './familiar-bind.js';
 import { combatReadyRemaining } from './stone-combat-ledger.js';
 import {
@@ -140,7 +140,7 @@ export function getAttrStoneReadyView(actor: any, attr: string): AttrStoneReadyV
 
   const assigned =
     attr === 'colorless'
-      ? permanentColorlessCount(stoneSystem)
+      ? readStoneConversion(stoneSystem).colorless
       : Math.max(0, Math.floor(Number((assignments as any)[attr]) || 0));
 
   const live = livePoolFields(actor, attr);

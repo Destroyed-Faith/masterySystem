@@ -250,7 +250,7 @@
           <div class="status-effects-list status-effects-list--chips">
             {{#each @root.npcStatusEffects as |effect|}}
             <div class="status-effect-item status-effect-chip" data-effect-index="{{effect.index}}">
-              <span class="effect-name">{{effect.name}}{{#if effect.hasValue}} {{effect.value}}{{/if}}</span>
+              <span class="effect-name">{{effect.name}}{{#if effect.hasValue}} {{effect.value}}{{/if}}{{#if effect.heavy}} <span class="heavy-special-tag">Heavy</span>{{/if}}</span>
               <div class="effect-actions">
                 <button type="button" class="effect-reduce" data-effect-index="{{effect.index}}" data-steps="1" title="−1 Stufe">−</button>
                 {{#if effect.showInvisTokenToggle}}
@@ -528,7 +528,7 @@
         <div class="status-effects-list status-effects-list--chips">
           {{#each @root.npcStatusEffects as |effect|}}
           <div class="status-effect-item status-effect-chip" data-effect-index="{{effect.index}}">
-            <span class="effect-name">{{effect.name}}{{#if effect.hasValue}} {{effect.value}}{{/if}}</span>
+            <span class="effect-name">{{effect.name}}{{#if effect.hasValue}} {{effect.value}}{{/if}}{{#if effect.heavy}} <span class="heavy-special-tag">Heavy</span>{{/if}}</span>
             <div class="effect-actions">
               <button type="button" class="effect-reduce" data-effect-index="{{effect.index}}" data-steps="1" title="−1 Stufe">−</button>
               {{#if effect.showInvisTokenToggle}}
@@ -717,6 +717,18 @@
 
     {{!-- Situational Skills (DF 2026 — Nd8 keep MR; optional Rank for Raises) --}}
     <div class="npc-section npc-section--traits">
+      <h3 class="npc-section__title">Boss Special Negation</h3>
+      <label class="md-label">Boss
+        <input type="checkbox" name="system.isBoss" {{#if system.isBoss}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}>
+      </label>
+      <label class="md-label">Negation
+        <select name="system.bossNegationMode" {{#unless @root.editable}}disabled{{/unless}}>
+          <option value="off" {{#if (eq system.bossNegationMode "off")}}selected{{/if}}>Off</option>
+          <option value="default" {{#if (eq system.bossNegationMode "default")}}selected{{/if}}>Special Negation 2 × MR</option>
+          <option value="pool" {{#if (eq system.bossNegationMode "pool")}}selected{{/if}}>Negation Pool 8 × MR per Round</option>
+        </select>
+      </label>
+      <p class="md-sublabel">A Boss uses Special Negation 2 × MR unless the Negation Pool is selected. The pool resets each Round.</p>
       <h3 class="npc-section__title">Special Traits <span class="npc-section__hint">(NPC only · Resistance / Immunity / Recovery)</span></h3>
       <p class="md-sublabel">One line per trait, e.g. <code>Resistance: Slow(2)</code>, <code>Immunity: Blight</code>, <code>Recovery: Lacerate(2)</code>.</p>
       <textarea name="system.npcSpecialTraitsText" rows="3" class="npc-traits-editor" placeholder="Resistance: Slow(2)&#10;Immunity: Blight">{{npcSpecialTraitsText}}</textarea>

@@ -8,6 +8,7 @@ import {
   type CombatActionRefundKind,
 } from '../combat/action-economy.js';
 import { canViewerSeeEndTurn, requestEndTurn, userMayEndCurrentTurn } from '../combat/end-turn.js';
+import { isHeavySpecial } from '../combat/heavy-specials.js';
 import {
   arePlayerStonesReadyForRound,
   encounterStartBlockers,
@@ -315,7 +316,7 @@ export class CombatCarouselApp extends BaseCarousel {
               rawId === 'invisible' && value !== null
                 ? `Invisible (+${value} Invisibility Bonus)`
                 : value !== null
-                  ? `${label} (${value})`
+                  ? `${label} (${value})${isHeavySpecial(rawId || label) ? ' Heavy' : ''}`
                   : label,
             kind: rawId === 'invisible' ? 'invisibility' : 'special',
             cssClass: tokenIcon

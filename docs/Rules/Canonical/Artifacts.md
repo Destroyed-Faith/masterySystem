@@ -504,7 +504,9 @@ An Artifact Weapon may gain a numeric **Weapon Special** through its Base or cus
 | Eligible Specials | Level 1 | Level 4 | Level 7 | Level 10 |
 |---|---:|---:|---:|---:|
 | Blight | 2 | 4 | 7 | 9 |
-| Lacerate, Mark, Ruin, Slow | 2 | 4 | 6 | 8 |
+| Mark, Slow | 2 | 4 | 6 | 8 |
+| Ruin | 4 | 8 | 12 | 16 |
+| Lacerate | 10 | 20 | 30 | 40 |
 | Challenge, Corrode, Hex, Sundered | 1 | 3 | 4 | 6 |
 | Disoriented, Expose, Soulburn, Weaken | 1 | 2 | 4 | 5 |
 
@@ -1459,13 +1461,13 @@ The Moonlight Greatsword occupies **both hand Slots** and retains **Heavy, Balan
 |:--:|:--|:--|:--:|:--:|:--:|:--|:--|
 | **1** | **Moonlight Mending I** | Active, Support | 20 m | None | Instant | Restore up to **2 Scarred Health Bars at full HP** on one legal creature within **20 m**, drawing from this granted Restoration Power's **one shared pool of 2 Bars per Safe Haven Rest**. This is Scarred-Bar Restoration, not ordinary HP Healing. | **Ranged Single Target Restoration (PL 4)** |
 | **2** | **Moonlight Judgment I** | Artifact Active, Spell | 20 m | Radius 3 m | Instant | Cast **Limited Ranged AoE Attack (PL 4)** as a Spell: **3d8** printed Power Damage becomes **12d8 Limited Power Damage**. Add the Greatsword's complete Artifact Damage **once** to the shared Damage Roll. | **Limited Ranged AoE Attack (Spell delivery; PL 4)** |
-| **3** | **Moonlight Shadow I** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Use the official **Sundered Aura (PL 4)**: automatically apply **Sundered(4)** to all creatures in range except its caster (including allies), at most once per target per combat Round under the normal Special Aura timing and stacking rules. The Aura applies its printed Special. | **Active Buff: Sundered Aura (PL 4)** |
+| **3** | **Moonlight Shadow I** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Use the official **Sundered Aura (PL 4)**: automatically apply **Sundered(2)** to all creatures in range except its caster (including allies), at most once per target per combat Round under the normal Special Aura timing and stacking rules. The Aura applies its printed Special. | **Active Buff: Sundered Aura (PL 4)** |
 | **4** | **Moonlight Mending II** | Active, Support | 44 m | None | Instant | Restore up to **6 Scarred Bars at full HP** on one creature (shared pool per Safe Haven Rest). Replaces Moonlight Mending I. | **Ranged Single Target Restoration (PL 10)** |
 | **5** | **Moonlight Judgment II** | Artifact Active, Spell | 44 m | Radius 6 m | Instant | Cast **Limited Ranged AoE Attack (PL 10)** as a Spell: **4d8** printed Power Damage becomes **16d8 Limited Power Damage**. Add the Greatsword's complete Artifact Damage **once** to the shared Damage Roll. | **Limited Ranged AoE Attack (Spell delivery; PL 10)** |
-| **6** | **Moonlight Shadow II** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Use the official **Sundered Aura (PL 10)**: automatically apply **Sundered(7)** to all creatures in range except its caster (including allies), at most once per target per combat Round under the normal Special Aura timing and stacking rules. The Aura applies its printed Special. This replaces Moonlight Shadow I. | **Active Buff: Sundered Aura (PL 10)** |
+| **6** | **Moonlight Shadow II** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Use the official **Sundered Aura (PL 10)**: automatically apply **Sundered(4)** to all creatures in range except its caster (including allies), at most once per target per combat Round under the normal Special Aura timing and stacking rules. The Aura applies its printed Special. This replaces Moonlight Shadow I. | **Active Buff: Sundered Aura (PL 10)** |
 | **7** | **Moonlight Mending III** | Active, Support | 68 m | None | Instant | Restore up to **10 Scarred Bars at full HP** on one creature (shared pool per Safe Haven Rest). Replaces Moonlight Mending II. | **Ranged Single Target Restoration (PL 16)** |
 | **8** | **Moonlight Judgment III** | Artifact Active, Spell | 68 m | Radius 8 m | Instant | Cast **Limited Ranged AoE Attack (PL 16)** as a Spell: **8d8** printed Power Damage becomes **32d8 Limited Power Damage**. Add the Greatsword's complete Artifact Damage **once** to the shared Damage Roll. | **Limited Ranged AoE Attack (Spell delivery; PL 16)** |
-| **9** | **Moonlight Shadow III** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Use the official **Sundered Aura (PL 16)**: automatically apply **Sundered(10)** to all creatures in range except its caster (including allies), at most once per target per combat Round under the normal Special Aura timing and stacking rules. The Aura applies its printed Special. This replaces Moonlight Shadow II. | **Active Buff: Sundered Aura (PL 16)** |
+| **9** | **Moonlight Shadow III** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Use the official **Sundered Aura (PL 16)**: automatically apply **Sundered(5)** to all creatures in range except its caster (including allies), at most once per target per combat Round under the normal Special Aura timing and stacking rules. The Aura applies its printed Special. This replaces Moonlight Shadow II. | **Active Buff: Sundered Aura (PL 16)** |
 | **10** | **Artifact Awakening** | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. | **Artifact Level 10: Awakening (Moonlight Greatsword)** |
 
 **Moonlight Judgment** uses the character's **one global Limited use per Safe Haven Rest**, spent on declaration even on a miss or resistance.
@@ -1664,19 +1666,17 @@ Shield Armor stacks with other Armor as normal.
 
 #### Heartseeker
 
-Heartseeker is a massive two-handed Artifact Crossbow built for calculated volleys, armor-breaking shots, and decisive kills.
+Heartseeker is a massive two-handed Artifact Crossbow built for one decisive shot, armor-breaking bolts, and calculated kills.
 
 Its mechanism draws with supernatural force, aligning every bolt along invisible lines of weakness before releasing it with devastating precision.
 
-| Slot                 | Base Type      | Artifact Functions                                                                                    | Binding |
-| -------------------- | -------------- | ----------------------------------------------------------------------------------------------------- | ------- |
-| Main Hand + Off Hand | Heavy Crossbow | Weapon Damage / Precision / Ranged Split Attack / Crit Stone Power Support / Armorbreaker (Ranged Single Target Special: Corrode) | Bound   |
-
-Heartseeker occupies both the **Main Hand** and **Off Hand** Slots.
+| Slot | Base Type | Artifact Functions | Binding |
+| --- | --- | --- | --- |
+| Main Hand + Off Hand | Crossbow | Weapon Damage / Precision / Heartseeker Shot (Limited Ranged Single Target Attack) / Maximization Support / Armorbreaker (Ranged Single Target Special: Corrode) | Bound |
 
 Heartseeker occupies **both hand Slots exclusively**.
 
-Heartseeker uses the normal Heavy Crossbow profile:
+Heartseeker uses the normal Crossbow profile:
 
 * **Ranged (32 m)**
 * **Load**
@@ -1687,22 +1687,22 @@ Heartseeker uses the normal Heavy Crossbow profile:
 
 #### Heartseeker Base
 
-| Artifact Level | Base Value A: Weapon Damage |            Base Value B: Precision |
-| -------------: | --------------------------: | ---------------------------------: |
-|    **Level 1** |                     **5d8** |                                  — |
-|    **Level 2** |                     **6d8** |                                  — |
-|    **Level 3** |                     **7d8** |                                  — |
-|    **Level 4** |                     **8d8** |                   **Precision(2)** |
-|    **Level 5** |                     **9d8** |                   **Precision(2)** |
-|    **Level 6** |                    **10d8** |                   **Precision(2)** |
-|    **Level 7** |                    **11d8** |                   **Precision(3)** |
-|    **Level 8** |                    **12d8** |                   **Precision(3)** |
-|    **Level 9** |                    **13d8** |                   **Precision(3)** |
-|   **Level 10** |                    **14d8** | **Precision(4)** |
+| Artifact Level | Base Value A: Weapon Damage | Base Value B: Precision |
+| ---: | ---: | ---: |
+| **Level 1** | **5d8** | — |
+| **Level 2** | **6d8** | — |
+| **Level 3** | **7d8** | — |
+| **Level 4** | **8d8** | **Precision(1)** |
+| **Level 5** | **9d8** | **Precision(1)** |
+| **Level 6** | **10d8** | **Precision(1)** |
+| **Level 7** | **11d8** | **Precision(2)** |
+| **Level 8** | **12d8** | **Precision(2)** |
+| **Level 9** | **13d8** | **Precision(2)** |
+| **Level 10** | **14d8** | **Precision(3)** |
 
-The listed Weapon Damage already includes the normal **4d8 Weapon Damage** of a Heavy Crossbow and the Artifact's Weapon Damage progression.
+The listed Weapon Damage already includes the normal **4d8 Weapon Damage** of a Crossbow and the Artifact's Weapon Damage progression.
 
-The Precision reinforcement from Base Value B **combines with the normal Precision(4)** of the Heavy Crossbow into **one effective Precision(X)** on eligible weapon Damage Attacks: Precision(6) at Levels 4-6, Precision(7) at Levels 7-9, and Precision(8) at Level 10. Apply the single combined Precision value **once on eligible Damage Attacks**.
+The Precision reinforcement from Base Value B **combines with the normal Precision(4)** of the Crossbow into **one effective Precision(X)**: Precision(5) at Levels 4-6, Precision(6) at Levels 7-9, and Precision(7) at Level 10. Like every Weapon Special, it stays off until a Raise turns it on, at that combined value **+ MR**, once per eligible Damage Attack.
 
 Penetration and Precision apply only to attacks made with Heartseeker.
 
@@ -1869,13 +1869,13 @@ The Staff of the Dark occupies **one hand Slot**. Its Spell functions use **Reso
 | Level 1 | 2d8 | — |
 | Level 2 | 3d8 | — |
 | Level 3 | 4d8 | — |
-| Level 4 | 5d8 | Hex(2) |
-| Level 5 | 6d8 | Hex(2) |
-| Level 6 | 7d8 | Hex(3) |
-| Level 7 | 8d8 | Hex(3) |
-| Level 8 | 9d8 | Hex(4) |
-| Level 9 | 10d8 | Hex(4) |
-| Level 10 | 11d8 | Hex(5) |
+| Level 4 | 5d8 | Hex(1) |
+| Level 5 | 6d8 | Hex(1) |
+| Level 6 | 7d8 | Hex(2) |
+| Level 7 | 8d8 | Hex(2) |
+| Level 8 | 9d8 | Hex(2) |
+| Level 9 | 10d8 | Hex(2) |
+| Level 10 | 11d8 | Hex(3) |
 
 
 }}
@@ -1887,13 +1887,13 @@ The Staff of the Dark occupies **one hand Slot**. Its Spell functions use **Reso
 
 | **Artifact Level** | **Artifact Name** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Technical Reference** |
 |:--:|:--|:--|:--:|:--:|:--:|:--|:--|
-| **1** | **Might of the Dark I** | Active, Spell, Special | 20 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Hex(5)**. | **Ranged Single Target Special: Hex (PL 4; Spell delivery)** |
+| **1** | **Might of the Dark I** | Active, Spell, Special | 20 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Hex(3)**. | **Ranged Single Target Special: Hex (PL 4; Spell delivery)** |
 | **2** | **Life Taken I** | Artifact Active, Spell | 20 m | — | Instant | Make a ranged Spell attack; on hit, deal **4d8 printed Power Damage** plus the Staff's **one eligible current Artifact damage contribution**. Use the Artifact's damage contribution once. Heal yourself for the actual HP removed from the target after mitigation, limited to your current active Health Bar. | **Ranged Single Target Damage Transfer (PL 4; Spell delivery)** |
 | **3** | **Vision of the End I** | Active, Spell, Special | 20 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Soulburn(2)**. | **Ranged Single Target Special: Soulburn (PL 4; Spell delivery)** |
-| **4** | **Might of the Dark II** | Active, Spell, Special | 44 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Hex(8)**. This replaces Might of the Dark I. | **Ranged Single Target Special: Hex (PL 10; Spell delivery)** |
+| **4** | **Might of the Dark II** | Active, Spell, Special | 44 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Hex(4)**. This replaces Might of the Dark I. | **Ranged Single Target Special: Hex (PL 10; Spell delivery)** |
 | **5** | **Life Taken II** | Artifact Active, Spell | 44 m | — | Instant | Make a ranged Spell attack; on hit, deal **10d8 printed Power Damage** plus the Staff's **one eligible current Artifact damage contribution**. Use the Artifact's damage contribution once. Heal yourself for the actual HP removed from the target after mitigation, limited to your current active Health Bar. This replaces Life Taken I. | **Ranged Single Target Damage Transfer (PL 10; Spell delivery)** |
 | **6** | **Vision of the End II** | Active, Spell, Special | 44 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Soulburn(3)**. This replaces Vision of the End I. | **Ranged Single Target Special: Soulburn (PL 10; Spell delivery)** |
-| **7** | **Might of the Dark III** | Active, Spell, Special | 68 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Hex(11)**. This replaces Might of the Dark II. | **Ranged Single Target Special: Hex (PL 16; Spell delivery)** |
+| **7** | **Might of the Dark III** | Active, Spell, Special | 68 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Hex(6)**. This replaces Might of the Dark II. | **Ranged Single Target Special: Hex (PL 16; Spell delivery)** |
 | **8** | **Life Taken III** | Artifact Active, Spell | 68 m | — | Instant | Make a ranged Spell attack; on hit, deal **16d8 printed Power Damage** plus the Staff's **one eligible current Artifact damage contribution**. Use the Artifact's damage contribution once. Heal yourself for the actual HP removed from the target after mitigation, limited to your current active Health Bar. This replaces Life Taken II. | **Ranged Single Target Damage Transfer (PL 16; Spell delivery)** |
 | **9** | **Vision of the End III** | Active, Spell, Special | 68 m | — | Instant | Make a standard Spell Casting Roll against one target; on success apply **Soulburn(4)**. This replaces Vision of the End II. | **Ranged Single Target Special: Soulburn (PL 16; Spell delivery)** |
 | **10** | **Artifact Awakening** | Artifact Function | Self | — | Special | Apply the universal **Artifact Awakening** benefits to this Artifact's highest granted Powers, supported Stone Abilities and Stone resources. Passive effects stay unchanged. | **Artifact Level 10: Awakening (Staff of the Dark)** |

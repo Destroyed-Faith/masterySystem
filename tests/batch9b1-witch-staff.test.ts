@@ -86,7 +86,7 @@ describe('Batch 9B.1 — Witch Staff catalogue', () => {
     }
   });
 
-  it('Main Spell printed ranks match PH (Weaken 2/3/4, Ruin 6/10/13, Blight 8/12/16)', () => {
+  it('Main Spell printed ranks match PH (Weaken 2/3/4, Ruin 12/20/26, Blight 8/12/16)', () => {
     const cases: Array<{
       key: (typeof STAFFS)[number];
       special: string;
@@ -102,7 +102,7 @@ describe('Batch 9B.1 — Witch Staff catalogue', () => {
       {
         key: 'witchStaffRuin',
         special: 'Ruin',
-        ranks: [6, 10, 13],
+        ranks: [12, 20, 26],
         templateId: 'active-ranged-instant-special-t4',
       },
       {
@@ -176,7 +176,7 @@ describe('Batch 9B.1 — Witch Staff catalogue', () => {
   it('Main Spell runtime snapshots are special-only with zero damage dice', async () => {
     const cases = [
       { key: 'weaken', tid: 'active-ranged-instant-special-t6', L: 3, rank: 2 },
-      { key: 'ruin', tid: 'active-ranged-instant-special-t4', L: 3, rank: 6 },
+      { key: 'ruin', tid: 'active-ranged-instant-special-t4', L: 3, rank: 12 },
       { key: 'blight', tid: 'active-ranged-instant-special-t3', L: 3, rank: 8 },
     ] as const;
     for (const c of cases) {

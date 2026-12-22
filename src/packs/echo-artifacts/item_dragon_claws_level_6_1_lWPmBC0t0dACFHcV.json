@@ -48,8 +48,8 @@
         "range": "Self",
         "aoe": "Radius 6m",
         "duration": "Instant",
-        "effect": "Apply **Lacerate(7)** to each hit creature; **no damage**. This replaces Rending Spiral I.",
-        "special": "Lacerate(7)",
+        "effect": "Apply **Lacerate(35)** to each hit creature; **no damage**. This replaces Rending Spiral I.",
+        "special": "Lacerate(35)",
         "powerTemplateId": "active-melee-aoe-damage-t4",
         "chosenSpecialKey": "lacerate",
         "rank": 10
@@ -91,9 +91,9 @@
         "powerTemplateId": "active-melee-aoe-damage-t4",
         "displayName": "Rending Spiral",
         "stageEffectTexts": [
-          "Apply **Lacerate(5)** to each hit creature; **no damage**.",
-          "Apply **Lacerate(7)** to each hit creature; **no damage**. This replaces Rending Spiral I.",
-          "Apply **Lacerate(9)** to each hit creature; **no damage**. This replaces Rending Spiral II."
+          "Apply **Lacerate(25)** to each hit creature; **no damage**.",
+          "Apply **Lacerate(35)** to each hit creature; **no damage**. This replaces Rending Spiral I.",
+          "Apply **Lacerate(45)** to each hit creature; **no damage**. This replaces Rending Spiral II."
         ],
         "chosenSpecial": {
           "key": "lacerate",
@@ -342,7 +342,7 @@
       {
         "id": "dragonClaws-pw-5",
         "name": "Rending Spiral II",
-        "fluff": "Special: Lacerate(7)",
+        "fluff": "Special: Lacerate(35)",
         "category": "active",
         "tags": [],
         "cost": {
@@ -471,7 +471,7 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Apply **Lacerate(7)** to each hit creature; **no damage**. This replaces Rending Spiral I."
+              "text": "Apply **Lacerate(35)** to each hit creature; **no damage**. This replaces Rending Spiral I."
             },
             "specials": [],
             "lvl": 5
@@ -786,7 +786,7 @@
       ],
       "echoBound": "dragonborn",
       "echoArtifactKey": "dragonClaws",
-      "seedVersion": 64
+      "seedVersion": 66
     }
   },
   "_id": "lWPmBC0t0dACFHcV",

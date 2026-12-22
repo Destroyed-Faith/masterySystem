@@ -10,6 +10,8 @@
  * This is not Active Buff: Special Increase / Passive: Special Aura.
  */
 
+import { specialAmplificationBuffBonus, specialAmplificationBuffLevel } from './restoration-limit.js';
+
 export function readSpecialBoost(actor: any): number {
   if (!actor) return 0;
   try {
@@ -64,6 +66,8 @@ export function applySpecialDeliveryBonuses(
   let out = String(label ?? '');
   out = applySpecialBoostToLabel(out, readSpecialBoost(actor));
   out = applySpecialBoostToLabel(out, readPassiveSpecialAmplification(actor));
+  const buffLvl = specialAmplificationBuffLevel(actor);
+  if (buffLvl > 0) out = applySpecialBoostToLabel(out, specialAmplificationBuffBonus(buffLvl));
   if (opts?.maximize) out = doubleNumericSpecialsInLabel(out);
   return out;
 }

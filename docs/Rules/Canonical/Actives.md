@@ -1154,22 +1154,22 @@ Apply **Expose(X)** as an Instant Special-only Active. The printed row gives the
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Hex cost: 6 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 0 + Hex(2) 18 = 18/30 PP (12 unused).<br>
-      L2: Range 0 + Area 0 + Hex(4) 60 = 60/60 PP (0 unused).<br>
-      L3: Range 0 + Area 0 + Hex(5) 90 = 90/90 PP (0 unused).<br>
-      L4: Range 0 + Area 0 + Hex(5) 90 = 90/120 PP (30 unused).<br>
-      L5: Range 0 + Area 0 + Hex(6) 126 = 126/150 PP (24 unused).<br>
-      L6: Range 0 + Area 0 + Hex(7) 168 = 168/180 PP (12 unused).<br>
-      L7: Range 0 + Area 0 + Hex(7) 168 = 168/210 PP (42 unused).<br>
-      L8: Range 0 + Area 0 + Hex(8) 216 = 216/240 PP (24 unused).<br>
-      L9: Range 0 + Area 0 + Hex(9) 270 = 270/270 PP (0 unused).<br>
-      L10: Range 0 + Area 0 + Hex(9) 270 = 270/300 PP (30 unused).<br>
-      L11: Range 0 + Area 0 + Hex(10) 330 = 330/330 PP (0 unused).<br>
-      L12: Range 0 + Area 0 + Hex(10) 330 = 330/360 PP (30 unused).<br>
-      L13: Range 0 + Area 0 + Hex(10) 330 = 330/390 PP (60 unused).<br>
-      L14: Range 0 + Area 0 + Hex(11) 396 = 396/420 PP (24 unused).<br>
-      L15: Range 0 + Area 0 + Hex(11) 396 = 396/450 PP (54 unused).<br>
-      L16: Range 0 + Area 0 + Hex(12) 468 = 468/480 PP (12 unused).<br>
+      L1: Range 0 + Area 0 + Hex(1) 18 = 18/30 PP (12 unused).<br>
+      L2: Range 0 + Area 0 + Hex(2) 60 = 60/60 PP (0 unused).<br>
+      L3: Range 0 + Area 0 + Hex(3) 90 = 90/90 PP (0 unused).<br>
+      L4: Range 0 + Area 0 + Hex(3) 90 = 90/120 PP (30 unused).<br>
+      L5: Range 0 + Area 0 + Hex(3) 126 = 126/150 PP (24 unused).<br>
+      L6: Range 0 + Area 0 + Hex(4) 168 = 168/180 PP (12 unused).<br>
+      L7: Range 0 + Area 0 + Hex(4) 168 = 168/210 PP (42 unused).<br>
+      L8: Range 0 + Area 0 + Hex(4) 216 = 216/240 PP (24 unused).<br>
+      L9: Range 0 + Area 0 + Hex(5) 270 = 270/270 PP (0 unused).<br>
+      L10: Range 0 + Area 0 + Hex(5) 270 = 270/300 PP (30 unused).<br>
+      L11: Range 0 + Area 0 + Hex(5) 330 = 330/330 PP (0 unused).<br>
+      L12: Range 0 + Area 0 + Hex(5) 330 = 330/360 PP (30 unused).<br>
+      L13: Range 0 + Area 0 + Hex(5) 330 = 330/390 PP (60 unused).<br>
+      L14: Range 0 + Area 0 + Hex(6) 396 = 396/420 PP (24 unused).<br>
+      L15: Range 0 + Area 0 + Hex(6) 396 = 396/450 PP (54 unused).<br>
+      L16: Range 0 + Area 0 + Hex(6) 468 = 468/480 PP (12 unused).<br>
     </span>
   </span>
 </h3>
@@ -1181,22 +1181,22 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(2)**. |
-| **2** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(4)**. |
-| **3** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(5)**. |
-| **4** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(5)**. |
-| **5** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(6)**. |
-| **6** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(7)**. |
-| **7** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(7)**. |
-| **8** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(8)**. |
-| **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(9)**. |
-| **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(9)**. |
-| **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(10)**. |
-| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(10)**. |
-| **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(10)**. |
-| **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(11)**. |
-| **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(11)**. |
-| **16** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(12)**. |
+| **1** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(1)**. |
+| **2** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(2)**. |
+| **3** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(3)**. |
+| **4** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(3)**. |
+| **5** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(3)**. |
+| **6** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(4)**. |
+| **7** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(4)**. |
+| **8** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(4)**. |
+| **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(5)**. |
+| **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(5)**. |
+| **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(5)**. |
+| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(5)**. |
+| **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(5)**. |
+| **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(6)**. |
+| **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(6)**. |
+| **16** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Hex(6)**. |
 
 
 
@@ -1208,22 +1208,22 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Lacerate cost: 4 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 0 + Lacerate(3) 24 = 24/30 PP (6 unused).<br>
-      L2: Range 0 + Area 0 + Lacerate(5) 60 = 60/60 PP (0 unused).<br>
-      L3: Range 0 + Area 0 + Lacerate(6) 84 = 84/90 PP (6 unused).<br>
-      L4: Range 0 + Area 0 + Lacerate(7) 112 = 112/120 PP (8 unused).<br>
-      L5: Range 0 + Area 0 + Lacerate(8) 144 = 144/150 PP (6 unused).<br>
-      L6: Range 0 + Area 0 + Lacerate(9) 180 = 180/180 PP (0 unused).<br>
-      L7: Range 0 + Area 0 + Lacerate(9) 180 = 180/210 PP (30 unused).<br>
-      L8: Range 0 + Area 0 + Lacerate(10) 220 = 220/240 PP (20 unused).<br>
-      L9: Range 0 + Area 0 + Lacerate(11) 264 = 264/270 PP (6 unused).<br>
-      L10: Range 0 + Area 0 + Lacerate(11) 264 = 264/300 PP (36 unused).<br>
-      L11: Range 0 + Area 0 + Lacerate(12) 312 = 312/330 PP (18 unused).<br>
-      L12: Range 0 + Area 0 + Lacerate(12) 312 = 312/360 PP (48 unused).<br>
-      L13: Range 0 + Area 0 + Lacerate(13) 364 = 364/390 PP (26 unused).<br>
-      L14: Range 0 + Area 0 + Lacerate(14) 420 = 420/420 PP (0 unused).<br>
-      L15: Range 0 + Area 0 + Lacerate(14) 420 = 420/450 PP (30 unused).<br>
-      L16: Range 0 + Area 0 + Lacerate(15) 480 = 480/480 PP (0 unused).<br>
+      L1: Range 0 + Area 0 + Lacerate(15) 24 = 24/30 PP (6 unused).<br>
+      L2: Range 0 + Area 0 + Lacerate(25) 60 = 60/60 PP (0 unused).<br>
+      L3: Range 0 + Area 0 + Lacerate(30) 84 = 84/90 PP (6 unused).<br>
+      L4: Range 0 + Area 0 + Lacerate(35) 112 = 112/120 PP (8 unused).<br>
+      L5: Range 0 + Area 0 + Lacerate(40) 144 = 144/150 PP (6 unused).<br>
+      L6: Range 0 + Area 0 + Lacerate(45) 180 = 180/180 PP (0 unused).<br>
+      L7: Range 0 + Area 0 + Lacerate(45) 180 = 180/210 PP (30 unused).<br>
+      L8: Range 0 + Area 0 + Lacerate(50) 220 = 220/240 PP (20 unused).<br>
+      L9: Range 0 + Area 0 + Lacerate(55) 264 = 264/270 PP (6 unused).<br>
+      L10: Range 0 + Area 0 + Lacerate(55) 264 = 264/300 PP (36 unused).<br>
+      L11: Range 0 + Area 0 + Lacerate(60) 312 = 312/330 PP (18 unused).<br>
+      L12: Range 0 + Area 0 + Lacerate(60) 312 = 312/360 PP (48 unused).<br>
+      L13: Range 0 + Area 0 + Lacerate(65) 364 = 364/390 PP (26 unused).<br>
+      L14: Range 0 + Area 0 + Lacerate(70) 420 = 420/420 PP (0 unused).<br>
+      L15: Range 0 + Area 0 + Lacerate(70) 420 = 420/450 PP (30 unused).<br>
+      L16: Range 0 + Area 0 + Lacerate(75) 480 = 480/480 PP (0 unused).<br>
     </span>
   </span>
 </h3>
@@ -1235,22 +1235,22 @@ Apply **Lacerate(X)** as an Instant Special-only Active. The printed row gives t
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(3)**. |
-| **2** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(5)**. |
-| **3** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(6)**. |
-| **4** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(7)**. |
-| **5** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(8)**. |
-| **6** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(9)**. |
-| **7** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(9)**. |
-| **8** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(10)**. |
-| **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(11)**. |
-| **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(11)**. |
-| **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(12)**. |
-| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(13)**. |
-| **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(13)**. |
-| **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(14)**. |
-| **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(14)**. |
-| **16** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(15)**. |
+| **1** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(15)**. |
+| **2** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(25)**. |
+| **3** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(30)**. |
+| **4** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(35)**. |
+| **5** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(40)**. |
+| **6** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(45)**. |
+| **7** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(45)**. |
+| **8** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(50)**. |
+| **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(55)**. |
+| **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(55)**. |
+| **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(60)**. |
+| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(65)**. |
+| **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(65)**. |
+| **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(70)**. |
+| **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(70)**. |
+| **16** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Lacerate(75)**. |
 
 ---
 }}
@@ -1385,22 +1385,22 @@ Apply **Root(X)** as an Instant Special-only Active. The printed row gives the S
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Ruin cost: 4 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 0 + Ruin(3) 24 = 24/30 PP (6 unused).<br>
-      L2: Range 0 + Area 0 + Ruin(5) 60 = 60/60 PP (0 unused).<br>
-      L3: Range 0 + Area 0 + Ruin(6) 84 = 84/90 PP (6 unused).<br>
-      L4: Range 0 + Area 0 + Ruin(7) 112 = 112/120 PP (8 unused).<br>
-      L5: Range 0 + Area 0 + Ruin(8) 144 = 144/150 PP (6 unused).<br>
-      L6: Range 0 + Area 0 + Ruin(9) 180 = 180/180 PP (0 unused).<br>
-      L7: Range 0 + Area 0 + Ruin(9) 180 = 180/210 PP (30 unused).<br>
-      L8: Range 0 + Area 0 + Ruin(10) 220 = 220/240 PP (20 unused).<br>
-      L9: Range 0 + Area 0 + Ruin(11) 264 = 264/270 PP (6 unused).<br>
-      L10: Range 0 + Area 0 + Ruin(11) 264 = 264/300 PP (36 unused).<br>
-      L11: Range 0 + Area 0 + Ruin(12) 312 = 312/330 PP (18 unused).<br>
-      L12: Range 0 + Area 0 + Ruin(12) 312 = 312/360 PP (48 unused).<br>
-      L13: Range 0 + Area 0 + Ruin(13) 364 = 364/390 PP (26 unused).<br>
-      L14: Range 0 + Area 0 + Ruin(14) 420 = 420/420 PP (0 unused).<br>
-      L15: Range 0 + Area 0 + Ruin(14) 420 = 420/450 PP (30 unused).<br>
-      L16: Range 0 + Area 0 + Ruin(15) 480 = 480/480 PP (0 unused).<br>
+      L1: Range 0 + Area 0 + Ruin(6) 24 = 24/30 PP (6 unused).<br>
+      L2: Range 0 + Area 0 + Ruin(10) 60 = 60/60 PP (0 unused).<br>
+      L3: Range 0 + Area 0 + Ruin(12) 84 = 84/90 PP (6 unused).<br>
+      L4: Range 0 + Area 0 + Ruin(14) 112 = 112/120 PP (8 unused).<br>
+      L5: Range 0 + Area 0 + Ruin(16) 144 = 144/150 PP (6 unused).<br>
+      L6: Range 0 + Area 0 + Ruin(18) 180 = 180/180 PP (0 unused).<br>
+      L7: Range 0 + Area 0 + Ruin(18) 180 = 180/210 PP (30 unused).<br>
+      L8: Range 0 + Area 0 + Ruin(20) 220 = 220/240 PP (20 unused).<br>
+      L9: Range 0 + Area 0 + Ruin(22) 264 = 264/270 PP (6 unused).<br>
+      L10: Range 0 + Area 0 + Ruin(22) 264 = 264/300 PP (36 unused).<br>
+      L11: Range 0 + Area 0 + Ruin(24) 312 = 312/330 PP (18 unused).<br>
+      L12: Range 0 + Area 0 + Ruin(24) 312 = 312/360 PP (48 unused).<br>
+      L13: Range 0 + Area 0 + Ruin(26) 364 = 364/390 PP (26 unused).<br>
+      L14: Range 0 + Area 0 + Ruin(28) 420 = 420/420 PP (0 unused).<br>
+      L15: Range 0 + Area 0 + Ruin(28) 420 = 420/450 PP (30 unused).<br>
+      L16: Range 0 + Area 0 + Ruin(30) 480 = 480/480 PP (0 unused).<br>
     </span>
   </span>
 </h3>
@@ -1412,22 +1412,22 @@ Apply **Ruin(X)** as an Instant Special-only Active. The printed row gives the S
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(3)**. |
-| **2** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(5)**. |
-| **3** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(6)**. |
-| **4** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(7)**. |
-| **5** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(8)**. |
-| **6** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(9)**. |
-| **7** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(9)**. |
-| **8** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(10)**. |
-| **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(11)**. |
-| **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(11)**. |
-| **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(12)**. |
-| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(13)**. |
-| **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(13)**. |
-| **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(14)**. |
-| **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(14)**. |
-| **16** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(15)**. |
+| **1** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(6)**. |
+| **2** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(10)**. |
+| **3** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(12)**. |
+| **4** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(14)**. |
+| **5** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(16)**. |
+| **6** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(18)**. |
+| **7** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(18)**. |
+| **8** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(20)**. |
+| **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(22)**. |
+| **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(22)**. |
+| **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(24)**. |
+| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(26)**. |
+| **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(26)**. |
+| **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(28)**. |
+| **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(28)**. |
+| **16** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Ruin(30)**. |
 
 ---
 
@@ -1556,22 +1556,22 @@ Apply **Soulburn(X)** as an Instant Special-only Active. The printed row gives t
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Sundered cost: 6 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 0 + Sundered(2) 18 = 18/30 PP (12 unused).<br>
-      L2: Range 0 + Area 0 + Sundered(4) 60 = 60/60 PP (0 unused).<br>
-      L3: Range 0 + Area 0 + Sundered(5) 90 = 90/90 PP (0 unused).<br>
-      L4: Range 0 + Area 0 + Sundered(5) 90 = 90/120 PP (30 unused).<br>
-      L5: Range 0 + Area 0 + Sundered(6) 126 = 126/150 PP (24 unused).<br>
-      L6: Range 0 + Area 0 + Sundered(7) 168 = 168/180 PP (12 unused).<br>
-      L7: Range 0 + Area 0 + Sundered(7) 168 = 168/210 PP (42 unused).<br>
-      L8: Range 0 + Area 0 + Sundered(8) 216 = 216/240 PP (24 unused).<br>
-      L9: Range 0 + Area 0 + Sundered(9) 270 = 270/270 PP (0 unused).<br>
-      L10: Range 0 + Area 0 + Sundered(9) 270 = 270/300 PP (30 unused).<br>
-      L11: Range 0 + Area 0 + Sundered(10) 330 = 330/330 PP (0 unused).<br>
-      L12: Range 0 + Area 0 + Sundered(10) 330 = 330/360 PP (30 unused).<br>
-      L13: Range 0 + Area 0 + Sundered(10) 330 = 330/390 PP (60 unused).<br>
-      L14: Range 0 + Area 0 + Sundered(11) 396 = 396/420 PP (24 unused).<br>
-      L15: Range 0 + Area 0 + Sundered(11) 396 = 396/450 PP (54 unused).<br>
-      L16: Range 0 + Area 0 + Sundered(12) 468 = 468/480 PP (12 unused).<br>
+      L1: Range 0 + Area 0 + Sundered(1) 18 = 18/30 PP (12 unused).<br>
+      L2: Range 0 + Area 0 + Sundered(2) 60 = 60/60 PP (0 unused).<br>
+      L3: Range 0 + Area 0 + Sundered(3) 90 = 90/90 PP (0 unused).<br>
+      L4: Range 0 + Area 0 + Sundered(3) 90 = 90/120 PP (30 unused).<br>
+      L5: Range 0 + Area 0 + Sundered(3) 126 = 126/150 PP (24 unused).<br>
+      L6: Range 0 + Area 0 + Sundered(4) 168 = 168/180 PP (12 unused).<br>
+      L7: Range 0 + Area 0 + Sundered(4) 168 = 168/210 PP (42 unused).<br>
+      L8: Range 0 + Area 0 + Sundered(4) 216 = 216/240 PP (24 unused).<br>
+      L9: Range 0 + Area 0 + Sundered(5) 270 = 270/270 PP (0 unused).<br>
+      L10: Range 0 + Area 0 + Sundered(5) 270 = 270/300 PP (30 unused).<br>
+      L11: Range 0 + Area 0 + Sundered(5) 330 = 330/330 PP (0 unused).<br>
+      L12: Range 0 + Area 0 + Sundered(5) 330 = 330/360 PP (30 unused).<br>
+      L13: Range 0 + Area 0 + Sundered(5) 330 = 330/390 PP (60 unused).<br>
+      L14: Range 0 + Area 0 + Sundered(6) 396 = 396/420 PP (24 unused).<br>
+      L15: Range 0 + Area 0 + Sundered(6) 396 = 396/450 PP (54 unused).<br>
+      L16: Range 0 + Area 0 + Sundered(6) 468 = 468/480 PP (12 unused).<br>
     </span>
   </span>
 </h3>
@@ -1583,22 +1583,22 @@ Apply **Sundered(X)** as an Instant Special-only Active. The printed row gives t
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(2)**. |
-| **2** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(4)**. |
-| **3** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(5)**. |
-| **4** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(5)**. |
-| **5** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(6)**. |
-| **6** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(7)**. |
-| **7** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(7)**. |
-| **8** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(8)**. |
-| **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(9)**. |
-| **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(9)**. |
-| **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(10)**. |
-| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(10)**. |
-| **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(10)**. |
-| **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(11)**. |
-| **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(11)**. |
-| **16** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(12)**. |
+| **1** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(1)**. |
+| **2** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(2)**. |
+| **3** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(3)**. |
+| **4** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(3)**. |
+| **5** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(3)**. |
+| **6** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(4)**. |
+| **7** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(4)**. |
+| **8** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(4)**. |
+| **9** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(5)**. |
+| **10** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(5)**. |
+| **11** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(5)**. |
+| **12** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(5)**. |
+| **13** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(5)**. |
+| **14** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(6)**. |
+| **15** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(6)**. |
+| **16** | Active, Special | Melee Reach | — | Instant | On successful delivery apply **Sundered(6)**. |
 
 ---
 }}
@@ -1966,22 +1966,22 @@ Apply **Expose(X)** as an Instant Special-only Active. The printed row gives the
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Hex cost: 6 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 0 + Hex(2) 18 = 18/30 PP (12 unused).<br>
-      L2: Range 5 + Area 0 + Hex(3) 36 = 41/60 PP (19 unused).<br>
-      L3: Range 10 + Area 0 + Hex(4) 60 = 70/90 PP (20 unused).<br>
-      L4: Range 15 + Area 0 + Hex(5) 90 = 105/120 PP (15 unused).<br>
-      L5: Range 20 + Area 0 + Hex(6) 126 = 146/150 PP (4 unused).<br>
-      L6: Range 25 + Area 0 + Hex(6) 126 = 151/180 PP (29 unused).<br>
-      L7: Range 30 + Area 0 + Hex(7) 168 = 198/210 PP (12 unused).<br>
-      L8: Range 35 + Area 0 + Hex(7) 168 = 203/240 PP (37 unused).<br>
-      L9: Range 40 + Area 0 + Hex(8) 216 = 256/270 PP (14 unused).<br>
-      L10: Range 45 + Area 0 + Hex(8) 216 = 261/300 PP (39 unused).<br>
-      L11: Range 50 + Area 0 + Hex(9) 270 = 320/330 PP (10 unused).<br>
-      L12: Range 55 + Area 0 + Hex(9) 270 = 325/360 PP (35 unused).<br>
-      L13: Range 60 + Area 0 + Hex(10) 330 = 390/390 PP (0 unused).<br>
-      L14: Range 65 + Area 0 + Hex(10) 330 = 395/420 PP (25 unused).<br>
-      L15: Range 70 + Area 0 + Hex(10) 330 = 400/450 PP (50 unused).<br>
-      L16: Range 75 + Area 0 + Hex(11) 396 = 471/480 PP (9 unused).<br>
+      L1: Range 0 + Area 0 + Hex(1) 18 = 18/30 PP (12 unused).<br>
+      L2: Range 5 + Area 0 + Hex(2) 36 = 41/60 PP (19 unused).<br>
+      L3: Range 10 + Area 0 + Hex(2) 60 = 70/90 PP (20 unused).<br>
+      L4: Range 15 + Area 0 + Hex(3) 90 = 105/120 PP (15 unused).<br>
+      L5: Range 20 + Area 0 + Hex(3) 126 = 146/150 PP (4 unused).<br>
+      L6: Range 25 + Area 0 + Hex(3) 126 = 151/180 PP (29 unused).<br>
+      L7: Range 30 + Area 0 + Hex(4) 168 = 198/210 PP (12 unused).<br>
+      L8: Range 35 + Area 0 + Hex(4) 168 = 203/240 PP (37 unused).<br>
+      L9: Range 40 + Area 0 + Hex(4) 216 = 256/270 PP (14 unused).<br>
+      L10: Range 45 + Area 0 + Hex(4) 216 = 261/300 PP (39 unused).<br>
+      L11: Range 50 + Area 0 + Hex(5) 270 = 320/330 PP (10 unused).<br>
+      L12: Range 55 + Area 0 + Hex(5) 270 = 325/360 PP (35 unused).<br>
+      L13: Range 60 + Area 0 + Hex(5) 330 = 390/390 PP (0 unused).<br>
+      L14: Range 65 + Area 0 + Hex(5) 330 = 395/420 PP (25 unused).<br>
+      L15: Range 70 + Area 0 + Hex(5) 330 = 400/450 PP (50 unused).<br>
+      L16: Range 75 + Area 0 + Hex(6) 396 = 471/480 PP (9 unused).<br>
     </span>
   </span>
 </h3>
@@ -1993,22 +1993,22 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Hex(2)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Hex(4)**. |
-| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Hex(4)**. |
-| **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Hex(5)**. |
-| **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Hex(6)**. |
-| **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Hex(6)**. |
-| **7** | Active, Special | 32 m | — | Instant | On successful delivery apply **Hex(7)**. |
-| **8** | Active, Special | 36 m | — | Instant | On successful delivery apply **Hex(7)**. |
-| **9** | Active, Special | 40 m | — | Instant | On successful delivery apply **Hex(8)**. |
-| **10** | Active, Special | 44 m | — | Instant | On successful delivery apply **Hex(8)**. |
-| **11** | Active, Special | 48 m | — | Instant | On successful delivery apply **Hex(9)**. |
-| **12** | Active, Special | 52 m | — | Instant | On successful delivery apply **Hex(9)**. |
-| **13** | Active, Special | 56 m | — | Instant | On successful delivery apply **Hex(10)**. |
-| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Hex(10)**. |
-| **15** | Active, Special | 64 m | — | Instant | On successful delivery apply **Hex(10)**. |
-| **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Hex(11)**. |
+| **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Hex(1)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Hex(2)**. |
+| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Hex(2)**. |
+| **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Hex(3)**. |
+| **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Hex(3)**. |
+| **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Hex(3)**. |
+| **7** | Active, Special | 32 m | — | Instant | On successful delivery apply **Hex(4)**. |
+| **8** | Active, Special | 36 m | — | Instant | On successful delivery apply **Hex(4)**. |
+| **9** | Active, Special | 40 m | — | Instant | On successful delivery apply **Hex(4)**. |
+| **10** | Active, Special | 44 m | — | Instant | On successful delivery apply **Hex(4)**. |
+| **11** | Active, Special | 48 m | — | Instant | On successful delivery apply **Hex(5)**. |
+| **12** | Active, Special | 52 m | — | Instant | On successful delivery apply **Hex(5)**. |
+| **13** | Active, Special | 56 m | — | Instant | On successful delivery apply **Hex(5)**. |
+| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Hex(5)**. |
+| **15** | Active, Special | 64 m | — | Instant | On successful delivery apply **Hex(5)**. |
+| **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Hex(6)**. |
 
 ---
 
@@ -2021,22 +2021,22 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Lacerate cost: 4 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 0 + Lacerate(3) 24 = 24/30 PP (6 unused).<br>
-      L2: Range 5 + Area 0 + Lacerate(4) 40 = 45/60 PP (15 unused).<br>
-      L3: Range 10 + Area 0 + Lacerate(5) 60 = 70/90 PP (20 unused).<br>
-      L4: Range 15 + Area 0 + Lacerate(6) 84 = 99/120 PP (21 unused).<br>
-      L5: Range 20 + Area 0 + Lacerate(7) 112 = 132/150 PP (18 unused).<br>
-      L6: Range 25 + Area 0 + Lacerate(8) 144 = 169/180 PP (11 unused).<br>
-      L7: Range 30 + Area 0 + Lacerate(9) 180 = 210/210 PP (0 unused).<br>
-      L8: Range 35 + Area 0 + Lacerate(9) 180 = 215/240 PP (25 unused).<br>
-      L9: Range 40 + Area 0 + Lacerate(10) 220 = 260/270 PP (10 unused).<br>
-      L10: Range 45 + Area 0 + Lacerate(10) 220 = 265/300 PP (35 unused).<br>
-      L11: Range 50 + Area 0 + Lacerate(11) 264 = 314/330 PP (16 unused).<br>
-      L12: Range 55 + Area 0 + Lacerate(11) 264 = 319/360 PP (41 unused).<br>
-      L13: Range 60 + Area 0 + Lacerate(12) 312 = 372/390 PP (18 unused).<br>
-      L14: Range 65 + Area 0 + Lacerate(12) 312 = 377/420 PP (43 unused).<br>
-      L15: Range 70 + Area 0 + Lacerate(13) 364 = 434/450 PP (16 unused).<br>
-      L16: Range 75 + Area 0 + Lacerate(13) 364 = 439/480 PP (41 unused).<br>
+      L1: Range 0 + Area 0 + Lacerate(15) 24 = 24/30 PP (6 unused).<br>
+      L2: Range 5 + Area 0 + Lacerate(20) 40 = 45/60 PP (15 unused).<br>
+      L3: Range 10 + Area 0 + Lacerate(25) 60 = 70/90 PP (20 unused).<br>
+      L4: Range 15 + Area 0 + Lacerate(30) 84 = 99/120 PP (21 unused).<br>
+      L5: Range 20 + Area 0 + Lacerate(35) 112 = 132/150 PP (18 unused).<br>
+      L6: Range 25 + Area 0 + Lacerate(40) 144 = 169/180 PP (11 unused).<br>
+      L7: Range 30 + Area 0 + Lacerate(45) 180 = 210/210 PP (0 unused).<br>
+      L8: Range 35 + Area 0 + Lacerate(45) 180 = 215/240 PP (25 unused).<br>
+      L9: Range 40 + Area 0 + Lacerate(50) 220 = 260/270 PP (10 unused).<br>
+      L10: Range 45 + Area 0 + Lacerate(50) 220 = 265/300 PP (35 unused).<br>
+      L11: Range 50 + Area 0 + Lacerate(55) 264 = 314/330 PP (16 unused).<br>
+      L12: Range 55 + Area 0 + Lacerate(55) 264 = 319/360 PP (41 unused).<br>
+      L13: Range 60 + Area 0 + Lacerate(60) 312 = 372/390 PP (18 unused).<br>
+      L14: Range 65 + Area 0 + Lacerate(60) 312 = 377/420 PP (43 unused).<br>
+      L15: Range 70 + Area 0 + Lacerate(65) 364 = 434/450 PP (16 unused).<br>
+      L16: Range 75 + Area 0 + Lacerate(65) 364 = 439/480 PP (41 unused).<br>
     </span>
   </span>
 </h3>
@@ -2048,22 +2048,22 @@ Apply **Lacerate(X)** as an Instant Special-only Active. The printed row gives t
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Lacerate(3)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Lacerate(5)**. |
-| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Lacerate(6)**. |
-| **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Lacerate(6)**. |
-| **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Lacerate(7)**. |
-| **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Lacerate(8)**. |
-| **7** | Active, Special | 32 m | — | Instant | On successful delivery apply **Lacerate(9)**. |
-| **8** | Active, Special | 36 m | — | Instant | On successful delivery apply **Lacerate(9)**. |
-| **9** | Active, Special | 40 m | — | Instant | On successful delivery apply **Lacerate(10)**. |
-| **10** | Active, Special | 44 m | — | Instant | On successful delivery apply **Lacerate(10)**. |
-| **11** | Active, Special | 48 m | — | Instant | On successful delivery apply **Lacerate(11)**. |
-| **12** | Active, Special | 52 m | — | Instant | On successful delivery apply **Lacerate(11)**. |
-| **13** | Active, Special | 56 m | — | Instant | On successful delivery apply **Lacerate(12)**. |
-| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Lacerate(12)**. |
-| **15** | Active, Special | 64 m | — | Instant | On successful delivery apply **Lacerate(13)**. |
-| **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Lacerate(13)**. |
+| **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Lacerate(15)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Lacerate(25)**. |
+| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Lacerate(30)**. |
+| **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Lacerate(30)**. |
+| **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Lacerate(35)**. |
+| **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Lacerate(40)**. |
+| **7** | Active, Special | 32 m | — | Instant | On successful delivery apply **Lacerate(45)**. |
+| **8** | Active, Special | 36 m | — | Instant | On successful delivery apply **Lacerate(45)**. |
+| **9** | Active, Special | 40 m | — | Instant | On successful delivery apply **Lacerate(50)**. |
+| **10** | Active, Special | 44 m | — | Instant | On successful delivery apply **Lacerate(50)**. |
+| **11** | Active, Special | 48 m | — | Instant | On successful delivery apply **Lacerate(55)**. |
+| **12** | Active, Special | 52 m | — | Instant | On successful delivery apply **Lacerate(55)**. |
+| **13** | Active, Special | 56 m | — | Instant | On successful delivery apply **Lacerate(60)**. |
+| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Lacerate(60)**. |
+| **15** | Active, Special | 64 m | — | Instant | On successful delivery apply **Lacerate(65)**. |
+| **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Lacerate(65)**. |
 
 ---
 }}
@@ -2198,22 +2198,22 @@ Apply **Root(X)** as an Instant Special-only Active. The printed row gives the S
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Ruin cost: 4 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 0 + Ruin(3) 24 = 24/30 PP (6 unused).<br>
-      L2: Range 5 + Area 0 + Ruin(4) 40 = 45/60 PP (15 unused).<br>
-      L3: Range 10 + Area 0 + Ruin(5) 60 = 70/90 PP (20 unused).<br>
-      L4: Range 15 + Area 0 + Ruin(6) 84 = 99/120 PP (21 unused).<br>
-      L5: Range 20 + Area 0 + Ruin(7) 112 = 132/150 PP (18 unused).<br>
-      L6: Range 25 + Area 0 + Ruin(8) 144 = 169/180 PP (11 unused).<br>
-      L7: Range 30 + Area 0 + Ruin(9) 180 = 210/210 PP (0 unused).<br>
-      L8: Range 35 + Area 0 + Ruin(9) 180 = 215/240 PP (25 unused).<br>
-      L9: Range 40 + Area 0 + Ruin(10) 220 = 260/270 PP (10 unused).<br>
-      L10: Range 45 + Area 0 + Ruin(10) 220 = 265/300 PP (35 unused).<br>
-      L11: Range 50 + Area 0 + Ruin(11) 264 = 314/330 PP (16 unused).<br>
-      L12: Range 55 + Area 0 + Ruin(11) 264 = 319/360 PP (41 unused).<br>
-      L13: Range 60 + Area 0 + Ruin(12) 312 = 372/390 PP (18 unused).<br>
-      L14: Range 65 + Area 0 + Ruin(12) 312 = 377/420 PP (43 unused).<br>
-      L15: Range 70 + Area 0 + Ruin(13) 364 = 434/450 PP (16 unused).<br>
-      L16: Range 75 + Area 0 + Ruin(13) 364 = 439/480 PP (41 unused).<br>
+      L1: Range 0 + Area 0 + Ruin(6) 24 = 24/30 PP (6 unused).<br>
+      L2: Range 5 + Area 0 + Ruin(8) 40 = 45/60 PP (15 unused).<br>
+      L3: Range 10 + Area 0 + Ruin(10) 60 = 70/90 PP (20 unused).<br>
+      L4: Range 15 + Area 0 + Ruin(12) 84 = 99/120 PP (21 unused).<br>
+      L5: Range 20 + Area 0 + Ruin(14) 112 = 132/150 PP (18 unused).<br>
+      L6: Range 25 + Area 0 + Ruin(16) 144 = 169/180 PP (11 unused).<br>
+      L7: Range 30 + Area 0 + Ruin(18) 180 = 210/210 PP (0 unused).<br>
+      L8: Range 35 + Area 0 + Ruin(18) 180 = 215/240 PP (25 unused).<br>
+      L9: Range 40 + Area 0 + Ruin(20) 220 = 260/270 PP (10 unused).<br>
+      L10: Range 45 + Area 0 + Ruin(20) 220 = 265/300 PP (35 unused).<br>
+      L11: Range 50 + Area 0 + Ruin(22) 264 = 314/330 PP (16 unused).<br>
+      L12: Range 55 + Area 0 + Ruin(22) 264 = 319/360 PP (41 unused).<br>
+      L13: Range 60 + Area 0 + Ruin(24) 312 = 372/390 PP (18 unused).<br>
+      L14: Range 65 + Area 0 + Ruin(24) 312 = 377/420 PP (43 unused).<br>
+      L15: Range 70 + Area 0 + Ruin(26) 364 = 434/450 PP (16 unused).<br>
+      L16: Range 75 + Area 0 + Ruin(26) 364 = 439/480 PP (41 unused).<br>
     </span>
   </span>
 </h3>
@@ -2225,22 +2225,22 @@ Apply **Ruin(X)** as an Instant Special-only Active. The printed row gives the S
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Ruin(3)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Ruin(5)**. |
-| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Ruin(6)**. |
-| **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Ruin(6)**. |
-| **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Ruin(7)**. |
-| **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Ruin(8)**. |
-| **7** | Active, Special | 32 m | — | Instant | On successful delivery apply **Ruin(9)**. |
-| **8** | Active, Special | 36 m | — | Instant | On successful delivery apply **Ruin(9)**. |
-| **9** | Active, Special | 40 m | — | Instant | On successful delivery apply **Ruin(10)**. |
-| **10** | Active, Special | 44 m | — | Instant | On successful delivery apply **Ruin(10)**. |
-| **11** | Active, Special | 48 m | — | Instant | On successful delivery apply **Ruin(11)**. |
-| **12** | Active, Special | 52 m | — | Instant | On successful delivery apply **Ruin(11)**. |
-| **13** | Active, Special | 56 m | — | Instant | On successful delivery apply **Ruin(12)**. |
-| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Ruin(12)**. |
-| **15** | Active, Special | 64 m | — | Instant | On successful delivery apply **Ruin(13)**. |
-| **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Ruin(13)**. |
+| **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Ruin(6)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Ruin(10)**. |
+| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Ruin(12)**. |
+| **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Ruin(12)**. |
+| **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Ruin(14)**. |
+| **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Ruin(16)**. |
+| **7** | Active, Special | 32 m | — | Instant | On successful delivery apply **Ruin(18)**. |
+| **8** | Active, Special | 36 m | — | Instant | On successful delivery apply **Ruin(18)**. |
+| **9** | Active, Special | 40 m | — | Instant | On successful delivery apply **Ruin(20)**. |
+| **10** | Active, Special | 44 m | — | Instant | On successful delivery apply **Ruin(20)**. |
+| **11** | Active, Special | 48 m | — | Instant | On successful delivery apply **Ruin(22)**. |
+| **12** | Active, Special | 52 m | — | Instant | On successful delivery apply **Ruin(22)**. |
+| **13** | Active, Special | 56 m | — | Instant | On successful delivery apply **Ruin(24)**. |
+| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Ruin(24)**. |
+| **15** | Active, Special | 64 m | — | Instant | On successful delivery apply **Ruin(26)**. |
+| **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Ruin(26)**. |
 
 ---
 
@@ -2369,22 +2369,22 @@ Apply **Soulburn(X)** as an Instant Special-only Active. The printed row gives t
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Sundered cost: 6 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 0 + Sundered(2) 18 = 18/30 PP (12 unused).<br>
-      L2: Range 5 + Area 0 + Sundered(3) 36 = 41/60 PP (19 unused).<br>
-      L3: Range 10 + Area 0 + Sundered(4) 60 = 70/90 PP (20 unused).<br>
-      L4: Range 15 + Area 0 + Sundered(5) 90 = 105/120 PP (15 unused).<br>
-      L5: Range 20 + Area 0 + Sundered(6) 126 = 146/150 PP (4 unused).<br>
-      L6: Range 25 + Area 0 + Sundered(6) 126 = 151/180 PP (29 unused).<br>
-      L7: Range 30 + Area 0 + Sundered(7) 168 = 198/210 PP (12 unused).<br>
-      L8: Range 35 + Area 0 + Sundered(7) 168 = 203/240 PP (37 unused).<br>
-      L9: Range 40 + Area 0 + Sundered(8) 216 = 256/270 PP (14 unused).<br>
-      L10: Range 45 + Area 0 + Sundered(8) 216 = 261/300 PP (39 unused).<br>
-      L11: Range 50 + Area 0 + Sundered(9) 270 = 320/330 PP (10 unused).<br>
-      L12: Range 55 + Area 0 + Sundered(9) 270 = 325/360 PP (35 unused).<br>
-      L13: Range 60 + Area 0 + Sundered(10) 330 = 390/390 PP (0 unused).<br>
-      L14: Range 65 + Area 0 + Sundered(10) 330 = 395/420 PP (25 unused).<br>
-      L15: Range 70 + Area 0 + Sundered(10) 330 = 400/450 PP (50 unused).<br>
-      L16: Range 75 + Area 0 + Sundered(11) 396 = 471/480 PP (9 unused).<br>
+      L1: Range 0 + Area 0 + Sundered(1) 18 = 18/30 PP (12 unused).<br>
+      L2: Range 5 + Area 0 + Sundered(2) 36 = 41/60 PP (19 unused).<br>
+      L3: Range 10 + Area 0 + Sundered(2) 60 = 70/90 PP (20 unused).<br>
+      L4: Range 15 + Area 0 + Sundered(3) 90 = 105/120 PP (15 unused).<br>
+      L5: Range 20 + Area 0 + Sundered(3) 126 = 146/150 PP (4 unused).<br>
+      L6: Range 25 + Area 0 + Sundered(3) 126 = 151/180 PP (29 unused).<br>
+      L7: Range 30 + Area 0 + Sundered(4) 168 = 198/210 PP (12 unused).<br>
+      L8: Range 35 + Area 0 + Sundered(4) 168 = 203/240 PP (37 unused).<br>
+      L9: Range 40 + Area 0 + Sundered(4) 216 = 256/270 PP (14 unused).<br>
+      L10: Range 45 + Area 0 + Sundered(4) 216 = 261/300 PP (39 unused).<br>
+      L11: Range 50 + Area 0 + Sundered(5) 270 = 320/330 PP (10 unused).<br>
+      L12: Range 55 + Area 0 + Sundered(5) 270 = 325/360 PP (35 unused).<br>
+      L13: Range 60 + Area 0 + Sundered(5) 330 = 390/390 PP (0 unused).<br>
+      L14: Range 65 + Area 0 + Sundered(5) 330 = 395/420 PP (25 unused).<br>
+      L15: Range 70 + Area 0 + Sundered(5) 330 = 400/450 PP (50 unused).<br>
+      L16: Range 75 + Area 0 + Sundered(6) 396 = 471/480 PP (9 unused).<br>
     </span>
   </span>
 </h3>
@@ -2396,22 +2396,22 @@ Apply **Sundered(X)** as an Instant Special-only Active. The printed row gives t
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Sundered(2)**. |
-| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Sundered(4)**. |
-| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Sundered(4)**. |
-| **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Sundered(5)**. |
-| **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Sundered(6)**. |
-| **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Sundered(6)**. |
-| **7** | Active, Special | 32 m | — | Instant | On successful delivery apply **Sundered(7)**. |
-| **8** | Active, Special | 36 m | — | Instant | On successful delivery apply **Sundered(7)**. |
-| **9** | Active, Special | 40 m | — | Instant | On successful delivery apply **Sundered(8)**. |
-| **10** | Active, Special | 44 m | — | Instant | On successful delivery apply **Sundered(8)**. |
-| **11** | Active, Special | 48 m | — | Instant | On successful delivery apply **Sundered(9)**. |
-| **12** | Active, Special | 52 m | — | Instant | On successful delivery apply **Sundered(9)**. |
-| **13** | Active, Special | 56 m | — | Instant | On successful delivery apply **Sundered(10)**. |
-| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Sundered(10)**. |
-| **15** | Active, Special | 64 m | — | Instant | On successful delivery apply **Sundered(10)**. |
-| **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Sundered(11)**. |
+| **1** | Active, Special | 8 m | — | Instant | On successful delivery apply **Sundered(1)**. |
+| **2** | Active, Special | 12 m | — | Instant | On successful delivery apply **Sundered(2)**. |
+| **3** | Active, Special | 16 m | — | Instant | On successful delivery apply **Sundered(2)**. |
+| **4** | Active, Special | 20 m | — | Instant | On successful delivery apply **Sundered(3)**. |
+| **5** | Active, Special | 24 m | — | Instant | On successful delivery apply **Sundered(3)**. |
+| **6** | Active, Special | 28 m | — | Instant | On successful delivery apply **Sundered(3)**. |
+| **7** | Active, Special | 32 m | — | Instant | On successful delivery apply **Sundered(4)**. |
+| **8** | Active, Special | 36 m | — | Instant | On successful delivery apply **Sundered(4)**. |
+| **9** | Active, Special | 40 m | — | Instant | On successful delivery apply **Sundered(4)**. |
+| **10** | Active, Special | 44 m | — | Instant | On successful delivery apply **Sundered(4)**. |
+| **11** | Active, Special | 48 m | — | Instant | On successful delivery apply **Sundered(5)**. |
+| **12** | Active, Special | 52 m | — | Instant | On successful delivery apply **Sundered(5)**. |
+| **13** | Active, Special | 56 m | — | Instant | On successful delivery apply **Sundered(5)**. |
+| **14** | Active, Special | 60 m | — | Instant | On successful delivery apply **Sundered(5)**. |
+| **15** | Active, Special | 64 m | — | Instant | On successful delivery apply **Sundered(5)**. |
+| **16** | Active, Special | 68 m | — | Instant | On successful delivery apply **Sundered(6)**. |
 
 ---
 }}
@@ -2792,21 +2792,21 @@ Apply **Expose(X)** as an Instant Special-only Active. The printed row gives the
       Hex cost: 6 x T(X).<br>
       PER LEVEL COST:<br>
       L1: Range 0 + Area 20 + Hex(1) 6 = 26/30 PP (4 unused).<br>
-      L2: Range 0 + Area 20 + Hex(3) 36 = 56/60 PP (4 unused).<br>
-      L3: Range 0 + Area 50 + Hex(3) 36 = 86/90 PP (4 unused).<br>
-      L4: Range 0 + Area 50 + Hex(4) 60 = 110/120 PP (10 unused).<br>
-      L5: Range 0 + Area 80 + Hex(4) 60 = 140/150 PP (10 unused).<br>
-      L6: Range 0 + Area 80 + Hex(5) 90 = 170/180 PP (10 unused).<br>
-      L7: Range 0 + Area 120 + Hex(5) 90 = 210/210 PP (0 unused).<br>
-      L8: Range 0 + Area 120 + Hex(5) 90 = 210/240 PP (30 unused).<br>
-      L9: Range 0 + Area 165 + Hex(5) 90 = 255/270 PP (15 unused).<br>
-      L10: Range 0 + Area 165 + Hex(6) 126 = 291/300 PP (9 unused).<br>
-      L11: Range 0 + Area 165 + Hex(6) 126 = 291/330 PP (39 unused).<br>
-      L12: Range 0 + Area 220 + Hex(6) 126 = 346/360 PP (14 unused).<br>
-      L13: Range 0 + Area 220 + Hex(7) 168 = 388/390 PP (2 unused).<br>
-      L14: Range 0 + Area 220 + Hex(7) 168 = 388/420 PP (32 unused).<br>
-      L15: Range 0 + Area 280 + Hex(7) 168 = 448/450 PP (2 unused).<br>
-      L16: Range 0 + Area 280 + Hex(7) 168 = 448/480 PP (32 unused).<br>
+      L2: Range 0 + Area 20 + Hex(2) 36 = 56/60 PP (4 unused).<br>
+      L3: Range 0 + Area 50 + Hex(2) 36 = 86/90 PP (4 unused).<br>
+      L4: Range 0 + Area 50 + Hex(2) 60 = 110/120 PP (10 unused).<br>
+      L5: Range 0 + Area 80 + Hex(2) 60 = 140/150 PP (10 unused).<br>
+      L6: Range 0 + Area 80 + Hex(3) 90 = 170/180 PP (10 unused).<br>
+      L7: Range 0 + Area 120 + Hex(3) 90 = 210/210 PP (0 unused).<br>
+      L8: Range 0 + Area 120 + Hex(3) 90 = 210/240 PP (30 unused).<br>
+      L9: Range 0 + Area 165 + Hex(3) 90 = 255/270 PP (15 unused).<br>
+      L10: Range 0 + Area 165 + Hex(3) 126 = 291/300 PP (9 unused).<br>
+      L11: Range 0 + Area 165 + Hex(3) 126 = 291/330 PP (39 unused).<br>
+      L12: Range 0 + Area 220 + Hex(3) 126 = 346/360 PP (14 unused).<br>
+      L13: Range 0 + Area 220 + Hex(4) 168 = 388/390 PP (2 unused).<br>
+      L14: Range 0 + Area 220 + Hex(4) 168 = 388/420 PP (32 unused).<br>
+      L15: Range 0 + Area 280 + Hex(4) 168 = 448/450 PP (2 unused).<br>
+      L16: Range 0 + Area 280 + Hex(4) 168 = 448/480 PP (32 unused).<br>
     </span>
   </span>
 </h3>
@@ -2819,21 +2819,21 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Hex(1)** to every creature hit in the area. |
-| **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
-| **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
-| **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
-| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(7)** to every creature hit in the area. |
-| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(7)** to every creature hit in the area. |
+| **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
+| **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
+| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
+| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
+| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
+| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
 
 ---
 
@@ -2845,22 +2845,22 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Lacerate cost: 4 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 20 + Lacerate(1) 4 = 24/30 PP (6 unused).<br>
-      L2: Range 0 + Area 20 + Lacerate(4) 40 = 60/60 PP (0 unused).<br>
-      L3: Range 0 + Area 50 + Lacerate(4) 40 = 90/90 PP (0 unused).<br>
-      L4: Range 0 + Area 50 + Lacerate(5) 60 = 110/120 PP (10 unused).<br>
-      L5: Range 0 + Area 80 + Lacerate(5) 60 = 140/150 PP (10 unused).<br>
-      L6: Range 0 + Area 80 + Lacerate(6) 84 = 164/180 PP (16 unused).<br>
-      L7: Range 0 + Area 120 + Lacerate(6) 84 = 204/210 PP (6 unused).<br>
-      L8: Range 0 + Area 120 + Lacerate(7) 112 = 232/240 PP (8 unused).<br>
-      L9: Range 0 + Area 120 + Lacerate(8) 144 = 264/270 PP (6 unused).<br>
-      L10: Range 0 + Area 120 + Lacerate(9) 180 = 300/300 PP (0 unused).<br>
-      L11: Range 0 + Area 120 + Lacerate(9) 180 = 300/330 PP (30 unused).<br>
-      L12: Range 0 + Area 165 + Lacerate(9) 180 = 345/360 PP (15 unused).<br>
-      L13: Range 0 + Area 165 + Lacerate(10) 220 = 385/390 PP (5 unused).<br>
-      L14: Range 0 + Area 165 + Lacerate(10) 220 = 385/420 PP (35 unused).<br>
-      L15: Range 0 + Area 220 + Lacerate(10) 220 = 440/450 PP (10 unused).<br>
-      L16: Range 0 + Area 220 + Lacerate(10) 220 = 440/480 PP (40 unused).<br>
+      L1: Range 0 + Area 20 + Lacerate(5) 4 = 24/30 PP (6 unused).<br>
+      L2: Range 0 + Area 20 + Lacerate(20) 40 = 60/60 PP (0 unused).<br>
+      L3: Range 0 + Area 50 + Lacerate(20) 40 = 90/90 PP (0 unused).<br>
+      L4: Range 0 + Area 50 + Lacerate(25) 60 = 110/120 PP (10 unused).<br>
+      L5: Range 0 + Area 80 + Lacerate(25) 60 = 140/150 PP (10 unused).<br>
+      L6: Range 0 + Area 80 + Lacerate(30) 84 = 164/180 PP (16 unused).<br>
+      L7: Range 0 + Area 120 + Lacerate(30) 84 = 204/210 PP (6 unused).<br>
+      L8: Range 0 + Area 120 + Lacerate(35) 112 = 232/240 PP (8 unused).<br>
+      L9: Range 0 + Area 120 + Lacerate(40) 144 = 264/270 PP (6 unused).<br>
+      L10: Range 0 + Area 120 + Lacerate(45) 180 = 300/300 PP (0 unused).<br>
+      L11: Range 0 + Area 120 + Lacerate(45) 180 = 300/330 PP (30 unused).<br>
+      L12: Range 0 + Area 165 + Lacerate(45) 180 = 345/360 PP (15 unused).<br>
+      L13: Range 0 + Area 165 + Lacerate(50) 220 = 385/390 PP (5 unused).<br>
+      L14: Range 0 + Area 165 + Lacerate(50) 220 = 385/420 PP (35 unused).<br>
+      L15: Range 0 + Area 220 + Lacerate(50) 220 = 440/450 PP (10 unused).<br>
+      L16: Range 0 + Area 220 + Lacerate(50) 220 = 440/480 PP (40 unused).<br>
     </span>
   </span>
 </h3>
@@ -2872,22 +2872,22 @@ Apply **Lacerate(X)** as an Instant Special-only Active. The printed row gives t
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Lacerate(2)** to every creature hit in the area. |
-| **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Lacerate(4)** to every creature hit in the area. |
-| **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Lacerate(4)** to every creature hit in the area. |
-| **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
-| **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
-| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
-| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(8)** to every creature hit in the area. |
-| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(8)** to every creature hit in the area. |
-| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(9)** to every creature hit in the area. |
+| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Lacerate(10)** to every creature hit in the area. |
+| **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Lacerate(20)** to every creature hit in the area. |
+| **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Lacerate(20)** to every creature hit in the area. |
+| **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Lacerate(30)** to every creature hit in the area. |
+| **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Lacerate(30)** to every creature hit in the area. |
+| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Lacerate(30)** to every creature hit in the area. |
+| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Lacerate(30)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Lacerate(35)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Lacerate(35)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Lacerate(35)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(35)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(40)** to every creature hit in the area. |
+| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(40)** to every creature hit in the area. |
+| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Lacerate(45)** to every creature hit in the area. |
 
 ---
 }}
@@ -3021,22 +3021,22 @@ Apply **Root(X)** as an Instant Special-only Active. The printed row gives the S
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Ruin cost: 4 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 20 + Ruin(1) 4 = 24/30 PP (6 unused).<br>
-      L2: Range 0 + Area 20 + Ruin(4) 40 = 60/60 PP (0 unused).<br>
-      L3: Range 0 + Area 50 + Ruin(4) 40 = 90/90 PP (0 unused).<br>
-      L4: Range 0 + Area 50 + Ruin(5) 60 = 110/120 PP (10 unused).<br>
-      L5: Range 0 + Area 80 + Ruin(5) 60 = 140/150 PP (10 unused).<br>
-      L6: Range 0 + Area 80 + Ruin(6) 84 = 164/180 PP (16 unused).<br>
-      L7: Range 0 + Area 120 + Ruin(6) 84 = 204/210 PP (6 unused).<br>
-      L8: Range 0 + Area 120 + Ruin(7) 112 = 232/240 PP (8 unused).<br>
-      L9: Range 0 + Area 120 + Ruin(8) 144 = 264/270 PP (6 unused).<br>
-      L10: Range 0 + Area 120 + Ruin(9) 180 = 300/300 PP (0 unused).<br>
-      L11: Range 0 + Area 120 + Ruin(9) 180 = 300/330 PP (30 unused).<br>
-      L12: Range 0 + Area 165 + Ruin(9) 180 = 345/360 PP (15 unused).<br>
-      L13: Range 0 + Area 165 + Ruin(10) 220 = 385/390 PP (5 unused).<br>
-      L14: Range 0 + Area 165 + Ruin(10) 220 = 385/420 PP (35 unused).<br>
-      L15: Range 0 + Area 220 + Ruin(10) 220 = 440/450 PP (10 unused).<br>
-      L16: Range 0 + Area 220 + Ruin(10) 220 = 440/480 PP (40 unused).<br>
+      L1: Range 0 + Area 20 + Ruin(2) 4 = 24/30 PP (6 unused).<br>
+      L2: Range 0 + Area 20 + Ruin(8) 40 = 60/60 PP (0 unused).<br>
+      L3: Range 0 + Area 50 + Ruin(8) 40 = 90/90 PP (0 unused).<br>
+      L4: Range 0 + Area 50 + Ruin(10) 60 = 110/120 PP (10 unused).<br>
+      L5: Range 0 + Area 80 + Ruin(10) 60 = 140/150 PP (10 unused).<br>
+      L6: Range 0 + Area 80 + Ruin(12) 84 = 164/180 PP (16 unused).<br>
+      L7: Range 0 + Area 120 + Ruin(12) 84 = 204/210 PP (6 unused).<br>
+      L8: Range 0 + Area 120 + Ruin(14) 112 = 232/240 PP (8 unused).<br>
+      L9: Range 0 + Area 120 + Ruin(16) 144 = 264/270 PP (6 unused).<br>
+      L10: Range 0 + Area 120 + Ruin(18) 180 = 300/300 PP (0 unused).<br>
+      L11: Range 0 + Area 120 + Ruin(18) 180 = 300/330 PP (30 unused).<br>
+      L12: Range 0 + Area 165 + Ruin(18) 180 = 345/360 PP (15 unused).<br>
+      L13: Range 0 + Area 165 + Ruin(20) 220 = 385/390 PP (5 unused).<br>
+      L14: Range 0 + Area 165 + Ruin(20) 220 = 385/420 PP (35 unused).<br>
+      L15: Range 0 + Area 220 + Ruin(20) 220 = 440/450 PP (10 unused).<br>
+      L16: Range 0 + Area 220 + Ruin(20) 220 = 440/480 PP (40 unused).<br>
     </span>
   </span>
 </h3>
@@ -3048,22 +3048,22 @@ Apply **Ruin(X)** as an Instant Special-only Active. The printed row gives the S
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Ruin(2)** to every creature hit in the area. |
-| **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Ruin(4)** to every creature hit in the area. |
-| **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Ruin(4)** to every creature hit in the area. |
-| **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
-| **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
-| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
-| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(8)** to every creature hit in the area. |
-| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(8)** to every creature hit in the area. |
-| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(9)** to every creature hit in the area. |
+| **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Ruin(4)** to every creature hit in the area. |
+| **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Ruin(8)** to every creature hit in the area. |
+| **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Ruin(8)** to every creature hit in the area. |
+| **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Ruin(12)** to every creature hit in the area. |
+| **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Ruin(12)** to every creature hit in the area. |
+| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Ruin(12)** to every creature hit in the area. |
+| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Ruin(12)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Ruin(14)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Ruin(14)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Ruin(14)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(14)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(16)** to every creature hit in the area. |
+| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(16)** to every creature hit in the area. |
+| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Ruin(18)** to every creature hit in the area. |
 
 ---
 
@@ -3193,21 +3193,21 @@ Apply **Soulburn(X)** as an Instant Special-only Active. The printed row gives t
       Sundered cost: 6 x T(X).<br>
       PER LEVEL COST:<br>
       L1: Range 0 + Area 20 + Sundered(1) 6 = 26/30 PP (4 unused).<br>
-      L2: Range 0 + Area 20 + Sundered(3) 36 = 56/60 PP (4 unused).<br>
-      L3: Range 0 + Area 50 + Sundered(3) 36 = 86/90 PP (4 unused).<br>
-      L4: Range 0 + Area 50 + Sundered(4) 60 = 110/120 PP (10 unused).<br>
-      L5: Range 0 + Area 80 + Sundered(4) 60 = 140/150 PP (10 unused).<br>
-      L6: Range 0 + Area 80 + Sundered(5) 90 = 170/180 PP (10 unused).<br>
-      L7: Range 0 + Area 120 + Sundered(5) 90 = 210/210 PP (0 unused).<br>
-      L8: Range 0 + Area 120 + Sundered(5) 90 = 210/240 PP (30 unused).<br>
-      L9: Range 0 + Area 165 + Sundered(5) 90 = 255/270 PP (15 unused).<br>
-      L10: Range 0 + Area 165 + Sundered(6) 126 = 291/300 PP (9 unused).<br>
-      L11: Range 0 + Area 165 + Sundered(6) 126 = 291/330 PP (39 unused).<br>
-      L12: Range 0 + Area 220 + Sundered(6) 126 = 346/360 PP (14 unused).<br>
-      L13: Range 0 + Area 220 + Sundered(7) 168 = 388/390 PP (2 unused).<br>
-      L14: Range 0 + Area 220 + Sundered(7) 168 = 388/420 PP (32 unused).<br>
-      L15: Range 0 + Area 280 + Sundered(7) 168 = 448/450 PP (2 unused).<br>
-      L16: Range 0 + Area 280 + Sundered(7) 168 = 448/480 PP (32 unused).<br>
+      L2: Range 0 + Area 20 + Sundered(2) 36 = 56/60 PP (4 unused).<br>
+      L3: Range 0 + Area 50 + Sundered(2) 36 = 86/90 PP (4 unused).<br>
+      L4: Range 0 + Area 50 + Sundered(2) 60 = 110/120 PP (10 unused).<br>
+      L5: Range 0 + Area 80 + Sundered(2) 60 = 140/150 PP (10 unused).<br>
+      L6: Range 0 + Area 80 + Sundered(3) 90 = 170/180 PP (10 unused).<br>
+      L7: Range 0 + Area 120 + Sundered(3) 90 = 210/210 PP (0 unused).<br>
+      L8: Range 0 + Area 120 + Sundered(3) 90 = 210/240 PP (30 unused).<br>
+      L9: Range 0 + Area 165 + Sundered(3) 90 = 255/270 PP (15 unused).<br>
+      L10: Range 0 + Area 165 + Sundered(3) 126 = 291/300 PP (9 unused).<br>
+      L11: Range 0 + Area 165 + Sundered(3) 126 = 291/330 PP (39 unused).<br>
+      L12: Range 0 + Area 220 + Sundered(3) 126 = 346/360 PP (14 unused).<br>
+      L13: Range 0 + Area 220 + Sundered(4) 168 = 388/390 PP (2 unused).<br>
+      L14: Range 0 + Area 220 + Sundered(4) 168 = 388/420 PP (32 unused).<br>
+      L15: Range 0 + Area 280 + Sundered(4) 168 = 448/450 PP (2 unused).<br>
+      L16: Range 0 + Area 280 + Sundered(4) 168 = 448/480 PP (32 unused).<br>
     </span>
   </span>
 </h3>
@@ -3220,21 +3220,21 @@ Apply **Sundered(X)** as an Instant Special-only Active. The printed row gives t
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | Self | Radius 2 m | Instant | Apply **Sundered(1)** to every creature hit in the area. |
-| **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
-| **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
-| **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
-| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(7)** to every creature hit in the area. |
-| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(7)** to every creature hit in the area. |
+| **2** | Active, Special | Self | Radius 2 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **3** | Active, Special | Self | Radius 3 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **4** | Active, Special | Self | Radius 3 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **5** | Active, Special | Self | Radius 4 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **6** | Active, Special | Self | Radius 4 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
+| **7** | Active, Special | Self | Radius 5 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
+| **8** | Active, Special | Self | Radius 5 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
+| **9** | Active, Special | Self | Radius 6 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
+| **10** | Active, Special | Self | Radius 6 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
+| **11** | Active, Special | Self | Radius 7 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
+| **12** | Active, Special | Self | Radius 7 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
+| **13** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
+| **14** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
+| **15** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
+| **16** | Active, Special | Self | Radius 8 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
 
 ---
 }}
@@ -3609,21 +3609,21 @@ Apply **Expose(X)** as an Instant Special-only Active. The printed row gives the
       Hex cost: 6 x T(X).<br>
       PER LEVEL COST:<br>
       L1: Range 0 + Area 20 + Hex(1) 6 = 26/30 PP (4 unused).<br>
-      L2: Range 5 + Area 20 + Hex(2) 18 = 43/60 PP (17 unused).<br>
-      L3: Range 10 + Area 50 + Hex(2) 18 = 78/90 PP (12 unused).<br>
-      L4: Range 15 + Area 50 + Hex(3) 36 = 101/120 PP (19 unused).<br>
-      L5: Range 20 + Area 80 + Hex(3) 36 = 136/150 PP (14 unused).<br>
-      L6: Range 25 + Area 80 + Hex(4) 60 = 165/180 PP (15 unused).<br>
-      L7: Range 30 + Area 120 + Hex(4) 60 = 210/210 PP (0 unused).<br>
-      L8: Range 35 + Area 120 + Hex(4) 60 = 215/240 PP (25 unused).<br>
-      L9: Range 40 + Area 165 + Hex(4) 60 = 265/270 PP (5 unused).<br>
-      L10: Range 45 + Area 165 + Hex(5) 90 = 300/300 PP (0 unused).<br>
-      L11: Range 50 + Area 165 + Hex(5) 90 = 305/330 PP (25 unused).<br>
-      L12: Range 55 + Area 165 + Hex(6) 126 = 346/360 PP (14 unused).<br>
-      L13: Range 60 + Area 165 + Hex(6) 126 = 351/390 PP (39 unused).<br>
-      L14: Range 65 + Area 220 + Hex(6) 126 = 411/420 PP (9 unused).<br>
-      L15: Range 70 + Area 220 + Hex(6) 126 = 416/450 PP (34 unused).<br>
-      L16: Range 75 + Area 220 + Hex(7) 168 = 463/480 PP (17 unused).<br>
+      L2: Range 5 + Area 20 + Hex(1) 18 = 43/60 PP (17 unused).<br>
+      L3: Range 10 + Area 50 + Hex(1) 18 = 78/90 PP (12 unused).<br>
+      L4: Range 15 + Area 50 + Hex(2) 36 = 101/120 PP (19 unused).<br>
+      L5: Range 20 + Area 80 + Hex(2) 36 = 136/150 PP (14 unused).<br>
+      L6: Range 25 + Area 80 + Hex(2) 60 = 165/180 PP (15 unused).<br>
+      L7: Range 30 + Area 120 + Hex(2) 60 = 210/210 PP (0 unused).<br>
+      L8: Range 35 + Area 120 + Hex(2) 60 = 215/240 PP (25 unused).<br>
+      L9: Range 40 + Area 165 + Hex(2) 60 = 265/270 PP (5 unused).<br>
+      L10: Range 45 + Area 165 + Hex(3) 90 = 300/300 PP (0 unused).<br>
+      L11: Range 50 + Area 165 + Hex(3) 90 = 305/330 PP (25 unused).<br>
+      L12: Range 55 + Area 165 + Hex(3) 126 = 346/360 PP (14 unused).<br>
+      L13: Range 60 + Area 165 + Hex(3) 126 = 351/390 PP (39 unused).<br>
+      L14: Range 65 + Area 220 + Hex(3) 126 = 411/420 PP (9 unused).<br>
+      L15: Range 70 + Area 220 + Hex(3) 126 = 416/450 PP (34 unused).<br>
+      L16: Range 75 + Area 220 + Hex(4) 168 = 463/480 PP (17 unused).<br>
     </span>
   </span>
 </h3>
@@ -3636,21 +3636,21 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Hex(1)** to every creature hit in the area. |
-| **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
-| **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
-| **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
-| **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
-| **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Hex(4)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Hex(5)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Hex(6)** to every creature hit in the area. |
+| **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Hex(1)** to every creature hit in the area. |
+| **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Hex(1)** to every creature hit in the area. |
+| **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Hex(2)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Hex(3)** to every creature hit in the area. |
 
 ---
 }}
@@ -3669,22 +3669,22 @@ Apply **Hex(X)** as an Instant Special-only Active. The printed row gives the Sp
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Lacerate cost: 4 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 20 + Lacerate(1) 4 = 24/30 PP (6 unused).<br>
-      L2: Range 5 + Area 20 + Lacerate(3) 24 = 49/60 PP (11 unused).<br>
-      L3: Range 10 + Area 50 + Lacerate(3) 24 = 84/90 PP (6 unused).<br>
-      L4: Range 15 + Area 50 + Lacerate(4) 40 = 105/120 PP (15 unused).<br>
-      L5: Range 20 + Area 80 + Lacerate(4) 40 = 140/150 PP (10 unused).<br>
-      L6: Range 25 + Area 80 + Lacerate(5) 60 = 165/180 PP (15 unused).<br>
-      L7: Range 30 + Area 120 + Lacerate(5) 60 = 210/210 PP (0 unused).<br>
-      L8: Range 35 + Area 120 + Lacerate(6) 84 = 239/240 PP (1 unused).<br>
-      L9: Range 40 + Area 120 + Lacerate(6) 84 = 244/270 PP (26 unused).<br>
-      L10: Range 45 + Area 165 + Lacerate(6) 84 = 294/300 PP (6 unused).<br>
-      L11: Range 50 + Area 165 + Lacerate(7) 112 = 327/330 PP (3 unused).<br>
-      L12: Range 55 + Area 165 + Lacerate(7) 112 = 332/360 PP (28 unused).<br>
-      L13: Range 60 + Area 165 + Lacerate(8) 144 = 369/390 PP (21 unused).<br>
-      L14: Range 65 + Area 165 + Lacerate(9) 180 = 410/420 PP (10 unused).<br>
-      L15: Range 70 + Area 165 + Lacerate(9) 180 = 415/450 PP (35 unused).<br>
-      L16: Range 75 + Area 220 + Lacerate(9) 180 = 475/480 PP (5 unused).<br>
+      L1: Range 0 + Area 20 + Lacerate(5) 4 = 24/30 PP (6 unused).<br>
+      L2: Range 5 + Area 20 + Lacerate(15) 24 = 49/60 PP (11 unused).<br>
+      L3: Range 10 + Area 50 + Lacerate(15) 24 = 84/90 PP (6 unused).<br>
+      L4: Range 15 + Area 50 + Lacerate(20) 40 = 105/120 PP (15 unused).<br>
+      L5: Range 20 + Area 80 + Lacerate(20) 40 = 140/150 PP (10 unused).<br>
+      L6: Range 25 + Area 80 + Lacerate(25) 60 = 165/180 PP (15 unused).<br>
+      L7: Range 30 + Area 120 + Lacerate(25) 60 = 210/210 PP (0 unused).<br>
+      L8: Range 35 + Area 120 + Lacerate(30) 84 = 239/240 PP (1 unused).<br>
+      L9: Range 40 + Area 120 + Lacerate(30) 84 = 244/270 PP (26 unused).<br>
+      L10: Range 45 + Area 165 + Lacerate(30) 84 = 294/300 PP (6 unused).<br>
+      L11: Range 50 + Area 165 + Lacerate(35) 112 = 327/330 PP (3 unused).<br>
+      L12: Range 55 + Area 165 + Lacerate(35) 112 = 332/360 PP (28 unused).<br>
+      L13: Range 60 + Area 165 + Lacerate(40) 144 = 369/390 PP (21 unused).<br>
+      L14: Range 65 + Area 165 + Lacerate(45) 180 = 410/420 PP (10 unused).<br>
+      L15: Range 70 + Area 165 + Lacerate(45) 180 = 415/450 PP (35 unused).<br>
+      L16: Range 75 + Area 220 + Lacerate(45) 180 = 475/480 PP (5 unused).<br>
     </span>
   </span>
 </h3>
@@ -3696,22 +3696,22 @@ Apply **Lacerate(X)** as an Instant Special-only Active. The printed row gives t
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Lacerate(2)** to every creature hit in the area. |
-| **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Lacerate(3)** to every creature hit in the area. |
-| **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Lacerate(3)** to every creature hit in the area. |
-| **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Lacerate(4)** to every creature hit in the area. |
-| **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Lacerate(4)** to every creature hit in the area. |
-| **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Lacerate(5)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Lacerate(6)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Lacerate(7)** to every creature hit in the area. |
+| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Lacerate(10)** to every creature hit in the area. |
+| **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Lacerate(15)** to every creature hit in the area. |
+| **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Lacerate(15)** to every creature hit in the area. |
+| **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Lacerate(20)** to every creature hit in the area. |
+| **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Lacerate(20)** to every creature hit in the area. |
+| **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Lacerate(25)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Lacerate(30)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Lacerate(35)** to every creature hit in the area. |
 
 ---
 }}
@@ -3852,22 +3852,22 @@ Apply **Root(X)** as an Instant Special-only Active. The printed row gives the S
       Formula: SpecialCost(X) + Ranged Range (5 PP per 4 m beyond 8 m) + Instant AoE Radius (0/20/50/80/120/165/220/280 PP for 1-8 m).<br>
       Ruin cost: 4 x T(X).<br>
       PER LEVEL COST:<br>
-      L1: Range 0 + Area 20 + Ruin(1) 4 = 24/30 PP (6 unused).<br>
-      L2: Range 5 + Area 20 + Ruin(3) 24 = 49/60 PP (11 unused).<br>
-      L3: Range 10 + Area 50 + Ruin(3) 24 = 84/90 PP (6 unused).<br>
-      L4: Range 15 + Area 50 + Ruin(4) 40 = 105/120 PP (15 unused).<br>
-      L5: Range 20 + Area 80 + Ruin(4) 40 = 140/150 PP (10 unused).<br>
-      L6: Range 25 + Area 80 + Ruin(5) 60 = 165/180 PP (15 unused).<br>
-      L7: Range 30 + Area 120 + Ruin(5) 60 = 210/210 PP (0 unused).<br>
-      L8: Range 35 + Area 120 + Ruin(6) 84 = 239/240 PP (1 unused).<br>
-      L9: Range 40 + Area 120 + Ruin(6) 84 = 244/270 PP (26 unused).<br>
-      L10: Range 45 + Area 165 + Ruin(6) 84 = 294/300 PP (6 unused).<br>
-      L11: Range 50 + Area 165 + Ruin(7) 112 = 327/330 PP (3 unused).<br>
-      L12: Range 55 + Area 165 + Ruin(7) 112 = 332/360 PP (28 unused).<br>
-      L13: Range 60 + Area 165 + Ruin(8) 144 = 369/390 PP (21 unused).<br>
-      L14: Range 65 + Area 165 + Ruin(9) 180 = 410/420 PP (10 unused).<br>
-      L15: Range 70 + Area 165 + Ruin(9) 180 = 415/450 PP (35 unused).<br>
-      L16: Range 75 + Area 220 + Ruin(9) 180 = 475/480 PP (5 unused).<br>
+      L1: Range 0 + Area 20 + Ruin(2) 4 = 24/30 PP (6 unused).<br>
+      L2: Range 5 + Area 20 + Ruin(6) 24 = 49/60 PP (11 unused).<br>
+      L3: Range 10 + Area 50 + Ruin(6) 24 = 84/90 PP (6 unused).<br>
+      L4: Range 15 + Area 50 + Ruin(8) 40 = 105/120 PP (15 unused).<br>
+      L5: Range 20 + Area 80 + Ruin(8) 40 = 140/150 PP (10 unused).<br>
+      L6: Range 25 + Area 80 + Ruin(10) 60 = 165/180 PP (15 unused).<br>
+      L7: Range 30 + Area 120 + Ruin(10) 60 = 210/210 PP (0 unused).<br>
+      L8: Range 35 + Area 120 + Ruin(12) 84 = 239/240 PP (1 unused).<br>
+      L9: Range 40 + Area 120 + Ruin(12) 84 = 244/270 PP (26 unused).<br>
+      L10: Range 45 + Area 165 + Ruin(12) 84 = 294/300 PP (6 unused).<br>
+      L11: Range 50 + Area 165 + Ruin(14) 112 = 327/330 PP (3 unused).<br>
+      L12: Range 55 + Area 165 + Ruin(14) 112 = 332/360 PP (28 unused).<br>
+      L13: Range 60 + Area 165 + Ruin(16) 144 = 369/390 PP (21 unused).<br>
+      L14: Range 65 + Area 165 + Ruin(18) 180 = 410/420 PP (10 unused).<br>
+      L15: Range 70 + Area 165 + Ruin(18) 180 = 415/450 PP (35 unused).<br>
+      L16: Range 75 + Area 220 + Ruin(18) 180 = 475/480 PP (5 unused).<br>
     </span>
   </span>
 </h3>
@@ -3879,22 +3879,22 @@ Apply **Ruin(X)** as an Instant Special-only Active. The printed row gives the S
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Ruin(2)** to every creature hit in the area. |
-| **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Ruin(3)** to every creature hit in the area. |
-| **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Ruin(3)** to every creature hit in the area. |
-| **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Ruin(4)** to every creature hit in the area. |
-| **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Ruin(4)** to every creature hit in the area. |
-| **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Ruin(5)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Ruin(7)** to every creature hit in the area. |
+| **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Ruin(4)** to every creature hit in the area. |
+| **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
+| **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Ruin(6)** to every creature hit in the area. |
+| **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Ruin(8)** to every creature hit in the area. |
+| **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Ruin(8)** to every creature hit in the area. |
+| **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Ruin(10)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Ruin(12)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Ruin(14)** to every creature hit in the area. |
 
 ---
 }}
@@ -4036,21 +4036,21 @@ Apply **Soulburn(X)** as an Instant Special-only Active. The printed row gives t
       Sundered cost: 6 x T(X).<br>
       PER LEVEL COST:<br>
       L1: Range 0 + Area 20 + Sundered(1) 6 = 26/30 PP (4 unused).<br>
-      L2: Range 5 + Area 20 + Sundered(2) 18 = 43/60 PP (17 unused).<br>
-      L3: Range 10 + Area 50 + Sundered(2) 18 = 78/90 PP (12 unused).<br>
-      L4: Range 15 + Area 50 + Sundered(3) 36 = 101/120 PP (19 unused).<br>
-      L5: Range 20 + Area 80 + Sundered(3) 36 = 136/150 PP (14 unused).<br>
-      L6: Range 25 + Area 80 + Sundered(4) 60 = 165/180 PP (15 unused).<br>
-      L7: Range 30 + Area 120 + Sundered(4) 60 = 210/210 PP (0 unused).<br>
-      L8: Range 35 + Area 120 + Sundered(4) 60 = 215/240 PP (25 unused).<br>
-      L9: Range 40 + Area 165 + Sundered(4) 60 = 265/270 PP (5 unused).<br>
-      L10: Range 45 + Area 165 + Sundered(5) 90 = 300/300 PP (0 unused).<br>
-      L11: Range 50 + Area 165 + Sundered(5) 90 = 305/330 PP (25 unused).<br>
-      L12: Range 55 + Area 165 + Sundered(6) 126 = 346/360 PP (14 unused).<br>
-      L13: Range 60 + Area 165 + Sundered(6) 126 = 351/390 PP (39 unused).<br>
-      L14: Range 65 + Area 220 + Sundered(6) 126 = 411/420 PP (9 unused).<br>
-      L15: Range 70 + Area 220 + Sundered(6) 126 = 416/450 PP (34 unused).<br>
-      L16: Range 75 + Area 220 + Sundered(7) 168 = 463/480 PP (17 unused).<br>
+      L2: Range 5 + Area 20 + Sundered(1) 18 = 43/60 PP (17 unused).<br>
+      L3: Range 10 + Area 50 + Sundered(1) 18 = 78/90 PP (12 unused).<br>
+      L4: Range 15 + Area 50 + Sundered(2) 36 = 101/120 PP (19 unused).<br>
+      L5: Range 20 + Area 80 + Sundered(2) 36 = 136/150 PP (14 unused).<br>
+      L6: Range 25 + Area 80 + Sundered(2) 60 = 165/180 PP (15 unused).<br>
+      L7: Range 30 + Area 120 + Sundered(2) 60 = 210/210 PP (0 unused).<br>
+      L8: Range 35 + Area 120 + Sundered(2) 60 = 215/240 PP (25 unused).<br>
+      L9: Range 40 + Area 165 + Sundered(2) 60 = 265/270 PP (5 unused).<br>
+      L10: Range 45 + Area 165 + Sundered(3) 90 = 300/300 PP (0 unused).<br>
+      L11: Range 50 + Area 165 + Sundered(3) 90 = 305/330 PP (25 unused).<br>
+      L12: Range 55 + Area 165 + Sundered(3) 126 = 346/360 PP (14 unused).<br>
+      L13: Range 60 + Area 165 + Sundered(3) 126 = 351/390 PP (39 unused).<br>
+      L14: Range 65 + Area 220 + Sundered(3) 126 = 411/420 PP (9 unused).<br>
+      L15: Range 70 + Area 220 + Sundered(3) 126 = 416/450 PP (34 unused).<br>
+      L16: Range 75 + Area 220 + Sundered(4) 168 = 463/480 PP (17 unused).<br>
     </span>
   </span>
 </h3>
@@ -4063,21 +4063,21 @@ Apply **Sundered(X)** as an Instant Special-only Active. The printed row gives t
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active, Special | 8 m | Radius 2 m | Instant | Apply **Sundered(1)** to every creature hit in the area. |
-| **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
-| **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
-| **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
-| **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
-| **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Sundered(4)** to every creature hit in the area. |
-| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Sundered(5)** to every creature hit in the area. |
-| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Sundered(6)** to every creature hit in the area. |
+| **2** | Active, Special | 12 m | Radius 2 m | Instant | Apply **Sundered(1)** to every creature hit in the area. |
+| **3** | Active, Special | 16 m | Radius 3 m | Instant | Apply **Sundered(1)** to every creature hit in the area. |
+| **4** | Active, Special | 20 m | Radius 3 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **5** | Active, Special | 24 m | Radius 4 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **6** | Active, Special | 28 m | Radius 4 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **7** | Active, Special | 32 m | Radius 5 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **8** | Active, Special | 36 m | Radius 5 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **9** | Active, Special | 40 m | Radius 6 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **10** | Active, Special | 44 m | Radius 6 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **11** | Active, Special | 48 m | Radius 7 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **12** | Active, Special | 52 m | Radius 7 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **13** | Active, Special | 56 m | Radius 7 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **14** | Active, Special | 60 m | Radius 8 m | Instant | Apply **Sundered(2)** to every creature hit in the area. |
+| **15** | Active, Special | 64 m | Radius 8 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
+| **16** | Active, Special | 68 m | Radius 8 m | Instant | Apply **Sundered(3)** to every creature hit in the area. |
 
 ---
 }}
@@ -4683,7 +4683,7 @@ Support Actives aid eligible creatures within the printed Range or area. A singl
 
 ### Scarred-Bar Restoration
 
-**Restoration** reopens the listed number of **Scarred Health Bars at full HP**. Recover the lowest eligible Scarred Bar first (including Broken when applicable), following the Player's Guide's recovery order. Each acquired Restoration Power has **one shared recovery pool per Safe Haven Rest**; repeated uses draw from that pool until the next Safe Haven Rest. **AoE Restoration** divides that pool among eligible recipients chosen within its radius.
+**Restoration** reopens the listed number of **Scarred Health Bars at full HP**. Recover the lowest eligible Scarred Bar first (including Broken when applicable), following the Player's Guide's recovery order. Each Restoration use restores up to the listed number of Scarred Bars and costs an Attack Action; it may be used with every Attack Action, every Round. **AoE Restoration** distributes that per-use number among eligible recipients. Every Bar restored counts against the healer's daily **Restoration Limit** (MR × 4 per Safe Haven Rest).
 
 **Ordinary HP Healing** is provided by **Resolve Ability: Healing** under the Stone Ability rules. **Damage Transfer** has its own damage-linked self-healing. **Cleanse and Restoration** are separately learned Support Actives with the effects, ranges and areas printed below.
 
@@ -4694,13 +4694,10 @@ Support Actives aid eligible creatures within the printed Range or area. A singl
 {{pageNumber,auto}}
 
 {{wide
-<h3 id="melee-single-target-restoration">
-  Melee Single Target Restoration
-  <span class="tooltip">🛈
+<h3 id="melee-single-target-restoration">Melee Single Target Restoration <span class="tooltip">🛈
     <span class="tooltiptext">
-      Target PP = 30 x PL. T(X) = X x (X+1)/2.<br>
-      Formula: Scarred Health Bar Restoration = 40 PP per Bar per Safe Haven Rest.<br>
-      Range = 5 PP per 4 m beyond 8 m. Support AoE radius: 2 m = 20, 3 m = 50, 4 m = 90 PP. The shared pool lasts until the next Safe Haven Rest.<br>
+      Budget: 30 PP × PL.<br>
+      Cost model: Restoration: +40 PP / Scarred Bar; Ranged Range: +5 PP / 4 m beyond 8 m; Support AoE radius uses instant AoE table.<br>
       L1: unavailable; no purchased legal function.<br>
       L2: Range 0 + support Radius 0 + 1 Bars x40 = 40/60 PP (20 unused).<br>
       L3: Range 0 + support Radius 0 + 2 Bars x40 = 80/90 PP (10 unused).<br>
@@ -4718,29 +4715,30 @@ Support Actives aid eligible creatures within the printed Range or area. A singl
       L15: Range 0 + support Radius 0 + 11 Bars x40 = 440/450 PP (10 unused).<br>
       L16: Range 0 + support Radius 0 + 12 Bars x40 = 480/480 PP (0 unused).<br>
     </span>
-  </span>
-</h3>
+  </span></h3>
 
-Restore Scarred Health Bars at **full HP** to one creature within reach. The shared recovery pool refreshes at Safe Haven Rest. Available from Power Level 2.
+Reopen Scarred Health Bars at full HP for one creature within reach. Each use restores up to the listed number of Bars; you may use it with every Attack Action. Every Bar you restore counts against your daily **Restoration Limit** (MR × 4 per Safe Haven Rest).
 
-| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Health Level Recovery Pool** |
+**Available from Power Level 2.**
+
+| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Bars per Use** |
 |:--:|:--|:--:|:--:|:--:|:--|:--|
 | **1** | Unavailable | Touch / Melee Reach | None | Instant | Available at Power Level 2. | None |
-| **2** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **1 Scarred Bar at full HP** from this Power's shared recovery pool. | Restore up to **1 Scarred Bar** per Safe Haven Rest. |
-| **3** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **2 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **2 Scarred Bars** per Safe Haven Rest. |
-| **4** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **3 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **3 Scarred Bars** per Safe Haven Rest. |
-| **5** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **3 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **3 Scarred Bars** per Safe Haven Rest. |
-| **6** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **4 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **4 Scarred Bars** per Safe Haven Rest. |
-| **7** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **5 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **5 Scarred Bars** per Safe Haven Rest. |
-| **8** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **6 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **6 Scarred Bars** per Safe Haven Rest. |
-| **9** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **6 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **6 Scarred Bars** per Safe Haven Rest. |
-| **10** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **7 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **7 Scarred Bars** per Safe Haven Rest. |
-| **11** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **8 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **8 Scarred Bars** per Safe Haven Rest. |
-| **12** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **9 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **9 Scarred Bars** per Safe Haven Rest. |
-| **13** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **9 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **9 Scarred Bars** per Safe Haven Rest. |
-| **14** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **10 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **10 Scarred Bars** per Safe Haven Rest. |
-| **15** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **11 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **11 Scarred Bars** per Safe Haven Rest. |
-| **16** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **12 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **12 Scarred Bars** per Safe Haven Rest. |
+| **2** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **1 Scarred Bar at full HP** per use. | **1** per use. |
+| **3** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **2 Scarred Bars at full HP** per use. | **2** per use. |
+| **4** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **3 Scarred Bars at full HP** per use. | **3** per use. |
+| **5** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **3 Scarred Bars at full HP** per use. | **3** per use. |
+| **6** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **4 Scarred Bars at full HP** per use. | **4** per use. |
+| **7** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **5 Scarred Bars at full HP** per use. | **5** per use. |
+| **8** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **6 Scarred Bars at full HP** per use. | **6** per use. |
+| **9** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **6 Scarred Bars at full HP** per use. | **6** per use. |
+| **10** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **7 Scarred Bars at full HP** per use. | **7** per use. |
+| **11** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **8 Scarred Bars at full HP** per use. | **8** per use. |
+| **12** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **9 Scarred Bars at full HP** per use. | **9** per use. |
+| **13** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **9 Scarred Bars at full HP** per use. | **9** per use. |
+| **14** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **10 Scarred Bars at full HP** per use. | **10** per use. |
+| **15** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **11 Scarred Bars at full HP** per use. | **11** per use. |
+| **16** | Active, Support | Touch / Melee Reach | None | Instant | Restore up to **12 Scarred Bars at full HP** per use. | **12** per use. |
 
 }}
 
@@ -4749,13 +4747,10 @@ Restore Scarred Health Bars at **full HP** to one creature within reach. The sha
 {{pageNumber,auto}}
 
 {{wide
-<h3 id="ranged-single-target-restoration">
-  Ranged Single Target Restoration
-  <span class="tooltip">🛈
+<h3 id="ranged-single-target-restoration">Ranged Single Target Restoration <span class="tooltip">🛈
     <span class="tooltiptext">
-      Target PP = 30 x PL. T(X) = X x (X+1)/2.<br>
-      Formula: Scarred Health Bar Restoration = 40 PP per Bar per Safe Haven Rest.<br>
-      Range = 5 PP per 4 m beyond 8 m. Support AoE radius: 2 m = 20, 3 m = 50, 4 m = 90 PP. The shared pool lasts until the next Safe Haven Rest.<br>
+      Budget: 30 PP × PL.<br>
+      Cost model: Restoration: +40 PP / Scarred Bar; Ranged Range: +5 PP / 4 m beyond 8 m; Support AoE radius uses instant AoE table.<br>
       L1: unavailable; no purchased legal function.<br>
       L2: Range 5 + support Radius 0 + 1 Bars x40 = 45/60 PP (15 unused).<br>
       L3: Range 10 + support Radius 0 + 2 Bars x40 = 90/90 PP (0 unused).<br>
@@ -4773,29 +4768,30 @@ Restore Scarred Health Bars at **full HP** to one creature within reach. The sha
       L15: Range 70 + support Radius 0 + 9 Bars x40 = 430/450 PP (20 unused).<br>
       L16: Range 75 + support Radius 0 + 10 Bars x40 = 475/480 PP (5 unused).<br>
     </span>
-  </span>
-</h3>
+  </span></h3>
 
-Restore Scarred Health Bars at **full HP** to one creature within Range. The shared recovery pool refreshes at Safe Haven Rest. Available from Power Level 2.
+Reopen Scarred Health Bars at full HP for one creature within Range. Each use restores up to the listed number of Bars; you may use it with every Attack Action. Every Bar you restore counts against your daily **Restoration Limit** (MR × 4 per Safe Haven Rest).
 
-| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Health Level Recovery Pool** |
+**Available from Power Level 2.**
+
+| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Bars per Use** |
 |:--:|:--|:--:|:--:|:--:|:--|:--|
 | **1** | Unavailable | 8 m | None | Instant | Available at Power Level 2. | None |
-| **2** | Active, Support | 12 m | None | Instant | Restore up to **1 Scarred Bar at full HP** from this Power's shared recovery pool. | Restore up to **1 Scarred Bar** per Safe Haven Rest. |
-| **3** | Active, Support | 16 m | None | Instant | Restore up to **2 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **2 Scarred Bars** per Safe Haven Rest. |
-| **4** | Active, Support | 20 m | None | Instant | Restore up to **2 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **2 Scarred Bars** per Safe Haven Rest. |
-| **5** | Active, Support | 24 m | None | Instant | Restore up to **3 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **3 Scarred Bars** per Safe Haven Rest. |
-| **6** | Active, Support | 28 m | None | Instant | Restore up to **3 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **3 Scarred Bars** per Safe Haven Rest. |
-| **7** | Active, Support | 32 m | None | Instant | Restore up to **4 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **4 Scarred Bars** per Safe Haven Rest. |
-| **8** | Active, Support | 36 m | None | Instant | Restore up to **5 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **5 Scarred Bars** per Safe Haven Rest. |
-| **9** | Active, Support | 40 m | None | Instant | Restore up to **5 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **5 Scarred Bars** per Safe Haven Rest. |
-| **10** | Active, Support | 44 m | None | Instant | Restore up to **6 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **6 Scarred Bars** per Safe Haven Rest. |
-| **11** | Active, Support | 48 m | None | Instant | Restore up to **7 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **7 Scarred Bars** per Safe Haven Rest. |
-| **12** | Active, Support | 52 m | None | Instant | Restore up to **7 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **7 Scarred Bars** per Safe Haven Rest. |
-| **13** | Active, Support | 56 m | None | Instant | Restore up to **8 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **8 Scarred Bars** per Safe Haven Rest. |
-| **14** | Active, Support | 60 m | None | Instant | Restore up to **8 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **8 Scarred Bars** per Safe Haven Rest. |
-| **15** | Active, Support | 64 m | None | Instant | Restore up to **9 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **9 Scarred Bars** per Safe Haven Rest. |
-| **16** | Active, Support | 68 m | None | Instant | Restore up to **10 Scarred Bars at full HP** from this Power's shared recovery pool. | Restore up to **10 Scarred Bars** per Safe Haven Rest. |
+| **2** | Active, Support | 12 m | None | Instant | Restore up to **1 Scarred Bar at full HP** per use. | **1** per use. |
+| **3** | Active, Support | 16 m | None | Instant | Restore up to **2 Scarred Bars at full HP** per use. | **2** per use. |
+| **4** | Active, Support | 20 m | None | Instant | Restore up to **2 Scarred Bars at full HP** per use. | **2** per use. |
+| **5** | Active, Support | 24 m | None | Instant | Restore up to **3 Scarred Bars at full HP** per use. | **3** per use. |
+| **6** | Active, Support | 28 m | None | Instant | Restore up to **3 Scarred Bars at full HP** per use. | **3** per use. |
+| **7** | Active, Support | 32 m | None | Instant | Restore up to **4 Scarred Bars at full HP** per use. | **4** per use. |
+| **8** | Active, Support | 36 m | None | Instant | Restore up to **5 Scarred Bars at full HP** per use. | **5** per use. |
+| **9** | Active, Support | 40 m | None | Instant | Restore up to **5 Scarred Bars at full HP** per use. | **5** per use. |
+| **10** | Active, Support | 44 m | None | Instant | Restore up to **6 Scarred Bars at full HP** per use. | **6** per use. |
+| **11** | Active, Support | 48 m | None | Instant | Restore up to **7 Scarred Bars at full HP** per use. | **7** per use. |
+| **12** | Active, Support | 52 m | None | Instant | Restore up to **7 Scarred Bars at full HP** per use. | **7** per use. |
+| **13** | Active, Support | 56 m | None | Instant | Restore up to **8 Scarred Bars at full HP** per use. | **8** per use. |
+| **14** | Active, Support | 60 m | None | Instant | Restore up to **8 Scarred Bars at full HP** per use. | **8** per use. |
+| **15** | Active, Support | 64 m | None | Instant | Restore up to **9 Scarred Bars at full HP** per use. | **9** per use. |
+| **16** | Active, Support | 68 m | None | Instant | Restore up to **10 Scarred Bars at full HP** per use. | **10** per use. |
 
 }}
 
@@ -4804,13 +4800,10 @@ Restore Scarred Health Bars at **full HP** to one creature within Range. The sha
 {{pageNumber,auto}}
 
 {{wide
-<h3 id="melee-aoe-restoration">
-  Melee AoE Restoration
-  <span class="tooltip">🛈
+<h3 id="melee-aoe-restoration">Melee AoE Restoration <span class="tooltip">🛈
     <span class="tooltiptext">
-      Target PP = 30 x PL. T(X) = X x (X+1)/2.<br>
-      Formula: Scarred Health Bar Restoration = 40 PP per Bar per Safe Haven Rest.<br>
-      Range = 5 PP per 4 m beyond 8 m. AoE radius uses the Instant Attack AoE price. The shared pool lasts until the next Safe Haven Rest.<br>
+      Budget: 30 PP × PL.<br>
+      Cost model: Restoration: +40 PP / Scarred Bar; Ranged Range: +5 PP / 4 m beyond 8 m; Support AoE radius uses instant AoE table.<br>
       L1: unavailable; no purchased legal function.<br>
       L2: Range 0 + Radius 20 + 1 Bars x40 = 60/60 PP (0 unused).<br>
       L3: Range 0 + Radius 20 + 1 Bars x40 = 60/90 PP (30 unused).<br>
@@ -4828,31 +4821,30 @@ Restore Scarred Health Bars at **full HP** to one creature within Range. The sha
       L15: Range 0 + Radius 80 + 9 Bars x40 = 440/450 PP (10 unused).<br>
       L16: Range 0 + Radius 80 + 10 Bars x40 = 480/480 PP (0 unused).<br>
     </span>
-  </span>
-</h3>
+  </span></h3>
 
-Choose eligible creatures in the radius around you, including yourself. Spend **one Attack Action** to restore Scarred Health Bars at **full HP**, distributing the recovered Bars among the chosen recipients. Use **one shared recovery pool per acquired Power**, refreshed at a Safe Haven Rest. Each restored Bar spends one point from that pool. You may use remaining points in a later Round, following the normal Active Power use rules.
+Each use distributes Scarred-Bar restorations among nearby eligible creatures, reopening Scarred Health Bars at full HP. Each use restores up to the listed number of Bars; you may use it with every Attack Action. Every Bar you restore counts against your daily **Restoration Limit** (MR × 4 per Safe Haven Rest).
 
-The Restoration Power starts at **PL 2**. The size of its shared pool and the area it covers are given below.
+**Available from Power Level 2.**
 
-| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Scarred-Bar Recovery Pool** |
+| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Bars per Use** |
 |:--:|:--|:--:|:--:|:--:|:--|:--:|
 | **1** | Unavailable | Self | -- | -- | Available at Power Level 2. | -- |
-| **2** | Active, Support | Self | Radius 2 m | Instant | Distribute up to **1 Scarred Bar at full HP** among eligible creatures. | **1 Bar** / Safe Haven Rest |
-| **3** | Active, Support | Self | Radius 2 m | Instant | Distribute up to **1 Scarred Bar at full HP** among eligible creatures. | **1 Bar** / Safe Haven Rest |
-| **4** | Active, Support | Self | Radius 2 m | Instant | Distribute up to **2 Scarred Bars at full HP** among eligible creatures. | **2 Bars** / Safe Haven Rest |
-| **5** | Active, Support | Self | Radius 2 m | Instant | Distribute up to **3 Scarred Bars at full HP** among eligible creatures. | **3 Bars** / Safe Haven Rest |
-| **6** | Active, Support | Self | Radius 3 m | Instant | Distribute up to **3 Scarred Bars at full HP** among eligible creatures. | **3 Bars** / Safe Haven Rest |
-| **7** | Active, Support | Self | Radius 3 m | Instant | Distribute up to **4 Scarred Bars at full HP** among eligible creatures. | **4 Bars** / Safe Haven Rest |
-| **8** | Active, Support | Self | Radius 3 m | Instant | Distribute up to **4 Scarred Bars at full HP** among eligible creatures. | **4 Bars** / Safe Haven Rest |
-| **9** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **4 Scarred Bars at full HP** among eligible creatures. | **4 Bars** / Safe Haven Rest |
-| **10** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **5 Scarred Bars at full HP** among eligible creatures. | **5 Bars** / Safe Haven Rest |
-| **11** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **6 Scarred Bars at full HP** among eligible creatures. | **6 Bars** / Safe Haven Rest |
-| **12** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **7 Scarred Bars at full HP** among eligible creatures. | **7 Bars** / Safe Haven Rest |
-| **13** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **7 Scarred Bars at full HP** among eligible creatures. | **7 Bars** / Safe Haven Rest |
-| **14** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **8 Scarred Bars at full HP** among eligible creatures. | **8 Bars** / Safe Haven Rest |
-| **15** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **9 Scarred Bars at full HP** among eligible creatures. | **9 Bars** / Safe Haven Rest |
-| **16** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **10 Scarred Bars at full HP** among eligible creatures. | **10 Bars** / Safe Haven Rest |
+| **2** | Active, Support | Self | Radius 2 m | Instant | Distribute up to **1 Scarred Bar at full HP** among eligible creatures. | **1 Bar** per use |
+| **3** | Active, Support | Self | Radius 2 m | Instant | Distribute up to **1 Scarred Bar at full HP** among eligible creatures. | **1 Bar** per use |
+| **4** | Active, Support | Self | Radius 2 m | Instant | Distribute up to **2 Scarred Bars at full HP** among eligible creatures. | **2 Bars** per use |
+| **5** | Active, Support | Self | Radius 2 m | Instant | Distribute up to **3 Scarred Bars at full HP** among eligible creatures. | **3 Bars** per use |
+| **6** | Active, Support | Self | Radius 3 m | Instant | Distribute up to **3 Scarred Bars at full HP** among eligible creatures. | **3 Bars** per use |
+| **7** | Active, Support | Self | Radius 3 m | Instant | Distribute up to **4 Scarred Bars at full HP** among eligible creatures. | **4 Bars** per use |
+| **8** | Active, Support | Self | Radius 3 m | Instant | Distribute up to **4 Scarred Bars at full HP** among eligible creatures. | **4 Bars** per use |
+| **9** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **4 Scarred Bars at full HP** among eligible creatures. | **4 Bars** per use |
+| **10** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **5 Scarred Bars at full HP** among eligible creatures. | **5 Bars** per use |
+| **11** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **6 Scarred Bars at full HP** among eligible creatures. | **6 Bars** per use |
+| **12** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **7 Scarred Bars at full HP** among eligible creatures. | **7 Bars** per use |
+| **13** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **7 Scarred Bars at full HP** among eligible creatures. | **7 Bars** per use |
+| **14** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **8 Scarred Bars at full HP** among eligible creatures. | **8 Bars** per use |
+| **15** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **9 Scarred Bars at full HP** among eligible creatures. | **9 Bars** per use |
+| **16** | Active, Support | Self | Radius 4 m | Instant | Distribute up to **10 Scarred Bars at full HP** among eligible creatures. | **10 Bars** per use |
 
 }}
 
@@ -4860,13 +4852,10 @@ The Restoration Power starts at **PL 2**. The size of its shared pool and the ar
 
 {{pageNumber,auto}}
 {{wide
-<h3 id="ranged-aoe-restoration">
-  Ranged AoE Restoration
-  <span class="tooltip">🛈
+<h3 id="ranged-aoe-restoration">Ranged AoE Restoration <span class="tooltip">🛈
     <span class="tooltiptext">
-      Target PP = 30 x PL. T(X) = X x (X+1)/2.<br>
-      Formula: Scarred Health Bar Restoration = 40 PP per Bar per Safe Haven Rest.<br>
-      Range = 5 PP per 4 m beyond 8 m. AoE radius uses the Instant Attack AoE price. The shared pool lasts until the next Safe Haven Rest.<br>
+      Budget: 30 PP × PL.<br>
+      Cost model: Restoration: +40 PP / Scarred Bar; Ranged Range: +5 PP / 4 m beyond 8 m; Support AoE radius uses instant AoE table.<br>
       L1: unavailable; no purchased legal function.<br>
       L2: unavailable; no purchased legal function.<br>
       L3: Range 10 + Radius 20 + 1 Bars x40 = 70/90 PP (20 unused).<br>
@@ -4884,33 +4873,30 @@ The Restoration Power starts at **PL 2**. The size of its shared pool and the ar
       L15: Range 70 + Radius 80 + 7 Bars x40 = 430/450 PP (20 unused).<br>
       L16: Range 75 + Radius 80 + 8 Bars x40 = 475/480 PP (5 unused).<br>
     </span>
-  </span>
-</h3>
+  </span></h3>
 
-Choose a point within the printed Range and eligible creatures in its Radius. Spend **one Attack Action** to reopen Scarred Health Bars **at full HP**, distributing the restored Bars among those recipients. Each activation uses the remaining **shared recovery pool per acquired Power**, refreshed at Safe Haven Rest. A later use may spend any points still available.
+Each use distributes Scarred-Bar restorations among eligible creatures in a distant area, reopening Scarred Health Bars at full HP. Each use restores up to the listed number of Bars; you may use it with every Attack Action. Every Bar you restore counts against your daily **Restoration Limit** (MR × 4 per Safe Haven Rest).
 
-Use normal **Ranged Support delivery**: Martial when applicable, or Spell with a Casting Roll and the usual support-target rules.
+**Available from Power Level 3.**
 
-This Power is available from **PL 3**. The radius, range and shared recovery pool scale as follows.
-
-| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Scarred-Bar Recovery Pool** |
+| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** | **Bars per Use** |
 |:--:|:--|:--:|:--:|:--:|:--|:--|
 | **1** | Unavailable | — | — | — | Available at Power Level 3. | — |
 | **2** | Unavailable | — | — | — | Available at Power Level 3. | — |
-| **3** | Active, Support | 16 m | Radius 2 m | Instant | Distribute up to **1 Scarred Bar at full HP** among eligible creatures. | **1 Bar** / Safe Haven Rest |
-| **4** | Active, Support | 20 m | Radius 2 m | Instant | Distribute up to **2 Scarred Bars at full HP** among eligible creatures. | **2 Bars** / Safe Haven Rest |
-| **5** | Active, Support | 24 m | Radius 2 m | Instant | Distribute up to **2 Scarred Bars at full HP** among eligible creatures. | **2 Bars** / Safe Haven Rest |
-| **6** | Active, Support | 28 m | Radius 3 m | Instant | Distribute up to **2 Scarred Bars at full HP** among eligible creatures. | **2 Bars** / Safe Haven Rest |
-| **7** | Active, Support | 32 m | Radius 3 m | Instant | Distribute up to **3 Scarred Bars at full HP** among eligible creatures. | **3 Bars** / Safe Haven Rest |
-| **8** | Active, Support | 36 m | Radius 3 m | Instant | Distribute up to **3 Scarred Bars at full HP** among eligible creatures. | **3 Bars** / Safe Haven Rest |
-| **9** | Active, Support | 40 m | Radius 4 m | Instant | Distribute up to **3 Scarred Bars at full HP** among eligible creatures. | **3 Bars** / Safe Haven Rest |
-| **10** | Active, Support | 44 m | Radius 4 m | Instant | Distribute up to **4 Scarred Bars at full HP** among eligible creatures. | **4 Bars** / Safe Haven Rest |
-| **11** | Active, Support | 48 m | Radius 4 m | Instant | Distribute up to **5 Scarred Bars at full HP** among eligible creatures. | **5 Bars** / Safe Haven Rest |
-| **12** | Active, Support | 52 m | Radius 4 m | Instant | Distribute up to **5 Scarred Bars at full HP** among eligible creatures. | **5 Bars** / Safe Haven Rest |
-| **13** | Active, Support | 56 m | Radius 4 m | Instant | Distribute up to **6 Scarred Bars at full HP** among eligible creatures. | **6 Bars** / Safe Haven Rest |
-| **14** | Active, Support | 60 m | Radius 4 m | Instant | Distribute up to **7 Scarred Bars at full HP** among eligible creatures. | **7 Bars** / Safe Haven Rest |
-| **15** | Active, Support | 64 m | Radius 4 m | Instant | Distribute up to **7 Scarred Bars at full HP** among eligible creatures. | **7 Bars** / Safe Haven Rest |
-| **16** | Active, Support | 68 m | Radius 4 m | Instant | Distribute up to **8 Scarred Bars at full HP** among eligible creatures. | **8 Bars** / Safe Haven Rest |
+| **3** | Active, Support | 16 m | Radius 2 m | Instant | Distribute up to **1 Scarred Bar at full HP** among eligible creatures. | **1 Bar** per use |
+| **4** | Active, Support | 20 m | Radius 2 m | Instant | Distribute up to **2 Scarred Bars at full HP** among eligible creatures. | **2 Bars** per use |
+| **5** | Active, Support | 24 m | Radius 2 m | Instant | Distribute up to **2 Scarred Bars at full HP** among eligible creatures. | **2 Bars** per use |
+| **6** | Active, Support | 28 m | Radius 3 m | Instant | Distribute up to **2 Scarred Bars at full HP** among eligible creatures. | **2 Bars** per use |
+| **7** | Active, Support | 32 m | Radius 3 m | Instant | Distribute up to **3 Scarred Bars at full HP** among eligible creatures. | **3 Bars** per use |
+| **8** | Active, Support | 36 m | Radius 3 m | Instant | Distribute up to **3 Scarred Bars at full HP** among eligible creatures. | **3 Bars** per use |
+| **9** | Active, Support | 40 m | Radius 4 m | Instant | Distribute up to **3 Scarred Bars at full HP** among eligible creatures. | **3 Bars** per use |
+| **10** | Active, Support | 44 m | Radius 4 m | Instant | Distribute up to **4 Scarred Bars at full HP** among eligible creatures. | **4 Bars** per use |
+| **11** | Active, Support | 48 m | Radius 4 m | Instant | Distribute up to **5 Scarred Bars at full HP** among eligible creatures. | **5 Bars** per use |
+| **12** | Active, Support | 52 m | Radius 4 m | Instant | Distribute up to **5 Scarred Bars at full HP** among eligible creatures. | **5 Bars** per use |
+| **13** | Active, Support | 56 m | Radius 4 m | Instant | Distribute up to **6 Scarred Bars at full HP** among eligible creatures. | **6 Bars** per use |
+| **14** | Active, Support | 60 m | Radius 4 m | Instant | Distribute up to **7 Scarred Bars at full HP** among eligible creatures. | **7 Bars** per use |
+| **15** | Active, Support | 64 m | Radius 4 m | Instant | Distribute up to **7 Scarred Bars at full HP** among eligible creatures. | **7 Bars** per use |
+| **16** | Active, Support | 68 m | Radius 4 m | Instant | Distribute up to **8 Scarred Bars at full HP** among eligible creatures. | **8 Bars** per use |
 
 }}
 
@@ -5605,20 +5591,20 @@ This template covers Lacerate, Mark, Ruin, and Slow.
 |:--:|:--|:--:|:--:|:--:|:--|:--|
 | **1** | Unavailable | — | — | — | Requires Power Level 3. | — |
 | **2** | Unavailable | — | — | — | Requires Power Level 3. | — |
-| **3** | Active | 16 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(1) / Slow(1) / Ruin(1) / Mark(1)**. |
-| **4** | Active | 20 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(2) / Slow(2) / Ruin(2) / Mark(2)**. |
-| **5** | Active | 24 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(3) / Slow(3) / Ruin(3) / Mark(3)**. |
-| **6** | Active | 28 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(3) / Slow(3) / Ruin(3) / Mark(3)**. |
-| **7** | Active | 32 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(3) / Slow(3) / Ruin(3) / Mark(3)**. |
-| **8** | Active | 36 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(3) / Slow(3) / Ruin(3) / Mark(3)**. |
-| **9** | Active | 40 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(4) / Slow(4) / Ruin(4) / Mark(4)**. |
-| **10** | Active | 44 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(4) / Slow(4) / Ruin(4) / Mark(4)**. |
-| **11** | Active | 48 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(5) / Slow(5) / Ruin(5) / Mark(5)**. |
-| **12** | Active | 52 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(5) / Slow(5) / Ruin(5) / Mark(5)**. |
-| **13** | Active | 56 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(6) / Slow(6) / Ruin(6) / Mark(6)**. |
-| **14** | Active | 60 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(6) / Slow(6) / Ruin(6) / Mark(6)**. |
-| **15** | Active | 64 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(6) / Slow(6) / Ruin(6) / Mark(6)**. |
-| **16** | Active | 68 m | Radius 4 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(6) / Slow(6) / Ruin(6) / Mark(6)**. |
+| **3** | Active | 16 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(5) / Slow(1) / Ruin(2) / Mark(1)**. |
+| **4** | Active | 20 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(10) / Slow(2) / Ruin(4) / Mark(2)**. |
+| **5** | Active | 24 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(15) / Slow(3) / Ruin(6) / Mark(3)**. |
+| **6** | Active | 28 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(15) / Slow(3) / Ruin(6) / Mark(3)**. |
+| **7** | Active | 32 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(15) / Slow(3) / Ruin(6) / Mark(3)**. |
+| **8** | Active | 36 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(15) / Slow(3) / Ruin(6) / Mark(3)**. |
+| **9** | Active | 40 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(20) / Slow(4) / Ruin(8) / Mark(4)**. |
+| **10** | Active | 44 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(20) / Slow(4) / Ruin(8) / Mark(4)**. |
+| **11** | Active | 48 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(25) / Slow(5) / Ruin(10) / Mark(5)**. |
+| **12** | Active | 52 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(25) / Slow(5) / Ruin(10) / Mark(5)**. |
+| **13** | Active | 56 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(30) / Slow(6) / Ruin(12) / Mark(6)**. |
+| **14** | Active | 60 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(30) / Slow(6) / Ruin(12) / Mark(6)**. |
+| **15** | Active | 64 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(30) / Slow(6) / Ruin(12) / Mark(6)**. |
+| **16** | Active | 68 m | Radius 4 m | Maintained | Create a persistent zone. | Affected creatures gain **Lacerate(30) / Slow(6) / Ruin(12) / Mark(6)**. |
 
 }}
 
@@ -5648,18 +5634,18 @@ A ranged persistent area that applies Challenge, Corrode, Hex, or Sundered while
 | **2** | Unavailable | — | — | — | Requires Power Level 3. | — |
 | **3** | Active | 16 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(1) / Hex(1) / Sundered(1)**. |
 | **4** | Active | 20 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(1) / Hex(1) / Sundered(1)**. |
-| **5** | Active | 24 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(2) / Hex(2) / Sundered(2)**. |
-| **6** | Active | 28 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(2) / Hex(2) / Sundered(2)**. |
-| **7** | Active | 32 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(2) / Hex(2) / Sundered(2)**. |
-| **8** | Active | 36 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(2) / Hex(2) / Sundered(2)**. |
-| **9** | Active | 40 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(3) / Hex(3) / Sundered(3)**. |
-| **10** | Active | 44 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(3) / Hex(3) / Sundered(3)**. |
-| **11** | Active | 48 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(4) / Hex(4) / Sundered(4)**. |
-| **12** | Active | 52 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(4) / Hex(4) / Sundered(4)**. |
-| **13** | Active | 56 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(4) / Hex(4) / Sundered(4)**. |
-| **14** | Active | 60 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(5) / Hex(5) / Sundered(5)**. |
-| **15** | Active | 64 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(5) / Hex(5) / Sundered(5)**. |
-| **16** | Active | 68 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(5) / Hex(5) / Sundered(5)**. |
+| **5** | Active | 24 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(2) / Hex(1) / Sundered(1)**. |
+| **6** | Active | 28 m | Radius 2 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(2) / Hex(1) / Sundered(1)**. |
+| **7** | Active | 32 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(2) / Hex(1) / Sundered(1)**. |
+| **8** | Active | 36 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(2) / Hex(1) / Sundered(1)**. |
+| **9** | Active | 40 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(3) / Hex(2) / Sundered(2)**. |
+| **10** | Active | 44 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(1) / Corrode(3) / Hex(2) / Sundered(2)**. |
+| **11** | Active | 48 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(4) / Hex(2) / Sundered(2)**. |
+| **12** | Active | 52 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(4) / Hex(2) / Sundered(2)**. |
+| **13** | Active | 56 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(4) / Hex(2) / Sundered(2)**. |
+| **14** | Active | 60 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(5) / Hex(3) / Sundered(3)**. |
+| **15** | Active | 64 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(5) / Hex(3) / Sundered(3)**. |
+| **16** | Active | 68 m | Radius 3 m | Maintained | Create a persistent zone. | Affected creatures gain **Challenge(2) / Corrode(5) / Hex(3) / Sundered(3)**. |
 
 }}
 

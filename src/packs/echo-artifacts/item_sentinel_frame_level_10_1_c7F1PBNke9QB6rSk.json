@@ -33,7 +33,7 @@
         "range": "8 m",
         "aoe": "None",
         "duration": "Instant",
-        "effect": "Restore up to **10 full Scarred Health Bars** on one legal creature from this Power's shared pool per Safe Haven Rest. Replaces Single Restoration II without a second pool.",
+        "effect": "Restore up to **10 full Scarred Health Bars** on one legal creature per use. Every Bar restored counts against your daily Restoration Limit. This replaces Single Restoration II.",
         "special": "Ranged Single Target Restoration (PL 16; Artifact Range 8 m)",
         "powerTemplateId": "active-ranged-health-level-heal",
         "rank": 16
@@ -90,9 +90,9 @@
         "powerTemplateId": "active-ranged-health-level-heal",
         "displayName": "Single Restoration",
         "stageEffectTexts": [
-          "Restore up to **2 full Scarred Health Bars** on one legal creature from this Power's shared pool per Safe Haven Rest. Artifact Range remains 8 m.",
-          "Restore up to **6 full Scarred Health Bars** on one legal creature from this Power's shared pool per Safe Haven Rest. Replaces Single Restoration I without a second pool.",
-          "Restore up to **10 full Scarred Health Bars** on one legal creature from this Power's shared pool per Safe Haven Rest. Replaces Single Restoration II without a second pool."
+          "Restore up to **2 full Scarred Health Bars** on one legal creature **per use**. Artifact Range remains 8 m.",
+          "Restore up to **6 full Scarred Health Bars** on one legal creature **per use**. Replaces Single Restoration I.",
+          "Restore up to **10 full Scarred Health Bars** on one legal creature **per use**. Replaces Single Restoration II."
         ]
       },
       {
@@ -343,7 +343,7 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Restore up to **10 full Scarred Health Bars** on one legal creature from this Power's shared pool per Safe Haven Rest. Replaces Single Restoration II without a second pool."
+              "text": "Restore up to **10 full Scarred Health Bars** on one legal creature per use. Every Bar restored counts against your daily Restoration Limit. This replaces Single Restoration II."
             },
             "specials": [],
             "lvl": 7
@@ -997,7 +997,7 @@
       "childIds": [],
       "echoBound": "sentinels",
       "echoArtifactKey": "sentinelFrame",
-      "seedVersion": 64
+      "seedVersion": 66
     }
   },
   "_id": "c7F1PBNke9QB6rSk",

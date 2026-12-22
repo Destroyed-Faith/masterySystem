@@ -3,8 +3,7 @@
  *
  * Models the canonical turn-start order from status-tick.ts:
  *   Tick (Ruin damage / Regeneration heal / ...) ->
- *   Natural Special Recovery (reduce negative stacks by victim MR total) ->
- *   Decay 1 on every remaining diminishing stack.
+ *   Natural Special Recovery (2 × victim MR points on negative stacks).
  *
  * The simulator tracks EXPECTED stack values (fractional), which is a
  * documented approximation of the stochastic process: applying "hit chance ×
@@ -12,16 +11,17 @@
  * stacks still decay linearly each turn.
  *
  * Mechanical effects implemented per canonical special-effects.ts:
- *   ruin — tick damage 4×X (ignores Armor), corrode — Armor −X,
+ *   ruin — tick damage equal to stored X (ignores Armor), corrode — Armor −X,
  *   expose — Evade −X, disoriented — attack dice −X, challenge — attack dice
  *   −X when ignoring the challenger, sundered — +1d8 per 2 on non-Spell hits,
- *   hex — +1d8 per 2 on Spell hits, lacerate — movement-triggered damage,
+ *   hex — +1d8 per point on Spell hits, lacerate — movement-triggered damage,
  *   slow — Speed −X + damage when standing still, weaken/soulburn — attribute
  *   pool dice −X, blight — Stress tick (NPCs have no stress track; noted).
  */
 
 import { getEffectById } from '../../utils/special-effects.js';
-import { SPECIAL_APPLICATION_LIMIT_PER_MR, SPECIAL_DECAY_PER_TURN } from './combat-math.js';
+import { SPECIAL_APPLICATION_LIMIT_PER_MR } from './combat-math.js';
+import { heavyStoredDelta, naturalRecoveryPoints } from '../../combat/heavy-specials.js';
 
 export type SpecialStacks = Map<string, number>;
 
@@ -77,7 +77,7 @@ export function processTurnStart(stacks: SpecialStacks, victimMr: number): TurnS
   let tickStress = 0;
   for (const [id, value] of stacks) {
     if (value <= 0) continue;
-    if (id === 'ruin') tickDamage += value * 4;
+    if (id === 'ruin') tickDamage += value;
     else if (TICK_DAMAGE.has(id)) tickDamage += value;
     if (id === 'blight') tickStress += value;
   }
@@ -88,9 +88,8 @@ export function processTurnStart(stacks: SpecialStacks, victimMr: number): TurnS
     if (next > 0) stacks.set('root', next);
     else stacks.delete('root');
   }
-  // Natural Recovery: reduce negative diminishing stacks by MR total (greedy
-  // highest-first, matching the default one-click recovery behavior).
-  let budget = Math.max(1, victimMr);
+  // Natural Recovery: 2 × MR points (greedy highest-first).
+  let budget = naturalRecoveryPoints(Math.max(1, victimMr));
   while (budget > 0) {
     let bestId: string | null = null;
     let bestValue = 0;
@@ -102,18 +101,12 @@ export function processTurnStart(stacks: SpecialStacks, victimMr: number): TurnS
       }
     }
     if (!bestId || bestValue <= 0) break;
-    const take = Math.min(budget, bestValue);
-    budget -= take;
+    const take = Math.min(bestValue, heavyStoredDelta(bestId, budget));
+    const points = take <= 0 ? 0 : Math.ceil(take / Math.max(1, heavyStoredDelta(bestId, 1)));
+    budget -= points;
     const next = bestValue - take;
     if (next > 0) stacks.set(bestId, next);
     else stacks.delete(bestId);
-  }
-  // Decay 1 on everything remaining (diminishing rule).
-  for (const [id, value] of [...stacks]) {
-    if (id === 'root') continue;
-    const next = value - SPECIAL_DECAY_PER_TURN;
-    if (next > 0) stacks.set(id, next);
-    else stacks.delete(id);
   }
   return { tickDamage, tickStress };
 }
@@ -158,7 +151,7 @@ export function castingPoolDelta(stacks: SpecialStacks): number {
 export function bonusDiceVsVictim(stacks: SpecialStacks, isSpellHit: boolean): number {
   const id = isSpellHit ? 'hex' : 'sundered';
   const v = stacks.get(id) ?? 0;
-  return v > 0 ? Math.ceil(v / 2) : 0;
+  return v > 0 ? v : 0;
 }
 
 /**

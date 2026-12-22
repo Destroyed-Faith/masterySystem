@@ -16,6 +16,7 @@ import {
   invisibilityTokenEffectEnabled,
   isInvisibleStatusId,
 } from '../combat/invisibility-presentation.js';
+import { isHeavySpecial } from '../combat/heavy-specials.js';
 
 export type CharacterStatusKind = 'special' | 'tempHP';
 
@@ -26,6 +27,7 @@ export interface CharacterStatusRow {
   name: string;
   value: number | null;
   hasValue: boolean;
+  heavy: boolean;
   canReduce: boolean;
   canIncrease: boolean;
   /** Invisible row: switch for the token icon and ghost opacity. */
@@ -57,6 +59,7 @@ export function buildCharacterStatusRows(actor: Actor | null | undefined): Chara
       name,
       value,
       hasValue,
+      heavy: isHeavySpecial(id || name),
       canReduce: hasValue && (value ?? 0) > 0,
       canIncrease: hasValue && (value ?? 0) > 0 && (value ?? 0) < STATUS_STACK_MAX,
       showInvisTokenToggle: isInvisibleStatusId(id),
@@ -74,6 +77,7 @@ export function buildCharacterStatusRows(actor: Actor | null | undefined): Chara
       name: tempHPSourcesLine ? `Temp HP (${tempHPSourcesLine})` : 'Temp HP',
       value: tempHP,
       hasValue: true,
+      heavy: false,
       // ± adjusts the total; the actor's _preUpdate turns that into pool changes
       // (a raise goes to the manual pool, a reduction drains in damage order).
       canReduce: true,

@@ -25,7 +25,7 @@ const ROOT = join(__dirname, '..');
 
 describe('Power Purchase UI filters — Active Buffs', () => {
   it('final catalogue has Active Buffs including Armor, offensive expansion, and Special Auras', () => {
-    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toHaveLength(35);
+    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toHaveLength(37);
     expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain('ab-armor');
     expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain('ab-armor-reduction');
     expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain('ab-area-expansion');
@@ -34,8 +34,8 @@ describe('Power Purchase UI filters — Active Buffs', () => {
     expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toContain('ab-armor-aura');
     expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).not.toContain('ab-damage-aura');
     const listed = filterCatalog({ category: 'activeBuff' });
-    expect(listed).toHaveLength(35);
-    expect(new Set(listed.map((e) => e.templateId)).size).toBe(35);
+    expect(listed).toHaveLength(37);
+    expect(new Set(listed.map((e) => e.templateId)).size).toBe(37);
     expect(listed.some((e) => e.templateId === 'ab-armor')).toBe(true);
     expect(listed.some((e) => e.name === 'Active Buff: Armor')).toBe(true);
     expect(listed.some((e) => e.name === 'Active Buff: Armor Reduction')).toBe(true);
@@ -51,14 +51,14 @@ describe('Power Purchase UI filters — Active Buffs', () => {
     );
 
     const all = filterCatalog({ category: 'activeBuff', uiActiveBuffFocus: null });
-    expect(all).toHaveLength(35);
+    expect(all).toHaveLength(37);
     expect(all.filter((e) => e.templateId === 'ab-armor')).toHaveLength(1);
     expect(all.filter((e) => e.templateId === 'ab-thorns')).toHaveLength(1);
 
     const defensive = filterCatalog({ category: 'activeBuff', uiActiveBuffFocus: 'defensive' });
     const offensive = filterCatalog({ category: 'activeBuff', uiActiveBuffFocus: 'offensive' });
-    expect(defensive).toHaveLength(15);
-    expect(offensive).toHaveLength(21);
+    expect(defensive).toHaveLength(16);
+    expect(offensive).toHaveLength(22);
     expect(defensive.some((e) => e.templateId === 'ab-armor')).toBe(true);
     expect(defensive.some((e) => e.templateId === 'ab-damage-reduction')).toBe(true);
     expect(defensive.some((e) => e.templateId === 'ab-cleanse-maintenance')).toBe(true);
@@ -84,7 +84,7 @@ describe('Power Purchase UI filters — Active Buffs', () => {
       ...defensive.map((e) => e.templateId),
       ...offensive.map((e) => e.templateId),
     ]);
-    expect(covered.size).toBe(35);
+    expect(covered.size).toBe(37);
 
     expect(all.some((e) => e.templateId === 'ab-penetration')).toBe(false);
     expect(all.some((e) => /combined/i.test(e.templateId))).toBe(false);

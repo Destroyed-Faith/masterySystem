@@ -13,6 +13,7 @@ import {
   systemWithStoneProgression,
   usesV099Stones,
 } from '../progression/v099-rules.js';
+import { readStoneConversion } from '../progression/stone-conversion.js';
 
 /** Same shape as SafeHavenSealHold — kept local to avoid import cycles. */
 export interface StonePoolSealHold {
@@ -94,17 +95,17 @@ export function stonePoolReadyMax(
   const storedMax = Math.max(0, Number(pool?.max) || 0);
   if (attr === 'colorless') {
     if (usesV099Stones(system)) {
-      return Math.max(
-        storedMax,
-        Math.max(0, Math.floor(Number(system?.progression?.permanentColorless) || 0)),
-      );
+      return Math.max(storedMax, readStoneConversion(system).colorless);
     }
     return storedMax;
   }
   const attrValue = Math.max(0, Number(system?.attributes?.[attr]?.value) || 0);
   if (isLifetimeStoneMode(system)) {
     // Exact Lifetime assignments — never keep a stale Attribute÷8 max.
-    return Math.max(0, Math.floor(Number((effectiveStoneAssignments(system) as any)[attr]) || 0));
+    const assigned = Math.max(0, Math.floor(Number((effectiveStoneAssignments(system) as any)[attr]) || 0));
+    const takenFrom = readStoneConversion(system).takenFrom as unknown as Record<string, number>;
+    const taken = Math.max(0, Math.floor(Number(takenFrom[attr]) || 0));
+    return Math.max(0, assigned - taken);
   }
   const resolved = resolvedStonePoolMax(system, attr, attrValue);
   const assigned = Math.max(

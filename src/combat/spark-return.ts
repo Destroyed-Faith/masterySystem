@@ -132,6 +132,7 @@ export async function triggerFlashback(actor: any): Promise<{ ok: boolean; error
     isSkillRoll: true,
     rollKind: 'skill',
     poolAttribute: 'resolve',
+    specialKeepOne: true,
     raiseModel: 'skill',
     declaredRaiseSlots: 0,
     freeRaisesAvailableAtSuccess: 0,

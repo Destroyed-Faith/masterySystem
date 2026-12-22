@@ -562,7 +562,7 @@
       "naturalRecovery": "Natürliche Erholung −{reduced} MR → {name}({before}) → {name}({after})",
       "naturalRecoveryEnded": "Natürliche Erholung −{reduced} MR → {name} beendet",
       "naturalRecoveryPick": "Natürliche Special-Erholung",
-      "naturalRecoveryHint": "Zu Zugbeginn, nach den Ticks, wählst du ein negatives Diminishing Special. Reduziere es um deine Mastery Rank ({rank}). Ungenutzte Reduktion verfällt.",
+      "naturalRecoveryHint": "Zu Zugbeginn, nach den Ticks, verteilst du 2 × Mastery Rank Erholungspunkte. Jeder Punkt entfernt 1, oder 2 Ruin, oder 5 Lacerate. Ungenutzte Punkte verfallen.",
       "naturalRecoveryDistributeHint": "Zu Zugbeginn, nach den Ticks, reduzierst du negative Diminishing Specials um insgesamt deine Mastery Rank ({rank}). Mit +/− verteilen, dann Anwenden. Ungenutzte Reduktion verfällt.",
       "naturalRecoveryApply": "Special-Erholung anwenden",
       "naturalRecoveryApplyEmpty": "Verteile mindestens 1 Mastery Rank auf ein Special, oder überspringe.",

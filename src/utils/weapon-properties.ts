@@ -71,7 +71,7 @@ export function defensiveEvadeBonus(actor: any, weapon: any): number {
 /* Load / Unloaded state                                               */
 /* ------------------------------------------------------------------ */
 
-/** True when the weapon has the Load property (Light/Heavy Crossbow). */
+/** True when the weapon has the Load property (Crossbow). */
 export function hasLoadProperty(item: any): boolean {
   return weaponInnates(item).some((a) => /^load\b/i.test(a));
 }

@@ -4012,6 +4012,25 @@
   margin-left: auto;
 }
 
+.mastery-system.sheet.actor.character .restoration-limit-track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 220px;
+}
+.mastery-system.sheet.actor.character .restoration-limit-box {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 1px solid rgba(202, 178, 113, 0.7);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+.mastery-system.sheet.actor.character .restoration-limit-box.is-spent {
+  background: rgba(202, 178, 113, 0.85);
+}
+
 .mastery-system.sheet.actor.character .safe-haven-rest {
   background: rgba(202, 178, 113, 0.15);
   border: 1px solid rgba(202, 178, 113, 0.4);
@@ -5886,6 +5905,14 @@
 .mastery-system.sheet.actor.npc .status-effect-chip .effect-name,
 .mastery-system.sheet.actor.character .status-effect-chip .effect-name {
   gap: 0;
+}
+
+.heavy-special-tag {
+  margin-left: 0.25rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
 }
 
 .mastery-system.sheet.actor.npc .status-effect-chip .effect-actions,

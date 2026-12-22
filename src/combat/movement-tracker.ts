@@ -1,9 +1,7 @@
 /**
  * Movement-based Special-Effect enforcement (Lacerate + Slow).
  *
- *   Lacerate(X): the first time each turn you voluntarily move > 0 m, take X.
- *                Moving > half your Speed adds +X; exceeding your Speed (Dash /
- *                Sprint) adds +X again.
+ *   Lacerate(X): each Movement Event that changes position deals the stored X once.
  *   Slow(X):     if you do not voluntarily move at least 1 m during your turn,
  *                take X damage at the end of your turn.
  *
@@ -14,6 +12,7 @@
 import { applyDamage } from '../utils/calculations.js';
 import { getActiveSpecialValue } from '../system/active-specials.js';
 import { movementProvokesReactions } from '../stones/agility-movement.js';
+import { lacerateMovementDamage } from './heavy-specials.js';
 
 const FLAG_SCOPE = 'mastery-system';
 const FLAG_MOVED = 'movedThisTurnM';
@@ -26,7 +25,9 @@ async function applyDirectDamage(actor: any, amount: number): Promise<void> {
   if (dmg <= 0) return;
   const system = actor?.system;
   if (!Array.isArray(system?.health?.bars) || system.health.bars.length === 0) return;
-  const bars = foundry.utils.duplicate(system.health.bars);
+  const bars = (globalThis as any).foundry?.utils?.duplicate
+    ? (globalThis as any).foundry.utils.duplicate(system.health.bars)
+    : JSON.parse(JSON.stringify(system.health.bars));
   const currentBar = applyDamage(bars, Number(system.health.currentBar ?? 0), dmg);
   await actor.update({ 'system.health.bars': bars, 'system.health.currentBar': currentBar });
   try {
@@ -110,9 +111,24 @@ export async function handleTokenMovement(tokenDoc: any, changes: any): Promise<
     console.debug?.('Mastery System | Special Aura movement apply failed', err);
   }
 
-  // Turn-economy / Lacerate: only the creature whose Turn it currently is.
+  // Lacerate triggers on every Movement Event, including forced movement
+  // outside the mover's Turn. Turn-economy tracking stays current-combatant-only.
   const activeActorId = combat.combatant?.actor?.id;
-  if (!activeActorId || activeActorId !== actor.id) return;
+  const isCurrentCombatant = !!activeActorId && activeActorId === actor.id;
+  if (!isCurrentCombatant) {
+    const lacerateOffTurn = getActiveSpecialValue(actor, 'lacerate');
+    if (lacerateOffTurn > 0) {
+      const damage = lacerateMovementDamage(lacerateOffTurn);
+      await applyDirectDamage(actor, damage);
+      try {
+        await ChatMessage.create({
+          speaker: ChatMessage.getSpeaker({ actor }),
+          content: `<div class="mastery-status-tick"><strong>${actor.name}</strong> — Lacerate(${lacerateOffTurn}): ${damage} damage (Movement Event).</div>`,
+        });
+      } catch { /* ignore chat errors */ }
+    }
+    return;
+  }
 
   const prevMoved = Number(actor.getFlag(FLAG_SCOPE, FLAG_MOVED) ?? 0);
   const totalMoved = prevMoved + moved;
@@ -144,34 +160,13 @@ export async function handleTokenMovement(tokenDoc: any, changes: any): Promise<
   const lacerate = getActiveSpecialValue(actor, 'lacerate');
   if (lacerate <= 0) return;
 
-  const speed = Math.max(1, Number(actor.system?.combat?.speed ?? 8));
-  let stage = Number(actor.getFlag(FLAG_SCOPE, FLAG_LACERATE_STAGE) ?? 0);
-  let damage = 0;
-  const notes: string[] = [];
-
-  if (stage < 1 && totalMoved > 0) {
-    damage += lacerate;
-    stage = 1;
-    notes.push('moved');
-  }
-  if (stage < 2 && totalMoved > speed / 2) {
-    damage += lacerate;
-    stage = 2;
-    notes.push('> half Speed');
-  }
-  if (stage < 3 && totalMoved > speed) {
-    damage += lacerate;
-    stage = 3;
-    notes.push('> Speed');
-  }
-
+  const damage = lacerateMovementDamage(lacerate);
   if (damage > 0) {
-    await actor.setFlag(FLAG_SCOPE, FLAG_LACERATE_STAGE, stage);
     await applyDirectDamage(actor, damage);
     try {
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="mastery-status-tick"><strong>${actor.name}</strong> — Lacerate(${lacerate}): ${damage} damage (${notes.join(', ')}).</div>`,
+        content: `<div class="mastery-status-tick"><strong>${actor.name}</strong> — Lacerate(${lacerate}): ${damage} damage (Movement Event).</div>`,
       });
     } catch { /* ignore chat errors */ }
   }

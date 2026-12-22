@@ -100,7 +100,7 @@ describe('natural special recovery', () => {
         3,
       ),
     ).toEqual([
-      { id: 'ruin', before: 5, after: 2, reduced: 3 },
+      { id: 'ruin', before: 5, after: 0, reduced: 5 },
     ]);
     expect(
       greedyNaturalRecoveryPlan(
@@ -111,7 +111,7 @@ describe('natural special recovery', () => {
         3,
       ),
     ).toEqual([
-      { id: 'ruin', before: 5, after: 2, reduced: 3 },
+      { id: 'ruin', before: 5, after: 0, reduced: 5 },
     ]);
     expect(
       greedyNaturalRecoveryPlan(
@@ -170,7 +170,7 @@ describe('natural special recovery', () => {
       { id: 'slow', value: 2 },
       { id: 'ruin', value: 5 },
     ], combat, 2)).toEqual([
-      { id: 'ruin', before: 5, after: 4, reduced: 1 },
+      { id: 'ruin', before: 5, after: 3, reduced: 2 },
       { id: 'slow', before: 2, after: 1, reduced: 1 },
     ]);
   });
@@ -206,7 +206,7 @@ describe('natural special recovery', () => {
     expect(result.reduced).toBe(3);
     expect(result.specialId).toBe('ruin');
     expect(resolveNaturalRecoveryPlan(actor, [{ id: 'ruin', value: 5 }], combat, 3)).toEqual([
-      { id: 'ruin', before: 5, after: 2, reduced: 3 },
+      { id: 'ruin', before: 5, after: 0, reduced: 5 },
     ]);
     expect(formatNaturalRecoveryReceiptLines(actor, combat)[0]).toMatch(/auto \(only one Special\)/);
 
@@ -309,9 +309,9 @@ describe('natural special recovery', () => {
     combat.combatant.actor = actor;
 
     const first = await applyNaturalSpecialRecovery(actor, 'challenge', combat);
-    expect(first).toMatchObject({ ok: true, before: 7, after: 4, reduced: 3 });
+    expect(first).toMatchObject({ ok: true, before: 7, after: 1, reduced: 6 });
     expect(actor.system.statusEffects).toEqual([
-      expect.objectContaining({ id: 'challenge', value: 4 }),
+      expect.objectContaining({ id: 'challenge', value: 1 }),
       expect.objectContaining({ id: 'blight', value: 5 }),
     ]);
 

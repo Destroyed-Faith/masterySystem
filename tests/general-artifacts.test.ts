@@ -449,7 +449,7 @@ describe('Heart of Winter', () => {
 describe('Heartseeker', () => {
   const tree = buildEchoArtifactTree(getGeneralArtifact('heartseeker')!);
 
-  it('is a two-handed ranged weapon (Heavy Crossbow) occupying both hands', () => {
+  it('is a two-handed ranged weapon (Crossbow) occupying both hands', () => {
     const sys = sysAt(tree, 1);
     expect(sys.slot).toBe('bothHands');
     expect(sys.baseProfile).toBe('twoHandedWeaponRanged');
@@ -731,15 +731,15 @@ describe('Staff of the Dark', () => {
     ]);
   });
 
-  it('Hex (Focus Special) uses its own breakpoints: 2 at L4-5, 3 at L6-7, 4 at L8-9, 5 at L10', () => {
+  it('Hex (Focus Special) uses its own breakpoints: 1 at L4-5, 2 at L6-9, 3 at L10', () => {
     expect(baseValue(tree, 3, 'Hex')).toBeUndefined();
-    expect(baseValue(tree, 4, 'Hex').value).toBe(2);
-    expect(baseValue(tree, 5, 'Hex').value).toBe(2);
-    expect(baseValue(tree, 6, 'Hex').value).toBe(3);
-    expect(baseValue(tree, 7, 'Hex').value).toBe(3);
-    expect(baseValue(tree, 8, 'Hex').value).toBe(4);
-    expect(baseValue(tree, 9, 'Hex').value).toBe(4);
-    expect(baseValue(tree, 10, 'Hex').value).toBe(5);
+    expect(baseValue(tree, 4, 'Hex').value).toBe(1);
+    expect(baseValue(tree, 5, 'Hex').value).toBe(1);
+    expect(baseValue(tree, 6, 'Hex').value).toBe(2);
+    expect(baseValue(tree, 7, 'Hex').value).toBe(2);
+    expect(baseValue(tree, 8, 'Hex').value).toBe(2);
+    expect(baseValue(tree, 9, 'Hex').value).toBe(2);
+    expect(baseValue(tree, 10, 'Hex').value).toBe(3);
   });
 
   it('builds its three lines from catalog Spells (Hex Instant + Damage Transfer + Soulburn)', () => {

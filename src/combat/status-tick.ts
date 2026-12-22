@@ -4,7 +4,7 @@
  * At the start of the affected creature's turn, each diminishing Special
  * resolves its Tick (if any) and then decays by 1 (removed at 0), per the
  * Special Effects Reference:
- *   - Ruin(X)         : take 4 × X damage (ignores Armor; eligible DR still applies)
+ *   - Ruin(X)         : take X damage (ignores Armor; eligible DR still applies)
  *   - Blight(X)       : take X Stress (ignores Stress Armor)
  *   - Regeneration(X) : heal X HP
  *
@@ -35,11 +35,15 @@ import {
 } from './special-application.js';
 import { canCurrentUserUpdateDocument, hasActiveGm } from './combat-permissions.js';
 import { applyDefensiveMitigation } from './damage-mitigation.js';
+import {
+  heavySpecialPointsUsed,
+  heavyStoredDelta,
+  ruinDamageFromStored,
+} from './heavy-specials.js';
 
-/** Printed Ruin Tick damage: 4 × current stack value. Does not alter the stored stack. */
+/** Printed Ruin Tick damage: the current stored Ruin. Does not alter the stored stack. */
 export function ruinTickDamage(stackValue: number): number {
-  const x = Math.max(0, Math.floor(Number(stackValue) || 0));
-  return x * 4;
+  return ruinDamageFromStored(stackValue);
 }
 
 /**
@@ -137,7 +141,7 @@ export async function processTurnStartStatusTick(actor: any): Promise<string> {
         case 'ruin': {
           const tick = ruinTickDamage(value);
           ruinDamage += tick;
-          notes.push(`Ruin(${value}) → ${tick} damage (4 × ${value})`);
+          notes.push(`Ruin(${value}) → ${tick} damage`);
           break;
         }
         case 'blight':
@@ -157,7 +161,7 @@ export async function processTurnStartStatusTick(actor: any): Promise<string> {
     working.push({ ...entry, id, value });
   }
 
-  const recoverPlan = resolveNaturalRecoveryPlan(
+  let recoverPlan = resolveNaturalRecoveryPlan(
     actor,
     working.map((e) => ({
       id: statusEntryId(e) || '',
@@ -202,9 +206,11 @@ export async function processTurnStartStatusTick(actor: any): Promise<string> {
           if (label.toLowerCase() !== rec.name.toLowerCase()) continue;
           const before = Math.max(0, Math.floor(Number(entry.value ?? 0)));
           if (before <= 0) continue;
-          const reduced = Math.min(before, left);
+          const storedHit = heavyStoredDelta(id || label, left);
+          const reduced = Math.min(before, storedHit);
           const after = before - reduced;
-          left -= reduced;
+          const pointsUsed = heavySpecialPointsUsed(id || label, reduced);
+          left -= pointsUsed;
           if (after > 0) working[i] = { ...entry, value: after };
           else {
             working.splice(i, 1);
@@ -233,14 +239,7 @@ export async function processTurnStartStatusTick(actor: any): Promise<string> {
     }
     const value = Math.max(0, Math.floor(Number(entry.value ?? 0)));
     if (value <= 0) continue;
-    const label = specialDisplayName(String(id || '')) || effect.name.replace(/\(X\)/, '').trim();
-    const decayed = value - 1;
-    if (decayed > 0) {
-      next.push({ ...entry, id, value: decayed });
-      notes.push(`Decay: ${label}(${value}) → ${label}(${decayed})`);
-    } else {
-      notes.push(`Decay: ${label}(${value}) ended`);
-    }
+    next.push({ ...entry, id, value });
   }
 
   // Cleanse Maintenance — the Cleanse value may be distributed freely across

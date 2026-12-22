@@ -65,6 +65,7 @@ export async function buildEpicRollContext(
       rollKind: 'generic',
       poolAttribute: 'resolve',
       applyPoolPenalties: true,
+      specialKeepOne: true,
     });
     const label = `Fear Check (Resolve k1 — bands ${FEAR_CHECK_BAND_HARD} / ${FEAR_CHECK_BAND_CLEAR})`;
     return {
@@ -90,6 +91,7 @@ export async function buildEpicRollContext(
         poolAttribute: 'resolve',
         applyPoolPenalties: false,
         applyFear: false,
+        specialKeepOne: true,
         guaranteedEights: 0,
         raiseModel: 'margin',
         isSkillRoll: false,

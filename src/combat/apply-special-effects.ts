@@ -7,6 +7,7 @@ import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
 import { getEffect, getEffectById } from '../utils/special-effects.js';
 import { buildActorMechanicsBreakdown } from '../utils/power-mechanics.js';
 import { getRoundState } from './action-economy.js';
+import { heavyStoredDelta, normalizeHeavySpecialId } from './heavy-specials.js';
 
 /**
  * Ward total on the defender: Passive `wardIncoming` plus the Stone
@@ -65,8 +66,30 @@ export function applyWardToIncomingSpecial(
   }
   const ward = getIncomingWardTotal(target);
   if (ward <= 0) return { value: effectValue, ward: 0, before: effectValue };
-  const next = effectValue - ward;
+  const next = effectValue - heavyStoredDelta(effectId || effectName, ward);
   return { value: next > 0 ? next : null, ward, before: effectValue };
+}
+
+/** Vulnerability points for the chosen Special, before Special Negation. */
+export function vulnerabilityBonusForSpecial(
+  target: Actor | null | undefined,
+  effectId: string | undefined,
+  effectName: string,
+): number {
+  const list = (target as any)?.system?.disadvantages;
+  if (!Array.isArray(list)) return 0;
+  const want = normalizeHeavySpecialId(effectId || effectName);
+  if (!want) return 0;
+  for (const entry of list) {
+    if (String(entry?.id || entry?.disadvantageId || '').toLowerCase() !== 'vulnerability') continue;
+    const details = entry?.details ?? entry ?? {};
+    const chosen = normalizeHeavySpecialId(details.vulnerability ?? entry?.vulnerability ?? '');
+    if (!chosen || chosen !== want) continue;
+    const points = Math.max(0, Math.min(3, Math.floor(Number(details.rank ?? entry?.rank ?? entry?.points) || 0)));
+    if (points <= 0) continue;
+    return heavyStoredDelta(want, points);
+  }
+  return 0;
 }
 
 export interface ApplySpecialStringsOptions {
@@ -81,7 +104,7 @@ export interface ApplySpecialStringsOptions {
   requireChallengeSource?: boolean;
   /** Defer token icon sync / sheet render (region apply during movement). */
   deferVisuals?: boolean;
-  /** Store Ruin stacks without the immediate 4-per-stack damage (state corrections only). */
+  /** Store Ruin stacks without the immediate damage (state corrections only). */
   skipRuinImmediateDamage?: boolean;
 }
 
@@ -111,7 +134,7 @@ export async function applySpecialStringsToTarget(
       const parseName = String(specialName || '')
         .replace(/\s*\[Passive:[^\]]*\]\s*$/i, '')
         .trim();
-      const match = parseName.match(/^([^(]+)(?:\((\d+)\))?$/);
+      const match = parseName.match(/^([^(]+)(?:\((\d+)\))?(?:\s+Heavy)?$/i);
       if (!match) continue;
 
       const effectName = match[1].trim();
@@ -163,7 +186,14 @@ export async function applySpecialStringsToTarget(
         if (x > 0) {
           const { distributeCleanseAcrossList, formatCleanseDistribution } =
             await import('../system/pool-reduction.js');
-          const cleansed = distributeCleanseAcrossList(list, x);
+          let cleanseX = x;
+          try {
+            const { cleanseBonusFromMending } = await import('./restoration-limit.js');
+            if (attacker) cleanseX += cleanseBonusFromMending(attacker);
+          } catch {
+            /* optional */
+          }
+          const cleansed = distributeCleanseAcrossList(list, cleanseX);
           if (cleansed.applied) {
             list = cleansed.statusEffects;
             limitNotes.push(`${cleansePrefix}(${x}) → ${formatCleanseDistribution(cleansed)}`);
@@ -182,7 +212,14 @@ export async function applySpecialStringsToTarget(
 
       let wardedValue = effectValue;
       if (effectValue != null) {
-        const wardResult = applyWardToIncomingSpecial(target, effectId, effectName, effectValue);
+        const vuln = vulnerabilityBonusForSpecial(target, effectId, effectName);
+        const incoming = effectValue + vuln;
+        if (vuln > 0) {
+          limitNotes.push(
+            `Vulnerability +${vuln}: ${effectName}(${effectValue}) → ${effectName}(${incoming})`,
+          );
+        }
+        const wardResult = applyWardToIncomingSpecial(target, effectId, effectName, incoming);
         if (wardResult.ward > 0 && wardResult.before != null) {
           if (wardResult.value === null) {
             limitNotes.push(
@@ -198,6 +235,39 @@ export async function applySpecialStringsToTarget(
         }
         if (wardResult.value === null) continue;
         wardedValue = wardResult.value;
+      }
+
+      if (wardedValue != null) {
+        try {
+          const { applyBossNegationToValue, spendBossNegationPool, readBossNegationMode, chooseBossNegationPoolSpend } =
+            await import('./boss-special-negation.js');
+          const sameActor =
+            attacker &&
+            String((attacker as any).id || '') === String((target as any).id || '');
+          const hostile = effectDef?.polarity !== 'positive';
+          let poolSpend: number | undefined;
+          if (!sameActor && hostile && readBossNegationMode(target) === 'pool') {
+            poolSpend = await chooseBossNegationPoolSpend(target, effectName, wardedValue, effectId);
+          }
+          const boss = sameActor || !hostile
+            ? { value: wardedValue, negated: 0, fullyNegated: false, mode: 'off' as const }
+            : applyBossNegationToValue(target as any, wardedValue, poolSpend, effectId);
+          if (boss.negated > 0) {
+            if (boss.mode === 'pool') await spendBossNegationPool(target as any, boss.negated);
+            if (boss.fullyNegated) {
+              limitNotes.push(
+                `Boss Special Negation −${boss.negated}: ${effectName}(${wardedValue}) fully negated`,
+              );
+              continue;
+            }
+            limitNotes.push(
+              `Boss Special Negation −${boss.negated}: ${effectName}(${wardedValue}) → ${effectName}(${boss.value})`,
+            );
+            wardedValue = boss.value ?? 0;
+          }
+        } catch {
+          /* boss negation optional */
+        }
       }
 
       // NPC Resistance / Immunity (with Special Negation; after delivery bonuses).

@@ -7,7 +7,6 @@ import {
   ATTRIBUTE_ABBREV,
   ATTRIBUTE_KEYS,
   buildStoneProgressionSlots,
-  canConvertToPermanentColorless,
   canPlacePermanentStone,
   compressedAttributeStepCost,
   compressedAttributeXpBetween,
@@ -247,26 +246,13 @@ export function stonePlacementOptions(
         lifetimeXp,
       }).ok,
   );
-  const starting = slotIndex != null && slotIndex < 2;
-  const convert = canConvertToPermanentColorless({
-    assignments: progress.assignments,
-    totalPermanent: total,
-    permanentColorless: progress.colorless,
-    storedRank,
-    lifetimeXp,
-  });
-  const partnerOpen = progress.openIndexes.some(
-    (i) => i !== slotIndex && i >= 2,
-  );
-  const canColorless = convert.ok && !starting && (slotIndex == null || partnerOpen);
+  void slotIndex;
+  void storedRank;
+  void lifetimeXp;
   return {
     attributes,
-    colorless: canColorless,
-    colorlessReason: starting
-      ? 'The 2 starting Stones stay Attribute Stones.'
-      : !partnerOpen && slotIndex != null
-        ? 'A Permanent Colorless Stone needs two open boxes.'
-        : convert.reason || '',
+    colorless: false,
+    colorlessReason: 'Permanent Colorless Stones were removed. Convert Attribute Stones at a Safe Haven Rest from Mastery Rank 3.',
   };
 }
 

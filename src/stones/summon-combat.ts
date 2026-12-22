@@ -9,6 +9,7 @@
 import { getRoundState, setRoundState, type RoundState } from '../combat/action-economy.js';
 import { getSummonBondsFromActor, type SummonBondRecord, type SummonBodyRecord } from './summon-bond-bind.js';
 import { resolveSummonCombatSpecialKey } from './summon-bond-rules.js';
+import { summonStoredSpecialValue } from '../combat/heavy-specials.js';
 
 export type SummonBondRoundUsage = {
   bondId: string;
@@ -79,7 +80,7 @@ export async function tryApplySummonBondSpecial(
   return {
     ok: true,
     specialKey: combatKey,
-    specialValue: bond.specialValue,
+    specialValue: summonStoredSpecialValue(combatKey, bond.specialValue),
   };
 }
 

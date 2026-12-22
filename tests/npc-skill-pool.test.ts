@@ -51,7 +51,7 @@ describe('NPC situational skills (DF Guide pools)', () => {
       attributes: { wits: { value: 10 } },
     };
     const sit = resolveNpcPerceptionSituational(system);
-    expect(sit).toEqual({ poolDice: 6, skillRank: 2, name: 'Perception' });
+    expect(sit).toEqual({ poolDice: 6, skillRank: 2, name: 'Detection' });
     expect(findSituationalSkillByName(readSituationalSkills(system), 'perception')?.poolDice).toBe(
       6,
     );

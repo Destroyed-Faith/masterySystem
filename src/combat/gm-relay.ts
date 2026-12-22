@@ -71,6 +71,28 @@ export async function askGmForResult(
   });
 }
 
+/** Ask the GM for a non-negative number (Negation Pool spend). 0 if nobody answers. */
+export async function askGmForNumber(
+  payload: Record<string, unknown>,
+  timeoutMs = 120_000,
+): Promise<number> {
+  const g = globalThis as any;
+  if (!g.game?.socket || !hasActiveGm()) return 0;
+  const requestId = newRequestId();
+  const replyTo = String(g.game.user?.id || '');
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      pending.delete(requestId);
+      resolve(0);
+    }, timeoutMs);
+    pending.set(requestId, (ok, reason) => {
+      clearTimeout(timer);
+      resolve(ok ? Math.max(0, Math.floor(Number(reason) || 0)) : 0);
+    });
+    g.game.socket.emit(ENCOUNTER_SOCKET, encodeSocketOperators({ ...payload, requestId, replyTo }));
+  });
+}
+
 /** With several GMs connected only Foundry's active GM answers, so a request is applied once. */
 export function isResponsibleGm(): boolean {
   const g = globalThis as any;

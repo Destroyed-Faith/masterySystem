@@ -45,15 +45,15 @@ const WEAPON_SPECIAL_BASELINE: Record<string, [number, number, number, number]> 
   precision: [1, 2, 3, 4],
   prone: [1, 2, 3, 4],
   // Start PP 4
-  lacerate: [2, 4, 6, 8],
+  lacerate: [10, 20, 30, 40],
   mark: [2, 4, 6, 8],
-  ruin: [2, 4, 6, 8],
+  ruin: [4, 8, 12, 16],
   slow: [2, 4, 6, 8],
   // Start PP 6
   challenge: [1, 3, 4, 6],
   corrode: [1, 3, 4, 6],
-  hex: [1, 3, 4, 6],
-  sundered: [1, 3, 4, 6],
+  hex: [1, 2, 2, 3],
+  sundered: [1, 2, 2, 3],
   // Start PP 8
   disoriented: [1, 2, 4, 5],
   expose: [1, 2, 4, 5],

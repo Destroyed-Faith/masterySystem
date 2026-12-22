@@ -273,11 +273,11 @@ describe('P0 raises and pools under MR', () => {
     expect(aoe.damageDice).toBe(5);
   });
 
-  it('attack, skill and casting pools may sit under MR and fail at zero', () => {
-    const actor = { system: { health: { bars: [{ current: 8, max: 8 }] } } };
+  it('attack, skill and casting pools stay at the Mastery floor', () => {
+    const actor = { system: { mastery: { rank: 4 }, health: { bars: [{ current: 8, max: 8 }] } } };
     for (const rollKind of ['attack', 'skill', 'generic'] as const) {
       expect(finalizeRolledPool(actor, 2, 4, { rollKind, applyPoolPenalties: false }).numDice).toBe(2);
-      expect(finalizeRolledPool(actor, 0, 4, { rollKind, applyPoolPenalties: false }).numDice).toBe(0);
+      expect(finalizeRolledPool(actor, 0, 4, { rollKind, applyPoolPenalties: false }).numDice).toBe(2);
     }
   });
 });

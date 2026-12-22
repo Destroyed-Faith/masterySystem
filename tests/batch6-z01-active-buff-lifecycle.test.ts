@@ -317,13 +317,13 @@ describe('Z01 — Active Buff lifecycle', () => {
   });
 
   it('Round-End expiry removes the Buff after its last Round', async () => {
-    const actor = makeActor(1);
+    const actor = makeActor(2);
     const combat = prepCombat(1);
     vi.stubGlobal('game', { combat, user: { id: 'u1', isGM: true } });
     const a = buffPower('ab-armor', 'Armor Buff', 4);
     actor.items = makeItemCollection([a]);
     expect(await activateActiveBuff(actor, a)).toBe(true);
-    const expired = await expireActiveBuffsAtRoundEnd(actor, combat, 1);
+    const expired = await expireActiveBuffsAtRoundEnd(actor, combat, 2);
     expect(expired.length).toBeGreaterThan(0);
     expect(getTrueActiveBuffs(actor)).toHaveLength(0);
   });

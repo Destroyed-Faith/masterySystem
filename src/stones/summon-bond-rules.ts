@@ -6,6 +6,8 @@
  * No Familiar / Companion / Host chassis. Legacy Swimming/Climbing collapse to Walking.
  */
 
+import { summonStoredSpecialValue } from '../combat/heavy-specials.js';
+
 export type SummonMovementMode = 'walking' | 'flying';
 
 export type SharedSenseGroup = 'sight' | 'hearing' | 'tasteSmell' | 'touchPressure';
@@ -241,7 +243,8 @@ export function formatSummonSpecialDisplay(
       : combatKey === 'pull'
         ? 'Pull'
         : SUMMON_ELIGIBLE_SPECIALS.find((s) => s.id === combatKey)?.label ?? combatKey;
-  return `${label}(${specialValue})`;
+  const stored = summonStoredSpecialValue(combatKey, specialValue);
+  return `${label}(${stored})`;
 }
 
 export type SummonBodyUpgradeSpend = {

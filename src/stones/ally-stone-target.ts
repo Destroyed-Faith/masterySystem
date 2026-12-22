@@ -129,6 +129,64 @@ export async function promptSelectablePlayerTarget(options: {
   }
 }
 
+export async function promptSelectablePlayerTargets(options: {
+  caster: any;
+  title: string;
+  hint: string;
+  maxTargets: number;
+  anyCreature?: boolean;
+}): Promise<any[]> {
+  const caster = options.caster;
+  const pool = worldAndCombatActors();
+  const choices = options.anyCreature
+    ? listSelectableCreatures(pool, String(caster?.id || ''))
+    : listSelectablePlayerActors(pool, String(caster?.id || ''));
+  if (!choices.length) return [];
+  const maxTargets = Math.max(1, Math.floor(Number(options.maxTargets) || 1));
+  if (maxTargets === 1) {
+    const one = await promptSelectablePlayerTarget(options);
+    return one ? [one] : [];
+  }
+  const DialogV2 = (globalThis as any).foundry?.applications?.api?.DialogV2;
+  if (typeof DialogV2?.prompt !== 'function') return [];
+  try {
+    const boxes = choices
+      .map((c) => {
+        const label = c.isSelf ? `${c.name} (self)` : c.name;
+        return `<label class="md-label"><input type="checkbox" name="target" value="${c.id}"> ${label}</label>`;
+      })
+      .join('');
+    const ids = await DialogV2.prompt({
+      window: { title: options.title },
+      content: `<form class="mastery-dialog-form"><p class="md-hint">${options.hint}</p>${boxes}</form>`,
+      ok: {
+        label: 'Choose',
+        callback: (_event: unknown, button: any) => {
+          const form = button?.form;
+          const picked = Array.from(form?.querySelectorAll?.('input[name="target"]:checked') ?? []) as any[];
+          return picked.map((el) => String(el?.value || '')).filter(Boolean);
+        },
+      },
+    });
+    const picked = Array.isArray(ids) ? ids.map((id) => String(id || '').trim()).filter(Boolean) : [];
+    const unique = [...new Set(picked)].slice(0, maxTargets);
+    const actors: any[] = [];
+    for (const id of unique) {
+      if (String(caster?.id || '') === id) {
+        actors.push(caster);
+        continue;
+      }
+      const fromCombat = (globalThis as any).game?.combat?.combatants?.find?.(
+        (c: any) => String(c?.actor?.id || c?.actorId || '') === id,
+      )?.actor;
+      actors.push(fromCombat ?? (globalThis as any).game?.actors?.get?.(id) ?? null);
+    }
+    return actors.filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 export async function applyRegenerationAndMove(
   target: any,
   regen: number,

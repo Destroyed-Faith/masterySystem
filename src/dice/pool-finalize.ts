@@ -11,11 +11,13 @@
  *       Weaken / Soulburn (by pool attribute), Challenge (attack targeting),
  *       Fear (1 die per accumulated Fear)
  *   (b) percentage-based Health / Encumbrance penalty (dice loss floored)
- *   (c) Pool floor (rule 2026-12-21): no Attack, Skill, Attribute or Contest
- *       roll goes below min(max(Mastery Rank, 2), unmodified Attribute) dice —
+ *   (c) Mastery floor (rule 2026-12-22): no Attack, Casting, Profession,
+ *       Attribute, Ritual, NPC or Summon roll drops below
+ *       min(MR, unmodified Attribute) k the same, and never below 2k2.
  *       e.g. Might 8 at MR 3 reduced to 1 die still rolls 3k3. Dice removed by
  *       Parry (`floorExemptDice`) or a voluntary split stay removed; Damage
- *       pools have no floor. Keep cannot exceed the dice that remain.
+ *       pools have no floor. Fear Checks and Disadvantage control rolls still
+ *       receive the dice floor, but Keep stays 1 (Resolve k1).
  */
 
 import { evaluateAutoFail, type CheckContext } from '../system/auto-fail.js';
@@ -49,12 +51,17 @@ export interface FinalizePoolOptions {
   floorExemptDice?: number;
   /** Disable the Mastery Rank pool floor (default: on for every non-damage roll). */
   applyPoolFloor?: boolean;
+  /**
+   * Fear Checks and Disadvantage control rolls stay Resolve k1. The dice
+   * floor still applies; Keep is not raised.
+   */
+  specialKeepOne?: boolean;
 }
 
 /**
  * Lowest Pool a non-damage roll may be reduced to:
- * min(max(Mastery Rank, 2), unmodified Attribute − exempt dice).
- * Without a pool Attribute the constructed `basePool` is the cap.
+ * max(2, min(MR, unmodified Attribute − exempt dice)).
+ * Without a pool Attribute the constructed `basePool` is the cap, still at least 2.
  */
 export function rollPoolFloor(
   actor: any,
@@ -75,7 +82,11 @@ export function rollPoolFloor(
   } catch {
     /* fall back to the 2k2 minimum */
   }
-  return Math.min(Math.max(mr, 2), cap);
+  // min(MR, Attribute), never below 2. Parry-exempt dice are not refunded, so
+  // the floor cannot rise above the remaining cap after those dice are gone.
+  const floor = Math.max(2, Math.min(Math.max(1, mr), cap > 0 ? cap : 2));
+  if (exempt > 0) return Math.min(floor, cap);
+  return floor;
 }
 
 /** Whether Fear dice come off this pool (after flat specials, before Health %). */
@@ -91,6 +102,8 @@ export function shouldApplyFearToPool(options: FinalizePoolOptions = {}): boolea
 
 export interface FinalizePoolResult {
   numDice: number;
+  /** Keep after the Mastery floor (never below the floor, never above remaining dice). */
+  keepDice: number;
   /** Notes describing each applied stage (for flavor / preview tooltips). */
   notes: string[];
   /** Forced-failure reason from the Auto-Fail engine, if any. */
@@ -109,8 +122,9 @@ export function finalizeRolledPool(
 ): FinalizePoolResult {
   const notes: string[] = [];
   let numDice = Math.max(0, Math.floor(basePool));
+  let keep = Math.max(0, Math.floor(Number(keepDice) || 0));
   let autoFailReason: string | undefined;
-  if (!actor) return { numDice, notes };
+  if (!actor) return { numDice, keepDice: keep, notes };
 
   const kind = options.rollKind;
   let flatReduction = 0;
@@ -171,17 +185,24 @@ export function finalizeRolledPool(
     numDice = penalties.numDice;
   }
 
-  // (c) Pool floor: reductions never take a roll below the Mastery Rank floor.
+  // (c) Mastery floor: reductions never take a roll below the Mastery Rank floor.
   const floor = rollPoolFloor(actor, basePool, options);
   if (floor > 0 && numDice < floor) {
     notes.push(`Pool floor: ${floor}d8 (Mastery Rank minimum)`);
     numDice = floor;
   }
+  if (options.specialKeepOne) {
+    keep = numDice > 0 ? 1 : 0;
+  } else if (floor > 0 && keep < floor) {
+    keep = floor;
+    notes.push(`Keep floor: k${floor}`);
+  }
 
   if (numDice <= 0) {
     notes.push('Pool of 0 dice — the roll fails');
-    return { numDice: 0, notes, autoFailReason: autoFailReason ?? 'Pool of 0 dice' };
+    return { numDice: 0, keepDice: 0, notes, autoFailReason: autoFailReason ?? 'Pool of 0 dice' };
   }
 
-  return { numDice, notes, ...(autoFailReason ? { autoFailReason } : {}) };
+  if (keep > numDice) keep = numDice;
+  return { numDice, keepDice: keep, notes, ...(autoFailReason ? { autoFailReason } : {}) };
 }

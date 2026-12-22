@@ -178,15 +178,15 @@ describe('Batch 3 C04 — Special-only Attacks never deal direct damage', () => 
   });
 });
 
-describe('Batch 3 C08 — Maximization cannot bypass Special-only / zero pool', () => {
-  it('refuses Maximization for Special-only even when wantMaximization is true', () => {
+describe('Batch 3 C08 — Maximization on Special-only / zero pool', () => {
+  it('allows Maximization for Special-only so numeric Specials can double', () => {
     expect(
       shouldSpendMaximizationAfterNegation({
         wantMaximization: true,
         remainingDice: 6,
         specialOnly: true,
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it('refuses Maximization when no dice remain after Negation', () => {
@@ -209,8 +209,8 @@ describe('Batch 3 C08 — Maximization cannot bypass Special-only / zero pool', 
   });
 });
 
-describe('Batch 3 — Ruin tick after Special-only remains 4 × X', () => {
-  it('Ruin(5) still ticks for 20', () => {
-    expect(ruinTickDamage(5)).toBe(20);
+describe('Batch 3 — Ruin tick after Special-only equals stored Ruin', () => {
+  it('Ruin(5) still ticks for 5', () => {
+    expect(ruinTickDamage(5)).toBe(5);
   });
 });

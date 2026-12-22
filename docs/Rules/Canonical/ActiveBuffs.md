@@ -337,7 +337,7 @@ Gain the listed **Spell Resistance**, increasing your **Final Spell TN** against
 {{wide
 <h3 id="active-buff-self-cleanse">Active Buff: Self Cleanse</h3>
 
-At the **start of each of your Turns**, after normal Special Ticks, Natural Special Recovery and Diminishing Decay, apply the listed **Cleanse** amount to **one eligible negative Special** affecting you. Choose the Special when the effect triggers; use the Core's Cleanse rules.
+At the **start of each of your Turns**, after normal Special Ticks and Natural Special Recovery, apply the listed **Cleanse** amount to **one eligible negative Special** affecting you. Choose the Special when the effect triggers; use the Core's Cleanse rules.
 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
@@ -631,6 +631,94 @@ The modifier applies to your own Martial Attacks and combines with other eligibl
 \page
 {{pageNumber,auto}}
 {{wide
+<h3 id="active-buff-mending-surge">Active Buff: Mending Surge <span class="tooltip">🛈
+    <span class="tooltiptext">
+      Budget: 30 PP × PL + 10 PP.<br>
+      Cost model: Dedicated Active Buff milestone.<br>
+      L1: Self; Effect: +1 Bar per Restoration use, Cleanse +1; fixed milestone (budget 40 PP).<br>
+      L2: Self; Effect: +1 Bar per Restoration use, Cleanse +1; fixed milestone (budget 70 PP).<br>
+      L3: Self; Effect: +1 Bar per Restoration use, Cleanse +2; fixed milestone (budget 100 PP).<br>
+      L4: Self; Effect: +1 Bar per Restoration use, Cleanse +2; fixed milestone (budget 130 PP).<br>
+      L5: Self; Effect: +2 Bar per Restoration use, Cleanse +3; fixed milestone (budget 160 PP).<br>
+      L6: Self; Effect: +2 Bar per Restoration use, Cleanse +3; fixed milestone (budget 190 PP).<br>
+      L7: Self; Effect: +2 Bar per Restoration use, Cleanse +4; fixed milestone (budget 220 PP).<br>
+      L8: Self; Effect: +2 Bar per Restoration use, Cleanse +4; fixed milestone (budget 250 PP).<br>
+      L9: Self; Effect: +3 Bar per Restoration use, Cleanse +5; fixed milestone (budget 280 PP).<br>
+      L10: Self; Effect: +3 Bar per Restoration use, Cleanse +5; fixed milestone (budget 310 PP).<br>
+      L11: Self; Effect: +3 Bar per Restoration use, Cleanse +6; fixed milestone (budget 340 PP).<br>
+      L12: Self; Effect: +3 Bar per Restoration use, Cleanse +6; fixed milestone (budget 370 PP).<br>
+      L13: Self; Effect: +4 Bar per Restoration use, Cleanse +7; fixed milestone (budget 400 PP).<br>
+      L14: Self; Effect: +4 Bar per Restoration use, Cleanse +7; fixed milestone (budget 430 PP).<br>
+      L15: Self; Effect: +4 Bar per Restoration use, Cleanse +8; fixed milestone (budget 460 PP).<br>
+      L16: Self; Effect: +4 Bar per Restoration use, Cleanse +8; fixed milestone (budget 490 PP).<br>
+    </span>
+  </span></h3>
+
+The healer's Active Buff. For a few Rounds, every Restoration you use can reopen more Scarred Bars (you may restore fewer; it does not raise your daily Restoration Limit), and every Cleanse you apply grows stronger.
+
+| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
+|:--:|:--|:--:|:--:|:--:|:--|
+| **1** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+1 more Scarred Bar**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+1**. |
+| **2** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+1 more Scarred Bar**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+1**. |
+| **3** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+1 more Scarred Bar**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+2**. |
+| **4** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+1 more Scarred Bar**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+2**. |
+| **5** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+2 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+3**. |
+| **6** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+2 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+3**. |
+| **7** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+2 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+4**. |
+| **8** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+2 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+4**. |
+| **9** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+3 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+5**. |
+| **10** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+3 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+5**. |
+| **11** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+3 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+6**. |
+| **12** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+3 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+6**. |
+| **13** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+4 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+7**. |
+| **14** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+4 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+7**. |
+| **15** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+4 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+8**. |
+| **16** | Active Buff | Self | — | Mastery Rank Rounds | Each Restoration use **may** restore up to **+4 more Scarred Bars**. Only Bars actually restored count against your Restoration Limit. Every Cleanse you apply **+8**. |
+
+<h3 id="active-buff-special-amplification">Active Buff: Special Amplification <span class="tooltip">🛈
+    <span class="tooltiptext">
+      Budget: 30 PP × PL + 10 PP.<br>
+      Cost model: Dedicated Active Buff milestone; twice the value of Passive: Special Amplification at the same PL.<br>
+      L1: Self; Effect: Special(X) +1; fixed milestone (budget 40 PP).<br>
+      L2: Self; Effect: Special(X) +1; fixed milestone (budget 70 PP).<br>
+      L3: Self; Effect: Special(X) +2; fixed milestone (budget 100 PP).<br>
+      L4: Self; Effect: Special(X) +2; fixed milestone (budget 130 PP).<br>
+      L5: Self; Effect: Special(X) +3; fixed milestone (budget 160 PP).<br>
+      L6: Self; Effect: Special(X) +3; fixed milestone (budget 190 PP).<br>
+      L7: Self; Effect: Special(X) +4; fixed milestone (budget 220 PP).<br>
+      L8: Self; Effect: Special(X) +4; fixed milestone (budget 250 PP).<br>
+      L9: Self; Effect: Special(X) +5; fixed milestone (budget 280 PP).<br>
+      L10: Self; Effect: Special(X) +5; fixed milestone (budget 310 PP).<br>
+      L11: Self; Effect: Special(X) +6; fixed milestone (budget 340 PP).<br>
+      L12: Self; Effect: Special(X) +6; fixed milestone (budget 370 PP).<br>
+      L13: Self; Effect: Special(X) +7; fixed milestone (budget 400 PP).<br>
+      L14: Self; Effect: Special(X) +7; fixed milestone (budget 430 PP).<br>
+      L15: Self; Effect: Special(X) +8; fixed milestone (budget 460 PP).<br>
+      L16: Self; Effect: Special(X) +8; fixed milestone (budget 490 PP).<br>
+    </span>
+  </span></h3>
+
+For a few Rounds, strengthen every numeric Special your attacks deliver. Stacks with **Passive: Special Amplification**.
+
+| **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
+|:--:|:--|:--:|:--:|:--:|:--|
+| **1** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+1** on successful application. |
+| **2** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+1** on successful application. |
+| **3** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+2** on successful application. |
+| **4** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+2** on successful application. |
+| **5** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+3** on successful application. |
+| **6** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+3** on successful application. |
+| **7** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+4** on successful application. |
+| **8** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+4** on successful application. |
+| **9** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+5** on successful application. |
+| **10** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+5** on successful application. |
+| **11** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+6** on successful application. |
+| **12** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+6** on successful application. |
+| **13** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+7** on successful application. |
+| **14** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+7** on successful application. |
+| **15** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+8** on successful application. |
+| **16** | Active Buff | Self | — | Mastery Rank Rounds | Your eligible attack-delivered existing **Special(X)** gains **+8** on successful application. |
+
 <h3 id="active-buff-spell-resistance-piercing">Active Buff: Spell Resistance Piercing</h3>
 
 When resolving **your own Spell**, ignore the printed amount of the target's **Spell Resistance** (minimum remaining resistance **0**). Calculate the **Final Spell TN** using the normal Spell Base TN, Raises and remaining resistance. For a Spell AoE, resolve this separately for each target against the shared Casting Roll.
@@ -894,7 +982,7 @@ Activate or replace an Aura **freely during Preparation**. It uses your **one ma
 
 **You are immune to your own Aura.** Every other creature in range is affected, including **allies, enemies and Summons**. The Aura applies its printed Special automatically; resolve **Special Negation, stacking, recovery and Cleanse** as normal. Its application requires no attack or casting roll.
 
-Apply the Special on **activation**, when a creature **enters the radius**, or at that creature's **Turn Start** if it has not yet received an application from that named Aura this combat Round. At Turn Start, resolve existing **Special Ticks, Natural Special Recovery and Decay** before that Round's Aura application. Each **caster + named Aura + target** combination applies at most **once per combat Round**. Remaining Specials follow their usual duration and recovery rules after the Aura ends.
+Apply the Special on **activation**, when a creature **enters the radius**, or at that creature's **Turn Start** if it has not yet received an application from that named Aura this combat Round. At Turn Start, resolve existing **Special Ticks and Natural Special Recovery** before that Round's Aura application. Each **caster + named Aura + target** combination applies at most **once per combat Round**. Remaining Specials follow their usual duration and recovery rules after the Aura ends.
 
 ### Special Details
 
@@ -1064,21 +1152,21 @@ A moving **Hex(X)** Aura centered on you. Its table gives the strength and radiu
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(1)** to creatures in the Aura, once per Round. |
-| **2** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(2)** to creatures in the Aura, once per Round. |
-| **3** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(3)** to creatures in the Aura, once per Round. |
-| **4** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(4)** to creatures in the Aura, once per Round. |
-| **5** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(5)** to creatures in the Aura, once per Round. |
-| **6** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(6)** to creatures in the Aura, once per Round. |
-| **7** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(6)** to creatures in the Aura, once per Round. |
-| **8** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(7)** to creatures in the Aura, once per Round. |
-| **9** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(7)** to creatures in the Aura, once per Round. |
-| **10** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(7)** to creatures in the Aura, once per Round. |
-| **11** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(8)** to creatures in the Aura, once per Round. |
-| **12** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(8)** to creatures in the Aura, once per Round. |
-| **13** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(9)** to creatures in the Aura, once per Round. |
-| **14** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(9)** to creatures in the Aura, once per Round. |
-| **15** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(10)** to creatures in the Aura, once per Round. |
-| **16** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(10)** to creatures in the Aura, once per Round. |
+| **2** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(1)** to creatures in the Aura, once per Round. |
+| **3** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(2)** to creatures in the Aura, once per Round. |
+| **4** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(2)** to creatures in the Aura, once per Round. |
+| **5** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(3)** to creatures in the Aura, once per Round. |
+| **6** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(3)** to creatures in the Aura, once per Round. |
+| **7** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(3)** to creatures in the Aura, once per Round. |
+| **8** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Hex(4)** to creatures in the Aura, once per Round. |
+| **9** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(4)** to creatures in the Aura, once per Round. |
+| **10** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(4)** to creatures in the Aura, once per Round. |
+| **11** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(4)** to creatures in the Aura, once per Round. |
+| **12** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(4)** to creatures in the Aura, once per Round. |
+| **13** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(5)** to creatures in the Aura, once per Round. |
+| **14** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(5)** to creatures in the Aura, once per Round. |
+| **15** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(5)** to creatures in the Aura, once per Round. |
+| **16** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Hex(5)** to creatures in the Aura, once per Round. |
 
 }}
 \page
@@ -1092,22 +1180,22 @@ A moving **Lacerate(X)** Aura centered on you. Its table gives the strength and 
 :
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(1)** to creatures in the Aura, once per Round. |
-| **2** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(3)** to creatures in the Aura, once per Round. |
-| **3** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(4)** to creatures in the Aura, once per Round. |
-| **4** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(5)** to creatures in the Aura, once per Round. |
-| **5** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(6)** to creatures in the Aura, once per Round. |
-| **6** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(7)** to creatures in the Aura, once per Round. |
-| **7** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(8)** to creatures in the Aura, once per Round. |
-| **8** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(9)** to creatures in the Aura, once per Round. |
-| **9** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(9)** to creatures in the Aura, once per Round. |
-| **10** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(9)** to creatures in the Aura, once per Round. |
-| **11** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(10)** to creatures in the Aura, once per Round. |
-| **12** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(11)** to creatures in the Aura, once per Round. |
-| **13** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(11)** to creatures in the Aura, once per Round. |
-| **14** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(12)** to creatures in the Aura, once per Round. |
-| **15** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(12)** to creatures in the Aura, once per Round. |
-| **16** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(13)** to creatures in the Aura, once per Round. |
+| **1** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(5)** to creatures in the Aura, once per Round. |
+| **2** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(15)** to creatures in the Aura, once per Round. |
+| **3** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(20)** to creatures in the Aura, once per Round. |
+| **4** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(25)** to creatures in the Aura, once per Round. |
+| **5** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(30)** to creatures in the Aura, once per Round. |
+| **6** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(35)** to creatures in the Aura, once per Round. |
+| **7** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(40)** to creatures in the Aura, once per Round. |
+| **8** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Lacerate(45)** to creatures in the Aura, once per Round. |
+| **9** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(45)** to creatures in the Aura, once per Round. |
+| **10** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(45)** to creatures in the Aura, once per Round. |
+| **11** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(50)** to creatures in the Aura, once per Round. |
+| **12** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(55)** to creatures in the Aura, once per Round. |
+| **13** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(55)** to creatures in the Aura, once per Round. |
+| **14** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(60)** to creatures in the Aura, once per Round. |
+| **15** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(60)** to creatures in the Aura, once per Round. |
+| **16** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Lacerate(65)** to creatures in the Aura, once per Round. |
 
 }}
 \page
@@ -1181,22 +1269,22 @@ A moving **Ruin(X)** Aura centered on you. Its table gives the strength and radi
 :
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
-| **1** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(1)** to creatures in the Aura, once per Round. |
-| **2** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(3)** to creatures in the Aura, once per Round. |
-| **3** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(4)** to creatures in the Aura, once per Round. |
-| **4** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(5)** to creatures in the Aura, once per Round. |
-| **5** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(6)** to creatures in the Aura, once per Round. |
-| **6** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(7)** to creatures in the Aura, once per Round. |
-| **7** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(8)** to creatures in the Aura, once per Round. |
-| **8** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(9)** to creatures in the Aura, once per Round. |
-| **9** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(9)** to creatures in the Aura, once per Round. |
-| **10** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(10)** to creatures in the Aura, once per Round. |
-| **11** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(11)** to creatures in the Aura, once per Round. |
-| **12** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(11)** to creatures in the Aura, once per Round. |
-| **13** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(12)** to creatures in the Aura, once per Round. |
-| **14** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(12)** to creatures in the Aura, once per Round. |
-| **15** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(13)** to creatures in the Aura, once per Round. |
-| **16** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(13)** to creatures in the Aura, once per Round. |
+| **1** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(2)** to creatures in the Aura, once per Round. |
+| **2** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(6)** to creatures in the Aura, once per Round. |
+| **3** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(8)** to creatures in the Aura, once per Round. |
+| **4** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(10)** to creatures in the Aura, once per Round. |
+| **5** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(12)** to creatures in the Aura, once per Round. |
+| **6** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(14)** to creatures in the Aura, once per Round. |
+| **7** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(16)** to creatures in the Aura, once per Round. |
+| **8** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(18)** to creatures in the Aura, once per Round. |
+| **9** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(18)** to creatures in the Aura, once per Round. |
+| **10** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(20)** to creatures in the Aura, once per Round. |
+| **11** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(22)** to creatures in the Aura, once per Round. |
+| **12** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(22)** to creatures in the Aura, once per Round. |
+| **13** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(24)** to creatures in the Aura, once per Round. |
+| **14** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(24)** to creatures in the Aura, once per Round. |
+| **15** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(26)** to creatures in the Aura, once per Round. |
+| **16** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Ruin(26)** to creatures in the Aura, once per Round. |
 
 }}
 \page
@@ -1271,21 +1359,21 @@ A moving **Sundered(X)** Aura centered on you. Its table gives the strength and 
 | **Level** | **Type** | **Range** | **AoE** | **Duration** | **Effect** |
 |:--:|:--|:--:|:--:|:--:|:--|
 | **1** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(1)** to creatures in the Aura, once per Round. |
-| **2** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(2)** to creatures in the Aura, once per Round. |
-| **3** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(3)** to creatures in the Aura, once per Round. |
-| **4** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(4)** to creatures in the Aura, once per Round. |
-| **5** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(5)** to creatures in the Aura, once per Round. |
-| **6** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(6)** to creatures in the Aura, once per Round. |
-| **7** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(6)** to creatures in the Aura, once per Round. |
-| **8** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(7)** to creatures in the Aura, once per Round. |
-| **9** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(7)** to creatures in the Aura, once per Round. |
-| **10** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(7)** to creatures in the Aura, once per Round. |
-| **11** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(8)** to creatures in the Aura, once per Round. |
-| **12** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(8)** to creatures in the Aura, once per Round. |
-| **13** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(9)** to creatures in the Aura, once per Round. |
-| **14** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(9)** to creatures in the Aura, once per Round. |
-| **15** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(10)** to creatures in the Aura, once per Round. |
-| **16** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(10)** to creatures in the Aura, once per Round. |
+| **2** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(1)** to creatures in the Aura, once per Round. |
+| **3** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(2)** to creatures in the Aura, once per Round. |
+| **4** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(2)** to creatures in the Aura, once per Round. |
+| **5** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(3)** to creatures in the Aura, once per Round. |
+| **6** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(3)** to creatures in the Aura, once per Round. |
+| **7** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(3)** to creatures in the Aura, once per Round. |
+| **8** | Active Buff | Self | Radius 2 m | Mastery Rank Rounds | Apply **Sundered(4)** to creatures in the Aura, once per Round. |
+| **9** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(4)** to creatures in the Aura, once per Round. |
+| **10** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(4)** to creatures in the Aura, once per Round. |
+| **11** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(4)** to creatures in the Aura, once per Round. |
+| **12** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(4)** to creatures in the Aura, once per Round. |
+| **13** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(5)** to creatures in the Aura, once per Round. |
+| **14** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(5)** to creatures in the Aura, once per Round. |
+| **15** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(5)** to creatures in the Aura, once per Round. |
+| **16** | Active Buff | Self | Radius 3 m | Mastery Rank Rounds | Apply **Sundered(5)** to creatures in the Aura, once per Round. |
 
 }}
 \page

@@ -173,17 +173,17 @@ describe('Batch 8.1 — Special Aura catalogue (14 Powers)', () => {
   it('keeps Batch 9I ×1.0 Ruin / Corrode / Blight control points', () => {
     expect(row('ab-ruin-aura', 2).mechanics.activeSpecialAura).toEqual({
       special: 'ruin',
-      rank: 3,
+      rank: 6,
       radiusM: 2,
     });
     expect(row('ab-ruin-aura', 9).mechanics.activeSpecialAura).toEqual({
       special: 'ruin',
-      rank: 9,
+      rank: 18,
       radiusM: 2,
     });
     expect(row('ab-ruin-aura', 16).mechanics.activeSpecialAura).toEqual({
       special: 'ruin',
-      rank: 13,
+      rank: 26,
       radiusM: 2,
     });
     expect(row('ab-corrode-aura', 3).mechanics.activeSpecialAura).toEqual({
@@ -230,7 +230,7 @@ describe('Batch 8.1 — Special Aura catalogue (14 Powers)', () => {
   });
 
   it('selectable catalogue is 35 Buffs (18 core + 3 Protective + 14 Special Auras); legacy auras excluded', () => {
-    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toHaveLength(35);
+    expect(FINAL_ACTIVE_BUFF_TEMPLATE_IDS).toHaveLength(37);
     for (const id of SPECIAL_AURA_TEMPLATE_IDS) {
       expect(isSelectableActiveBuffTemplateId(id)).toBe(true);
     }
@@ -243,7 +243,7 @@ describe('Batch 8.1 — Special Aura catalogue (14 Powers)', () => {
       expect(ACTIVE_BUFF_TEMPLATES.some((t) => t.templateId === id)).toBe(true);
     }
     const listed = filterCatalog({ category: 'activeBuff' });
-    expect(listed).toHaveLength(35);
+    expect(listed).toHaveLength(37);
     expect(listed.some((e) => e.templateId === 'ab-hex-aura')).toBe(true);
     expect(listed.some((e) => e.templateId === 'ab-challenge-aura')).toBe(true);
     expect(listed.some((e) => e.templateId === 'ab-armor-aura')).toBe(true);
@@ -476,9 +476,9 @@ describe('Batch 8.1 — movement hook (any combat token)', () => {
 });
 
 describe('Batch 8 — regressions', () => {
-  it('Ruin Tick remains 4 × current stack', () => {
-    expect(ruinTickDamage(6)).toBe(24);
-    expect(ruinTickDamage(1)).toBe(4);
+  it('Ruin Tick equals the current stored stack', () => {
+    expect(ruinTickDamage(6)).toBe(6);
+    expect(ruinTickDamage(1)).toBe(1);
   });
 
   it('Persistent Zone templates remain (Batch 7)', () => {

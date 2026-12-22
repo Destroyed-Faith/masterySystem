@@ -22,6 +22,16 @@
  * `actives.ts` consume them to drive the level rows.
  */
 
+import { heavyCostRank, normalizeHeavySpecialId } from '../../combat/heavy-specials.js';
+
+/** PP cost rank. Hex/Sundered cost the pre-halving value. */
+export function specialCostRank(special: string, stored: number): number {
+  const key = normalizeHeavySpecialId(special);
+  const value = Math.max(0, Number(stored) || 0);
+  if (key === 'hex' || key === 'sundered') return value * 2;
+  return heavyCostRank(special, value);
+}
+
 export type ActiveTier = 3 | 4 | 5 | 6;
 
 /** Triangular helper used for Diminishing Special pricing. */
@@ -59,10 +69,17 @@ export function ppBudgetForLevel(lvl: number): number {
 }
 
 /** PP cost of a Diminishing Special at value `X` for the given Tier. */
-export function specialCost(tier: ActiveTier, x: number, opts?: { aoe?: boolean }): number {
+export function specialCost(
+  tier: ActiveTier,
+  x: number,
+  opts?: { aoe?: boolean; special?: string },
+): number {
   const startPP = TIER_START_PP[tier];
+  // Stored Ruin / Lacerate are the printed heavy values. Cost uses printed / 2 or / 5.
+  // Hex and Sundered store the halved rank. Cost uses the old value (printed × 2).
+  const rank = opts?.special ? specialCostRank(opts.special, x) : x;
   // AoE: cost uses `T(X+1)` instead of `T(X)` (Actives.md ~1196–1221).
-  const t = opts?.aoe ? triangular(x + 1) : triangular(x);
+  const t = opts?.aoe ? triangular(rank + 1) : triangular(rank);
   return Math.ceil(startPP * t);
 }
 

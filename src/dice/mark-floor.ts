@@ -1,11 +1,15 @@
 /**
- * Mark(X) Damage Floor — pure helpers (no Foundry dependency).
+ * Mark(X) spend helpers (no Foundry dependency).
  *
- * Rules: when a creature hits a Marked target, it *may* spend any amount of
- * Mark. Spent Mark becomes the Damage Floor for that roll: each damage die
- * below the spent value is treated as that value. Mark is then reduced by
- * the amount spent.
+ * On a later hit, before damage is rolled, the attacker may spend any amount
+ * of Mark present before that hit. Each spent point adds +1d8. Mark is then
+ * reduced by the amount spent.
  */
+
+/** Each spent Mark point adds one d8. */
+export function markBonusDice(spend: number): number {
+  return Math.max(0, Math.floor(Number(spend) || 0));
+}
 
 /**
  * Mark Damage Floor: each active damage-die face below `spend` is raised to

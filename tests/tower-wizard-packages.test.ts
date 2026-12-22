@@ -364,7 +364,7 @@ describe('tower-wizard-packages', () => {
         expect(singleT4!.label).toBe('Single Target Special');
         expect(singleT4!.label).not.toMatch(/tier\s*\d/i);
         expect(singleT4!.variants.map((v) => v.delivery).sort()).toEqual(['melee', 'ranged']);
-        expect(lacerate!.groupTooltip).toMatch(/move more than 0/i);
+        expect(lacerate!.groupTooltip).toMatch(/Movement Event/i);
         expect(singleT4!.variants).toHaveLength(2);
         const totalVariants = groups.reduce(
             (n, g) => n + g.patterns.reduce((m, p) => m + p.variants.length, 0),

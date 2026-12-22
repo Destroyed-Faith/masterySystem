@@ -10,6 +10,7 @@ import { ArtifactSheetV2 } from './sheets/artifact-sheet-v2.js';
 // import { initializeCombatHooks } from '../dist/combat/initiative.js';
 import { calculateStones } from './utils/calculations.js';
 import { renderSpecials, resolvePowerSheetLevelDisplay } from './utils/power-rendering.js';
+import { formatHeavySpecialLabel } from './combat/heavy-specials.js';
 import {
   NPC_EXTRA_POWERS_UPDATE,
   NPC_ATTACK_SPECIALS_UPDATE,
@@ -172,6 +173,9 @@ import {
   registerRetiredMaximizationNoticeSetting,
   reportRetiredMaximizationPowers,
 } from './utils/retired-maximization-powers.js';
+import { registerDecember2026RulesMigrationSetting } from './migrations/december-2026-rules-migration.js';
+import { registerHeavySpecialsMigrationSetting } from './migrations/heavy-specials-migration.js';
+import { registerHexSunderedMigrationSetting } from './migrations/hex-sundered-migration.js';
 import {
   registerSpeed8mMigrationSetting,
   runSpeed8mMigration,
@@ -235,6 +239,9 @@ function registerAllMasteryInitSettings(): void {
   registerV0996WorldMigrationSetting();
   registerRulesV2AlignmentMigrationSetting();
   registerRetiredMaximizationNoticeSetting();
+  registerDecember2026RulesMigrationSetting();
+  registerHeavySpecialsMigrationSetting();
+  registerHexSunderedMigrationSetting();
   registerSpeed8mMigrationSetting();
   registerSummonV2MigrationSetting();
   registerStressBreakdownSettings();
@@ -1758,7 +1765,10 @@ function registerHandlebarsHelpersImmediate() {
   // Helper to format specials display — Ruin(3), Root(2), not a bare "ruin"
   Handlebars.registerHelper('powerSpecials', function (specials: string[] | any[], chosenKey?: string) {
     const key = typeof chosenKey === 'string' ? chosenKey : undefined;
-    return renderSpecials(specials, key);
+    return renderSpecials(specials, key)
+      .split(', ')
+      .map((part) => formatHeavySpecialLabel(part))
+      .join(', ');
   });
 
   /** Compact specials for the power's current Level (not stale L1 root specials). */
@@ -1767,7 +1777,10 @@ function registerHandlebarsHelpersImmediate() {
       levelOverride != null && levelOverride !== system && Number.isFinite(Number(levelOverride))
         ? Number(levelOverride)
         : undefined;
-    return resolvePowerSheetLevelDisplay(system, override).specialsLabel;
+    return resolvePowerSheetLevelDisplay(system, override)
+      .specialsLabel.split(', ')
+      .map((part) => formatHeavySpecialLabel(part))
+      .join(', ');
   });
 
   /** Compact effect text for the power's current Level. */
@@ -3732,6 +3745,32 @@ Hooks.once('ready', async function() {
     console.warn('Mastery System | Artifact default-active migration failed', error);
   }
 
+  // Heavy Specials: multiply old stored Ruin / Lacerate before catalog resync
+  // rewrites template-backed powers from the printed heavy values.
+  if (game.user?.isGM) {
+    try {
+      const { runHeavySpecialsMigration } = await import('./migrations/heavy-specials-migration.js');
+      const heavyActors = (game as any).actors?.filter((a: any) =>
+        a.type === 'character' || a.type === 'npc',
+      ) || [];
+      await runHeavySpecialsMigration(heavyActors);
+    } catch (error) {
+      console.warn('Mastery System | Heavy Specials migration failed', error);
+    }
+  }
+
+  if (game.user?.isGM) {
+    try {
+      const { runHexSunderedMigration } = await import('./migrations/hex-sundered-migration.js');
+      const splitActors = (game as any).actors?.filter((a: any) =>
+        a.type === 'character' || a.type === 'npc',
+      ) || [];
+      await runHexSunderedMigration(splitActors);
+    } catch (error) {
+      console.warn('Mastery System | Hex/Sundered migration failed', error);
+    }
+  }
+
   // One-shot Echo Artifact → Builder-Tree migration (GM-only, guarded). Runs
   // after the library is seeded above so legacy single-item grants can be
   // re-linked to the new 10-level trees.
@@ -3905,8 +3944,14 @@ Hooks.once('ready', async function() {
 
   // Rule change 2026-12-21: tell the GM once which characters still own the removed
   // Passive / Active Buff Maximization Powers. Changes no actor or item.
+  void reportRetiredMaximizationPowers(migrationActors);
   if (game.user?.isGM) {
-    void reportRetiredMaximizationPowers(migrationActors);
+    try {
+      const { runDecember2026RulesMigration } = await import('./migrations/december-2026-rules-migration.js');
+      await runDecember2026RulesMigration(migrationActors);
+    } catch (error) {
+      console.warn('Mastery System | December 2026 rules migration failed', error);
+    }
   }
 
   // Migration: remove legacy auto-seeded "Unarmed" weapon items (virtual unarmed replaces them).

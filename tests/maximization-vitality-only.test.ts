@@ -132,7 +132,7 @@ describe('rulebook and Compendium', () => {
     expect(rules).toMatch(/Premium Stone Abilities\*\*: \*\*[^*]*Maximization/);
     expect(rules).toMatch(/\*\*Maximization:\*\* A \*\*Premium Stone Ability\*\*[^\n]*Pay \*\*2 \/ 6 \/ 12 \/ 20 Stones\*\*/);
     expect(rules).not.toMatch(/Passive:\s*Maximization/);
-    expect(rules).toMatch(/27-Passive catalogue/);
+    expect(rules).toMatch(/28-Passive catalogue/);
   });
 
   it('has no Passive or Active Buff Maximization entry', () => {

@@ -23,7 +23,7 @@
         "range": "68 m",
         "aoe": "",
         "duration": "Instant",
-        "effect": "Restore up to 10 Scarred Health Bars per Safe Haven Rest on one creature at a time (full HP each). Does not heal HP. Replaces Remembered Hands I.",
+        "effect": "Restore up to 10 Scarred Health Bars per use on one creature (full HP each). Every Bar restored counts against your daily Restoration Limit. Does not heal HP. Replaces Remembered Hands I.",
         "special": "Ranged Single Target Restoration (PL 16)",
         "powerTemplateId": "active-ranged-health-level-heal",
         "rank": 16
@@ -35,7 +35,7 @@
         "range": "Melee Reach",
         "aoe": "Radius 4 m",
         "duration": "Instant",
-        "effect": "Restore up to 10 Scarred Health Bars per Safe Haven Rest among allies within 4 m (full HP each). The pool is shared across the AoE; allocate bars among eligible allies. Does not heal HP. This replaces Hearth Circle I.",
+        "effect": "Restore up to 10 Scarred Health Bars per use among allies within 4 m (full HP each). Allocate bars among eligible allies. Every Bar restored counts against your daily Restoration Limit. Does not heal HP. This replaces Hearth Circle I.",
         "special": "Melee AoE Restoration (PL 16)",
         "powerTemplateId": "active-melee-aoe-restoration",
         "rank": 16
@@ -90,7 +90,7 @@
             "range": "44 m",
             "aoe": "",
             "duration": "Instant",
-            "effect": "Restore up to 6 Scarred Health Bars per Safe Haven Rest on one creature at a time (full HP each). Does not heal HP.",
+            "effect": "Restore up to 6 Scarred Health Bars per use on one creature (full HP each). Every Bar restored counts against your daily Restoration Limit. Does not heal HP.",
             "special": "Ranged Single Target Restoration (PL 10)",
             "powerTemplateId": "active-ranged-health-level-heal",
             "rank": 10
@@ -102,7 +102,7 @@
             "range": "68 m",
             "aoe": "",
             "duration": "Instant",
-            "effect": "Restore up to 10 Scarred Health Bars per Safe Haven Rest on one creature at a time (full HP each). Does not heal HP. Replaces Remembered Hands I.",
+            "effect": "Restore up to 10 Scarred Health Bars per use on one creature (full HP each). Every Bar restored counts against your daily Restoration Limit. Does not heal HP. Replaces Remembered Hands I.",
             "special": "Ranged Single Target Restoration (PL 16)",
             "powerTemplateId": "active-ranged-health-level-heal",
             "rank": 16
@@ -142,7 +142,7 @@
             "range": "Melee Reach",
             "aoe": "Radius 4 m",
             "duration": "Instant",
-            "effect": "Restore up to 10 Scarred Health Bars per Safe Haven Rest among allies within 4 m (full HP each). The pool is shared across the AoE; allocate bars among eligible allies. Does not heal HP. This replaces Hearth Circle I.",
+            "effect": "Restore up to 10 Scarred Health Bars per use among allies within 4 m (full HP each). Allocate bars among eligible allies. Every Bar restored counts against your daily Restoration Limit. Does not heal HP. This replaces Hearth Circle I.",
             "special": "Melee AoE Restoration (PL 16)",
             "powerTemplateId": "active-melee-aoe-restoration",
             "rank": 16
@@ -160,7 +160,7 @@
             "range": "Melee Reach",
             "aoe": "Radius 2 m",
             "duration": "Instant",
-            "effect": "Restore up to 2 Scarred Health Bars per Safe Haven Rest among allies within 2 m (full HP each). The pool is shared across the AoE; allocate bars among eligible allies. Does not heal HP.",
+            "effect": "Restore up to 2 Scarred Health Bars per use among allies within 2 m (full HP each). Allocate bars among eligible allies. Every Bar restored counts against your daily Restoration Limit. Does not heal HP.",
             "special": "Melee AoE Restoration (PL 4)",
             "powerTemplateId": "active-melee-aoe-restoration",
             "rank": 4
@@ -405,7 +405,7 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Restore up to 10 Scarred Health Bars per Safe Haven Rest on one creature at a time (full HP each). Does not heal HP. Replaces Remembered Hands I."
+              "text": "Restore up to 10 Scarred Health Bars per use on one creature (full HP each). Every Bar restored counts against your daily Restoration Limit. Does not heal HP. Replaces Remembered Hands I."
             },
             "specials": [],
             "lvl": 7
@@ -616,7 +616,7 @@
               "kind": "instant"
             },
             "effect": {
-              "text": "Restore up to 10 Scarred Health Bars per Safe Haven Rest among allies within 4 m (full HP each). The pool is shared across the AoE; allocate bars among eligible allies. Does not heal HP. This replaces Hearth Circle I."
+              "text": "Restore up to 10 Scarred Health Bars per use among allies within 4 m (full HP each). Allocate bars among eligible allies. Every Bar restored counts against your daily Restoration Limit. Does not heal HP. This replaces Hearth Circle I."
             },
             "specials": [],
             "lvl": 8
@@ -849,7 +849,7 @@
       ],
       "echoBound": "halflings",
       "echoArtifactKey": "ringchainOfKeptNames",
-      "seedVersion": 64
+      "seedVersion": 66
     }
   },
   "_id": "cbuIHCNEJRIC6L71",

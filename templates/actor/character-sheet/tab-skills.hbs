@@ -80,9 +80,19 @@
           <button type="button" class="safe-haven-rest" title="Rest at Safe Haven — restore Vitality save uses and Reroll Points">
             <i class="fas fa-bed"></i> Safe Haven Rest
           </button>
+          {{#if restorationLimit.show}}
+          <span class="restoration-limit-chip" title="{{restorationLimit.title}}">
+            Restoration Limit {{restorationLimit.remaining}}/{{restorationLimit.max}}
+          </span>
+          <span class="restoration-limit-track" title="{{restorationLimit.title}}">
+            {{#each restorationLimit.boxes}}
+            <button type="button" class="restoration-limit-box{{#if this.checked}} is-spent{{/if}}" data-index="{{this.index}}" aria-pressed="{{this.checked}}" aria-label="Restoration Limit box {{this.index}}"></button>
+            {{/each}}
+          </span>
+          {{/if}}
           {{#if regenerationPassive.show}}
           <button type="button" class="passive-regeneration-activate" title="{{regenerationPassive.title}}">
-            <i class="fas fa-heart"></i> Restoration ({{regenerationPassive.remaining}}/{{regenerationPassive.poolMax}})
+            <i class="fas fa-heart"></i> Regeneration ({{regenerationPassive.remaining}}/{{regenerationPassive.poolMax}})
           </button>
           {{/if}}
           {{#if (userIsGM)}}

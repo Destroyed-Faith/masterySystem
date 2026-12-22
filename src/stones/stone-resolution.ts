@@ -281,11 +281,34 @@ export function simulateConfirmAssignment(
   };
 }
 
-export function healingRankProfile(tier: number): { dice: number; rangeM: number } {
+export function healingRankProfile(
+  tier: number,
+  masteryRank = 2,
+): { dice: number; rangeM: number; maxTargets: number } {
+  const mr = Math.max(1, Math.floor(Number(masteryRank) || 2));
   return {
-    dice: scaleStoneTier([4, 8, 12, 16], tier),
+    dice: 2 * mr,
     rangeM: scaleStoneTier([2, 4, 8, 16], tier),
+    maxTargets: scaleStoneTier([1, 2, 4, 8], tier),
   };
+}
+
+export function cleanseRankProfile(
+  tier: number,
+  masteryRank = 2,
+): { value: number; rangeM: number; maxTargets: number } {
+  const mr = Math.max(1, Math.floor(Number(masteryRank) || 2));
+  return {
+    value: 2 * mr,
+    rangeM: 20,
+    maxTargets: scaleStoneTier([1, 2, 4, 8], tier),
+  };
+}
+
+/** Single focus: one chosen creature receives double Cleanse. */
+export function cleanseValueForTargetCount(base: number, targetCount: number): number {
+  const n = Math.max(0, Math.floor(Number(base) || 0));
+  return targetCount === 1 ? n * 2 : n;
 }
 
 export function stressHealingRankProfile(tier: number): { dice: number; rangeM: number } {
@@ -417,43 +440,59 @@ export function stressHealingChatContent(args: {
 export async function resolveHealingSelection(args: {
   sourceName: string;
   tier: number;
+  masteryRank?: number;
   candidates: readonly StoneTargetCandidate[];
   choose: (legal: readonly StoneTargetCandidate[]) => Promise<string | null>;
+  chooseMany?: (legal: readonly StoneTargetCandidate[], maxTargets: number) => Promise<string[]>;
   roll: (formula: string) => Promise<number>;
   healthOf: (targetId: string) => HealthSnapshot | null;
   writeHealth: (targetId: string, health: HealthSnapshot) => Promise<void> | void;
   chat: (content: string) => Promise<void> | void;
 }): Promise<{ ok: boolean; restored: number; targetId: string | null }> {
-  const profile = healingRankProfile(args.tier);
+  const profile = healingRankProfile(args.tier, args.masteryRank ?? 2);
   if (profile.dice <= 0) return { ok: false, restored: 0, targetId: null };
   const legal = legalStoneTargets(args.candidates, profile.rangeM);
-  const picked = String((await args.choose(legal)) || '').trim();
-  if (!picked || !legal.some((candidate) => candidate.id === picked)) {
+  let pickedIds: string[] = [];
+  if (profile.maxTargets > 1 && args.chooseMany) {
+    pickedIds = (await args.chooseMany(legal, profile.maxTargets))
+      .map((id) => String(id || '').trim())
+      .filter((id) => legal.some((candidate) => candidate.id === id));
+    pickedIds = [...new Set(pickedIds)].slice(0, profile.maxTargets);
+  } else {
+    const picked = String((await args.choose(legal)) || '').trim();
+    if (picked && legal.some((candidate) => candidate.id === picked)) pickedIds = [picked];
+  }
+  if (!pickedIds.length) {
     return { ok: false, restored: 0, targetId: null };
   }
   const rolled = Math.max(0, Math.floor(Number(await args.roll(`${profile.dice}d8`)) || 0));
-  const health = args.healthOf(picked);
-  const applied = health
-    ? applyHealingToCurrentBar(health, rolled)
-    : { bars: [], currentBar: 0, restored: 0, rolled };
-  if (health) {
-    await args.writeHealth(picked, { bars: applied.bars, currentBar: applied.currentBar });
+  let restoredTotal = 0;
+  const names: string[] = [];
+  for (const picked of pickedIds) {
+    const health = args.healthOf(picked);
+    const applied = health
+      ? applyHealingToCurrentBar(health, rolled)
+      : { bars: [], currentBar: 0, restored: 0, rolled };
+    if (health) {
+      await args.writeHealth(picked, { bars: applied.bars, currentBar: applied.currentBar });
+    }
+    restoredTotal += applied.restored;
+    names.push(legal.find((candidate) => candidate.id === picked)?.name || picked);
   }
-  const targetName = legal.find((candidate) => candidate.id === picked)?.name || picked;
   try {
     await args.chat(
       healingChatContent({
         sourceName: args.sourceName,
-        targetName,
+        targetName: names.join(', '),
         dice: profile.dice,
-        rolled: applied.rolled,
-        restored: applied.restored,
+        rolled,
+        restored: restoredTotal,
       }),
     );
   } catch {
     /* the HP write already happened; chat must not cause a second heal */
   }
-  return { ok: true, restored: applied.restored, targetId: picked };
+  return { ok: true, restored: restoredTotal, targetId: pickedIds[0] ?? null };
 }
 
 export async function resolveStressHealingSelection(args: {

@@ -7,8 +7,8 @@ import { clampSpecialApplication } from '../src/combat/special-application.js';
 
 describe('Batch 1 C05 — Ruin tick math', () => {
   it('multiplies only Tick damage, not the stack value', () => {
-    expect(ruinTickDamage(3)).toBe(12);
-    expect(ruinTickDamage(8)).toBe(32);
+    expect(ruinTickDamage(3)).toBe(3);
+    expect(ruinTickDamage(8)).toBe(8);
     expect(ruinTickDamage(0)).toBe(0);
   });
 
@@ -37,7 +37,7 @@ describe('Batch 1 C05 — status-tick integration', () => {
     };
   });
 
-  it('does not multiply the stored Ruin stack when dealing 4×X tick damage', async () => {
+  it('deals the stored Ruin as tick damage and does not decay', async () => {
     const { processTurnStartStatusTick } = await import('../src/combat/status-tick.js');
     const actor: any = {
       name: 'Target',
@@ -64,10 +64,10 @@ describe('Batch 1 C05 — status-tick integration', () => {
       },
     };
     const summary = await processTurnStartStatusTick(actor);
-    expect(summary).toMatch(/12 damage \(4 × 3\)/);
-    expect(actor.system.health.bars[0].current).toBe(8);
+    expect(summary).toMatch(/Ruin\(3\).*3 damage/);
+    expect(actor.system.health.bars[0].current).toBe(17);
     expect(actor.system.statusEffects).toEqual([
-      expect.objectContaining({ id: 'ruin', value: 2 }),
+      expect.objectContaining({ id: 'ruin', value: 3 }),
     ]);
   });
 });

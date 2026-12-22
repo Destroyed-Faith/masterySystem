@@ -1,6 +1,6 @@
 {
   "description": "Legacy-approved mechanics by templateId×rank (sampled 1/4/10/16). Source: catalog fixtures.",
-  "count": 672,
+  "count": 684,
   "rows": [
     {
       "templateId": "movement-ground-dash",
@@ -3215,6 +3215,98 @@
       "legacyAgrees": true
     },
     {
+      "templateId": "ab-special-amplification",
+      "rank": 1,
+      "category": "activeBuff",
+      "mechanics": {
+        "applyWhen": "activeBuff-active",
+        "duration": "masteryRankRounds",
+        "specialAmplificationBuff": 1
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "ab-special-amplification",
+      "rank": 4,
+      "category": "activeBuff",
+      "mechanics": {
+        "applyWhen": "activeBuff-active",
+        "duration": "masteryRankRounds",
+        "specialAmplificationBuff": 2
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "ab-special-amplification",
+      "rank": 10,
+      "category": "activeBuff",
+      "mechanics": {
+        "applyWhen": "activeBuff-active",
+        "duration": "masteryRankRounds",
+        "specialAmplificationBuff": 5
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "ab-special-amplification",
+      "rank": 16,
+      "category": "activeBuff",
+      "mechanics": {
+        "applyWhen": "activeBuff-active",
+        "duration": "masteryRankRounds",
+        "specialAmplificationBuff": 8
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "ab-mending-surge",
+      "rank": 1,
+      "category": "activeBuff",
+      "mechanics": {
+        "applyWhen": "activeBuff-active",
+        "duration": "masteryRankRounds",
+        "mendingSurgeBars": 1,
+        "mendingSurgeCleanse": 1
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "ab-mending-surge",
+      "rank": 4,
+      "category": "activeBuff",
+      "mechanics": {
+        "applyWhen": "activeBuff-active",
+        "duration": "masteryRankRounds",
+        "mendingSurgeBars": 1,
+        "mendingSurgeCleanse": 2
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "ab-mending-surge",
+      "rank": 10,
+      "category": "activeBuff",
+      "mechanics": {
+        "applyWhen": "activeBuff-active",
+        "duration": "masteryRankRounds",
+        "mendingSurgeBars": 3,
+        "mendingSurgeCleanse": 5
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "ab-mending-surge",
+      "rank": 16,
+      "category": "activeBuff",
+      "mechanics": {
+        "applyWhen": "activeBuff-active",
+        "duration": "masteryRankRounds",
+        "mendingSurgeBars": 4,
+        "mendingSurgeCleanse": 8
+      },
+      "legacyAgrees": true
+    },
+    {
       "templateId": "ab-spell-resistance-piercing",
       "rank": 1,
       "category": "activeBuff",
@@ -3717,7 +3809,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "hex",
-          "rank": 4,
+          "rank": 2,
           "radiusM": 2
         }
       },
@@ -3732,7 +3824,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "hex",
-          "rank": 7,
+          "rank": 4,
           "radiusM": 3
         }
       },
@@ -3747,7 +3839,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "hex",
-          "rank": 10,
+          "rank": 5,
           "radiusM": 3
         }
       },
@@ -3762,7 +3854,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "lacerate",
-          "rank": 1,
+          "rank": 5,
           "radiusM": 2
         }
       },
@@ -3777,7 +3869,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "lacerate",
-          "rank": 5,
+          "rank": 25,
           "radiusM": 2
         }
       },
@@ -3792,7 +3884,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "lacerate",
-          "rank": 9,
+          "rank": 45,
           "radiusM": 3
         }
       },
@@ -3807,7 +3899,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "lacerate",
-          "rank": 13,
+          "rank": 65,
           "radiusM": 3
         }
       },
@@ -3938,7 +4030,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "ruin",
-          "rank": 1,
+          "rank": 2,
           "radiusM": 2
         }
       },
@@ -3953,7 +4045,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "ruin",
-          "rank": 5,
+          "rank": 10,
           "radiusM": 2
         }
       },
@@ -3968,7 +4060,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "ruin",
-          "rank": 10,
+          "rank": 20,
           "radiusM": 2
         }
       },
@@ -3983,7 +4075,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "ruin",
-          "rank": 13,
+          "rank": 26,
           "radiusM": 2
         }
       },
@@ -4129,7 +4221,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "sundered",
-          "rank": 4,
+          "rank": 2,
           "radiusM": 2
         }
       },
@@ -4144,7 +4236,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "sundered",
-          "rank": 7,
+          "rank": 4,
           "radiusM": 3
         }
       },
@@ -4159,7 +4251,7 @@
         "duration": "masteryRankRounds",
         "activeSpecialAura": {
           "special": "sundered",
-          "rank": 10,
+          "rank": 5,
           "radiusM": 3
         }
       },
@@ -5318,6 +5410,50 @@
       "mechanics": {
         "applyWhen": "passive-slotted-active",
         "spellResistancePiercing": 8
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "passive-mending-reserve",
+      "rank": 1,
+      "category": "passive",
+      "mechanics": {
+        "applyWhen": "passive-slotted-active",
+        "mendingReserveLimit": 1,
+        "mendingReserveCleanse": 1
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "passive-mending-reserve",
+      "rank": 4,
+      "category": "passive",
+      "mechanics": {
+        "applyWhen": "passive-slotted-active",
+        "mendingReserveLimit": 2,
+        "mendingReserveCleanse": 1
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "passive-mending-reserve",
+      "rank": 10,
+      "category": "passive",
+      "mechanics": {
+        "applyWhen": "passive-slotted-active",
+        "mendingReserveLimit": 5,
+        "mendingReserveCleanse": 3
+      },
+      "legacyAgrees": true
+    },
+    {
+      "templateId": "passive-mending-reserve",
+      "rank": 16,
+      "category": "passive",
+      "mechanics": {
+        "applyWhen": "passive-slotted-active",
+        "mendingReserveLimit": 8,
+        "mendingReserveCleanse": 4
       },
       "legacyAgrees": true
     },

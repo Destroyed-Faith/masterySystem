@@ -109,6 +109,7 @@ const WEAPON_ICONS: Record<string, string> = {
   /** Until Crossbow.png exists; not bolt ammo */
   'light crossbow': `${ICON_BASE}/weapons/Shortbow.png`,
   'heavy crossbow': `${ICON_BASE}/weapons/Shortbow.png`,
+  crossbow: `${ICON_BASE}/weapons/Shortbow.png`,
 
   arrows: `${ICON_BASE}/weapons/Arrow.png`,
   bolts: `${ICON_BASE}/weapons/Bolts.png`,

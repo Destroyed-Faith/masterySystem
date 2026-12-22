@@ -4,6 +4,7 @@
  */
 
 import { MasteryCharacterSheet } from './character-sheet';
+import { isHeavySpecial } from '../combat/heavy-specials.js';
 import { writeActorStatusList } from '../system/assign-status.js';
 import { isNpcTargetingDebug } from '../utils/npc-targeting-debug.js';
 import {
@@ -126,6 +127,7 @@ function buildNpcStatusRows(raw: unknown, actor?: any): Array<{
   name: string;
   value: number | null;
   hasValue: boolean;
+  heavy: boolean;
   showInvisTokenToggle: boolean;
   invisTokenEffectOn: boolean;
 }> {
@@ -150,6 +152,7 @@ function buildNpcStatusRows(raw: unknown, actor?: any): Array<{
       name,
       value: hasValue ? valueNum : null,
       hasValue,
+      heavy: isHeavySpecial(id || name),
       showInvisTokenToggle: invisible,
       invisTokenEffectOn: invisible && invisibilityTokenEffectEnabled(actor),
     };
@@ -965,6 +968,19 @@ export class MasteryNpcSheet extends MasteryCharacterSheet {
         keys: data ? Object.keys(data) : null,
       });
       return data;
+    }
+    if (form?.elements?.['system.isBoss']) {
+      data.system.isBoss = !!form.elements['system.isBoss'].checked;
+    }
+    if (form?.elements?.['system.bossNegationMode']) {
+      const mode = String(form.elements['system.bossNegationMode'].value || 'off');
+      const boss =
+        data.system.isBoss === true ||
+        (data.system.isBoss == null && this.actor?.system?.isBoss === true);
+      // A Boss always has Special Negation 2 × MR unless the GM picks the pool.
+      data.system.bossNegationMode = boss && mode !== 'pool' ? 'default' : mode;
+    } else if (data.system.isBoss === true) {
+      data.system.bossNegationMode = 'default';
     }
     if (Object.prototype.hasOwnProperty.call(data.system, 'npcSpecialTraitsText')) {
       data.system.npcSpecialTraits = parseNpcSpecialTraitsText(

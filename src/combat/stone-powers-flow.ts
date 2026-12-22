@@ -325,6 +325,12 @@ export async function runMasteryCombatRoundAdvancePipeline(
     } catch (err) {
       console.warn('Mastery System | Round reset failed', actor.name, err);
     }
+    try {
+      const { resetBossNegationPool } = await import('./boss-special-negation.js');
+      await resetBossNegationPool(actor);
+    } catch (err) {
+      console.warn('Mastery System | Boss Negation Pool reset failed', actor.name, err);
+    }
   }
   try {
     const { onCombatRoundAdvanceActiveBuffs } = await import('./active-buff-lifecycle.js');

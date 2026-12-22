@@ -86,9 +86,9 @@ describe('Dragon Head Bite damage progression L1–10', () => {
   });
 
   it('Ruin values and radii match Core PL 4/10/16', () => {
-    expect(breathRuinValue(1)).toBe(5);
-    expect(breathRuinValue(4)).toBe(7);
-    expect(breathRuinValue(7)).toBe(9);
+    expect(breathRuinValue(1)).toBe(10);
+    expect(breathRuinValue(4)).toBe(14);
+    expect(breathRuinValue(7)).toBe(18);
     expect(breathDamageRadiusMeters(1)).toBe(3);
     expect(breathDamageRadiusMeters(4)).toBe(6);
     expect(breathDamageRadiusMeters(7)).toBe(8);
@@ -235,7 +235,7 @@ describe('Dragon Head Level 3 always exposes both Breath modes', () => {
     expect(opts.some((o) => /Ruin Breath/i.test(o.name))).toBe(true);
     expect(opts.find((o) => /Damage Breath/i.test(o.name))?.aoeShape).toBe('radius');
     expect(opts.find((o) => /Damage Breath/i.test(o.name))?.aoeRadiusMeters).toBe(3);
-    expect(opts.find((o) => /Ruin Breath/i.test(o.name))?.artifactRowSpecial).toMatch(/Ruin\(5\)/);
+    expect(opts.find((o) => /Ruin Breath/i.test(o.name))?.artifactRowSpecial).toMatch(/Ruin\(10\)/);
   });
 });
 
@@ -296,7 +296,7 @@ describe('Radial emits Damage Breath + Ruin Breath', () => {
     expect(ruin?.dragonHeadBreathMode).toBe('ruin');
     expect(ruin?.ignoreWeaponDamage).toBe(true);
     expect(ruin?.forcedWeaponItemId).toBeUndefined();
-    expect(ruin?.artifactRowSpecial).toMatch(/Ruin\(7\)/);
+    expect(ruin?.artifactRowSpecial).toMatch(/Ruin\(14\)/);
     expect(ruin?.aoeShape).toBe('radius');
     expect(ruin?.aoeRadiusMeters).toBe(6);
   });
@@ -314,7 +314,7 @@ describe('Core mapping still uses canonical Melee AoE Attack', () => {
     );
     const b1 = fromPicks.find((r) => r.level === 1);
     expect(String(b1?.effect)).toMatch(/\*\*5d8\*\* Power Damage \(plus matching Bite Weapon Damage\)/);
-    expect(String(b1?.effect)).toMatch(/Ruin\(5\)/);
+    expect(String(b1?.effect)).toMatch(/Ruin\(10\)/);
     expect(String(b1?.effect)).not.toMatch(/Might or Agility|Cone/);
     expect(String(b1?.effect)).not.toMatch(/no Bite damage/i);
   });

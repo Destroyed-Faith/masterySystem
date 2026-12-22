@@ -19,7 +19,7 @@ export const PASSIVE_SELECTION_GROUP_LABELS: Readonly<Record<PassiveSelectionGro
 };
 
 /**
- * Canonical Expanded Playtest catalogue (27 Passives; Maximization removed 2026-12-21).
+ * Canonical Expanded Playtest catalogue (28 Passives; Maximization removed 2026-12-21; Mending Reserve added 2026-12-22).
  * Order within each group matches the approved overview.
  */
 export const PASSIVE_SELECTION_GROUPS: Readonly<
@@ -41,6 +41,7 @@ export const PASSIVE_SELECTION_GROUPS: Readonly<
     'passive-deep-vitality', // Health
     'passive-fortitude',
     'passive-regeneration', // Regeneration
+    'passive-mending-reserve',
     'passive-ghostform', // Phasing
     'passive-spell-resistance',
     'passive-ward', // Special Negation

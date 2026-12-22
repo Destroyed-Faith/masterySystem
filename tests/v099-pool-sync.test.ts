@@ -50,7 +50,7 @@ describe('pool-reducing Special ranks', () => {
     expect(boundRank('active-melee-aoe-damage-t5', 'challenge', 1)).toBe(1);
     expect(boundRank('active-melee-aoe-damage-t5', 'challenge', 16)).toBe(3);
     expect(boundRank('active-ranged-aoe-damage-t5', 'challenge', 6)).toBe(2);
-    expect(boundRank('active-ranged-aoe-damage-t5', 'challenge', 16)).toBe(2);
+    expect(boundRank('active-ranged-aoe-damage-t5', 'challenge', 16)).toBe(3);
     expect(boundRank('active-melee-aoe-damage-t6', 'soulburn', 5)).toBe(1);
     expect(boundRank('active-melee-aoe-damage-t6', 'weaken', 16)).toBe(3);
     expect(boundRank('active-ranged-aoe-damage-t6', 'disoriented', 7)).toBe(1);
@@ -158,7 +158,8 @@ describe('scales that were not compressed', () => {
     const addiction = DISADVANTAGES.find((d) => d.id === 'addiction');
     expect(addiction?.effect).toContain('−1d8');
     expect(addiction?.effect).toContain('−8d8');
-    expect(addiction?.effect).not.toMatch(/TN \d+/);
+    expect(addiction?.effect).toMatch(/TN 8/);
+    expect(addiction?.effect).toMatch(/TN 16/);
   });
 });
 

@@ -247,7 +247,7 @@ describe("Hunter's Scourge — Unmask the Prey (Special-only Expose)", () => {
         remainingDice: 8,
         specialOnly: true,
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it('radial Unmask option is specialOnly and ignores weapon damage', () => {

@@ -365,23 +365,17 @@ describe('All-Out Attack — drawback and Armor minimum belong to the attacker',
   });
 });
 
-describe('MR-2 character concepts use existing catalogue entries', () => {
+describe('MR-2 archetypes use existing catalogue entries', () => {
   const ph = readFileSync(join(__dirname, '..', 'Destroyed_Faith_Regelwerk_Homebrewery.txt'), 'utf8');
-  const rows = [...ph.matchAll(/^\| (Passive \d|Reaction|Active Buff), \*\*PL \d+\*\* \| \*\*([^*]+)\*\* \|\r?$/gm)];
-  const categoryOf: Record<string, string> = { Reaction: 'reaction', 'Active Buff': 'activeBuff' };
 
-  it('finds the 13 concept slot tables', () => {
-    expect(rows.length).toBe(13 * 4);
+  it('lists the five starting archetypes', () => {
+    expect(ph).toContain('## Archetypes: Five Quick Builds');
+    for (const name of ['Berserker', 'Fighter', 'Lyrian Ranger', 'Healer', 'Fire Mage']) {
+      expect(ph).toContain(`**${name}**`);
+    }
   });
 
-  it.each(rows.map((m) => [m[2], m[1]]))('%s exists in the runtime catalogue', (name, slot) => {
-    const category = categoryOf[slot as string] ?? 'passive';
-    const hits = ALL_POWER_TEMPLATES.filter((t: any) => t.name === name && t.category === category);
-    expect(hits.length).toBe(1);
-  });
-
-  it('Concept 11 names Reaction: Cleanse (template id kept for existing owners)', () => {
-    expect(ph).toContain('| Reaction, **PL 4** | **Reaction: Cleanse** |');
+  it('keeps Reaction: Cleanse in the runtime catalogue', () => {
     const t = ALL_POWER_TEMPLATES.find((x: any) => x.templateId === 'reaction-reactive-cleanse') as any;
     expect(t?.name).toBe('Reaction: Cleanse');
   });

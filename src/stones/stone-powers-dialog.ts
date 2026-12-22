@@ -188,6 +188,7 @@ import {
 } from '../combat/stone-powers-session.js';
 import { listAttrStoneReadyViews } from './stone-ready.js';
 import { getRulesMasteryRank } from '../utils/mastery-rank-sync.js';
+import { readStoneConversion, recoveryPointsPerRound } from '../progression/stone-conversion.js';
 import {
   getArtifactStoneFunctionStatus,
   getArtifactStoneSupportPrefill,
@@ -1786,14 +1787,14 @@ export class StonePowersDialog extends BaseDialog {
   #naturalRecoveryContext(combat: Combat | null, locked: boolean) {
     const options = listNaturalRecoveryOptions(this.actor, combat);
     const choice = matchingNaturalRecoveryChoice(this.actor, combat);
-    const masteryRank = actorMasteryRank(this.actor);
+    const masteryRank = actorMasteryRank(this.actor) * 2;
     const allocated = options.reduce((sum, row) => sum + row.allocated, 0);
     const skipped = choice?.chosen === true && naturalRecoveryAllocatedTotal(choice.allocations) <= 0;
     const confirmed = choice?.chosen === true && allocated > 0 && !skipped;
     const autoSingle = choice?.autoSingle === true && allocated > 0 && !skipped;
     const show =
       !!this.combatant &&
-      (this.actor as any).type === 'character' &&
+      ((this.actor as any).type === 'character' || (this.actor as any).type === 'npc') &&
       (options.length > 0 || skipped);
     const i18n = (globalThis as any).game?.i18n;
     const loc = (key: string, fallback: string) => {
@@ -1824,7 +1825,7 @@ export class StonePowersDialog extends BaseDialog {
       hint: locFormat(
         'naturalRecoveryDistributeHint',
         { rank: masteryRank },
-        `At the start of your turn, after Ticks, reduce negative Diminishing Specials by a total of your Mastery Rank (${masteryRank}). Distribute with +/−, then Apply. Unused reduction is lost.`,
+        `At the start of your turn, after Ticks, spend ${masteryRank} recovery points (2 × Mastery Rank) on negative Diminishing Specials. Each point removes 1, or 2 Ruin, or 5 Lacerate. Distribute with +/−, then Apply. Unused points are lost.`,
       ),
       confirmLabel: loc('naturalRecoveryApply', 'Apply Natural Recovery'),
       noneLabel: loc('naturalRecoverySkip', 'Skip Natural Recovery'),
@@ -2027,7 +2028,7 @@ export class StonePowersDialog extends BaseDialog {
   /** Stones Mastery Rank buys back at the start of a round (Lifetime-XP MR). */
   #stoneRecoveryPoints(): number {
     const owner = getActionEconomyActor(this.actor) ?? this.actor;
-    return Math.max(1, getRulesMasteryRank(owner));
+    return Math.max(1, recoveryPointsPerRound(getRulesMasteryRank(owner), readStoneConversion(owner?.system)));
   }
 
   #pickedRecoverableColorless(): string[] {

@@ -153,6 +153,8 @@ export const RULES_EXPECTED_ACTIVE_BUFFS: ReadonlyArray<{ rulesName: string; id:
     { rulesName: 'Armor Reduction', id: 'ab-armor-reduction' },
     { rulesName: 'Enemy Evade Reduction', id: 'ab-enemy-evade-reduction' },
     { rulesName: 'Spell Resistance Piercing', id: 'ab-spell-resistance-piercing' },
+    { rulesName: 'Special Amplification', id: 'ab-special-amplification' },
+    { rulesName: 'Mending Surge', id: 'ab-mending-surge' },
     { rulesName: 'Armor Reduction Aura', id: 'ab-armor-reduction-aura' },
     { rulesName: 'Allied Damage Aura', id: 'ab-allied-damage-aura' },
     { rulesName: 'Area Expansion', id: 'ab-area-expansion' },
@@ -323,6 +325,7 @@ export const RULES_EXPECTED_PASSIVES: ReadonlyArray<{ rulesName: string; id: str
     { rulesName: 'Speed', id: 'passive-speed' },
     { rulesName: 'Spell Resistance Piercing', id: 'passive-spell-resistance-piercing' },
     { rulesName: 'Special Amplification', id: 'passive-special-amplification' },
+    { rulesName: 'Mending Reserve', id: 'passive-mending-reserve' },
 ];
 
 /** Named artifacts expected from Rules/Canonical/Artifacts.md (+ echo set). */

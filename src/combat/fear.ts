@@ -83,6 +83,7 @@ export async function runFearCheck(actor: any, _ignoredTn?: number): Promise<Fea
     rollKind: 'generic',
     poolAttribute: 'resolve',
     applyPoolPenalties: true,
+    specialKeepOne: true,
   });
   const poolDice = finalized.numDice;
 
@@ -133,6 +134,7 @@ export async function runFearCheck(actor: any, _ignoredTn?: number): Promise<Fea
     poolAttribute: 'resolve',
     applyPoolPenalties: false,
     applyFear: false,
+    specialKeepOne: true,
     guaranteedEights: 0,
     raiseModel: 'margin',
     isSkillRoll: false,

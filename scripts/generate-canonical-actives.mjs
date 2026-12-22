@@ -70,7 +70,7 @@ export function parseCanonicalActives(md) {
     const iRange = col('range');
     const iAoe = col('aoe');
     const iEffect = col('effect');
-    const iPool = header.findIndex((x) => /recovery pool$/i.test(x));
+    const iPool = header.findIndex((x) => /recovery pool$/i.test(x) || /bars per use$/i.test(x));
     const rows = new Array(16).fill(null);
     for (let k = j + 2; k < lines.length && lines[k].startsWith('|'); k++) {
       const cells = lines[k].split('|').slice(1, -1);
@@ -91,7 +91,7 @@ export function parseCanonicalActives(md) {
       if (attacks) row.attacks = Number(attacks[1]);
       const hp = effect.match(/^Create a Barrier with (\d+) HP/i);
       if (hp) row.hp = Number(hp[1]);
-      const bars = iPool >= 0 ? cleanCell(cells[iPool]).match(/^(?:Restore up to\s+)?(\d+)\s+(?:Scarred\s+)?Bars?\b/i) : null;
+      const bars = iPool >= 0 ? cleanCell(cells[iPool]).match(/(\d+)/) : null;
       if (bars) row.bars = Number(bars[1]);
       rows[lvl - 1] = row;
     }

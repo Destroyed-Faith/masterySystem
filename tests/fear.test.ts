@@ -190,12 +190,13 @@ describe('runFearCheck', () => {
     expect(masteryRollMock).toHaveBeenCalledOnce();
   });
 
-  it('Mastery Rank pool floor: Fear cannot take Resolve 1 below its own 1 die', async () => {
-    // Rule 2026-12-21: floor = min(max(MR, 2), unmodified Attribute). Resolve 1 keeps 1 die.
-    const actor = actorWithFear(10, { resolve: 1 });
+  it('Fear Checks stay Resolve k1; Resolve 2 still rolls 2k1', async () => {
+    const actor = actorWithFear(10, { resolve: 2 });
+    masteryRollMock.mockResolvedValue({ total: 4, kept: [4], skill: 0, tn: 16 });
     const result = await runFearCheck(actor);
-    expect(result.poolDice).toBe(1);
+    expect(result.poolDice).toBe(2);
     expect(masteryRollMock).toHaveBeenCalledOnce();
+    expect(masteryRollMock.mock.calls[0][0].keepDice).toBe(1);
   });
 });
 

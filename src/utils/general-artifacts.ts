@@ -86,9 +86,9 @@ const MOONLIGHT_GREATSWORD: GeneralArtifactDefinition = {
       templateId: 'active-ranged-health-level-heal',
       name: 'Moonlight Mending',
       stageEffectTexts: [
-        'Use **Ranged Single Target Restoration (PL 4)**: restore up to **2 Scarred Bars at full HP** to one creature within **20 m**, from this Power\'s shared recovery pool of **2** per Safe Haven Rest.',
-        'Use **Ranged Single Target Restoration (PL 10)**: restore up to **6 Scarred Bars at full HP** to one creature within **44 m**, from this Power\'s shared recovery pool per Safe Haven Rest. This replaces Moonlight Mending I.',
-        'Use **Ranged Single Target Restoration (PL 16)**: restore up to **10 Scarred Bars at full HP** to one creature within **68 m**, from this Power\'s shared recovery pool per Safe Haven Rest. This replaces Moonlight Mending II.',
+        'Use **Ranged Single Target Restoration (PL 4)**: restore up to **2 Scarred Bars at full HP** to one creature within **20 m** per use. Every Bar restored counts against your daily Restoration Limit.',
+        'Use **Ranged Single Target Restoration (PL 10)**: restore up to **6 Scarred Bars at full HP** to one creature within **44 m** per use. Every Bar restored counts against your daily Restoration Limit. This replaces Moonlight Mending I.',
+        'Use **Ranged Single Target Restoration (PL 16)**: restore up to **10 Scarred Bars at full HP** to one creature within **68 m** per use. Every Bar restored counts against your daily Restoration Limit. This replaces Moonlight Mending II.',
       ],
     },
     2: {
@@ -109,9 +109,9 @@ const MOONLIGHT_GREATSWORD: GeneralArtifactDefinition = {
       templateId: 'ab-sundered-aura',
       name: 'Moonlight Shadow',
       stageEffectTexts: [
-        'Use the official **Sundered Aura (PL 4)**: automatically apply **Sundered(4)** to all creatures in range except its caster (including allies), Radius **2 m**. No direct Aura damage. No separate Safe Haven Rest use limit.',
-        'Use the official **Sundered Aura (PL 10)**: automatically apply **Sundered(7)** to all creatures in range except its caster (including allies), Radius **3 m**. No direct Aura damage. This replaces Moonlight Shadow I.',
-        'Use the official **Sundered Aura (PL 16)**: automatically apply **Sundered(10)** to all creatures in range except its caster (including allies), Radius **3 m**. No direct Aura damage. This replaces Moonlight Shadow II.',
+        'Use the official **Sundered Aura (PL 4)**: automatically apply **Sundered(2)** to all creatures in range except its caster (including allies), Radius **2 m**. No direct Aura damage. No separate Safe Haven Rest use limit.',
+        'Use the official **Sundered Aura (PL 10)**: automatically apply **Sundered(4)** to all creatures in range except its caster (including allies), Radius **3 m**. No direct Aura damage. This replaces Moonlight Shadow I.',
+        'Use the official **Sundered Aura (PL 16)**: automatically apply **Sundered(5)** to all creatures in range except its caster (including allies), Radius **3 m**. No direct Aura damage. This replaces Moonlight Shadow II.',
       ],
     },
   },
@@ -317,7 +317,7 @@ const STAFF_OF_THE_DARK: GeneralArtifactDefinition = {
     {
       slot: 'b',
       label: 'Weapon Special',
-      note: 'Hex(2) from L4, Hex(3) from L6, Hex(4) from L8, Hex(5) at L10. Applies only if the Spell can legally carry it.',
+      note: 'Hex(1) from L4, Hex(2) from L6, Hex(2) from L8, Hex(3) at L10. Applies only if the Spell can legally carry it.',
     },
   ],
   // Compatibility catalogue (Spell delivery; Resolve or Influence):
@@ -333,9 +333,9 @@ const STAFF_OF_THE_DARK: GeneralArtifactDefinition = {
       isSpell: true,
       castingAttribute: 'resolve',
       stageEffectTexts: [
-        'Make a standard Spell Casting Roll against one target; on success apply **Hex(5)**, **no damage**.',
-        'Make a standard Spell Casting Roll against one target; on success apply **Hex(8)**, **no damage**. This replaces Might of the Dark I.',
-        'Make a standard Spell Casting Roll against one target; on success apply **Hex(11)**, **no damage**. This replaces Might of the Dark II.',
+        'Make a standard Spell Casting Roll against one target; on success apply **Hex(3)**, **no damage**.',
+        'Make a standard Spell Casting Roll against one target; on success apply **Hex(4)**, **no damage**. This replaces Might of the Dark I.',
+        'Make a standard Spell Casting Roll against one target; on success apply **Hex(6)**, **no damage**. This replaces Might of the Dark II.',
       ],
     },
     2: {
@@ -550,7 +550,7 @@ const HEART_OF_WINTER: GeneralArtifactDefinition = {
 };
 
 // ----------------------------------------------------------------------
-// Heartseeker (Heavy Crossbow, Main Hand + Off Hand)
+// Heartseeker (Crossbow, Main Hand + Off Hand)
 // ----------------------------------------------------------------------
 
 const HEARTSEEKER: GeneralArtifactDefinition = {
@@ -572,9 +572,10 @@ const HEARTSEEKER: GeneralArtifactDefinition = {
     stonePowerId: 'vitality.damageMaximization',
     level: 2,
     name: 'Maximization Support',
+    supportStages: [2, 5, 8],
   },
   baseValues: [
-    { slot: 'a', label: 'Weapon Damage', note: '5d8 to 14d8 (Heavy Crossbow 4d8 base + 1d8/level).' },
+    { slot: 'a', label: 'Weapon Damage', note: '5d8 to 14d8 (Crossbow 4d8 base + 1d8/level).' },
     {
       slot: 'b',
       label: 'Precision',

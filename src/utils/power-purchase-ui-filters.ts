@@ -90,6 +90,8 @@ export const ACTIVE_BUFF_UI_FOCUS_BY_TEMPLATE_ID: Readonly<
   'ab-armor-reduction': ['offensive'],
   'ab-enemy-evade-reduction': ['offensive'],
   'ab-spell-resistance-piercing': ['offensive'],
+  'ab-special-amplification': ['offensive'],
+  'ab-mending-surge': ['defensive'],
   'ab-area-expansion': ['offensive'],
   'ab-armor-aura': ['defensive'],
   'ab-evade-aura': ['defensive'],

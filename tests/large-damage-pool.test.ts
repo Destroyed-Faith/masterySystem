@@ -7,7 +7,7 @@ import {
   isLargeDamagePool,
   largeDamagePoolDieValue,
 } from '../src/combat/large-damage-pool';
-import { computeMarkFloorBonus } from '../src/dice/mark-floor';
+import { markBonusDice } from '../src/dice/mark-floor';
 import { damageFromSharedDice } from '../src/combat/autofire-shared-damage';
 
 describe('Large Damage Pools (Core v0.9.9.6)', () => {
@@ -30,13 +30,9 @@ describe('Large Damage Pools (Core v0.9.9.6)', () => {
     expect(countLargeDamagePoolFormula('d8')).toBe('5');
   });
 
-  it('a floor above 5 (Mark) counts each die at the floor', () => {
-    const counted = [countedPoolFloorSource(40)];
-    expect(computeMarkFloorBonus(counted, 7)).toBe(40 * 2);
-    expect(computeMarkFloorBonus(counted, 5)).toBe(0);
-    expect(computeMarkFloorBonus(counted, 3)).toBe(0);
-    // Mark above an existing floor only adds the remaining gap.
-    expect(computeMarkFloorBonus(counted, 8, 6)).toBe(40 * 2);
+  it('Mark adds dice instead of raising a Damage Floor', () => {
+    expect(countedPoolFloorSource(40)).toBeTruthy();
+    expect(markBonusDice(5)).toBe(5);
     expect(largeDamagePoolDieValue({ floor: 7 })).toBe(7);
     expect(largeDamagePoolDieValue({ floor: 3 })).toBe(5);
   });

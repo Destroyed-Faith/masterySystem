@@ -39,9 +39,10 @@ function mech(id: string, pl: number) {
   return tpl(id)?.levels?.[String(pl)]?.mechanics as Record<string, unknown> | undefined;
 }
 
-describe('1. Catalogue — 27 canonical Passives × 16 PL (Maximization removed 2026-12-21)', () => {
-  it('has exactly 27 canonical template IDs and 432 level rows', () => {
-    expect(CANONICAL_PASSIVE_TEMPLATE_IDS.size).toBe(27);
+describe('1. Catalogue — 28 canonical Passives × 16 PL (Mending Reserve added 2026-12-22)', () => {
+  it('has exactly 28 canonical template IDs and 448 level rows', () => {
+    expect(CANONICAL_PASSIVE_TEMPLATE_IDS.size).toBe(28);
+    expect(CANONICAL_PASSIVE_TEMPLATE_IDS.has('passive-mending-reserve')).toBe(true);
     expect(CANONICAL_PASSIVE_TEMPLATE_IDS.has('passive-maximization')).toBe(false);
     let levels = 0;
     for (const id of CANONICAL_PASSIVE_TEMPLATE_IDS) {
@@ -50,7 +51,7 @@ describe('1. Catalogue — 27 canonical Passives × 16 PL (Maximization removed 
       expect(Object.keys(t!.levels ?? {})).toHaveLength(16);
       levels += 16;
     }
-    expect(levels).toBe(432);
+    expect(levels).toBe(448);
   });
 
   it('each Power appears in exactly one selection group', () => {
@@ -62,9 +63,9 @@ describe('1. Catalogue — 27 canonical Passives × 16 PL (Maximization removed 
         expect(passiveSelectionGroupFor(id)).toBe(g);
       }
     }
-    expect(seen.size).toBe(27);
+    expect(seen.size).toBe(28);
     expect(PASSIVE_SELECTION_GROUPS.offensive).toHaveLength(7);
-    expect(PASSIVE_SELECTION_GROUPS.defensive).toHaveLength(15);
+    expect(PASSIVE_SELECTION_GROUPS.defensive).toHaveLength(16);
     expect(PASSIVE_SELECTION_GROUPS.utility).toHaveLength(5);
   });
 

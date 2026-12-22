@@ -62,7 +62,7 @@ import { getTemplate } from '../utils/powers/templates/index.js';
  * can detect stale library copies and refresh them in place.
  */
 /** Bumped 2026-11-04 Batch 9I: Moonlight Shadow → Sundered Aura; Special Aura ×1 tables. */
-export const ECHO_ARTIFACT_SEED_VERSION = 64; // 64: Compendium v0.9 Specials, Heartseeker rework (2026-12-21)
+export const ECHO_ARTIFACT_SEED_VERSION = 66; // 66: Heavy Specials Ruin ×2, Lacerate ×5 (2026-12-22)
 
 const ARTIFACT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 const ALL_POWER_LEVEL_KEYS: PowerLevelKey[] = [
@@ -123,13 +123,13 @@ function oneHandedGeneralDamageForLevel(level: number): string {
 function staffSpellFocusBonusForLevel(level: number): string {
   return spellFocusForLevel(level, 'oneHandedWeapon');
 }
-/** Staff of the Dark Hex rank — Hex(2) L4-5, Hex(3) L6-7, Hex(4) L8-9, Hex(5) L10. */
+/** Staff of the Dark Hex rank — Hex(1) L4-5, Hex(2) L6-7, Hex(2) L8-9, Hex(3) L10. */
 function hexRankForLevel(level: number): number {
   const l = clampLevel(level);
-  if (l >= 10) return 5;
-  if (l >= 8) return 4;
-  if (l >= 6) return 3;
-  return 2;
+  if (l >= 10) return 3;
+  if (l >= 8) return 2;
+  if (l >= 6) return 2;
+  return 1;
 }
 /** Starfallen Forceshield Shield Value — Medium Shield +4, +1 Armor per Artifact Level. */
 function starfallenShieldValueForLevel(level: number): number {
@@ -357,7 +357,10 @@ export const BASE_VALUE_TABLES: Record<string, BaseValueSpec[]> = {
           type: 'weaponSpecial',
           label: special,
           unlock: 4,
-          valueAt: (l: number) => witchTraditionSpecialForLevel(l),
+          valueAt: (l: number) => {
+            const rank = witchTraditionSpecialForLevel(l);
+            return special === 'Hex' ? Math.ceil(rank / 2) : rank;
+          },
           note: `Tradition Special (${special}) applies only on a legal Staff attack or Power.`,
         },
         {
@@ -468,7 +471,7 @@ export const BASE_VALUE_TABLES: Record<string, BaseValueSpec[]> = {
       label: 'Weapon Damage',
       unlock: 1,
       valueAt: (l) => weaponDamageForLevel(l, 'twoHandedWeaponRanged'),
-      note: 'Heavy Crossbow 4d8 plus 1d8 for the level: 5d8 at Level 1, then +1d8 per level.',
+      note: 'Crossbow 4d8 plus 1d8 for the level: 5d8 at Level 1, then +1d8 per level.',
     },
     {
       slot: 'b',
@@ -476,7 +479,7 @@ export const BASE_VALUE_TABLES: Record<string, BaseValueSpec[]> = {
       label: 'Precision',
       unlock: 4,
       valueAt: (l) => heartseekerPrecisionBonusForLevel(l),
-      note: 'Added to Heavy Crossbow Precision(4).',
+      note: 'Added to Crossbow Precision(4).',
     },
   ],
   falconWideBrim: [

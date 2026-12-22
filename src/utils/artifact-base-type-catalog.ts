@@ -159,7 +159,8 @@ export function resolveArtifactBaseType(id: string): ArtifactBaseTypePrefill | n
   if (!key) return null;
 
   if (key.startsWith(WEAPON_PREFIX)) {
-    const wSlug = key.slice(WEAPON_PREFIX.length);
+    const rawSlug = key.slice(WEAPON_PREFIX.length);
+    const wSlug = rawSlug === 'light-crossbow' || rawSlug === 'heavy-crossbow' ? 'crossbow' : rawSlug;
     const weapon = WEAPONS.find((w) => slug(w.name) === wSlug);
     if (!weapon) return null;
     const ranged = isRangedWeapon(weapon.innateAbilities);

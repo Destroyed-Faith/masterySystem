@@ -80,12 +80,6 @@
       "archive": {
         "minorExpressionsRetired": "Minor Expressions were replaced by Echo Imprints.",
         "skillSpendRetired": "Skill Spend is retired (DF 2026). Raise Professions in Progression."
-      },
-      "skillCheck": {
-        "useMemories": "Memories nutzen / Use Memories",
-        "noUnusedMemories": "No unused Memories.",
-        "memoriesHint": "Each selected Memory grants 1 Free Raise (no TN bump) after success. Stacking allowed. Marked USED when you apply Raises.",
-        "freeRaisesAfterSuccess": "Free Raises (Memories / GM) are chosen after a successful roll on the result card."
       }
     },
     "attributes": {
@@ -569,7 +563,7 @@
       "naturalRecoveryEnded": "Natural Recovery −{reduced} MR → {name} ended",
       "naturalRecoveryPick": "Natural Special Recovery",
       "naturalRecoveryHint": "At the start of your turn, after Ticks, choose one negative Diminishing Special. Reduce it by your Mastery Rank ({rank}). Unused reduction is lost.",
-      "naturalRecoveryDistributeHint": "At the start of your turn, after Ticks, reduce negative Diminishing Specials by a total of your Mastery Rank ({rank}). Distribute with +/−, then Apply. Unused reduction is lost.",
+      "naturalRecoveryDistributeHint": "At the start of your turn, after Ticks, spend {rank} recovery points (2 × Mastery Rank) on negative Diminishing Specials. Each point removes 1, or 2 Ruin, or 5 Lacerate. Distribute with +/−, then Apply. Unused points are lost.",
       "naturalRecoveryApply": "Apply Natural Recovery",
       "naturalRecoveryApplyEmpty": "Allocate at least 1 Mastery Rank to a Special, or Skip.",
       "naturalRecoverySkip": "Skip Natural Recovery",

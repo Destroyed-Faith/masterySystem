@@ -194,7 +194,8 @@ async function handleEncounterSocket(rawPayload: any): Promise<void> {
     type === 'gmDeleteEmbeddedItem' ||
     type === 'gmUpdateEmbeddedItem' ||
     type === 'gmDeleteMinorMagicByKey' ||
-    type === 'gmCombatUndo'
+    type === 'gmCombatUndo' ||
+    type === 'gmBossNegationPool'
   ) {
     const { isResponsibleGm } = await import('./gm-relay.js');
     // Several GMs online: only one may apply the write (no double Next Turn).
@@ -296,6 +297,20 @@ async function handleEncounterSocket(rawPayload: any): Promise<void> {
           );
           if (!ok) reason = 'The Turn could not advance (stones still open).';
         }
+      } else if (type === 'gmBossNegationPool') {
+        const actor =
+          (game as any).actors?.get?.(String(payload.actorId || '')) ??
+          (payload.tokenActorUuid ? await (globalThis as any).fromUuid?.(String(payload.tokenActorUuid)) : null);
+        const { promptBossNegationPoolSpend } = await import('./boss-special-negation.js');
+        const spend = actor
+          ? await promptBossNegationPoolSpend(
+              actor,
+              String(payload.effectName || 'Special'),
+              Math.max(0, Math.floor(Number(payload.incoming) || 0)),
+            )
+          : 0;
+        ok = true;
+        reason = String(spend);
       } else if (type === 'gmCombatUndo') {
         const { applyCombatUndo } = await import('./combat-undo.js');
         const res = await applyCombatUndo(payload.combatId, String(payload.replyTo || ''));
@@ -371,7 +386,7 @@ async function handleEncounterSocket(rawPayload: any): Promise<void> {
       type: 'gmRelayResult',
       requestId: payload.requestId,
       ok,
-      reason: ok ? undefined : reason,
+      reason: ok && type !== 'gmBossNegationPool' ? undefined : reason,
       userId: payload.replyTo,
       replyTo: payload.replyTo,
     });

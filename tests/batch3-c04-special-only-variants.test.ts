@@ -59,7 +59,7 @@ function assertZeroDamageAxes(templateId: string, extras: Record<string, unknown
       remainingDice: 8,
       specialOnly: true,
     }),
-  ).toBe(false);
+  ).toBe(true);
 }
 
 describe('C04 — catalog identity for Special-only Actives', () => {
@@ -188,7 +188,7 @@ describe('C04 — Instant Single-Special printed ranks bind per Special', () => 
 
   it('Ranged Instant Special ranks differ from Melee where the rules print differently', () => {
     expect(instantSpecialRank('melee', 'blight', 3)).toBe(7);
-    expect(instantSpecialRank('ranged', 'blight', 3)).toBe(6);
+    expect(instantSpecialRank('ranged', 'blight', 3)).toBe(7);
   });
 });
 

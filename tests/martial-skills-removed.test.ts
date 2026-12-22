@@ -124,7 +124,7 @@ describe('combat resolves without Skill Points', () => {
   it('Initiative has no Combat Reflexes spend path', () => {
     expect(initiativeRoll).not.toMatch(LEGACY_PATTERN);
     expect(initiativeRoll).not.toMatch(/skillsSpent|skills\?\./);
-    expect(initiativeRoll).toMatch(/const totalInitiative =\s*diceTotal \+\s*equipmentInitiativeModifier/);
+    expect(initiativeRoll).toMatch(/const totalInitiative = Math\.max\(\s*0,\s*diceTotal \+\s*equipmentInitiativeModifier/);
   });
 
   it('Evade cannot be raised with Defensive Combat', () => {
